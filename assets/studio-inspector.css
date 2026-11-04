@@ -86,7 +86,8 @@
 #properties .inspector-range-value input {text-align:center}
 
 #properties [data-inspector-section=position] {position:relative}
-#properties [data-inspector-section=position]>summary {padding-right:92px}
+#properties [data-inspector-section=position]>summary {padding-right:112px}
+#properties [data-inspector-section=position]>summary::after {position:absolute;right:3px;top:19px;margin:0}
 #properties .inspector-units {position:absolute;right:18px;top:9px;display:flex;align-items:center;gap:10px;margin:0;font-size:11px}
 #properties .inspector-units>span {position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
 #properties .inspector-units select {width:80px;min-height:26px;height:26px;padding:3px 16px 3px 5px;font-size:11px;background:transparent;border-color:transparent;color:var(--inspector-muted)}
@@ -152,6 +153,7 @@
  #properties .inspector-units>span {position:static;width:auto;height:auto;clip:auto}
  #properties .inspector-units select {width:auto;min-height:44px;font-size:16px}
  #properties [data-inspector-section=position]>summary {padding-right:0}
+ #properties [data-inspector-section=position]>summary::after {position:static;margin:0 3px 2px auto}
  #properties .inspector-locks input[type=checkbox] {width:18px!important;height:18px;min-height:18px!important}
  #studio-font-picker input {font-size:16px}
  #studio-font-picker header button {min-height:44px;width:44px}
