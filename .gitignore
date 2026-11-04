@@ -1,0 +1,11 @@
+dist/
+node_modules/
+.DS_Store
+ui-checks/
+research/
+.env
+.env.*
+!.env.example
+*.log
+__pycache__/
+*.pyc

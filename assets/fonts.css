@@ -1,0 +1,460 @@
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/font-0.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/font-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/font-2.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/font-3.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/font-4.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/font-5.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/font-6.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/font-7.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/font-8.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/font-9.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/font-10.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/font-11.woff2) format('woff2');
+}
+
+/* Locally hosted reference typography. Licenses are in assets/fonts. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/reference-0.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/reference-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/reference-2.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Capriola';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/reference-3.woff2) format('woff2');
+}
+
+/* Invitation scripts: loaded only when used by a preview. */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/invitation-tamil-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/invitation-telugu-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/invitation-kannada-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/invitation-malayalam-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Devanagari';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/invitation-devanagari-0.woff2) format('woff2');
+}
+
+/* Genuine script weights for invitation typography; loaded on demand. */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-serif-tamil-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-serif-tamil-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-serif-tamil-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-tamil-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-tamil-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/wording-serif-telugu-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/wording-serif-telugu-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Telugu';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/wording-serif-telugu-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Telugu';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-telugu-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Telugu';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-telugu-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/wording-serif-kannada-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/wording-serif-kannada-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Kannada';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/wording-serif-kannada-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-kannada-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-kannada-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/wording-serif-malayalam-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/wording-serif-malayalam-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Malayalam';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/wording-serif-malayalam-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Malayalam';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-malayalam-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Malayalam';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-malayalam-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Devanagari';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-serif-devanagari-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Devanagari';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-serif-devanagari-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Serif Devanagari';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-serif-devanagari-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-devanagari-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/wording-sans-devanagari-600-0.woff2) format('woff2');
+}
+
+/* Art-directed invitation lettering; isolated from storefront typography. */
+@font-face {
+  font-family: 'Arima';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/atelier-arima-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Arima';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/atelier-arima-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Arima';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/atelier-arima-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Catamaran';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/atelier-catamaran-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Catamaran';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/atelier-catamaran-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Catamaran';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/atelier-catamaran-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/atelier-playfairdisplay-400-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/atelier-playfairdisplay-600-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/atelier-playfairdisplay-700-0.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Allura';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/atelier-allura-400-0.woff2) format('woff2');
+}

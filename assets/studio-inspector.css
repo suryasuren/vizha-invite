@@ -1,0 +1,161 @@
+/* Quiet tools, clear states. Desktop controls are compact; touch controls stay generous. */
+.properties-panel {
+ --inspector-ink:#382e33;
+ --inspector-muted:#74676d;
+ --inspector-line:#ece6e3;
+ --inspector-field:#f6f3f1;
+ --inspector-hover:#eee7e5;
+ --inspector-accent:#681f35;
+ background:#fffdfa;
+ scrollbar-color:#d9ceca transparent;
+}
+.properties-heading {position:sticky;top:0;z-index:5;min-height:44px;height:44px;padding-inline:18px;background:#fffdfa;border-color:var(--inspector-line)}
+.properties-heading h2 {font-size:12px;font-weight:650}
+.properties-heading>span {font-size:11px;color:var(--inspector-muted)}
+#properties {padding:16px 18px 24px;color:var(--inspector-ink)}
+#properties .inspector-object {padding:0 0 16px;margin:0;border-color:var(--inspector-line);gap:10px}
+#properties .inspector-object strong {font-size:12px;font-weight:650}
+#properties .inspector-object small {font-size:11px;margin-top:2px;line-height:1.55}
+#properties .inspector-thumbnail {width:30px;height:34px;border-color:var(--inspector-line)}
+#properties .inspector-type-icon {width:28px;height:32px;font-size:18px;background:#f3e8ed;border-radius:7px}
+#properties .inspector-object>button {margin-left:auto;flex:none;min-height:28px;width:28px;padding:6px;background:transparent;border-color:transparent}
+#properties .inspector-object>button svg {width:15px;height:15px}
+
+/* Space belongs between groups rather than inside oversized buttons. */
+#properties .inspector-section {border-bottom-color:var(--inspector-line)}
+#properties .inspector-section>summary {display:flex;align-items:center;gap:8px;padding:14px 0 12px;min-height:42px;font-size:11px;font-weight:650;letter-spacing:.015em;color:var(--inspector-ink);list-style:none;cursor:pointer;border-radius:5px;transition:color 120ms,background-color 120ms}
+#properties .inspector-section>summary::-webkit-details-marker {display:none}
+#properties .inspector-section>summary::after {content:'';width:5px;height:5px;flex:none;margin:0 3px 2px auto;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg);color:#85737c;transition:transform 140ms}
+#properties .inspector-section[open]>summary::after {transform:rotate(45deg)}
+#properties .inspector-section-body {padding:0 0 16px}
+#properties .inspector-section-hint {margin-left:auto;font-size:11px;font-weight:400;color:var(--inspector-muted);font-variant-numeric:tabular-nums}
+#properties .inspector-section-hint+* {margin-left:0}
+#properties .inspector-section:has(.inspector-section-hint)>summary::after {margin-left:2px}
+#properties .inspector-section-body>label {margin-bottom:10px}
+#properties .inspector-section label>span {margin-bottom:5px}
+#properties .inspector-section .property-row {gap:10px;margin:0 0 9px}
+#properties .inspector-section .property-row label {font-size:11px;color:var(--inspector-muted);margin:0}
+#properties :is(input,select,textarea,button) {transition:background-color 120ms,border-color 120ms,color 120ms,box-shadow 120ms}
+#properties .inspector-section input:not([type=range]):not([type=checkbox]):not([type=color]),
+#properties .inspector-section select {min-width:0;min-height:30px;height:30px;padding:4px 8px;font-size:11px;line-height:1.4;background:var(--inspector-field);border:1px solid #e6dedb;border-radius:5px;color:var(--inspector-ink);font-variant-numeric:tabular-nums}
+#properties .inspector-section select {padding-right:20px;text-overflow:ellipsis}
+#properties .inspector-section textarea {min-height:54px;height:64px;padding:8px 10px;font-size:12px;line-height:1.6;border:1px solid #e6dedb;background:var(--inspector-field);border-radius:5px}
+#properties button {border-radius:5px;font-size:11px;min-height:30px}
+#properties input[type=number] {appearance:textfield}
+#properties input[type=number]::-webkit-inner-spin-button,#properties input[type=number]::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+
+/* Flat tool strips reduce the visual noise of individually boxed icons. */
+#properties .inspector-segments {display:flex;gap:3px;background:#f3efed;border:1px solid transparent;border-radius:6px;padding:3px;margin-bottom:9px}
+#properties .inspector-segments button {flex:1;min-width:0;min-height:26px;padding:3px 5px;font-size:11px;background:transparent;border-color:transparent;line-height:1.3;color:#66565f}
+#properties .inspector-segments svg {width:15px;height:15px}
+#properties .align-grid {gap:5px;position:relative}
+#properties .inspector-section .align-grid button {min-height:28px;padding:5px;background:transparent;border-color:transparent}
+#properties .inspector-section .align-grid svg {width:16px;height:16px}
+#properties .align-grid::after {content:'';position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:var(--inspector-line);pointer-events:none}
+#properties .inspector-font-button {width:100%;justify-content:space-between;min-height:32px;padding:5px 9px;margin:0 0 10px!important;background:var(--inspector-field);border-color:#e6dedb;font-size:13px}
+#properties .inspector-font-button>span:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#properties .inspector-type-row {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+#properties .inspector-type-row label {min-width:0;margin:0;font-size:11px}
+#properties .font-size-stepper {grid-template-columns:26px minmax(0,1fr) 26px;border:1px solid #e6dedb;background:var(--inspector-field);border-radius:5px}
+#properties .font-size-stepper button {min-height:28px;padding:2px;border:0;background:transparent;font-size:14px;border-radius:4px}
+#properties .font-size-stepper input {min-height:28px!important;height:28px!important;padding-inline:0!important;text-align:center;border:0!important;background:transparent!important}
+#properties .inspector-section .format-buttons {display:flex;align-items:center;gap:5px;margin:0}
+#properties .format-buttons button {flex:1;min-width:0;min-height:28px;padding:4px;background:var(--inspector-field);border-color:transparent}
+#properties .format-buttons .inspector-text-colour {flex:0 0 30px;margin:0 0 0 3px;display:block}
+#properties .inspector-text-colour input {width:30px;height:28px;min-height:0;padding:5px;border:1px solid #e6dedb;border-radius:5px;background:var(--inspector-field)}
+#properties input[type=color]::-webkit-color-swatch-wrapper {padding:0}
+#properties input[type=color]::-webkit-color-swatch {border:1px solid #0003;border-radius:2px}
+#properties .text-case-controls {margin:0 0 12px;gap:5px}
+#properties .text-case-controls button {min-height:26px;padding:3px;background:transparent;border-color:transparent;font-size:11px;color:#66565f}
+
+/* Opacity and image adjustments use a fine track with an explicit handle. */
+#properties .inspector-opacity-row {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px;font-size:11px}
+#properties .inspector-opacity-row label {margin:0!important}
+#properties .inspector-opacity-row>span {font-size:11px;color:var(--inspector-muted)}
+#properties .inspector-opacity-row input[type=number] {text-align:center;padding-inline:3px}
+#properties .inspector-inline-field {display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;font-size:11px;color:var(--inspector-muted);margin:0}
+#properties input[type=range] {appearance:none;-webkit-appearance:none;height:28px;min-height:28px;padding:0;background:transparent;cursor:pointer;border:0}
+#properties input[type=range]::-webkit-slider-runnable-track {height:3px;border-radius:3px;background:linear-gradient(to right,#8c5367 var(--range-fill,0%),#e6dedb var(--range-fill,0%))}
+#properties input[type=range]::-webkit-slider-thumb {appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-4.5px;border-radius:50%;border:2px solid #8c5367;background:#fffdfa;box-shadow:0 0 0 0 #681f3515;transition:box-shadow 120ms}
+#properties input[type=range]::-moz-range-track {height:3px;background:#e6dedb;border-radius:3px}
+#properties input[type=range]::-moz-range-progress {height:3px;background:#8c5367}
+#properties input[type=range]::-moz-range-thumb {width:9px;height:9px;border:2px solid #8c5367;border-radius:50%;background:#fffdfa}
+#properties input[type=range]:active::-webkit-slider-thumb {box-shadow:0 0 0 4px #681f3515;background:#681f35}
+#properties .inspector-range {margin:10px 0;gap:10px}
+#properties .inspector-range>label:first-child {grid-template-columns:68px minmax(0,1fr)}
+#properties .inspector-range-value input {text-align:center}
+
+#properties [data-inspector-section=position] {position:relative}
+#properties [data-inspector-section=position]>summary {padding-right:92px}
+#properties .inspector-units {position:absolute;right:18px;top:9px;display:flex;align-items:center;gap:10px;margin:0;font-size:11px}
+#properties .inspector-units>span {position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+#properties .inspector-units select {width:80px;min-height:26px;height:26px;padding:3px 16px 3px 5px;font-size:11px;background:transparent;border-color:transparent;color:var(--inspector-muted)}
+#properties .inspector-coordinate {display:grid!important;grid-template-columns:14px minmax(0,1fr);gap:5px;align-items:center}
+#properties .inspector-coordinate>span {margin:0!important}
+#properties .inspector-rotation {align-items:end}
+#properties .inspector-locks {display:flex;flex-wrap:wrap;gap:8px 12px;margin-block:10px}
+#properties .inspector-locks label {margin:0;font-size:11px}
+#properties .inspector-locks input[type=checkbox] {width:15px!important;height:15px;min-height:15px!important}
+#properties .inspector-flips {margin:0;gap:8px}
+#properties .inspector-section .inspector-flips button {min-height:28px;padding:5px;background:var(--inspector-field);border-color:transparent}
+#properties .inspector-unit-note {display:block;font-size:11px;color:var(--inspector-muted);margin-top:8px}
+#properties .inspector-crop-toggle {width:100%;min-height:32px;margin-bottom:10px}
+#properties .inspector-crop-settings {margin-bottom:12px;background:var(--inspector-field);padding:9px 10px;border-radius:6px}
+#properties .inspector-crop-settings>summary {font-size:11px;cursor:pointer}
+#properties .inspector-crop-settings>label {font-size:11px;display:block;margin-top:10px}
+#properties .inspector-qr-ink {display:flex;align-items:end;gap:10px;margin-block:12px}
+#properties .inspector-qr-ink label {font-size:11px;display:grid;gap:6px}
+#properties .inspector-qr-ink button {flex:1;min-height:32px}
+#inspector-qr-error {font-size:12px;color:#982b43}
+
+/* Hover, pressed, selected and focus are deliberately different. No layout motion. */
+@media(hover:hover) {
+ #properties button:not(:disabled):hover {background:var(--inspector-hover);border-color:#cfbbc2;color:#681f35}
+ #properties .inspector-section>summary:hover {color:#681f35;background:#f8f3f3}
+ #properties :is(input,select,textarea):not(:disabled):not([type=range]):hover {border-color:#bba7af}
+ #properties input[type=range]:hover::-webkit-slider-thumb {box-shadow:0 0 0 3px #681f3512}
+}
+#properties button:not(:disabled):active {background:#e6d6dd;border-color:#a77a8b;color:#4d1428;box-shadow:inset 0 1px 2px #681f3515}
+#properties button[aria-pressed=true] {background:#681f35;border-color:#681f35;color:white;font-weight:600;box-shadow:none}
+#properties button[aria-pressed=true]:not(:disabled):hover {background:#7c3048;border-color:#7c3048;color:white}
+#properties button[aria-pressed=true]:not(:disabled):active {background:#4e1528;border-color:#4e1528}
+#properties :is(button,input,select,textarea,summary):focus-visible {outline:2px solid #681f35;outline-offset:2px}
+#properties :is(input,select,textarea):focus-visible {background:#fff;border-color:#9a6377}
+#properties button:disabled,#properties :is(input,select,textarea):disabled {opacity:.45;cursor:not-allowed;box-shadow:none}
+#properties .inspector-segments button:disabled {opacity:1;color:#897d83;background:transparent;border-color:transparent;font-weight:400}
+#properties .inspector-reset button {font-size:11px;background:transparent;color:#77656d;border-color:transparent}
+.inspector-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#studio-selection-tools{position:fixed;z-index:15;display:flex;gap:2px;align-items:center;padding:4px;background:#fffdfa;border:1px solid #dacdca;border-radius:8px;box-shadow:0 3px 10px #30232a15}#studio-selection-tools button{min-height:30px;width:31px;padding:6px;border:0;background:transparent}#studio-selection-tools svg{width:17px;height:17px}#studio-selection-tools button:hover{background:#f0e5e9}#studio-selection-tools button:last-child{color:#982b43}.is-cropping .studio-object.is-selected{cursor:grab}.is-cropping .studio-object.is-selected:active{cursor:grabbing}
+#studio-font-picker{width:min(480px,calc(100vw - 32px));max-height:80dvh;padding:20px;border:1px solid #d6c6c9;border-radius:12px;color:#30232a;background:#fffdfa}#studio-font-picker::backdrop{background:#20151c65}#studio-font-picker>header{display:flex;justify-content:space-between;gap:16px;align-items:start;margin-bottom:14px}#studio-font-picker h2{font-size:20px}#studio-font-picker header p{font-size:12px;margin:5px 0;color:#6e5d65}#studio-font-picker header button{width:36px;min-height:36px;font-size:20px}#studio-font-picker .inspector-font-search{font-size:12px;display:block}#studio-font-picker .inspector-font-search span{display:block;margin-bottom:5px}#inspector-font-list{max-height:48dvh;overflow:auto;margin-top:12px}#inspector-font-list h3{position:sticky;top:0;background:#fffdfa;padding:9px 0;margin:0;font-size:12px}#inspector-font-list button{display:flex;flex-direction:column;align-items:start;text-align:left;width:100%;gap:5px;padding:10px 12px;margin-bottom:6px;white-space:normal}#inspector-font-list button strong{font-size:20px;font-weight:400;line-height:1.5;overflow-wrap:anywhere}#inspector-font-list button span{font-size:11px;color:#6e5d65}#inspector-font-list button[aria-pressed=true]{border-color:#8e5266;background:#f8edf1}#inspector-font-status{font-size:12px}
+
+#studio-selection-tools button {transition:background-color 120ms,color 120ms;min-height:28px;width:29px}
+#studio-selection-tools button:not(:disabled):active {background:#e6d6dd;color:#681f35}
+#studio-selection-tools button:focus-visible {outline:2px solid #681f35;outline-offset:1px}
+.studio-page .artwork-add {font-size:11px!important}
+.artwork-group-heading h4 span {font-size:11px}
+@media(max-width:800px) {
+ #properties {padding:16px 18px 24px}
+ #properties .inspector-section>summary {padding-block:16px;font-size:13px;min-height:48px}
+ #properties .inspector-section-body {padding-bottom:18px}
+ #properties .inspector-section input:not([type=range]):not([type=checkbox]):not([type=color]),#properties .inspector-section select,#properties .inspector-section textarea {min-height:44px;height:auto;font-size:16px}
+ #properties .inspector-segments button,#properties .inspector-section .align-grid button,#properties .font-size-stepper button,#properties .format-buttons button,#properties .text-case-controls button,#properties .inspector-section .inspector-flips button,#properties .inspector-crop-toggle,#properties .inspector-qr-ink button {min-height:44px}
+ #properties .inspector-section .property-row label,#properties .inspector-inline-field,#properties .inspector-locks label {font-size:12px}
+ #properties .inspector-font-button {min-height:44px;font-size:16px}
+ #properties .font-size-stepper {grid-template-columns:34px minmax(0,1fr) 34px}
+ #properties .font-size-stepper input {min-height:44px!important;height:44px!important}
+ #properties .format-buttons .inspector-text-colour {flex-basis:44px}
+ #properties .inspector-text-colour input {height:44px;width:44px}
+ #properties .inspector-unit-note {font-size:12px}
+ #properties .inspector-range>label:first-child {grid-template-columns:78px minmax(0,1fr)}
+ #properties .inspector-object>button {width:44px;min-height:44px}
+ #properties .inspector-units {position:static;margin-bottom:12px;justify-content:space-between}
+ #properties .inspector-units>span {position:static;width:auto;height:auto;clip:auto}
+ #properties .inspector-units select {width:auto;min-height:44px;font-size:16px}
+ #properties [data-inspector-section=position]>summary {padding-right:0}
+ #properties .inspector-locks input[type=checkbox] {width:18px!important;height:18px;min-height:18px!important}
+ #studio-font-picker input {font-size:16px}
+ #studio-font-picker header button {min-height:44px;width:44px}
+}
+@media(prefers-reduced-motion:reduce) {
+ #properties *,#properties *::after,#properties *::before,#studio-selection-tools * {transition:none!important}
+}

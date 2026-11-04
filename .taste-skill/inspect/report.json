@@ -1,0 +1,3425 @@
+{
+ "url": "http://127.0.0.1:5173/",
+ "at": "2026-10-21T08:26:38.790Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 10,
+   "filled": [
+    1,
+    0.69,
+    0.75,
+    0.8,
+    0.89,
+    0.8,
+    0.58,
+    0.64,
+    0.8,
+    1
+   ],
+   "motion": {
+    "elements": 26,
+    "css": 10,
+    "transitions": 16,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 8632,
+     "screens": 9.6,
+     "words": 626,
+     "img": 16,
+     "video": 0,
+     "canvas": 0,
+     "svg": 46,
+     "sections": 7,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 15,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "murugan-peacock-grace.webp",
+      "knots-golden-hour.png",
+      "knots-garden-vows.png",
+      "knots-temple-bells.png",
+      "knots-a-little-bloom.png",
+      "knots-golden-hour.png",
+      "tamil-blessings.webp",
+      "murugan-peacock-grace.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Invitations for every vizha",
+     "words": 4,
+     "chars": 27,
+     "lines": 2,
+     "size": 81.8,
+     "vw": 5.7,
+     "font": "Bodoni Moda",
+     "weight": 500,
+     "tracking": -0.025,
+     "leading": 0.98,
+     "upper": false,
+     "italic": true,
+     "mono": false,
+     "align": "center",
+     "position": "center",
+     "widthRatio": 0.43,
+     "top": 258,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Invitations for every vizha",
+     "words": 4,
+     "lines": 2,
+     "size": 81.8,
+     "font": "Bodoni Moda"
+    },
+    "headings": [
+     {
+      "text": "Vizha Invites",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 28,
+      "vw": 1.9,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.029,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.14,
+      "top": 62,
+      "tag": "a",
+      "kind": "heading"
+     },
+     {
+      "text": "Invitations for every vizha",
+      "words": 4,
+      "chars": 27,
+      "lines": 2,
+      "size": 81.8,
+      "vw": 5.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 0.98,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.43,
+      "top": 258,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "49",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.08,
+      "top": 613,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "Six",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.05,
+      "top": 613,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "₹49",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.06,
+      "top": 613,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "The collection",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 74.2,
+      "vw": 5.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.32,
+      "top": 1200,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "One card, six languages",
+      "words": 4,
+      "chars": 23,
+      "lines": 2,
+      "size": 74.2,
+      "vw": 5.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.46,
+      "top": 2858,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Every occasion",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 74.2,
+      "vw": 5.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.62,
+      "top": 3643,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Wedding",
+      "words": 1,
+      "chars": 7,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 3810,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Engagement",
+      "words": 1,
+      "chars": 10,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 3950,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Birthday",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 4088,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Baby shower",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 4226,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Housewarming",
+      "words": 1,
+      "chars": 12,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 4364,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Kaathani Vizha",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 4502,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Ways to invite",
+      "words": 3,
+      "chars": 14,
+      "lines": 1,
+      "size": 74.2,
+      "vw": 5.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.46,
+      "top": 4920,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "A note from Vizha",
+      "words": 4,
+      "chars": 17,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 4980,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "How it works",
+      "words": 3,
+      "chars": 12,
+      "lines": 1,
+      "size": 74.2,
+      "vw": 5.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.96,
+      "top": 5967,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Find your design",
+      "words": 3,
+      "chars": 16,
+      "lines": 1,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.3,
+      "top": 6097,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "See it in your language",
+      "words": 5,
+      "chars": 23,
+      "lines": 2,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.3,
+      "top": 6097,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Keep the ones you love",
+      "words": 5,
+      "chars": 22,
+      "lines": 2,
+      "size": 47,
+      "vw": 3.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.3,
+      "top": 6097,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Something special in mind?",
+      "words": 4,
+      "chars": 26,
+      "lines": 2,
+      "size": 74.2,
+      "vw": 5.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.54,
+      "top": 7206,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "For the people you love. And the moments you’ll remember.",
+      "words": 10,
+      "chars": 57,
+      "lines": 2,
+      "size": 46.1,
+      "vw": 3.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.46,
+      "top": 7843,
+      "mixedFonts": [
+       "Bodoni Moda",
+       "Bodoni Moda italic"
+      ],
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 22,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 4,
+     "centered": 4,
+     "medianWords": 2,
+     "mixedFontHeadings": 1
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Jost",
+       "share": 0.84,
+       "mono": false
+      },
+      {
+       "family": "Bodoni Moda",
+       "share": 0.14,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Telugu",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Malayalam",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Devanagari",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Tamil",
+       "share": 0,
+       "mono": false
+      }
+     ],
+     "familyCount": 7,
+     "sizes": [
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      24,
+      28,
+      46,
+      47,
+      74,
+      82
+     ],
+     "sizeCount": 12,
+     "notLoaded": [],
+     "body": {
+      "font": "Jost",
+      "size": 19,
+      "leading": 1.55,
+      "weight": 400,
+      "tracking": 0.01,
+      "contrast": 14.8
+     },
+     "measureChars": 53,
+     "max": {
+      "size": 81.8,
+      "vw": 5.7,
+      "font": "Bodoni Moda",
+      "text": "Invitations for"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.1,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#faf7f2",
+     "bodyBgHsl": {
+      "h": 38,
+      "s": 0.44,
+      "l": 0.96
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f3e9df",
+       "top": 122,
+       "hsl": {
+        "h": 30,
+        "s": 0.45,
+        "l": 0.91
+       }
+      },
+      {
+       "color": "#fffdfa",
+       "top": 186,
+       "hsl": {
+        "h": 36,
+        "s": 1,
+        "l": 0.99
+       }
+      },
+      {
+       "color": "#faf7f2",
+       "top": 1040,
+       "hsl": {
+        "h": 38,
+        "s": 0.44,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#ece0d2",
+       "top": 2609,
+       "hsl": {
+        "h": 32,
+        "s": 0.41,
+        "l": 0.87
+       }
+      },
+      {
+       "color": "#681f35",
+       "top": 7150,
+       "hsl": {
+        "h": 342,
+        "s": 0.54,
+        "l": 0.26
+       }
+      },
+      {
+       "color": "#4f1c2d",
+       "top": 7747,
+       "hsl": {
+        "h": 340,
+        "s": 0.48,
+        "l": 0.21
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#30232a",
+       "share": 0.59
+      },
+      {
+       "color": "#fff7e9",
+       "share": 0.19
+      },
+      {
+       "color": "#681f35",
+       "share": 0.08
+      },
+      {
+       "color": "#fffdfa",
+       "share": 0.07
+      },
+      {
+       "color": "#5f4f55",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#f3e9df",
+      "hsl": {
+       "h": 30,
+       "s": 0.45,
+       "l": 0.91
+      },
+      "fg": "#30232a"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 11,
+     "inHero": 2,
+     "radius": 0,
+     "height": 52,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Skip to invitations",
+      "Browse the collection"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 16,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "img",
+      "ratio": 0.09
+     },
+     {
+      "type": "img",
+      "ratio": 0.09
+     }
+    ],
+    "nav": {
+     "links": 7,
+     "fixed": true,
+     "height": 84,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "noto sans tamil",
+     "noto serif tamil",
+     "noto serif telugu",
+     "noto serif kannada",
+     "noto serif malayalam",
+     "noto serif devanagari",
+     "bodoni moda",
+     "jost"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 8632,
+    "margins": {
+     "left": 32,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section.vz-hero",
+      "tag": "section",
+      "top": 122,
+      "height": 918,
+      "words": 39,
+      "media": 2,
+      "middle": 52,
+      "heading": {
+       "text": "Invitations for",
+       "size": 82,
+       "tag": "h1"
+      },
+      "left": 131,
+      "right": 134,
+      "textLeft": 436,
+      "textRight": 484,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#collection.vz-gallery.reveal-ready",
+      "tag": "section",
+      "top": 1040,
+      "height": 1569,
+      "words": 82,
+      "media": 8,
+      "middle": 4,
+      "heading": {
+       "text": "The collection",
+       "size": 74,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 38,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-showcase.reveal-ready",
+      "tag": "section",
+      "top": 2609,
+      "height": 832,
+      "words": 55,
+      "media": 1,
+      "middle": 53,
+      "heading": {
+       "text": "One card, six languages",
+       "size": 74,
+       "tag": "h2"
+      },
+      "left": 21,
+      "right": 32,
+      "textLeft": 752,
+      "textRight": 122,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-occasions.reveal-ready",
+      "tag": "section",
+      "top": 3441,
+      "height": 1319,
+      "words": 127,
+      "media": 0,
+      "middle": 106,
+      "heading": {
+       "text": "Every occasion",
+       "size": 74,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 58,
+      "textLeft": 32,
+      "textRight": 58,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-letter.reveal-ready",
+      "tag": "section",
+      "top": 4760,
+      "height": 1039,
+      "words": 147,
+      "media": 0,
+      "middle": 139,
+      "heading": {
+       "text": "Ways to invite",
+       "size": 74,
+       "tag": "h2"
+      },
+      "left": 92,
+      "right": 84,
+      "textLeft": 92,
+      "textRight": 84,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-how.reveal-ready",
+      "tag": "section",
+      "top": 5799,
+      "height": 1303,
+      "words": 61,
+      "media": 3,
+      "middle": 32,
+      "heading": {
+       "text": "How it works",
+       "size": 74,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 109,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-cta.reveal-ready",
+      "tag": "section",
+      "top": 7102,
+      "height": 645,
+      "words": 24,
+      "media": 1,
+      "middle": 98,
+      "heading": {
+       "text": "Something special in mind?",
+       "size": 74,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 576,
+      "textLeft": 334,
+      "textRight": 576,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.vz-footer",
+      "tag": "footer",
+      "top": 7747,
+      "height": 885,
+      "words": 79,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "For the people you love.",
+       "size": 46,
+       "tag": "p"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Invitations for every vizha",
+      "size": 82,
+      "top": 258,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 742,
+      "n": 5
+     },
+     {
+      "x": 92,
+      "n": 4
+     },
+     {
+      "x": 32,
+      "n": 3
+     },
+     {
+      "x": 48,
+      "n": 2
+     },
+     {
+      "x": 334,
+      "n": 2
+     },
+     {
+      "x": 395,
+      "n": 2
+     },
+     {
+      "x": 1089,
+      "n": 2
+     },
+     {
+      "x": 988,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 21,
+    "bodySize": 19,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0.13,
+    "voidBox": {
+     "x": 0,
+     "y": 780,
+     "w": 1440,
+     "h": 120
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 10,
+   "filled": [
+    1,
+    0.69,
+    0.57,
+    1,
+    0.77,
+    0.78,
+    1,
+    0.45,
+    0.8,
+    1
+   ],
+   "motion": {
+    "elements": 24,
+    "css": 8,
+    "transitions": 16,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 9837,
+     "screens": 9.6,
+     "words": 619,
+     "img": 16,
+     "video": 0,
+     "canvas": 0,
+     "svg": 46,
+     "sections": 7,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 12,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "knots-garden-vows.png",
+      "knots-temple-bells.png",
+      "knots-a-little-bloom.png",
+      "knots-golden-hour.png",
+      "tamil-blessings.webp",
+      "murugan-peacock-grace.webp",
+      "chettinad-promise.webp",
+      "rose-princess.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Invitations for every vizha",
+     "words": 4,
+     "chars": 27,
+     "lines": 2,
+     "size": 55.6,
+     "vw": 7.2,
+     "font": "Bodoni Moda",
+     "weight": 500,
+     "tracking": -0.025,
+     "leading": 0.98,
+     "upper": false,
+     "italic": true,
+     "mono": false,
+     "align": "center",
+     "position": "center",
+     "widthRatio": 0.75,
+     "top": 258,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Invitations for every vizha",
+     "words": 4,
+     "lines": 2,
+     "size": 55.6,
+     "font": "Bodoni Moda"
+    },
+    "headings": [
+     {
+      "text": "Vizha Invites",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 28,
+      "vw": 3.6,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.029,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.27,
+      "top": 62,
+      "tag": "a",
+      "kind": "heading"
+     },
+     {
+      "text": "Invitations for every vizha",
+      "words": 4,
+      "chars": 27,
+      "lines": 2,
+      "size": 55.6,
+      "vw": 7.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 0.98,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.75,
+      "top": 258,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "49",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.13,
+      "top": 556,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "Six",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.09,
+      "top": 556,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "₹49",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.08,
+      "top": 556,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "The collection",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 50,
+      "vw": 6.5,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.4,
+      "top": 1324,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "One card, six languages",
+      "words": 4,
+      "chars": 23,
+      "lines": 1,
+      "size": 50,
+      "vw": 6.5,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3873,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Every occasion",
+      "words": 2,
+      "chars": 14,
+      "lines": 2,
+      "size": 50,
+      "vw": 6.5,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.29,
+      "top": 4467,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Wedding",
+      "words": 1,
+      "chars": 7,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.29,
+      "top": 4676,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Engagement",
+      "words": 1,
+      "chars": 10,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.3,
+      "top": 4841,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Birthday",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.29,
+      "top": 4993,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Baby shower",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.3,
+      "top": 5131,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Housewarming",
+      "words": 1,
+      "chars": 12,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.3,
+      "top": 5269,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Kaathani Vizha",
+      "words": 2,
+      "chars": 14,
+      "lines": 2,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.3,
+      "top": 5388,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "A note from Vizha",
+      "words": 4,
+      "chars": 17,
+      "lines": 1,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.76,
+      "top": 5879,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Ways to invite",
+      "words": 3,
+      "chars": 14,
+      "lines": 1,
+      "size": 50,
+      "vw": 6.5,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 6554,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "How it works",
+      "words": 3,
+      "chars": 12,
+      "lines": 1,
+      "size": 50,
+      "vw": 6.5,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 7416,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Find your design",
+      "words": 3,
+      "chars": 16,
+      "lines": 2,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.28,
+      "top": 7522,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "See it in your language",
+      "words": 5,
+      "chars": 23,
+      "lines": 2,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.28,
+      "top": 7522,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Keep the ones you love",
+      "words": 5,
+      "chars": 22,
+      "lines": 2,
+      "size": 36.3,
+      "vw": 4.7,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.28,
+      "top": 7522,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Something special in mind?",
+      "words": 4,
+      "chars": 26,
+      "lines": 2,
+      "size": 50,
+      "vw": 6.5,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.61,
+      "top": 8391,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "For the people you love. And the moments you’ll remember.",
+      "words": 10,
+      "chars": 57,
+      "lines": 3,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.56,
+      "top": 8988,
+      "mixedFonts": [
+       "Bodoni Moda",
+       "Bodoni Moda italic"
+      ],
+      "tag": "p",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 22,
+     "maxLines": 3,
+     "over2Lines": 0,
+     "statements": 4,
+     "centered": 4,
+     "medianWords": 2,
+     "mixedFontHeadings": 1
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Jost",
+       "share": 0.84,
+       "mono": false
+      },
+      {
+       "family": "Bodoni Moda",
+       "share": 0.15,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Telugu",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Malayalam",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Devanagari",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Tamil",
+       "share": 0,
+       "mono": false
+      }
+     ],
+     "familyCount": 7,
+     "sizes": [
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      24,
+      28,
+      30,
+      36,
+      50,
+      56
+     ],
+     "sizeCount": 12,
+     "notLoaded": [],
+     "body": {
+      "font": "Jost",
+      "size": 17.9,
+      "leading": 1.55,
+      "weight": 400,
+      "tracking": 0.01,
+      "contrast": 14.8
+     },
+     "measureChars": 53,
+     "max": {
+      "size": 55.6,
+      "vw": 7.2,
+      "font": "Bodoni Moda",
+      "text": "Invitations for"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.1,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#faf7f2",
+     "bodyBgHsl": {
+      "h": 38,
+      "s": 0.44,
+      "l": 0.96
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f3e9df",
+       "top": 122,
+       "hsl": {
+        "h": 30,
+        "s": 0.45,
+        "l": 0.91
+       }
+      },
+      {
+       "color": "#fffdfa",
+       "top": 186,
+       "hsl": {
+        "h": 36,
+        "s": 1,
+        "l": 0.99
+       }
+      },
+      {
+       "color": "#faf7f2",
+       "top": 1164,
+       "hsl": {
+        "h": 38,
+        "s": 0.44,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#ece0d2",
+       "top": 3001,
+       "hsl": {
+        "h": 32,
+        "s": 0.41,
+        "l": 0.87
+       }
+      },
+      {
+       "color": "#4f1c2d",
+       "top": 8892,
+       "hsl": {
+        "h": 340,
+        "s": 0.48,
+        "l": 0.21
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#30232a",
+       "share": 0.58
+      },
+      {
+       "color": "#fff7e9",
+       "share": 0.2
+      },
+      {
+       "color": "#681f35",
+       "share": 0.09
+      },
+      {
+       "color": "#fffdfa",
+       "share": 0.07
+      },
+      {
+       "color": "#5f4f55",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#f3e9df",
+      "hsl": {
+       "h": 30,
+       "s": 0.45,
+       "l": 0.91
+      },
+      "fg": "#30232a"
+     },
+     "lowContrast": [
+      {
+       "text": "Wedding",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 14,
+       "fg": "#8a7075",
+       "bg": "#681f35"
+      },
+      {
+       "text": "Wedding",
+       "ratio": 2.5,
+       "need": 4.5,
+       "size": 14,
+       "fg": "#8a7075",
+       "bg": "#681f35"
+      },
+      {
+       "text": "Baby shower",
+       "ratio": 2.8,
+       "need": 4.5,
+       "size": 14,
+       "fg": "#8a7075",
+       "bg": "#e8c78e"
+      },
+      {
+       "text": "Engagement",
+       "ratio": 2.8,
+       "need": 4.5,
+       "size": 14,
+       "fg": "#8a7075",
+       "bg": "#e8c78e"
+      },
+      {
+       "text": "Engagement",
+       "ratio": 3,
+       "need": 4.5,
+       "size": 14,
+       "fg": "#8a7075",
+       "bg": "#4f1c2d"
+      },
+      {
+       "text": "Birthday",
+       "ratio": 3,
+       "need": 4.5,
+       "size": 14,
+       "fg": "#8a7075",
+       "bg": "#4f1c2d"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 11,
+     "inHero": 2,
+     "radius": 0,
+     "height": 52,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Skip to invitations",
+      "Browse the collection"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 5,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 3,
+     "fixed": true,
+     "height": 84,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "noto sans tamil",
+     "noto serif tamil",
+     "noto serif telugu",
+     "noto serif kannada",
+     "noto serif malayalam",
+     "noto serif devanagari",
+     "bodoni moda",
+     "jost"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 9837,
+    "margins": {
+     "left": 32,
+     "right": 32
+    },
+    "sections": [
+     {
+      "sel": "section.vz-hero",
+      "tag": "section",
+      "top": 122,
+      "height": 1042,
+      "words": 39,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Invitations for",
+       "size": 56,
+       "tag": "h1"
+      },
+      "left": 180,
+      "right": 178,
+      "textLeft": 180,
+      "textRight": 184,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#collection.vz-gallery.reveal-ready",
+      "tag": "section",
+      "top": 1164,
+      "height": 1837,
+      "words": 82,
+      "media": 8,
+      "middle": 18,
+      "heading": {
+       "text": "The collection",
+       "size": 50,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 38,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-showcase.reveal-ready",
+      "tag": "section",
+      "top": 3001,
+      "height": 1293,
+      "words": 55,
+      "media": 1,
+      "middle": 0,
+      "heading": null,
+      "left": 21,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 108,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-occasions.reveal-ready",
+      "tag": "section",
+      "top": 4293,
+      "height": 1365,
+      "words": 127,
+      "media": 0,
+      "middle": 20,
+      "heading": {
+       "text": "Every occasion",
+       "size": 50,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 47,
+      "textLeft": 32,
+      "textRight": 47,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-letter.reveal-ready",
+      "tag": "section",
+      "top": 5659,
+      "height": 1589,
+      "words": 147,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "A note from Vizha",
+       "size": 36,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 84,
+      "textLeft": 32,
+      "textRight": 84,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-how.reveal-ready",
+      "tag": "section",
+      "top": 7248,
+      "height": 1028,
+      "words": 61,
+      "media": 3,
+      "middle": 32,
+      "heading": {
+       "text": "How it works",
+       "size": 50,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 43,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-cta.reveal-ready",
+      "tag": "section",
+      "top": 8276,
+      "height": 616,
+      "words": 24,
+      "media": 1,
+      "middle": 58,
+      "heading": {
+       "text": "Something special in mind?",
+       "size": 50,
+       "tag": "h2"
+      },
+      "left": 0,
+      "right": 155,
+      "textLeft": 151,
+      "textRight": 155,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.vz-footer",
+      "tag": "footer",
+      "top": 8892,
+      "height": 945,
+      "words": 79,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "For the people you love.",
+       "size": 30,
+       "tag": "p"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 32,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Invitations for every vizha",
+      "size": 56,
+      "top": 258,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 32,
+      "n": 6
+     },
+     {
+      "x": 92,
+      "n": 4
+     },
+     {
+      "x": 48,
+      "n": 3
+     },
+     {
+      "x": 287,
+      "n": 3
+     },
+     {
+      "x": 151,
+      "n": 2
+     },
+     {
+      "x": 525,
+      "n": 2
+     },
+     {
+      "x": 316,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 21,
+    "bodySize": 18,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 12,
+   "filled": [
+    1,
+    0.6,
+    0.8,
+    0.85,
+    0.81,
+    0.92,
+    0.86,
+    1,
+    0.79,
+    0.81,
+    1,
+    1
+   ],
+   "motion": {
+    "elements": 23,
+    "css": 8,
+    "transitions": 15,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 9701,
+     "screens": 11.5,
+     "words": 611,
+     "img": 16,
+     "video": 0,
+     "canvas": 0,
+     "svg": 46,
+     "sections": 7,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 13,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "knots-garden-vows.png",
+      "knots-temple-bells.png",
+      "knots-a-little-bloom.png",
+      "knots-golden-hour.png",
+      "tamil-blessings.webp",
+      "murugan-peacock-grace.webp",
+      "chettinad-promise.webp",
+      "rose-princess.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 2,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Invitations for every vizha",
+     "words": 4,
+     "chars": 27,
+     "lines": 2,
+     "size": 44.9,
+     "vw": 11.5,
+     "font": "Bodoni Moda",
+     "weight": 500,
+     "tracking": -0.025,
+     "leading": 0.98,
+     "upper": false,
+     "italic": true,
+     "mono": false,
+     "align": "center",
+     "position": "center",
+     "widthRatio": 0.83,
+     "top": 192,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Invitations for every vizha",
+     "words": 4,
+     "lines": 2,
+     "size": 44.9,
+     "font": "Bodoni Moda"
+    },
+    "headings": [
+     {
+      "text": "Vizha Invites",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 25,
+      "vw": 6.4,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.028,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.48,
+      "top": 68,
+      "tag": "a",
+      "kind": "heading"
+     },
+     {
+      "text": "Invitations for every vizha",
+      "words": 4,
+      "chars": 27,
+      "lines": 2,
+      "size": 44.9,
+      "vw": 11.5,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 0.98,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.83,
+      "top": 192,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "49",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "left",
+      "widthRatio": 0.26,
+      "top": 441,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "Six",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.17,
+      "top": 441,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "₹49",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.14,
+      "top": 441,
+      "tag": "dd",
+      "kind": "statement"
+     },
+     {
+      "text": "The collection",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.64,
+      "top": 1034,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "One card, six languages",
+      "words": 4,
+      "chars": 23,
+      "lines": 2,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 3425,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Every occasion",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 4029,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Wedding",
+      "words": 1,
+      "chars": 7,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.58,
+      "top": 4265,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Engagement",
+      "words": 1,
+      "chars": 10,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.6,
+      "top": 4432,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Birthday",
+      "words": 1,
+      "chars": 8,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.58,
+      "top": 4598,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Baby shower",
+      "words": 2,
+      "chars": 11,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.6,
+      "top": 4764,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Housewarming",
+      "words": 1,
+      "chars": 12,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.6,
+      "top": 4906,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Kaathani Vizha",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.63,
+      "top": 5048,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "A note from Vizha",
+      "words": 4,
+      "chars": 17,
+      "lines": 1,
+      "size": 36,
+      "vw": 9.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.79,
+      "top": 5409,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Vizha Invites",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": 0.007,
+      "leading": 1.1,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.36,
+      "top": 5926,
+      "tag": "span",
+      "kind": "statement"
+     },
+     {
+      "text": "Ways to invite",
+      "words": 3,
+      "chars": 14,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 6230,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Digital invitations",
+      "words": 2,
+      "chars": 19,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.015,
+      "leading": 1.1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.82,
+      "top": 6324,
+      "tag": "strong",
+      "kind": "statement"
+     },
+     {
+      "text": "Printed cards",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.015,
+      "leading": 1.1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.82,
+      "top": 6479,
+      "tag": "strong",
+      "kind": "statement"
+     },
+     {
+      "text": "Video invitations",
+      "words": 2,
+      "chars": 17,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.015,
+      "leading": 1.1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.82,
+      "top": 6633,
+      "tag": "strong",
+      "kind": "statement"
+     },
+     {
+      "text": "Wedding websites",
+      "words": 2,
+      "chars": 16,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.015,
+      "leading": 1.1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.82,
+      "top": 6788,
+      "tag": "strong",
+      "kind": "statement"
+     },
+     {
+      "text": "How it works",
+      "words": 3,
+      "chars": 12,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 7122,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Find your design",
+      "words": 3,
+      "chars": 16,
+      "lines": 1,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.76,
+      "top": 7218,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "See it in your language",
+      "words": 5,
+      "chars": 23,
+      "lines": 2,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.76,
+      "top": 7218,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Keep the ones you love",
+      "words": 5,
+      "chars": 22,
+      "lines": 2,
+      "size": 32,
+      "vw": 8.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.05,
+      "upper": false,
+      "italic": true,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.76,
+      "top": 7218,
+      "tag": "h3",
+      "kind": "heading"
+     },
+     {
+      "text": "Something special in mind?",
+      "words": 4,
+      "chars": 26,
+      "lines": 2,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.025,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.79,
+      "top": 7945,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "For the people you love. And the moments you’ll remember.",
+      "words": 10,
+      "chars": 57,
+      "lines": 2,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1.1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.89,
+      "top": 8596,
+      "mixedFonts": [
+       "Bodoni Moda",
+       "Bodoni Moda italic"
+      ],
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "Vizha Invites",
+      "words": 2,
+      "chars": 13,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Bodoni Moda",
+      "weight": 500,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.92,
+      "top": 8844,
+      "tag": "h2",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 28,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 9,
+     "centered": 4,
+     "medianWords": 2,
+     "mixedFontHeadings": 1
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Jost",
+       "share": 0.83,
+       "mono": false
+      },
+      {
+       "family": "Bodoni Moda",
+       "share": 0.15,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Telugu",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Malayalam",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Devanagari",
+       "share": 0,
+       "mono": false
+      },
+      {
+       "family": "Noto Serif Tamil",
+       "share": 0,
+       "mono": false
+      }
+     ],
+     "familyCount": 7,
+     "sizes": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      24,
+      25,
+      32,
+      36,
+      40,
+      45
+     ],
+     "sizeCount": 14,
+     "notLoaded": [],
+     "body": {
+      "font": "Jost",
+      "size": 17,
+      "leading": 1.55,
+      "weight": 400,
+      "tracking": 0.01,
+      "contrast": 14.8
+     },
+     "measureChars": 42,
+     "max": {
+      "size": 44.9,
+      "vw": 11.5,
+      "font": "Bodoni Moda",
+      "text": "Invitations for"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.1,
+     "smallText": 0
+    },
+    "eyebrows": [
+     {
+      "text": "Explore all occasions",
+      "above": "Wedding",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": false,
+      "size": 16,
+      "top": 4151
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#faf7f2",
+     "bodyBgHsl": {
+      "h": 38,
+      "s": 0.44,
+      "l": 0.96
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f3e9df",
+       "top": 116,
+       "hsl": {
+        "h": 30,
+        "s": 0.45,
+        "l": 0.91
+       }
+      },
+      {
+       "color": "#fffdfa",
+       "top": 144,
+       "hsl": {
+        "h": 36,
+        "s": 1,
+        "l": 0.99
+       }
+      },
+      {
+       "color": "#faf7f2",
+       "top": 930,
+       "hsl": {
+        "h": 38,
+        "s": 0.44,
+        "l": 0.96
+       }
+      },
+      {
+       "color": "#ece0d2",
+       "top": 2867,
+       "hsl": {
+        "h": 32,
+        "s": 0.41,
+        "l": 0.87
+       }
+      },
+      {
+       "color": "#681f35",
+       "top": 7901,
+       "hsl": {
+        "h": 342,
+        "s": 0.54,
+        "l": 0.26
+       }
+      },
+      {
+       "color": "#4f1c2d",
+       "top": 8524,
+       "hsl": {
+        "h": 340,
+        "s": 0.48,
+        "l": 0.21
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#30232a",
+       "share": 0.59
+      },
+      {
+       "color": "#fff7e9",
+       "share": 0.2
+      },
+      {
+       "color": "#681f35",
+       "share": 0.09
+      },
+      {
+       "color": "#fffdfa",
+       "share": 0.06
+      },
+      {
+       "color": "#5f4f55",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#f3e9df",
+      "hsl": {
+       "h": 30,
+       "s": 0.45,
+       "l": 0.91
+      },
+      "fg": "#30232a"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 11,
+     "inHero": 2,
+     "radius": 0,
+     "height": 52,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Skip to invitations",
+      "Browse the collection"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 5,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 64,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "noto sans tamil",
+     "noto serif tamil",
+     "noto serif telugu",
+     "noto serif kannada",
+     "noto serif malayalam",
+     "noto serif devanagari",
+     "bodoni moda",
+     "jost"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 9701,
+    "margins": {
+     "left": 16,
+     "right": 16
+    },
+    "sections": [
+     {
+      "sel": "section.vz-hero",
+      "tag": "section",
+      "top": 116,
+      "height": 814,
+      "words": 39,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Invitations for",
+       "size": 45,
+       "tag": "h1"
+      },
+      "left": 54,
+      "right": 54,
+      "textLeft": 54,
+      "textRight": 54,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section#collection.vz-gallery.reveal-ready",
+      "tag": "section",
+      "top": 930,
+      "height": 1937,
+      "words": 74,
+      "media": 8,
+      "middle": 0,
+      "heading": {
+       "text": "The collection",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 0,
+      "textLeft": 16,
+      "textRight": -36,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-showcase.reveal-ready",
+      "tag": "section",
+      "top": 2867,
+      "height": 1058,
+      "words": 55,
+      "media": 1,
+      "middle": 0,
+      "heading": null,
+      "left": 9,
+      "right": 9,
+      "textLeft": 16,
+      "textRight": 17,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-occasions.reveal-ready",
+      "tag": "section",
+      "top": 3925,
+      "height": 1340,
+      "words": 127,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Every occasion",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 22,
+      "textLeft": 16,
+      "textRight": 22,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-letter.reveal-ready",
+      "tag": "section",
+      "top": 5265,
+      "height": 1753,
+      "words": 147,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "A note from Vizha",
+       "size": 36,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 38,
+      "textLeft": 16,
+      "textRight": 38,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-how.reveal-ready",
+      "tag": "section",
+      "top": 7018,
+      "height": 859,
+      "words": 61,
+      "media": 3,
+      "middle": 251,
+      "heading": {
+       "text": "How it works",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 0,
+      "textLeft": 16,
+      "textRight": -512,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "section.vz-cta.reveal-ready",
+      "tag": "section",
+      "top": 7877,
+      "height": 646,
+      "words": 24,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "Something special in mind?",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 16,
+      "right": 40,
+      "textLeft": 40,
+      "textRight": 55,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": true,
+      "pinned": false
+     },
+     {
+      "sel": "footer.vz-footer",
+      "tag": "footer",
+      "top": 8524,
+      "height": 1177,
+      "words": 79,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "For the people you love.",
+       "size": 24,
+       "tag": "p"
+      },
+      "left": 16,
+      "right": 16,
+      "textLeft": 16,
+      "textRight": 26,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Invitations for every vizha",
+      "size": 45,
+      "top": 192,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 16,
+      "n": 7
+     },
+     {
+      "x": 40,
+      "n": 6
+     },
+     {
+      "x": 28,
+      "n": 4
+     },
+     {
+      "x": 211,
+      "n": 4
+     }
+    ],
+    "leftBlocks": 21,
+    "bodySize": 17,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "mixed-font-headline",
+   "width": 1440,
+   "message": "1 headline(s) switch typeface or to italic mid-line (the \"one italic serif word\" move).",
+   "fix": "Set the whole headline in one face. Emphasis comes from the words.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "palette-cream",
+   "width": 1440,
+   "message": "Yellow-cream background (page background #faf7f2, section #f3e9df, section #fffdfa).",
+   "fix": "Use the drawn palette. If you want warmth, take a low-chroma stone or bone, not a yellow cream.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "size-count",
+   "width": 1440,
+   "message": "12 different font sizes (14, 15, 16, 18, 19, 20, 24, 28, 46, 47, 74, 82).",
+   "fix": "A page needs about five: display, heading, lead, body, small.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "WARN",
+   "id": "font-not-dealt",
+   "width": 1440,
+   "message": "The sheet dealt Archivo and Archivo, but the page renders Jost, Bodoni Moda.",
+   "fix": "Load the dealt face (the link on the sheet) and put it first in font-family. A build that falls back to a default face lands on the default look."
+  },
+  {
+   "level": "WARN",
+   "id": "ragged-edges",
+   "width": 1440,
+   "message": "Left-aligned text starts at 8 different lines (742px, 92px, 32px, 48px, 334px, 395px, 1089px); the three most used hold only 57% of it.",
+   "fix": "Pick two or three anchor lines from the grid and start every heading and paragraph on one of them."
+  },
+  {
+   "level": "FAIL",
+   "id": "contrast",
+   "width": 768,
+   "message": "Unreadable text: \"Wedding\" 2.5:1 (#8a7075 on #681f35); \"Wedding\" 2.5:1 (#8a7075 on #681f35)",
+   "fix": "Raise contrast to at least 4.5:1 for text, 3:1 for large display."
+  },
+  {
+   "level": "FAIL",
+   "id": "eyebrow",
+   "width": 390,
+   "message": "1 eyebrow/kicker label(s) above headings: \"Explore all occasions\" above \"Wedding\"",
+   "fix": "Delete them. If the label carried real information, fold it into the headline or the supporting sentence."
+  },
+  {
+   "level": "WARN",
+   "id": "side-scroll",
+   "width": 390,
+   "message": "2 row(s) scroll sideways with content past their edge.",
+   "fix": "Jurors and most visitors read a row cut at the edge as clipped, not as scrollable. Wrap it onto more lines, or end it inside the grid."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/desktop-fold.jpg",
+   "pages": [
+    "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/desktop-page-01.jpg",
+    "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/desktop-page-02.jpg",
+    "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/desktop-page-03.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/tablet-fold.jpg",
+   "pages": [
+    "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/tablet-page-01.jpg",
+    "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/tablet-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/mobile-fold.jpg",
+   "pages": [
+    "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/mobile-page-01.jpg",
+    "/Users/suryakaliyaperumal/Desktop/rea-invite/vizha-premium/.taste-skill/inspect/mobile-page-02.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

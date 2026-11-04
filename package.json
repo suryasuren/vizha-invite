@@ -1,0 +1,16 @@
+{
+  "name": "vizha-invites",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vizha Invites — original invitations for beautiful beginnings.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node ui-checks/studio/run-all.mjs",
+    "test:studio": "node ui-checks/studio/run-all.mjs",
+    "test:studio:data": "node ui-checks/studio/domain-verify.mjs",
+    "render:catalogue": "python3 scripts/render-homepage-data.py",
+    "render:pages": "python3 scripts/render-info-pages.py"
+  }
+}

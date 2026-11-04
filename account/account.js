@@ -1,0 +1,152 @@
+/* Public account UI preview. Only the existing browser shortlist and language preference persist. */
+const $ = selector => document.querySelector(selector);
+const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const savedKey = 'vow-and-bloom-saved-v1';
+const preferenceKey = 'vow-and-bloom-language-v1';
+const languages = ['all','ta','te','kn','ml','hi','en'];
+const views = {
+  overview: ['YOUR PEOPLE. YOUR MOMENTS.', 'Your celebration, at a glance.'],
+  saved: ['THE ONES THAT FEEL LIKE YOU', 'Your saved designs.'],
+  invitations: ['YOUR NEXT BEAUTIFUL BEGINNING', 'My invitations.'],
+  orders: ['A PLACE FOR EVERY DETAIL', 'Orders & proofs.'],
+  settings: ['A LITTLE MORE PERSONAL', 'Account & preferences.']
+};
+let saved = readSaved();
+let products = [];
+let loaded = false;
+let loading = false;
+let removedId = null;
+function readSaved() {
+  try {
+    const value = JSON.parse(localStorage.getItem(savedKey) || '[]');
+    return new Set(Array.isArray(value) ? value.filter(Number.isInteger) : []);
+  } catch { return new Set(); }
+}
+function saveSet(next) {
+  try { localStorage.setItem(savedKey, JSON.stringify([...next])); saved = next; return true; }
+  catch { toast('Your browser couldn’t save this change. Your shortlist hasn’t changed.', false); return false; }
+}
+function toast(message, undo) {
+  $('#undo-message').textContent = message;
+  $('#undo-remove').hidden = !undo;
+  $('#undo-toast').hidden = false;
+}
+function route(focus = false) {
+  const key = location.hash.slice(1);
+  const view = Object.hasOwn(views, key) ? key : 'overview';
+  document.querySelectorAll('[data-view]').forEach(link => {
+    if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('[data-panel]').forEach(panel => panel.hidden = panel.dataset.panel !== view);
+  $('#page-eyebrow').textContent = views[view][0];
+  $('#page-title').textContent = views[view][1];
+  document.title = `${views[view][1].replace(/\.$/, '')} — Vizha Invites`;
+  if (focus) {
+    $('#page-title').focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+}
+function emptyShortlist() {
+  return `<div class="shortlist-empty">${icon('heart')}<div><h3>Keep the ones that catch your heart.</h3><p>Tap the heart on an invitation to save it here. Come back and choose together.</p><a href="/#collection">Find your favourites ${icon('arrow')}</a></div></div>`;
+}
+function card(p) {
+  const name = escapeHTML(p.name);
+  const link = `/?design=${p.id}#collection`;
+  return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img src="/${escapeHTML(p.image)}" alt="${name}" width="600" height="900" loading="lazy"></a><small>${escapeHTML(p.languageLabel)} · E-invitation card</small><h3><a href="${link}">${name}</a></h3><div class="saved-actions"><a href="${link}" aria-label="View ${name}">View design ${icon('arrow')}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon('heart')}</button></div></article>`;
+}
+function render() {
+  document.querySelectorAll('[data-saved-count]').forEach(el => el.textContent = saved.size);
+  $('#saved-summary').textContent = `${saved.size} saved design${saved.size === 1 ? '' : 's'}`;
+  if (!loaded) return;
+  const selected = products.filter(p => saved.has(p.id));
+  const missing = saved.size - selected.length;
+  const missingNotice = missing ? `<p class="notice">${missing} saved design${missing===1?' is':'s are'} no longer listed in the current collection. Your saved list has been kept.</p>` : '';
+  $('#saved-designs').innerHTML = saved.size ? missingNotice + selected.map(card).join('') : emptyShortlist();
+  $('#recent-designs').innerHTML = saved.size ? missingNotice + selected.slice(0, 3).map(card).join('') : emptyShortlist();
+}
+async function loadCatalogue() {
+  if (loading) return;
+  loading = true;
+  for (const container of ['#saved-designs','#recent-designs']) $(container).innerHTML = '<p class="notice">Loading your saved designs…</p>';
+  try {
+    const response = await fetch('/assets/catalogue.json');
+    if (!response.ok) throw new Error('Catalogue unavailable');
+    const data = await response.json();
+    if (!Array.isArray(data.products)) throw new Error('Invalid catalogue');
+    products = data.products.filter(p => Number.isInteger(p.id) && typeof p.name === 'string' && typeof p.languageLabel === 'string' && /^assets\/vow-and-bloom\/[a-z-]+\.(?:webp|svg|png)$/.test(p.image));
+    if (!products.length) throw new Error('No designs available');
+    loaded = true;
+    render();
+  } catch {
+    loaded = false;
+    for (const container of ['#saved-designs','#recent-designs']) $(container).innerHTML = '<div class="notice">We couldn’t load the designs. Your saved list is still here.<button type="button" class="button button-outline" data-retry>Try again</button></div>';
+  } finally { loading = false; }
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('[data-retry]')) loadCatalogue();
+  const button = event.target.closest('[data-remove]');
+  if (!button) return;
+  const id = Number(button.dataset.remove);
+  const next = new Set(saved);
+  next.delete(id);
+  if (!saveSet(next)) return;
+  removedId = id;
+  const panel = button.closest('[data-panel]');
+  const buttons = [...panel.querySelectorAll('[data-remove]')];
+  const index = buttons.indexOf(button);
+  render();
+  const remaining = panel.querySelectorAll('[data-remove]');
+  (remaining[Math.min(index, remaining.length - 1)] || $('#page-title')).focus({preventScroll:true});
+  toast('Design removed from your shortlist.', true);
+});
+$('#undo-remove').addEventListener('click', () => {
+  if (removedId === null) return;
+  const next = new Set(readSaved());
+  next.add(removedId);
+  if (!saveSet(next)) return;
+  const restoredId = removedId;
+  removedId = null;
+  render();
+  $('#undo-toast').hidden = true;
+  const panel = document.querySelector('[data-panel]:not([hidden])');
+  (panel.querySelector(`[data-remove="${restoredId}"]`) || $('#page-title')).focus({preventScroll:true});
+});
+$('#dismiss-undo').addEventListener('click', () => {
+  $('#undo-toast').hidden = true;
+  $('#page-title').focus({preventScroll:true});
+});
+const preference = $('#preferred-language');
+try {
+  const stored = localStorage.getItem(preferenceKey);
+  if (languages.includes(stored)) preference.value = stored;
+} catch { /* Browsing remains available if browser storage is blocked. */ }
+function updatePreferenceLink() {
+  $('#browse-preference').href = preference.value === 'all' ? '/#collection' : `/?language=${encodeURIComponent(preference.value)}#collection`;
+}
+preference.addEventListener('change', () => { updatePreferenceLink(); $('#preference-status').textContent = ''; });
+$('#preference-form').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    localStorage.setItem(preferenceKey, preference.value);
+    $('#preference-status').textContent = 'Preference saved in this browser. Use “Browse matching designs” to explore.';
+  } catch { $('#preference-status').textContent = 'Your browser couldn’t save this preference. You can still browse matching designs.'; }
+});
+addEventListener('hashchange', () => route(true));
+addEventListener('storage', event => {
+  if (event.key === savedKey || event.key === null) { saved = readSaved(); render(); }
+});
+addEventListener('pageshow', () => { saved = readSaved(); render(); });
+document.addEventListener('error', event => {
+  if (!(event.target instanceof HTMLImageElement) || !event.target.closest('.saved-art')) return;
+  event.target.hidden = true;
+  const fallback = document.createElement('span');
+  fallback.textContent = 'Artwork unavailable. Open the design to try again.';
+  fallback.className = 'art-fallback';
+  event.target.parentElement.append(fallback);
+}, true);
+route();
+render();
+updatePreferenceLink();
+loadCatalogue();

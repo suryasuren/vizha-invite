@@ -1,0 +1,1263 @@
+{
+  "brand": "Vizha Invites",
+  "featuredIds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    1201,
+    1203,
+    1205,
+    1207,
+    1209,
+    1211,
+    1213,
+    1215,
+    1217,
+    1219,
+    1202,
+    1204,
+    1206,
+    1208,
+    1210,
+    1212,
+    1214,
+    1216,
+    1218,
+    1220,
+    1101,
+    1106,
+    1102,
+    1107,
+    1105,
+    1103,
+    1104,
+    1108,
+    1003,
+    1009,
+    1002,
+    1001,
+    1004,
+    1010,
+    1007,
+    1011,
+    1008,
+    1012,
+    1006,
+    1005
+  ],
+  "products": [
+    {
+      "id": 2001,
+      "name": "Garden vows",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-garden-vows.png",
+      "background": "assets/vow-and-bloom/knots-garden-vows-airy.svg",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio sage botanical minimalist floral",
+      "description": "An airy botanical invitation with delicate foliage and timeless typography.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 99,
+      "palette": {
+        "background": "#F6F5EC",
+        "ink": "#294937",
+        "accent": "#87946D",
+        "soft": "#E6E9D8",
+        "leaf": "#657C55",
+        "flower": "#D6B6A1"
+      }
+    },
+    {
+      "id": 2002,
+      "name": "Temple bells",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-temple-bells.png",
+      "background": "assets/vow-and-bloom/knots-temple-bells-airy.svg",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio terracotta arch minimalist floral",
+      "description": "Temple-inspired arches and warm terracotta, made for a celebration of tradition.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 149,
+      "palette": {
+        "background": "#F8EEE1",
+        "ink": "#723D2B",
+        "accent": "#B26F4C",
+        "soft": "#EED8BD",
+        "leaf": "#897244",
+        "flower": "#D49472"
+      }
+    },
+    {
+      "id": 2003,
+      "name": "A little bloom",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-a-little-bloom.png",
+      "background": "assets/vow-and-bloom/knots-a-little-bloom-airy.svg",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "baby-shower"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio rose floral minimalist floral",
+      "description": "Soft florals for a wonderful new beginning.",
+      "wording": {
+        "names": [
+          "meena"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 79,
+      "palette": {
+        "background": "#FCF1EE",
+        "ink": "#74434D",
+        "accent": "#B5747C",
+        "soft": "#F0D9D5",
+        "leaf": "#81957B",
+        "flower": "#DBA5AD"
+      }
+    },
+    {
+      "id": 2004,
+      "name": "Golden hour",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-golden-hour.png",
+      "background": "assets/vow-and-bloom/knots-golden-hour-airy.svg",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "engagement"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio sand sun minimalist floral",
+      "description": "Warm golden hues and an understated sun motif for your next chapter.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 99,
+      "palette": {
+        "background": "#FBF4E4",
+        "ink": "#6B532B",
+        "accent": "#AC8A49",
+        "soft": "#EDE0C2",
+        "leaf": "#8D8A55",
+        "flower": "#CDAE76"
+      }
+    },
+    {
+      "id": 2005,
+      "name": "Little star",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-little-star.png",
+      "background": "assets/vow-and-bloom/knots-little-star-airy.svg",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio blue stars minimalist floral",
+      "description": "A playful sky full of stars for a very special birthday.",
+      "wording": {
+        "names": [
+          "anika"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64,
+        "age": 1
+      },
+      "price": 49,
+      "palette": {
+        "background": "#EFF3F7",
+        "ink": "#344C69",
+        "accent": "#839DB7",
+        "soft": "#DCE5EF",
+        "leaf": "#6F8E9B",
+        "flower": "#BCAD87"
+      }
+    },
+    {
+      "id": 2006,
+      "name": "New beginnings",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-new-beginnings.png",
+      "background": "assets/vow-and-bloom/knots-new-beginnings-airy.svg",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "housewarming"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio sage arch minimalist floral",
+      "description": "A welcoming arch and thoughtful details for your new home.",
+      "wording": {
+        "names": [
+          "saravanan"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 99,
+      "palette": {
+        "background": "#F6F5EC",
+        "ink": "#294937",
+        "accent": "#87946D",
+        "soft": "#E6E9D8",
+        "leaf": "#657C55",
+        "flower": "#D6B6A1"
+      }
+    },
+    {
+      "id": 2007,
+      "name": "First blessings",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-first-blessings.png",
+      "background": "assets/vow-and-bloom/knots-first-blessings-airy.svg",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "naming"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio sand floral minimalist floral",
+      "description": "A beautifully simple invitation for a name to remember.",
+      "wording": {
+        "names": [
+          "anika"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 79,
+      "palette": {
+        "background": "#FBF4E4",
+        "ink": "#6B532B",
+        "accent": "#AC8A49",
+        "soft": "#EDE0C2",
+        "leaf": "#8D8A55",
+        "flower": "#CDAE76"
+      }
+    },
+    {
+      "id": 2008,
+      "name": "Blossom day",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-blossom-day.png",
+      "background": "assets/vow-and-bloom/knots-blossom-day-airy.svg",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "ear-piercing"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio rose botanical minimalist floral",
+      "description": "Celebrate a cherished family milestone with flowers and graceful lettering.",
+      "wording": {
+        "names": [
+          "anika"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 99,
+      "palette": {
+        "background": "#FCF1EE",
+        "ink": "#74434D",
+        "accent": "#B5747C",
+        "soft": "#F0D9D5",
+        "leaf": "#81957B",
+        "flower": "#DBA5AD"
+      }
+    },
+    {
+      "id": 2009,
+      "name": "Coming of spring",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/knots-coming-of-spring.png",
+      "background": "assets/vow-and-bloom/knots-coming-of-spring-airy.svg",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "manjal-neerattu-vizha"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "botanical-studio",
+      "searchTerms": "botanical studio terracotta floral minimalist floral",
+      "description": "A warm floral design for a meaningful family celebration.",
+      "wording": {
+        "names": [
+          "meena"
+        ],
+        "date": "14.02.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 22,
+        "height": 63,
+        "left": 18,
+        "width": 64
+      },
+      "price": 99,
+      "palette": {
+        "background": "#F8EEE1",
+        "ink": "#723D2B",
+        "accent": "#B26F4C",
+        "soft": "#EED8BD",
+        "leaf": "#897244",
+        "flower": "#D49472"
+      }
+    },
+    {
+      "id": 1001,
+      "name": "Lotus Vows",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/lotus-vows.webp",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 59
+    },
+    {
+      "id": 1002,
+      "name": "The Royal Mandap",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/tamil-royal-mandap.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 59
+    },
+    {
+      "id": 1003,
+      "name": "Tamil Blessings",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/tamil-blessings.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 149
+    },
+    {
+      "id": 1004,
+      "name": "A Marigold Promise",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/tamil-marigold-promise.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "engagement"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 59
+    },
+    {
+      "id": 1005,
+      "name": "Little Birthday Wishes",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/birthday-wishes.webp",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 59
+    },
+    {
+      "id": 1006,
+      "name": "An Evening in Bloom",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/tamil-garden-reception.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "reception"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 249
+    },
+    {
+      "id": 1007,
+      "name": "Our Little Bloom",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/tamil-little-bloom.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "baby-shower"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 59
+    },
+    {
+      "id": 1008,
+      "name": "Welcome Home",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/tamil-welcome-home.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "housewarming"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 249
+    },
+    {
+      "id": 1009,
+      "name": "Telugu Lotus Wedding",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/telugu-lotus-wedding.webp",
+      "language": "te",
+      "languageLabel": "Telugu",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 59
+    },
+    {
+      "id": 1010,
+      "name": "Kannada Jasmine Wedding",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/kannada-jasmine-wedding.webp",
+      "language": "kn",
+      "languageLabel": "Kannada",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 249
+    },
+    {
+      "id": 1011,
+      "name": "Kerala Lamp Wedding",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/malayalam-lamp-wedding.webp",
+      "language": "ml",
+      "languageLabel": "Malayalam",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 149
+    },
+    {
+      "id": 1012,
+      "name": "Hindi Rose Wedding",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/hindi-rose-wedding.webp",
+      "language": "hi",
+      "languageLabel": "Hindi",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "price": 149
+    },
+    {
+      "id": 1101,
+      "name": "Gopuram at Dawn",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/gopuram-dawn.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "A golden temple skyline, hanging brass lamps, and the warmth of a Tamil wedding morning.",
+      "collection": "temple",
+      "searchTerms": "temple kovil koil outdoor exterior gopuram கோவில் கோயில்",
+      "price": 99
+    },
+    {
+      "id": 1102,
+      "name": "Banana Leaf Blessings",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/banana-leaf-blessings.webp",
+      "language": "te",
+      "languageLabel": "Telugu",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "Vermilion silk, a fresh banana leaf, and jasmine frame your wedding announcement.",
+      "price": 249
+    },
+    {
+      "id": 1103,
+      "name": "Together on the Oonjal",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/oonjal-moments.webp",
+      "language": "ml",
+      "languageLabel": "Malayalam",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "A flower-draped wedding swing and a quiet moment together, illustrated in warm ivory and gold.",
+      "price": 99
+    },
+    {
+      "id": 1104,
+      "name": "Around the Sacred Fire",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/sacred-fire-vows.webp",
+      "language": "kn",
+      "languageLabel": "Kannada",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "A joyful wedding ceremony with silk, jasmine, and the glow of the sacred fire.",
+      "price": 99
+    },
+    {
+      "id": 1105,
+      "name": "A Chettinad Promise",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/chettinad-promise.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "engagement"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "Carved teak, marigold garlands, and ceremonial gifts celebrate the first promise.",
+      "price": 249
+    },
+    {
+      "id": 1106,
+      "name": "Little Murugan’s Birthday",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/little-murugan.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "A cheerful little Murugan, a peacock, and a rich maroon temple arch for a first birthday.",
+      "collection": "little-murugan",
+      "searchTerms": "child baby kulanthai kuzhanthai Murugan குழந்தை முருகன்",
+      "price": 99
+    },
+    {
+      "id": 1107,
+      "name": "Our Little Rose",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/rose-princess.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "Blush roses, a little princess, and storybook details for a joyful first birthday.",
+      "price": 59
+    },
+    {
+      "id": 1108,
+      "name": "One Wonderful Adventure",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/sky-adventure.webp",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "description": "A teddy in a blue balloon, little clouds, and a sky full of first-birthday wishes.",
+      "price": 59
+    },
+    {
+      "id": 1201,
+      "name": "Murugan · Peacock Grace",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/murugan-peacock-grace.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "murugan",
+      "searchTerms": "Murugan முருகன் vel mayil Subramanya Subramaniam Karthikeya",
+      "description": "A peacock, a golden vel and Murugan’s blessings, framed in quiet ivory and teal.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "heritage",
+        "top": 10,
+        "height": 62
+      },
+      "price": 249
+    },
+    {
+      "id": 1202,
+      "name": "Murugan · Vel Blessings",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/murugan-vel-blessings.webp",
+      "language": "te",
+      "languageLabel": "Telugu",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "murugan",
+      "searchTerms": "Murugan முருகன் vel mayil Subramanya Subramaniam Karthikeya",
+      "description": "The vel, a peacock and a hill temple bring a traditional blessing to your celebration.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "royal",
+        "top": 10,
+        "height": 62
+      },
+      "price": 149
+    },
+    {
+      "id": 1203,
+      "name": "Murugan & Valli · Garden Vows",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/murugan-valli-garden.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "murugan-valli",
+      "searchTerms": "Murugan Valli முருகன் வள்ளி divine couple",
+      "description": "Murugan and Valli in a flowering garden, with soft rose and sage details.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 10,
+        "height": 62
+      },
+      "price": 149
+    },
+    {
+      "id": 1204,
+      "name": "Murugan & Valli · Golden Mandapam",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/murugan-valli-mandapam.webp",
+      "language": "kn",
+      "languageLabel": "Kannada",
+      "categories": [
+        "engagement"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "murugan-valli",
+      "searchTerms": "Murugan Valli முருகன் வள்ளி divine couple",
+      "description": "A golden mandapam celebrates Murugan and Valli in maroon and ivory.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "royal",
+        "top": 10,
+        "height": 62
+      },
+      "price": 99
+    },
+    {
+      "id": 1205,
+      "name": "Shiva · Kailash Dawn",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/shiva-kailash-dawn.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "shiva",
+      "searchTerms": "Shiva Shivan Sivan சிவன் Siva Mahadev",
+      "description": "Serene Shiva, mountain light and soft blue details for a peaceful beginning.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "heritage",
+        "top": 10,
+        "height": 62
+      },
+      "price": 249
+    },
+    {
+      "id": 1206,
+      "name": "Shiva · Sacred Bells",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/shiva-sacred-bells.webp",
+      "language": "hi",
+      "languageLabel": "Hindi",
+      "categories": [
+        "housewarming"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "shiva",
+      "searchTerms": "Shiva Shivan Sivan சிவன் Siva Mahadev",
+      "description": "A sacred lingam, bilva leaves and glowing lamps welcome a new chapter.",
+      "wording": {
+        "names": [
+          "saravanan"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "heritage",
+        "top": 10,
+        "height": 62
+      },
+      "price": 99
+    },
+    {
+      "id": 1207,
+      "name": "Shiva & Parvati · Lotus Blessings",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/shiva-parvati-lotus.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "shiva-parvati",
+      "searchTerms": "Shiva Shivan Sivan Parvati Parvathi Parvathy சிவன் பார்வதி",
+      "description": "Shiva and Parvati together, surrounded by delicate lotus flowers and mountain light.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 10,
+        "height": 62
+      },
+      "price": 249
+    },
+    {
+      "id": 1208,
+      "name": "Shiva & Parvati · Ivory Union",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/shiva-parvati-ivory.webp",
+      "language": "ml",
+      "languageLabel": "Malayalam",
+      "categories": [
+        "engagement"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "shiva-parvati",
+      "searchTerms": "Shiva Shivan Sivan Parvati Parvathi Parvathy சிவன் பார்வதி",
+      "description": "A traditional Shiva–Parvati illustration with the warmth of ivory and antique gold.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "royal",
+        "top": 10,
+        "height": 62
+      },
+      "price": 149
+    },
+    {
+      "id": 1209,
+      "name": "Little Murugan · Lotus Morning",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/little-murugan-lotus.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "little-murugan",
+      "searchTerms": "child baby little kulanthai kuzhanthai Murugan குழந்தை முருகன் Bala Murugan",
+      "description": "Little Murugan, a peacock and lotus flowers for a joyful first birthday.",
+      "wording": {
+        "names": [
+          "aadhav"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "playful",
+        "age": 1,
+        "top": 10,
+        "height": 62
+      },
+      "price": 149
+    },
+    {
+      "id": 1210,
+      "name": "Little Murugan · Hilltop Joy",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/little-murugan-hill.webp",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "little-murugan",
+      "searchTerms": "child baby little kulanthai kuzhanthai Murugan குழந்தை முருகன் Bala Murugan",
+      "description": "A playful little Murugan and a hilltop temple, painted in mint and warm yellow.",
+      "wording": {
+        "names": [
+          "anika"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "playful",
+        "age": 1,
+        "top": 10,
+        "height": 62
+      },
+      "price": 59
+    },
+    {
+      "id": 1211,
+      "name": "Little Shiva & Parvati · Garden Joy",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/little-shiva-parvati-garden.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "little-shiva-parvati",
+      "searchTerms": "child baby little kulanthai kuzhanthai Shiva Shivan Parvati Parvathi Parvathy குழந்தை சிவன் பார்வதி",
+      "description": "A gentle storybook portrait of little Shiva and Parvati in a jasmine garden.",
+      "wording": {
+        "names": [
+          "aadhav"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "playful",
+        "age": 1,
+        "top": 10,
+        "height": 62
+      },
+      "price": 149
+    },
+    {
+      "id": 1212,
+      "name": "Little Shiva & Parvati · Mountain Clouds",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/little-shiva-parvati-clouds.webp",
+      "language": "kn",
+      "languageLabel": "Kannada",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "little-shiva-parvati",
+      "searchTerms": "child baby little kulanthai kuzhanthai Shiva Shivan Parvati Parvathi Parvathy குழந்தை சிவன் பார்வதி",
+      "description": "Little Shiva and Parvati among soft mountain clouds and delicate flowers.",
+      "wording": {
+        "names": [
+          "anika"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "playful",
+        "age": 1,
+        "top": 10,
+        "height": 62
+      },
+      "price": 149
+    },
+    {
+      "id": 1213,
+      "name": "Temple Courtyard · Morning Light",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/temple-courtyard-morning.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "temple",
+      "searchTerms": "temple kovil koil outdoor exterior gopuram கோவில் கோயில்",
+      "description": "A sunlit temple courtyard and sculpted gopuram celebrate a beautiful beginning.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "heritage",
+        "top": 10,
+        "height": 62
+      },
+      "price": 99
+    },
+    {
+      "id": 1214,
+      "name": "Temple Tank · Evening Lamps",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/temple-tank-evening.webp",
+      "language": "te",
+      "languageLabel": "Telugu",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "temple",
+      "searchTerms": "temple kovil koil outdoor exterior gopuram கோவில் கோயில்",
+      "description": "A temple reflected in still water, with the gentle glow of evening lamps.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "heritage",
+        "top": 10,
+        "height": 62
+      },
+      "price": 99
+    },
+    {
+      "id": 1215,
+      "name": "Krishna · Flute in the Garden",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/krishna-flute-garden.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "krishna",
+      "searchTerms": "Krishna Krishnan Kannan கிருஷ்ணன் கண்ணன் flute little baby",
+      "description": "Krishna’s flute, flowering branches and peacock colours bring a graceful blessing.",
+      "wording": {
+        "names": [
+          "arun",
+          "nila"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 10,
+        "height": 62
+      },
+      "price": 249
+    },
+    {
+      "id": 1216,
+      "name": "Little Krishna · Butter & Blooms",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/little-krishna-butter.webp",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "birthday"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "krishna",
+      "searchTerms": "Krishna Krishnan Kannan கிருஷ்ணன் கண்ணன் flute little baby",
+      "description": "Little Krishna, a butter pot and tiny blossoms for a much-loved first birthday.",
+      "wording": {
+        "names": [
+          "anika"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "playful",
+        "age": 1,
+        "top": 10,
+        "height": 62
+      },
+      "price": 249
+    },
+    {
+      "id": 1217,
+      "name": "Christian · Lily Chapel",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/christian-lily-chapel.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "christian",
+      "searchTerms": "Christian Christianity church cross chapel கிறிஸ்தவ கிறிஸ்துவ christain christianity",
+      "description": "A peaceful chapel, white lilies and olive foliage frame your wedding invitation.",
+      "wording": {
+        "names": [
+          "daniel",
+          "grace"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 10,
+        "height": 62
+      },
+      "price": 149
+    },
+    {
+      "id": 1218,
+      "name": "Christian · Cross & Roses",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/christian-cross-roses.webp",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "christian",
+      "searchTerms": "Christian Christianity church cross chapel கிறிஸ்தவ கிறிஸ்துவ christain christianity",
+      "description": "A simple cross and ivory roses celebrate love in soft champagne and blush.",
+      "wording": {
+        "names": [
+          "daniel",
+          "grace"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 10,
+        "height": 62
+      },
+      "price": 99
+    },
+    {
+      "id": 1219,
+      "name": "Nikah · Emerald Courtyard",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/nikah-emerald-courtyard.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "muslim",
+      "searchTerms": "Muslim Islam Islamic Nikah Nikkah mosque crescent நிக்காஹ் முஸ்லிம்",
+      "description": "Emerald details, elegant domes and fine geometric borders for your Nikah invitation.",
+      "wording": {
+        "names": [
+          "yusuf",
+          "amina"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "royal",
+        "top": 10,
+        "height": 62
+      },
+      "price": 59
+    },
+    {
+      "id": 1220,
+      "name": "Nikah · Moonlit Garden",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/nikah-moonlit-arch.webp",
+      "language": "en",
+      "languageLabel": "English",
+      "categories": [
+        "wedding"
+      ],
+      "format": "digital",
+      "status": "concept",
+      "collection": "muslim",
+      "searchTerms": "Muslim Islam Islamic Nikah Nikkah mosque crescent நிக்காஹ் முஸ்லிம்",
+      "description": "A crescent, lanterns and a moonlit garden in ivory, dusty blue and gold.",
+      "wording": {
+        "names": [
+          "yusuf",
+          "amina"
+        ],
+        "date": "12.12.2027",
+        "place": "chennai",
+        "theme": "floral",
+        "top": 10,
+        "height": 62
+      },
+      "price": 99
+    }
+  ],
+  "homeFeaturedIds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    1003,
+    1201,
+    1105,
+    1107
+  ]
+}
