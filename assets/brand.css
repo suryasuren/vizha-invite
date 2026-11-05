@@ -31,7 +31,8 @@ body .brand-story .p1-wordmark {font-size:31px;}
  body .site-header .vizha-logo {width:25px;height:36px;}
  .studio-header {grid-template-columns:26px minmax(0,1fr) auto auto;column-gap:4px;}
  .studio-brand {min-width:0;}
- body .studio-brand .p1-wordmark {font-size:18px;letter-spacing:-.4px;}
- body .studio-brand .vizha-logo {width:22px;height:32px;}
+ body .studio-brand .p1-lockup {gap:3px;}
+ body .studio-brand .p1-wordmark {font-size:16px;letter-spacing:-.4px;}
+ body .studio-brand .vizha-logo {width:18px;height:30px;}
  .studio-header #preview-button,.studio-header #download-button {padding-inline:8px;font-size:11px;}
 }
