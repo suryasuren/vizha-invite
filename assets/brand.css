@@ -1,0 +1,37 @@
+/* P1 quill paired with live type: independently sized and optically centred. */
+body .p1-lockup {display:inline-flex;align-items:center;gap:7px;flex:none;max-width:100%;vertical-align:middle;white-space:nowrap;}
+body .p1-lockup .vizha-logo {display:block;width:32px;height:44px;object-fit:contain;flex:none;}
+body .p1-lockup .p1-wordmark {display:block;font:600 27px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.65px;color:#681f35;padding:0;white-space:nowrap;}
+body .p1-lockup::before,body .p1-lockup::after,body .p1-lockup .p1-wordmark::before,body .p1-lockup .p1-wordmark::after {content:none;}
+body[data-page] {--nav-space:78px;}
+body[data-page] .site-header .brand.vz-brand {padding:4px 8px;border-radius:8px;}
+body .p1-lockup-light .p1-wordmark {color:#fff8ed;}
+body .vz-footer-name .p1-lockup {gap:9px;}
+body .vz-footer-name .vizha-logo {width:40px;height:54px;}
+body .vz-footer-name .p1-wordmark {font-size:31px;}
+.studio-brand {align-items:center;flex-shrink:0;}
+body .studio-brand .p1-lockup {gap:5px;}
+body .studio-brand .vizha-logo {width:27px;height:38px;}
+body .studio-brand .p1-wordmark {font-size:24px;}
+body .brand-story .p1-lockup {gap:9px;}
+body .brand-story .vizha-logo {width:40px;height:54px;}
+body .brand-story .p1-wordmark {font-size:31px;}
+@media (max-width:600px) {
+ body[data-page] .site-header .brand.vz-brand {padding:4px;}
+ body .site-header .p1-lockup {gap:5px;}
+ body .site-header .vizha-logo {width:28px;height:38px;}
+ body .site-header .p1-wordmark {font-size:24px;letter-spacing:-.6px;}
+ body .studio-brand .p1-wordmark {font-size:21px;}
+ body .studio-brand .vizha-logo {width:25px;height:35px;}
+ body .brand-story .p1-wordmark {font-size:28px;}
+}
+@media (max-width:360px) {
+ body[data-page] .vz-header .header-inner.vz-header-inner {gap:4px;padding-inline:6px;}
+ body .site-header .p1-wordmark {font-size:22px;}
+ body .site-header .vizha-logo {width:25px;height:36px;}
+ .studio-header {grid-template-columns:26px minmax(0,1fr) auto auto;column-gap:4px;}
+ .studio-brand {min-width:0;}
+ body .studio-brand .p1-wordmark {font-size:18px;letter-spacing:-.4px;}
+ body .studio-brand .vizha-logo {width:22px;height:32px;}
+ .studio-header #preview-button,.studio-header #download-button {padding-inline:8px;font-size:11px;}
+}

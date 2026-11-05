@@ -6,7 +6,7 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;'
 const locale = window.InvitationLocale;
 const isHome = document.body.dataset.page === 'home';
 let homeOccasion = 'all';
-let homeFeaturedIds = [2001,2002,2003,2004,1003,1201,1105,1107];
+let homeFeaturedIds = [1101,1105,1107,1201,2001,2002,2003,2004,1003];
 function openCollection(parameters = {}) {
   const query = new URLSearchParams(parameters).toString();
   location.assign(`/e-invitations.html${query?'?'+query:''}`);
@@ -306,7 +306,7 @@ function renderProducts() {
     label.textContent=count?`${count} design${count===1?'':'s'}`:'Coming soon';
   });
 }
-/* Home: spotlight carousel. The full catalogue lives on /e-invitations.html. */
+/* Home: invitation gallery. The full catalogue lives on /e-invitations.html. */
 const celebrationOccasions=['birthday','ear-piercing','housewarming','naming','baby-shower','manjal-neerattu-vizha'];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let railItems=[], railActive=0, railTotal=0, railHref='/e-invitations.html', railLabel='';
@@ -337,15 +337,14 @@ function renderFeaturedRail(){
   seeAll.querySelector('span').innerHTML=`See all<span class="fs-see-all-more"> <span data-featured-total>${railTotal}</span>${railLabel} designs</span>`;
   seeAll.setAttribute('aria-label',`See all ${railTotal}${railLabel} designs`);
   const extras=matching.filter(p=>!railItems.includes(p)).concat(railItems).slice(0,3);
-  rail.innerHTML=railItems.map((p,i)=>`<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]]||'Celebration')}, ${escapeHTML(p.languageLabel)}, ${formatPrice(p)}"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" ${Math.abs(i-Math.floor((railItems.length-1)/2))<=2?'':'loading="lazy" '}decoding="async"></button></li>`).join('')
-    +`<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map(p=>`<img src="${escapeHTML(p.image)}" alt="" loading="lazy" decoding="async">`).join('')}</span><strong>${railTotal}${railLabel} designs</strong><span>All in one place, ready to preview</span><span class="fs-end-cta">See all ${icon('arrow')}</span></a></li>`;
-  $('.fs-dots').innerHTML=Array.from({length:railItems.length+1},(_,i)=>`<button type="button" data-rail-dot="${i}" aria-label="${i<railItems.length?`Show ${escapeHTML(railItems[i].name)}`:'Show the full collection card'}"></button>`).join('');
+  rail.innerHTML=railItems.map((p,i)=>`<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]]||'Celebration')}, ${escapeHTML(p.languageLabel)}, ${formatPrice(p)}"><span class="fs-artwork"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" ${i<5?'':'loading="lazy" '}decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span><span class="fs-card-link">Preview ${icon('arrow')}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${escapeHTML(p.name)}">${icon('heart')}<span class="fs-sr">${saved.has(p.id)?'Saved':'Save'}</span></button></li>`).join('')
+    +`<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map(p=>`<img src="${escapeHTML(p.image)}" alt="" loading="lazy" decoding="async">`).join('')}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon('arrow')}</span></a></li>`;
   railActive=-1;
-  goToSlide(Math.floor((railItems.length-1)/2),true);
+  goToSlide(0,true);
 }
 function slideOffset(index){
   const rail=$('#featured-rail'), slide=rail.children[index];
-  return slide?slide.offsetLeft+slide.offsetWidth/2-rail.clientWidth/2:0;
+  return slide?slide.offsetLeft-rail.children[0].offsetLeft:0;
 }
 function goToSlide(index,instant=false){
   const rail=$('#featured-rail');
@@ -357,18 +356,16 @@ function goToSlide(index,instant=false){
 function updateRail(){
   const rail=$('#featured-rail');
   if(!rail||!rail.children.length)return;
-  const center=rail.scrollLeft+rail.clientWidth/2;
+  const start=rail.scrollLeft;
   let nearest=0,best=Infinity;
   [...rail.children].forEach((slide,i)=>{
-    const distance=(slide.offsetLeft+slide.offsetWidth/2-center)/slide.offsetWidth;
-    const d=Math.min(Math.abs(distance),2);
-    slide.style.setProperty('--fs-scale',String(1-Math.min(d,1)*.16));
-    slide.style.setProperty('--fs-fade',String(1-d*.3));
-    if(Math.abs(distance)<best){best=Math.abs(distance);nearest=i;}
+    const distance=Math.abs(slideOffset(i)-start);
+    if(distance<best){best=distance;nearest=i;}
   });
-  $('[data-rail-prev]').disabled=nearest===0;
-  $('[data-rail-next]').disabled=nearest===rail.children.length-1;
-  if(nearest!==railActive){railActive=nearest;renderSpotlight();}
+  $('[data-rail-prev]').disabled=start<=2;
+  $('[data-rail-next]').disabled=start>=rail.scrollWidth-rail.clientWidth-2;
+  railActive=nearest;
+  updateGalleryPosition();
 }
 function updateTabsFade(){
   const tabs=$('.fs-tabs');
@@ -377,20 +374,15 @@ function updateTabsFade(){
   tabs.classList.toggle('fade-end',overflow&&tabs.scrollLeft<tabs.scrollWidth-tabs.clientWidth-2);
   tabs.classList.toggle('fade-start',overflow&&tabs.scrollLeft>2);
 }
-function renderSpotlight(){
+function updateGalleryPosition(){
   const rail=$('#featured-rail');
-  [...rail.children].forEach((slide,i)=>slide.classList.toggle('is-active',i===railActive));
-  document.querySelectorAll('[data-rail-dot]').forEach(dot=>dot.setAttribute('aria-current',String(Number(dot.dataset.railDot)===railActive)));
-  const p=railItems[railActive], detail=$('#featured-detail');
-  if(p){
-    const occasion=escapeHTML(occasionLabels[p.categories?.[0]]||'Celebration');
-    detail.innerHTML=`<div class="fs-detail-copy"><p class="fs-detail-meta"><span>${occasion}</span><span>${escapeHTML(p.languageLabel)}</span></p><h3>${escapeHTML(p.name)}</h3></div><div class="fs-detail-actions"><button type="button" class="fs-cta" data-preview="${p.id}"><span class="fs-cta-price">${formatPrice(p)}</span><span class="fs-cta-label">Preview &amp; personalise</span>${icon('arrow')}</button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${escapeHTML(p.name)}" title="${saved.has(p.id)?'Saved':'Save'}">${icon('heart')}<span class="fs-sr">${saved.has(p.id)?'Saved':'Save'}</span></button></div>`;
-    $('#home-results').textContent=`Design ${railActive+1} of ${railItems.length}: ${p.name}`;
-  } else {
-    detail.innerHTML=`<div class="fs-detail-copy"><p class="fs-detail-meta"><span>Full collection</span></p><h3>${railTotal}${railLabel} designs to explore</h3></div><div class="fs-detail-actions"><a class="fs-cta" href="${railHref}"><span class="fs-cta-label">See all designs</span>${icon('arrow')}</a></div>`;
-    $('#home-results').textContent=`End of featured designs. ${railTotal}${railLabel} designs in the full collection.`;
+  const visible=[...rail.children].filter(slide=>slide.offsetLeft-rail.children[0].offsetLeft+slide.offsetWidth>rail.scrollLeft+4&&slide.offsetLeft-rail.children[0].offsetLeft<rail.scrollLeft+rail.clientWidth-4);
+  const first=Number(visible[0]?.dataset.index||0),last=Number(visible.at(-1)?.dataset.index||0);
+  const label=first>=railItems.length?'Full collection':`${first+1}–${Math.min(last+1,railItems.length)} of ${railItems.length} featured`;
+  if($('#featured-position').textContent!==label){
+    $('#featured-position').textContent=label;
+    $('#home-results').textContent=label;
   }
-  detail.classList.remove('is-changing');void detail.offsetWidth;detail.classList.add('is-changing');
 }
 if(isHome){
   const rail=$('#featured-rail');
@@ -410,8 +402,6 @@ if(isHome){
     if(dragMoved){event.preventDefault();event.stopPropagation();dragMoved=false;return;}
     const slide=event.target.closest('.fs-slide');
     if(!slide)return;
-    const index=Number(slide.dataset.index);
-    if(index!==railActive){event.preventDefault();goToSlide(index);return;}
     const card=event.target.closest('[data-rail-open]');
     if(card)showPreview(products.find(p=>p.id===Number(card.dataset.railOpen)));
   },true);
@@ -443,7 +433,6 @@ if(isHome){
   tabs?.addEventListener('scroll',updateTabsFade,{passive:true});
   tabs?.addEventListener('click',event=>{const tab=event.target.closest('button');if(tab)tab.scrollIntoView({inline:'nearest',block:'nearest',behavior:reduceMotion.matches?'instant':'smooth'});});
   updateTabsFade();
-  $('.fs-dots')?.addEventListener('click',event=>{const dot=event.target.closest('[data-rail-dot]');if(dot)goToSlide(Number(dot.dataset.railDot));});
 }
 function refreshSaved() {
   document.querySelectorAll('[data-save]').forEach(button => {
@@ -641,7 +630,7 @@ document.addEventListener('click',event=>{
   if(target.matches('.menu-toggle')){menu.showModal();document.body.classList.add('dialog-open');target.setAttribute('aria-expanded','true');}
   if(target.hasAttribute('data-open')){event.preventDefault();if(menu.open)menu.close();openDialog(target.dataset.open);}
   if(target.hasAttribute('data-home-occasion')){homeOccasion=target.dataset.homeOccasion;renderProducts();}
-  if(target.hasAttribute('data-preview')){event.preventDefault();showPreview(products.find(p=>p.id===Number(target.dataset.preview)));}
+  if(target.hasAttribute('data-preview')){event.preventDefault();showPreview(products.find(p=>p.id===Number(target.dataset.preview)),undefined,target.dataset.previewLocale);}
   if(target.hasAttribute('data-scene')){event.preventDefault();showPreview(scenes[target.dataset.scene]);}
   if(target.hasAttribute('data-info')){event.preventDefault();if(menu.open)menu.close();showInfo(target.dataset.info);}
   if(target.hasAttribute('data-category')){$('#product-language').value='all';setFilter(target.dataset.category);if(occasionMenu)occasionMenu.open=false;}

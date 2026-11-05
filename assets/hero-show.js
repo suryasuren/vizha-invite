@@ -4,10 +4,9 @@
   if (!show) return;
   const cards = [...show.querySelectorAll('[data-slide]')];
   const dots = [...show.querySelectorAll('[data-go]')];
-  const caption = {trad: show.querySelector('[data-cap-trad]'), name: show.querySelector('[data-cap-name]'), price: show.querySelector('[data-cap-price]')};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let active = 0, timer = 0, motionTimer = 0, queued = null;
-  let hovered = false, focused = false, visible = true, ready = false, moving = false;
+  let hovered = false, focused = false, visible = true, ready = false, moving = false, paused = false;
 
   function finishMotion() {
     clearTimeout(motionTimer);
@@ -30,6 +29,8 @@
       motionTimer = setTimeout(finishMotion, 950);
     }
     active = next;
+    const preview = document.querySelector('[data-hero-preview]');
+    if (preview) preview.dataset.preview = cards[active].dataset.id;
     cards.forEach((card, i) => {
       const pos = (i - active + cards.length) % cards.length;
       card.dataset.pos = String(pos);
@@ -38,14 +39,10 @@
       else { delete card.dataset.preview; card.setAttribute('aria-label', `Show ${card.dataset.trad}: ${card.dataset.name}`); }
     });
     dots.forEach((dot, i) => dot.toggleAttribute('aria-current', i === active));
-    const card = cards[active];
-    caption.trad.textContent = card.dataset.trad;
-    caption.name.textContent = card.dataset.name;
-    caption.price.textContent = card.dataset.price;
   }
   function schedule() {
     clearTimeout(timer);
-    if (!ready || moving || reduced.matches || hovered || focused || !visible || document.hidden) return;
+    if (!ready || moving || reduced.matches || hovered || focused || !visible || paused || document.hidden) return;
     timer = setTimeout(() => { go(active + 1); schedule(); }, 3200);
   }
 
@@ -58,6 +55,16 @@
     }
   }));
   dots.forEach((dot, i) => dot.addEventListener('click', () => { go(i); schedule(); }));
+  const toggle = show.querySelector('[data-show-toggle]');
+  function updateToggle() {
+    toggle.hidden = reduced.matches;
+    toggle.textContent = paused ? 'Play' : 'Pause';
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.setAttribute('aria-label', paused ? 'Play automatic slideshow' : 'Pause automatic slideshow');
+  }
+  toggle.addEventListener('click', () => { paused = !paused; updateToggle(); schedule(); });
+  reduced.addEventListener('change', updateToggle);
+  updateToggle();
   show.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') hovered = true; schedule(); });
   show.addEventListener('pointerleave', () => { hovered = false; schedule(); });
   show.addEventListener('focusin', () => { focused = true; schedule(); });
