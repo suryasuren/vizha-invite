@@ -6,7 +6,7 @@ body[data-page] .fs-section {--fs-gap:24px;--fs-card:calc((100% - 96px)/5);paddi
 body[data-page=home] .fs-heading #collection-title {margin:0;font:800 clamp(25px,2.3vw,30px)/1.15 var(--heading);letter-spacing:-.035em;color:var(--ink)}
 .fs-heading p {margin:9px 0 0;font:500 14px/1.6 'Manrope',sans-serif;color:var(--muted)}
 .fs-see-all {flex:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--maroon);font:700 13px/1.4 'Manrope',sans-serif;text-decoration:none}
-.fs-see-all:hover {text-decoration:underline;text-underline-offset:4px}
+.fs-see-all:hover {text-decoration:none}
 .fs-see-all svg,.fs-card-link svg,.fs-end-cta svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
 .fs-toolbar {display:flex;align-items:center;justify-content:space-between;gap:24px;margin:24px 0 24px;padding-bottom:0;border-bottom:0}
 .fs-tabs {display:flex;gap:6px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:3px}
@@ -62,7 +62,7 @@ html body[data-page] .fs-save[aria-pressed=true] svg {fill:currentColor}
 @media(hover:hover) and (pointer:fine) {
  .fs-slide:hover {transform:translateY(-3px);box-shadow:0 12px 22px -15px #442a3555}
  .fs-card:hover .fs-artwork img {transform:scale(1.015)}
- .fs-card:hover .fs-card-link {text-decoration:underline;text-underline-offset:4px}
+ .fs-card:hover .fs-card-link {text-decoration:none}
  .fs-card:hover .fs-card-link svg {transform:translateX(3px)}
  .fs-rail {cursor:grab}
  .fs-rail.is-dragging,.fs-rail.is-dragging .fs-card {cursor:grabbing;user-select:none}

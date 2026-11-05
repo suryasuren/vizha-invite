@@ -1,4 +1,4 @@
-/* Header location chip: shows the visitor's state code from InvitationLocale, TN (Tamil Nadu) by default. */
+/* Header location chip: shows the visitor's state code from InvitationLocale, Tamil Nadu written in full by default. */
 (function () {
   const locale = window.InvitationLocale;
   const chip = document.querySelector('[data-nav-location]');
@@ -18,7 +18,7 @@
 
   function render() {
     const state = locale.context().state || fallback;
-    name.textContent = codes[state] || state;
+    name.textContent = state === 'Tamil Nadu' ? state : (codes[state] || state);
     chip.setAttribute('aria-label', `Your location: ${state}. Change state or language`);
     chip.title = `${state} · Change state or language`;
   }
