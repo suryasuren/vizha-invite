@@ -1,0 +1,84 @@
+{
+  "widths": [
+    {
+      "width": 320,
+      "overflow": false,
+      "columns": 2,
+      "nav": true,
+      "count": 49,
+      "missing": false
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "columns": 2,
+      "nav": true,
+      "count": 49,
+      "missing": false
+    },
+    {
+      "width": 600,
+      "overflow": false,
+      "columns": 2,
+      "nav": true,
+      "count": 49,
+      "missing": false
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "columns": 3,
+      "nav": true,
+      "count": 49,
+      "missing": false
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "columns": 4,
+      "nav": true,
+      "count": 49,
+      "missing": false
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "columns": 4,
+      "nav": true,
+      "count": 49,
+      "missing": false
+    },
+    {
+      "width": 1920,
+      "overflow": false,
+      "columns": 4,
+      "nav": true,
+      "count": 49,
+      "missing": false
+    }
+  ],
+  "errors": [],
+  "checks": [
+    "All occasion filters and counts",
+    "Price sorting",
+    "Search, empty state and reset",
+    "Persistent saved designs and shortlist",
+    "Invitation preview and personalize action",
+    "Keyboard category navigation",
+    "Mobile navbar menu",
+    "Mobile language and theme filters",
+    "All 49 artworks load",
+    "No-JavaScript catalogue"
+  ],
+  "designReview": {
+    "direction": "User-selected modern minimal: white, crisp typography, restrained colour",
+    "inspectorNotes": [
+      "Preserved navbar active-link shadow is part of the existing shared navigation.",
+      "Multiple measured fonts include original multilingual invitation lettering; the catalogue interface uses Manrope.",
+      "Archivo was reported from an unrelated pre-existing direction file; the selected interface font is Manrope.",
+      "Small date text is scaled invitation artwork, marked aria-hidden and accompanied by an accessible preview link.",
+      "Admin-only title-size and above-fold density rules do not apply to a 49-item customer catalogue."
+    ],
+    "visualReview": "Desktop, tablet and mobile captures inspected; invitation text fits and page has no horizontal overflow."
+  }
+}

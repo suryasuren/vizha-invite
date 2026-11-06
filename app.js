@@ -6,7 +6,7 @@ const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;'
 const locale = window.InvitationLocale;
 const isHome = document.body.dataset.page === 'home';
 let homeOccasion = 'all';
-let homeFeaturedIds = [1101,1105,1107,1201,2001,2002,2003,2004,1003];
+let homeFeaturedIds = [1101,1105,1107,1201];
 function openCollection(parameters = {}) {
   const query = new URLSearchParams(parameters).toString();
   location.assign(`/e-invitations.html${query?'?'+query:''}`);
@@ -16,9 +16,10 @@ const featured = JSON.parse($('#featured-data').textContent);
 let products = featured;
 let featuredIds = featured.map(p => p.id);
 let currentFilter = 'all';
+let currentLanguage = 'all';
 let currentTheme = 'all';
 const designThemes = {
-  all: 'All themes', 'botanical-studio': 'Botanical studio', murugan: 'Murugan', 'murugan-valli': 'Murugan & Valli',
+  all: 'All themes', murugan: 'Murugan', 'murugan-valli': 'Murugan & Valli',
   shiva: 'Shiva', 'shiva-parvati': 'Shiva & Parvati',
   'little-murugan': 'Little Murugan', 'little-shiva-parvati': 'Little Shiva & Parvati',
   temple: 'Temple exteriors', krishna: 'Krishna', christian: 'Christian', muslim: 'Muslim / Nikah'
@@ -45,7 +46,7 @@ const menu = $('#menu-dialog');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 document.addEventListener('error',event=>{
   if (!(event.target instanceof HTMLImageElement)) return;
-  const link=event.target.closest('.product-art>a');
+  const link=event.target.closest('.product-art>a,.ec-art');
   if (!link || link.querySelector('.image-fallback')) return;
   event.target.hidden=true;
   const message=document.createElement('span');
@@ -59,10 +60,17 @@ function productPrice(p) {
     ? `<span class="product-price"><small>Price</small><strong>${new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(p.price).replace(/\.00$/, '')}</strong></span>`
     : '<span class="product-price price-pending"><small>Price</small><span>Coming soon</span></span>';
 }
-function productCard(p) {
+function catalogueArtwork(p, index) {
+  const sample = window.InvitationPreview.content(p,p.language);
+  const source = sample?.background || p.image;
+  const image = `<img src="${escapeHTML(source)}" alt="${escapeHTML(p.name)}" width="600" height="900" ${index<5?'':'loading="lazy" '}decoding="async">`;
+  if(!sample)return image;
+  return `${image}<span class="ec-thumbnail-copy" lang="${escapeHTML(p.language)}" aria-hidden="true">${sample.age?`<span class="ec-thumbnail-age">${escapeHTML(sample.age)}</span>`:''}<span class="ec-thumbnail-names">${sample.people.map(name=>`<span>${escapeHTML(name)}</span>`).join('')}</span><span class="ec-thumbnail-rule"></span><span class="ec-thumbnail-date">${escapeHTML(sample.date)}</span></span>`;
+}
+function productCard(p, index = 0) {
   const name = escapeHTML(p.name);
   const occasion = escapeHTML(occasionLabels[p.categories?.[0]] || 'Celebration');
-  return `<article class="product-card" data-product="${p.id}"><div class="product-art"><span class="product-language">${escapeHTML(p.languageLabel)}</span><a href="#collection" data-preview="${p.id}" aria-label="View ${name}"><img src="${escapeHTML(p.image)}" alt="${name}" width="600" height="900" loading="lazy" decoding="async"></a><button class="save-button" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${name}">${icon('heart')}</button></div><div class="product-details"><div class="product-meta"><span>${occasion}</span><span>E-invitation</span></div><h3><a href="#collection" data-preview="${p.id}">${name}</a></h3><div class="product-bottom">${productPrice(p)}<a href="#collection" data-preview="${p.id}" aria-label="Preview ${name}">View preview <span class="preview-arrow">${icon('up-right')}</span></a></div></div></article>`;
+  return `<article class="product-card ec-card" data-product="${p.id}"><div class="ec-paper"><a class="ec-art" href="/studio/?design=${p.id}" data-preview="${p.id}" aria-label="Preview ${name}, ${occasion}, ${escapeHTML(p.languageLabel)}, ${formatPrice(p)}">${catalogueArtwork(p,index)}</a><button type="button" class="ec-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${name}">${icon('heart')}</button></div><div class="ec-caption"><h3><a href="/studio/?design=${p.id}" data-preview="${p.id}" title="${name}">${name}</a></h3><span class="ec-price">${formatPrice(p)}</span></div></article>`;
 }
 
 const scenes = Object.fromEntries([
@@ -250,7 +258,7 @@ document.addEventListener('submit',event=>{
   const language=$('#preferred-invitation-language').value;
   const stored=locale.choose(language);
   // Preference controls change ordering, not which designs are available.
-  if($('#product-language'))$('#product-language').value='all';
+  currentLanguage='all';
   renderProducts();
   if(languageReturnProduct) {
     const selected=language==='all'?(previewLanguages.get(languageReturnProduct.id)||languageReturnProduct.language):language;
@@ -288,19 +296,35 @@ addEventListener('invitation-language-change',()=>{
 });
 function renderProducts() {
   if(isHome){renderFeaturedRail();return;}
-  const language = $('#product-language').value;
+  const language = currentLanguage;
   const celebrations = ['birthday','ear-piercing','housewarming','naming','baby-shower','manjal-neerattu-vizha'];
   let selected = products.filter(p => (language==='all'||p.language===language) && (currentFilter==='all'||(currentFilter==='celebrations'?p.categories.some(c=>celebrations.includes(c)):p.categories.includes(currentFilter))));
-  if (currentFilter==='all' && language==='all') selected = featuredIds.map(id=>products.find(p=>p.id===id)).filter(Boolean);
+  const recommended = [...new Set([1101,1105,1107,1201,...homeFeaturedIds,...featuredIds,...products.map(p=>p.id)])];
+  selected.sort((a,b)=>recommended.indexOf(a.id)-recommended.indexOf(b.id));
   selected = selected.filter(p=>currentTheme==='all'||p.collection===currentTheme);
-  $('#theme-filter-value').textContent=designThemes[currentTheme];
+  const query = ($('#catalogue-search')?.value || '').trim();
+  const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  selected = selected.filter(p=>{
+    const text = `${p.name} ${p.description||''} ${p.languageLabel} ${p.searchTerms||''} ${p.categories.join(' ')} ${p.categories.map(c=>occasionSearchTerms[c]||'').join(' ')}`.toLocaleLowerCase();
+    return terms.every(term=>text.includes(term));
+  });
+  const themeLabel = $('#theme-filter-value');
+  if(themeLabel)themeLabel.textContent=designThemes[currentTheme];
   const preferred = locale.context().language;
   if(language==='all' && preferred!=='all') selected.sort((a,b)=>Number(b.language===preferred)-Number(a.language===preferred));
-  $('#product-grid').innerHTML = selected.length ? selected.map(productCard).join('') : emptyState('A different beautiful beginning.', 'This preview collection doesn’t include that selection yet. Try another occasion, language or design theme.');
+  const sort = $('#catalogue-sort')?.value || 'price-high';
+  if(sort!=='recommended') selected.sort((a,b)=>{
+    const aPrice=Number.isFinite(a.price)?a.price:null,bPrice=Number.isFinite(b.price)?b.price:null;
+    if(aPrice===null)return bPrice===null?0:1;if(bPrice===null)return -1;
+    return sort==='price-low'?aPrice-bPrice:bPrice-aPrice;
+  });
+  $('#product-grid').innerHTML = selected.length ? selected.map(productCard).join('') : emptyState('Let’s find another match.', 'Try another occasion or language to find your invitation.');
   document.querySelectorAll('[data-catalogue-count]').forEach(label=>label.textContent=products.length);
-  const languageLabel = $('#product-language').selectedOptions[0].textContent;
-  $('#collection-summary').textContent = `${selected.length} design${selected.length===1?'':'s'} · ${occasionLabels[currentFilter]||currentFilter} · ${languageLabel}${currentTheme!=='all'?` · ${designThemes[currentTheme]}`:''}${language==='all'&&preferred!=='all'?` · ${locale.labels[preferred]} first`:''}`;
-  $('[data-clear-filters]').hidden = currentFilter==='all'&&language==='all'&&currentTheme==='all';
+  const languageLabel = locale.labels[language] || 'All languages';
+  $('#collection-summary').textContent = `${selected.length} invitation${selected.length===1?'':'s'}${query?` for “${query}”`:''}${currentFilter!=='all'?` · ${occasionLabels[currentFilter]||currentFilter}`:''}${language!=='all'?` · ${languageLabel}`:''}${currentTheme!=='all'?` · ${designThemes[currentTheme]}`:''}${language==='all'&&preferred!=='all'&&sort==='recommended'?` · ${locale.labels[preferred]} first`:''}`;
+  const clearFilters = $('[data-clear-filters]');
+  if(clearFilters)clearFilters.hidden = currentFilter==='all'&&language==='all'&&currentTheme==='all'&&!query;
+  document.querySelectorAll('[data-collection-count]').forEach(label=>{label.textContent=products.filter(p=>matchesOccasion(p,label.dataset.collectionCount)).length;});
   document.querySelectorAll('[data-occasion-count]').forEach(label=>{
     const count=products.filter(p=>p.categories.includes(label.dataset.occasionCount)).length;
     label.textContent=count?`${count} design${count===1?'':'s'}`:'Coming soon';
@@ -539,7 +563,7 @@ function renderSaved() {
 }
 function setFilter(value, focus=false) {
   currentFilter = value;
-  $('#tab-all').textContent = ['all','wedding','engagement','celebrations'].includes(value)?'All designs':occasionLabels[value]||value;
+  ($('#tab-all [data-tab-label]') || $('#tab-all')).textContent = ['all','wedding','engagement','celebrations'].includes(value)?'All designs':occasionLabels[value]||value;
   document.querySelectorAll('[data-filter]').forEach(button => {
     const known = ['all','wedding','engagement','celebrations'].includes(value);
     const active = button.dataset.filter===(known?value:'all');
@@ -599,7 +623,9 @@ async function loadCatalogue() {
     if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom) element.close();
   });
 });
-$('#product-language')?.addEventListener('change',()=>locale.choose($('#product-language').value));
+let catalogueSearchTimer;
+$('#catalogue-search')?.addEventListener('input',()=>{clearTimeout(catalogueSearchTimer);catalogueSearchTimer=setTimeout(renderProducts,150);});
+$('#catalogue-sort')?.addEventListener('change',renderProducts);
 $('.filter-tabs')?.addEventListener('keydown',event=>{
   const tabs = [...document.querySelectorAll('[data-filter]')];
   const current = tabs.indexOf(document.activeElement);
@@ -633,13 +659,13 @@ document.addEventListener('click',event=>{
   if(target.hasAttribute('data-preview')){event.preventDefault();showPreview(products.find(p=>p.id===Number(target.dataset.preview)),undefined,target.dataset.previewLocale);}
   if(target.hasAttribute('data-scene')){event.preventDefault();showPreview(scenes[target.dataset.scene]);}
   if(target.hasAttribute('data-info')){event.preventDefault();if(menu.open)menu.close();showInfo(target.dataset.info);}
-  if(target.hasAttribute('data-category')){$('#product-language').value='all';setFilter(target.dataset.category);if(occasionMenu)occasionMenu.open=false;}
-  if(target.hasAttribute('data-language')){$('#product-language').value=target.dataset.language;locale.choose(target.dataset.language);setFilter('all');}
+  if(target.hasAttribute('data-category')){currentLanguage='all';setFilter(target.dataset.category);if(occasionMenu)occasionMenu.open=false;}
+  if(target.hasAttribute('data-language')){currentLanguage=target.dataset.language;locale.choose(target.dataset.language);setFilter('all');}
   if(target.hasAttribute('data-close')) target.closest('dialog')?.close();
   if(target.closest('#menu-dialog')&&target.matches('a[href^="#"]'))menu.close();
   if(target.hasAttribute('data-filter')) setFilter(target.dataset.filter);
-  if(target.hasAttribute('data-clear-filters')){currentTheme='all';$('#product-language').value='all';setFilter('all',true);}
-  if(target.hasAttribute('data-reset')){currentTheme='all';$('#product-language').value='all';setFilter('all');$('#collection').scrollIntoView({behavior:motion.matches?'instant':'smooth'});}
+  if(target.hasAttribute('data-clear-filters')){currentTheme='all';currentLanguage='all';if($('#catalogue-search'))$('#catalogue-search').value='';setFilter('all',true);}
+  if(target.hasAttribute('data-reset')){currentTheme='all';currentLanguage='all';if($('#catalogue-search'))$('#catalogue-search').value='';setFilter('all');$('#collection').scrollIntoView({behavior:motion.matches?'instant':'smooth'});}
   if(target.hasAttribute('data-retry'))loadCatalogue();
   if(target.hasAttribute('data-save')){
     const id=Number(target.dataset.save);
@@ -761,7 +787,7 @@ if(location.hash&&!document.getElementById(location.hash.slice(1)))openRetiredSe
 /* One deliberate choice applies both filters and takes the visitor to matching designs. */
 $('#invitation-finder')?.addEventListener('submit',event=>{
   event.preventDefault();
-  $('#product-language').value=$('#finder-language').value;
+  currentLanguage=$('#finder-language').value;
   locale.choose($('#finder-language').value);
   setFilter($('#finder-occasion').value);
   const collection=$('#digital');
@@ -774,11 +800,11 @@ $('#invitation-finder')?.addEventListener('submit',event=>{
 const entryParameters = new URLSearchParams(location.search);
 const entryLanguage = entryParameters.get('language');
 if (!isHome && ['ta','te','kn','ml','hi','en'].includes(entryLanguage)) {
-  $('#product-language').value = entryLanguage;
+  currentLanguage = entryLanguage;
   locale.choose(entryLanguage);
 }
 const entryTheme=entryParameters.get('theme');
-if(!isHome && entryTheme && Object.hasOwn(designThemes,entryTheme)){currentTheme=entryTheme;renderProducts();}
+if(!isHome && $('#theme-filter-trigger') && entryTheme && Object.hasOwn(designThemes,entryTheme)){currentTheme=entryTheme;renderProducts();}
 const entryOccasion=entryParameters.get('occasion');
 if(!isHome&&entryOccasion&&Object.hasOwn(occasionLabels,entryOccasion))setFilter(entryOccasion);
 const entryDesign = featured.find(p => String(p.id) === entryParameters.get('design'));

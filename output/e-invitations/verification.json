@@ -1,0 +1,249 @@
+{
+  "widths": [
+    {
+      "width": 320,
+      "overflow": false,
+      "columns": 2,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 288,
+      "tabScroll": 295,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 360,
+      "overflow": false,
+      "columns": 2,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 328,
+      "tabScroll": 370,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "columns": 2,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 358,
+      "tabScroll": 370,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 600,
+      "overflow": false,
+      "columns": 3,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 359,
+      "tabScroll": 392,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "columns": 3,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 527,
+      "tabScroll": 527,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "columns": 5,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 669,
+      "tabScroll": 669,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 1177,
+      "overflow": false,
+      "columns": 5,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 801,
+      "tabScroll": 801,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "columns": 5,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 1027,
+      "tabScroll": 1027,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 1920,
+      "overflow": false,
+      "columns": 5,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 1229,
+      "tabScroll": 1229,
+      "firstRowImagesLoaded": true
+    },
+    {
+      "width": 2560,
+      "overflow": false,
+      "columns": 5,
+      "firstFive": [
+        "1101",
+        "1105",
+        "1107",
+        "1201",
+        "2002"
+      ],
+      "tabWidth": 1229,
+      "tabScroll": 1229,
+      "firstRowImagesLoaded": true
+    }
+  ],
+  "checks": [
+    "Occasion counts: 25 wedding, 5 engagement, 18 celebrations",
+    "Price sorting",
+    "Search empty state and clear filters",
+    "Saved design survives reload",
+    "Preview, personalize action and Escape",
+    "Arrow key tab navigation",
+    "Deep-linked occasion",
+    "All 49 invitation images loaded",
+    "No-JavaScript catalogue and direct studio links",
+    "All 49 final thumbnail backgrounds load; thumbnail names fit at all tested sizes",
+    "Language selection on mobile",
+    "Theme filter dialog",
+    "Homepage navigation remains visible"
+  ],
+  "errors": [],
+  "finalWidths": [
+    {
+      "width": 320,
+      "overflow": false,
+      "columns": 2,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 360,
+      "overflow": false,
+      "columns": 2,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "columns": 2,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 600,
+      "overflow": false,
+      "columns": 3,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "columns": 3,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 900,
+      "overflow": false,
+      "columns": 4,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "columns": 5,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 1177,
+      "overflow": false,
+      "columns": 5,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "columns": 5,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 1920,
+      "overflow": false,
+      "columns": 5,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    },
+    {
+      "width": 2560,
+      "overflow": false,
+      "columns": 5,
+      "toolbarOverlap": false,
+      "textOverflow": false
+    }
+  ]
+}
