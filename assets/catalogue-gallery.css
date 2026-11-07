@@ -67,6 +67,10 @@ html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(n)
 .ec-thumbnail-rule:after {content:'';position:absolute;width:3px;height:3px;top:-1px;left:calc(50% - 1px);transform:rotate(45deg);background:#d5a151}
 .ec-thumbnail-date {font:700 7px/1.5 var(--ec-text);font-size:4.3cqw;letter-spacing:.1em}
 .ec-thumbnail-age {display:grid;place-items:center;width:20%;aspect-ratio:1;border:1px solid #dfa1aa;border-radius:50%;margin-bottom:7%;font:400 24px/1 Georgia,serif;font-size:13cqw}
+.ec-thumbnail-copy[lang=te] {font-family:'Noto Serif Telugu',serif}
+.ec-thumbnail-copy[lang=kn] {font-family:'Noto Serif Kannada',serif}
+.ec-thumbnail-copy[lang=ml] {font-family:'Noto Serif Malayalam',serif}
+.ec-thumbnail-copy[lang=hi] {font-family:'Noto Serif Devanagari',serif}
 .ec-thumbnail-copy[lang=en] .ec-thumbnail-names {font-family:Georgia,serif;font-weight:500;font-size:13cqw}
 .ec-save {position:absolute;top:3px;right:3px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#fffefbea;color:var(--ec-wine);box-shadow:0 2px 8px #7b4c3710;cursor:pointer}
 .ec-save:before {content:'';position:absolute;inset:-5px}

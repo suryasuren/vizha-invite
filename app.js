@@ -16,7 +16,6 @@ const featured = JSON.parse($('#featured-data').textContent);
 let products = featured;
 let featuredIds = featured.map(p => p.id);
 let currentFilter = 'all';
-let currentLanguage = 'all';
 let currentTheme = 'all';
 const designThemes = {
   all: 'All themes', murugan: 'Murugan', 'murugan-valli': 'Murugan & Valli',
@@ -60,17 +59,25 @@ function productPrice(p) {
     ? `<span class="product-price"><small>Price</small><strong>${new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(p.price).replace(/\.00$/, '')}</strong></span>`
     : '<span class="product-price price-pending"><small>Price</small><span>Coming soon</span></span>';
 }
+// All catalogue designs share the visitor's language; language never filters artwork.
+function catalogueLanguage() {
+  const context = locale.context();
+  return window.InvitationPreview.languages.includes(context.language)
+    ? context.language
+    : locale.stateLanguages[context.state] || 'ta';
+}
 function catalogueArtwork(p, index) {
-  const sample = window.InvitationPreview.content(p,p.language);
+  const language = catalogueLanguage();
+  const sample = window.InvitationPreview.content(p,language);
   const source = sample?.background || p.image;
   const image = `<img src="${escapeHTML(source)}" alt="${escapeHTML(p.name)}" width="600" height="900" ${index<5?'':'loading="lazy" '}decoding="async">`;
   if(!sample)return image;
-  return `${image}<span class="ec-thumbnail-copy" lang="${escapeHTML(p.language)}" aria-hidden="true">${sample.age?`<span class="ec-thumbnail-age">${escapeHTML(sample.age)}</span>`:''}<span class="ec-thumbnail-names">${sample.people.map(name=>`<span>${escapeHTML(name)}</span>`).join('')}</span><span class="ec-thumbnail-rule"></span><span class="ec-thumbnail-date">${escapeHTML(sample.date)}</span></span>`;
+  return `${image}<span class="ec-thumbnail-copy" lang="${escapeHTML(language)}" aria-hidden="true">${sample.age?`<span class="ec-thumbnail-age">${escapeHTML(sample.age)}</span>`:''}<span class="ec-thumbnail-names">${sample.people.map(name=>`<span>${escapeHTML(name)}</span>`).join('')}</span><span class="ec-thumbnail-rule"></span><span class="ec-thumbnail-date">${escapeHTML(sample.date)}</span></span>`;
 }
 function productCard(p, index = 0) {
   const name = escapeHTML(p.name);
   const occasion = escapeHTML(occasionLabels[p.categories?.[0]] || 'Celebration');
-  return `<article class="product-card ec-card" data-product="${p.id}"><div class="ec-paper"><a class="ec-art" href="/studio/?design=${p.id}" data-preview="${p.id}" aria-label="Preview ${name}, ${occasion}, ${escapeHTML(p.languageLabel)}, ${formatPrice(p)}">${catalogueArtwork(p,index)}</a><button type="button" class="ec-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${name}">${icon('heart')}</button></div><div class="ec-caption"><h3><a href="/studio/?design=${p.id}" data-preview="${p.id}" title="${name}">${name}</a></h3><span class="ec-price">${formatPrice(p)}</span></div></article>`;
+  return `<article class="product-card ec-card" data-product="${p.id}"><div class="ec-paper"><a class="ec-art" href="/studio/?design=${p.id}" data-preview="${p.id}" aria-label="Preview ${name}, ${occasion}, ${escapeHTML(locale.labels[catalogueLanguage()])}, ${formatPrice(p)}">${catalogueArtwork(p,index)}</a><button type="button" class="ec-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${name}">${icon('heart')}</button></div><div class="ec-caption"><h3><a href="/studio/?design=${p.id}" data-preview="${p.id}" title="${name}">${name}</a></h3><span class="ec-price">${formatPrice(p)}</span></div></article>`;
 }
 
 const scenes = Object.fromEntries([
@@ -96,8 +103,7 @@ function invitationMarkup(p, language) {
 }
 function showPreview(p, message, requestedLanguage, focusTab=false) {
   if(!p)return;
-  const preferred = locale.context().language;
-  const language = requestedLanguage || previewLanguages.get(p.id) || (preferred!=='all'?preferred:p.language);
+  const language = requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
   if(p.id)previewLanguages.set(p.id,language);
   dialog.dataset.view='preview';
   dialog.dataset.productId=p.id||'';
@@ -127,7 +133,7 @@ function readInvitationDraft(id,language) {
 }
 function showPersonalize(p,language) {
   if(!p)return;
-  language=language||previewLanguages.get(p.id)||p.language;
+  language=language||previewLanguages.get(p.id)||catalogueLanguage();
   const query=new URLSearchParams({design:p.id,language});
   location.assign(`/studio/?${query}`);
 }
@@ -230,7 +236,7 @@ function showLanguageSettings() {
   languageReturnProduct = dialog.open && dialog.dataset.view==='preview' ? products.find(p=>String(p.id)===dialog.dataset.productId) : null;
   const context = locale.context();
   dialog.dataset.view='language';
-  $('#dialog-content').innerHTML=`<div class="language-settings"><span class="eyebrow">YOUR PLACE. YOUR LANGUAGE.</span><h2 id="dialog-title">Make yourself at home.</h2><p>We can suggest a language from your state. Your own choice always comes first.</p><div class="locate-box"><div>${icon('pin')}<span><strong>Find my state</strong><small>Allow location access when your browser asks.</small></span></div><button type="button" class="button button-outline" id="locate-state">Use my location ${icon('arrow')}</button><small>Your coordinates stay in this browser. We only remember the state suggestion.</small></div><form id="language-settings-form"><label for="visitor-state">State / union territory <span>optional</span></label><select id="visitor-state"><option value="">Choose your state</option>${locale.states.map(state=>`<option${state===context.state?' selected':''}>${state}</option>`).join('')}</select><p class="state-suggestion" id="state-suggestion"></p><button type="button" class="text-link" id="use-state-suggestion" hidden>Use this suggestion ${icon('arrow')}</button><label for="preferred-invitation-language">Show this language first</label><select id="preferred-invitation-language">${languageOptions(context.language)}</select><p class="language-choice-note">Other languages stay available. Switch the wording inside any invitation using its language tabs.</p><button type="submit" class="button button-primary">Apply preference ${icon('arrow')}</button></form><p class="location-status" id="location-status" role="status" aria-live="polite"></p>${languageReturnProduct?'<button class="text-link" data-back-to-preview>Back to invitation preview</button>':''}<details class="location-details"><summary>About location suggestions</summary><p>State-level suggestions can be approximate, especially near borders. Location is optional; you can always choose a language yourself. No district or address is collected.</p><p>Boundary data: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a> / DataMeet India community / Election Commission of India. Simplified for this lookup. <a href="https://creativecommons.org/licenses/by/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY 2.5 IN</a>.</p></details></div>`;
+  $('#dialog-content').innerHTML=`<div class="language-settings"><span class="eyebrow">YOUR PLACE. YOUR LANGUAGE.</span><h2 id="dialog-title">Make yourself at home.</h2><p>We can suggest a language from your state. Your own choice always comes first.</p><div class="locate-box"><div>${icon('pin')}<span><strong>Find my state</strong><small>Allow location access when your browser asks.</small></span></div><button type="button" class="button button-outline" id="locate-state">Use my location ${icon('arrow')}</button><small>Your coordinates stay in this browser. We only remember the state suggestion.</small></div><form id="language-settings-form"><label for="visitor-state">State / union territory <span>optional</span></label><select id="visitor-state"><option value="">Choose your state</option>${locale.states.map(state=>`<option${state===context.state?' selected':''}>${state}</option>`).join('')}</select><p class="state-suggestion" id="state-suggestion"></p><button type="button" class="text-link" id="use-state-suggestion" hidden>Use this suggestion ${icon('arrow')}</button><label for="preferred-invitation-language">Invitation language</label><select id="preferred-invitation-language">${languageOptions(catalogueLanguage(),false)}</select><p class="language-choice-note">All designs use this language. You can switch to another language inside any invitation preview.</p><button type="submit" class="button button-primary">Apply preference ${icon('arrow')}</button></form><p class="location-status" id="location-status" role="status" aria-live="polite"></p>${languageReturnProduct?'<button class="text-link" data-back-to-preview>Back to invitation preview</button>':''}<details class="location-details"><summary>About location suggestions</summary><p>State-level suggestions can be approximate, especially near borders. Location is optional; you can always choose a language yourself. No district or address is collected.</p><p>Boundary data: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a> / DataMeet India community / Election Commission of India. Simplified for this lookup. <a href="https://creativecommons.org/licenses/by/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY 2.5 IN</a>.</p></details></div>`;
   updateStateSuggestion();
   if(!dialog.open)dialog.showModal();
   document.body.classList.add('dialog-open');
@@ -245,7 +251,7 @@ function updateStateSuggestion() {
 document.addEventListener('change',event=>{
   if(event.target.id==='visitor-state') {
     updateStateSuggestion();
-    if(locale.context().source!=='choice') $('#preferred-invitation-language').value=locale.stateLanguages[event.target.value]||'all';
+    if(locale.context().source!=='choice') $('#preferred-invitation-language').value=locale.stateLanguages[event.target.value]||catalogueLanguage();
   }
 
 });
@@ -257,11 +263,10 @@ document.addEventListener('submit',event=>{
   else locale.clearState();
   const language=$('#preferred-invitation-language').value;
   const stored=locale.choose(language);
-  // Preference controls change ordering, not which designs are available.
-  currentLanguage='all';
+  // Preference changes wording on every design, keeping the full catalogue available.
   renderProducts();
   if(languageReturnProduct) {
-    const selected=language==='all'?(previewLanguages.get(languageReturnProduct.id)||languageReturnProduct.language):language;
+    const selected=catalogueLanguage();
     showPreview(languageReturnProduct,`Previewing this invitation in ${locale.labels[selected]}.`,selected,true);
     languageReturnProduct=null;
   } else {
@@ -271,7 +276,7 @@ document.addEventListener('submit',event=>{
   notify(stored?'Language preference updated.':'Preference kept for this visit. Browser storage is unavailable.');
 });
 document.addEventListener('click',async event=>{
-  if(event.target.closest('#use-state-suggestion')) $('#preferred-invitation-language').value=locale.stateLanguages[$('#visitor-state').value]||'all';
+  if(event.target.closest('#use-state-suggestion')) $('#preferred-invitation-language').value=locale.stateLanguages[$('#visitor-state').value]||catalogueLanguage();
   if(event.target.closest('[data-back-to-preview]') && languageReturnProduct) {showPreview(languageReturnProduct);languageReturnProduct=null;}
   const button=event.target.closest('#locate-state');
   if(!button)return;
@@ -287,18 +292,19 @@ document.addEventListener('click',async event=>{
   const draftChanged=$('#visitor-state').value!==draftState || $('#preferred-invitation-language').value!==draftLanguage;
   if(!draftChanged) $('#visitor-state').value=result.state;
   updateStateSuggestion();
-  if(!result.keptChoice&&!draftChanged) $('#preferred-invitation-language').value=result.language;
-  status.textContent=`Your approximate state is ${result.state}.${draftChanged?' Your selection below has been kept.':result.keptChoice?' Your chosen language has been kept.':result.language==='all'?' Choose your preferred language below.':` ${locale.labels[result.language]} invitations are now shown first.`}${result.stored?'':' This suggestion is only kept for this visit.'}`;
+  if(!result.keptChoice&&!draftChanged) $('#preferred-invitation-language').value=catalogueLanguage();
+  status.textContent=`Your approximate state is ${result.state}.${draftChanged?' Your selection below has been kept.':result.keptChoice?' Your chosen language has been kept.':result.language==='all'?' Choose your preferred language below.':` All invitation previews now use ${locale.labels[result.language]}.`}${result.stored?'':' This suggestion is only kept for this visit.'}`;
 });
 addEventListener('invitation-language-change',()=>{
+  previewLanguages.clear();
   updateLanguagePriority();
   renderProducts();
 });
 function renderProducts() {
   if(isHome){renderFeaturedRail();return;}
-  const language = currentLanguage;
+  const language = catalogueLanguage();
   const celebrations = ['birthday','ear-piercing','housewarming','naming','baby-shower','manjal-neerattu-vizha'];
-  let selected = products.filter(p => (language==='all'||p.language===language) && (currentFilter==='all'||(currentFilter==='celebrations'?p.categories.some(c=>celebrations.includes(c)):p.categories.includes(currentFilter))));
+  let selected = products.filter(p => (currentFilter==='all'||(currentFilter==='celebrations'?p.categories.some(c=>celebrations.includes(c)):p.categories.includes(currentFilter))));
   const recommended = [...new Set([1101,1105,1107,1201,...homeFeaturedIds,...featuredIds,...products.map(p=>p.id)])];
   selected.sort((a,b)=>recommended.indexOf(a.id)-recommended.indexOf(b.id));
   selected = selected.filter(p=>currentTheme==='all'||p.collection===currentTheme);
@@ -310,8 +316,6 @@ function renderProducts() {
   });
   const themeLabel = $('#theme-filter-value');
   if(themeLabel)themeLabel.textContent=designThemes[currentTheme];
-  const preferred = locale.context().language;
-  if(language==='all' && preferred!=='all') selected.sort((a,b)=>Number(b.language===preferred)-Number(a.language===preferred));
   const sort = $('#catalogue-sort')?.value || 'price-high';
   if(sort!=='recommended') selected.sort((a,b)=>{
     const aPrice=Number.isFinite(a.price)?a.price:null,bPrice=Number.isFinite(b.price)?b.price:null;
@@ -321,9 +325,9 @@ function renderProducts() {
   $('#product-grid').innerHTML = selected.length ? selected.map(productCard).join('') : emptyState('Let’s find another match.', 'Try another occasion or language to find your invitation.');
   document.querySelectorAll('[data-catalogue-count]').forEach(label=>label.textContent=products.length);
   const languageLabel = locale.labels[language] || 'All languages';
-  $('#collection-summary').textContent = `${selected.length} invitation${selected.length===1?'':'s'}${query?` for “${query}”`:''}${currentFilter!=='all'?` · ${occasionLabels[currentFilter]||currentFilter}`:''}${language!=='all'?` · ${languageLabel}`:''}${currentTheme!=='all'?` · ${designThemes[currentTheme]}`:''}${language==='all'&&preferred!=='all'&&sort==='recommended'?` · ${locale.labels[preferred]} first`:''}`;
+  $('#collection-summary').textContent = `${selected.length} invitation${selected.length===1?'':'s'}${query?` for “${query}”`:''}${currentFilter!=='all'?` · ${occasionLabels[currentFilter]||currentFilter}`:''}${language!=='all'?` · ${languageLabel}`:''}${currentTheme!=='all'?` · ${designThemes[currentTheme]}`:''}`;
   const clearFilters = $('[data-clear-filters]');
-  if(clearFilters)clearFilters.hidden = currentFilter==='all'&&language==='all'&&currentTheme==='all'&&!query;
+  if(clearFilters)clearFilters.hidden = currentFilter==='all'&&currentTheme==='all'&&!query;
   document.querySelectorAll('[data-collection-count]').forEach(label=>{label.textContent=products.filter(p=>matchesOccasion(p,label.dataset.collectionCount)).length;});
   document.querySelectorAll('[data-occasion-count]').forEach(label=>{
     const count=products.filter(p=>p.categories.includes(label.dataset.occasionCount)).length;
@@ -659,13 +663,13 @@ document.addEventListener('click',event=>{
   if(target.hasAttribute('data-preview')){event.preventDefault();showPreview(products.find(p=>p.id===Number(target.dataset.preview)),undefined,target.dataset.previewLocale);}
   if(target.hasAttribute('data-scene')){event.preventDefault();showPreview(scenes[target.dataset.scene]);}
   if(target.hasAttribute('data-info')){event.preventDefault();if(menu.open)menu.close();showInfo(target.dataset.info);}
-  if(target.hasAttribute('data-category')){currentLanguage='all';setFilter(target.dataset.category);if(occasionMenu)occasionMenu.open=false;}
-  if(target.hasAttribute('data-language')){currentLanguage=target.dataset.language;locale.choose(target.dataset.language);setFilter('all');}
+  if(target.hasAttribute('data-category')){setFilter(target.dataset.category);if(occasionMenu)occasionMenu.open=false;}
+  if(target.hasAttribute('data-language')){locale.choose(target.dataset.language);setFilter('all');}
   if(target.hasAttribute('data-close')) target.closest('dialog')?.close();
   if(target.closest('#menu-dialog')&&target.matches('a[href^="#"]'))menu.close();
   if(target.hasAttribute('data-filter')) setFilter(target.dataset.filter);
-  if(target.hasAttribute('data-clear-filters')){currentTheme='all';currentLanguage='all';if($('#catalogue-search'))$('#catalogue-search').value='';setFilter('all',true);}
-  if(target.hasAttribute('data-reset')){currentTheme='all';currentLanguage='all';if($('#catalogue-search'))$('#catalogue-search').value='';setFilter('all');$('#collection').scrollIntoView({behavior:motion.matches?'instant':'smooth'});}
+  if(target.hasAttribute('data-clear-filters')){currentTheme='all';if($('#catalogue-search'))$('#catalogue-search').value='';setFilter('all',true);}
+  if(target.hasAttribute('data-reset')){currentTheme='all';if($('#catalogue-search'))$('#catalogue-search').value='';setFilter('all');$('#collection').scrollIntoView({behavior:motion.matches?'instant':'smooth'});}
   if(target.hasAttribute('data-retry'))loadCatalogue();
   if(target.hasAttribute('data-save')){
     const id=Number(target.dataset.save);
@@ -787,7 +791,6 @@ if(location.hash&&!document.getElementById(location.hash.slice(1)))openRetiredSe
 /* One deliberate choice applies both filters and takes the visitor to matching designs. */
 $('#invitation-finder')?.addEventListener('submit',event=>{
   event.preventDefault();
-  currentLanguage=$('#finder-language').value;
   locale.choose($('#finder-language').value);
   setFilter($('#finder-occasion').value);
   const collection=$('#digital');
@@ -796,11 +799,10 @@ $('#invitation-finder')?.addEventListener('submit',event=>{
   collection.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'start'});
 });
 
-/* Account shortlist links open the actual design; language links apply the selected filter. */
+/* Account shortlist links open the actual design; language links set the wording for every design. */
 const entryParameters = new URLSearchParams(location.search);
 const entryLanguage = entryParameters.get('language');
 if (!isHome && ['ta','te','kn','ml','hi','en'].includes(entryLanguage)) {
-  currentLanguage = entryLanguage;
   locale.choose(entryLanguage);
 }
 const entryTheme=entryParameters.get('theme');
