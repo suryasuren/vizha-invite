@@ -58,6 +58,21 @@ export default function initialize(scope, services) {
     }));
   const featured = normalizeProducts(catalogue.products);
   let products = featured;
+  const cardNodes = new Map(
+    [...scope.querySelectorAll("#product-grid [data-product]")].map(
+      (element) => {
+        const id = Number(element.dataset.product);
+        return [
+          id,
+          {
+            element,
+            signature: JSON.stringify(products.find((p) => p.id === id)),
+          },
+        ];
+      },
+    ),
+  );
+  let catalogueRendered = false;
   let featuredIds = featured.map((p) => p.id);
   let currentFilter = "all";
   let currentTheme = "all";
@@ -227,6 +242,7 @@ export default function initialize(scope, services) {
     $("#dialog-content").innerHTML =
       `<div class="design-preview"><div class="preview-art"${p.id ? ` id="preview-invitation" role="tabpanel" tabindex="0" aria-labelledby="preview-tab-${language}"` : ""}>${p.id ? invitationMarkup(p, language) : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`}</div><div class="preview-copy"><span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}</div>` : ""}${p.id ? previewLanguageMarkup(language, message) : ""}${p.id ? `<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">${services.VizhaStudio.read(p.id, language) || readInvitationDraft(p.id, language) ? "Continue personalizing" : "Personalize"} ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}<button class="text-link" data-close>Keep exploring ${icon("arrow")}</button></div></div>`;
     if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
     document.body.classList.add("dialog-open");
     (focusTab ? $(`#preview-tab-${language}`) : $(".dialog-close")).focus({
       preventScroll: true,
@@ -333,6 +349,7 @@ export default function initialize(scope, services) {
       );
   });
   function switchPreviewLanguage(language) {
+    if (dialog.dataset.invitationLanguage === language) return;
     const current = products.find(
       (p) => String(p.id) === dialog.dataset.productId,
     );
@@ -433,6 +450,7 @@ export default function initialize(scope, services) {
       $("#dialog-content").innerHTML =
         `<div class="format-comparison"><span class="eyebrow">FIVE WAYS TO BEGIN BEAUTIFULLY</span><h2 id="dialog-title">Which invitation is right for you?</h2><p>Choose how you would like your guests to receive your invitation. You can explore every format before deciding.</p><div class="comparison-grid">${formats.map(([name, copy, status, section, action]) => `<article><h3>${name}</h3><p>${copy}</p><small>${status}</small><a href="#${section}" data-close>${action} ${icon("arrow")}</a></article>`).join("")}</div></div>`;
       if (!dialog.open) dialog.showModal();
+      scope.motion.enter($("#dialog-content"), "dialog");
       document.body.classList.add("dialog-open");
       return;
     }
@@ -483,6 +501,7 @@ export default function initialize(scope, services) {
     $("#dialog-content").innerHTML =
       `<div class="dialog-empty">${icon("lotus")}<h2 id="dialog-title">${title}</h2><p>${copy}</p><a class="button button-primary" href="#collection" data-close>Explore the collection ${icon("arrow")}</a></div>`;
     if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
     document.body.classList.add("dialog-open");
   }
   function emptyState(
@@ -520,6 +539,7 @@ export default function initialize(scope, services) {
       `<div class="language-settings"><span class="eyebrow">YOUR PLACE. YOUR LANGUAGE.</span><h2 id="dialog-title">Make yourself at home.</h2><p>We can suggest a language from your state. Your own choice always comes first.</p><div class="locate-box"><div>${icon("pin")}<span><strong>Find my state</strong><small>Allow location access when your browser asks.</small></span></div><button type="button" class="button button-outline" id="locate-state">Use my location ${icon("arrow")}</button><small>Your coordinates stay in this browser. We only remember the state suggestion.</small></div><form id="language-settings-form"><label for="visitor-state">State / union territory <span>optional</span></label><select id="visitor-state"><option value="">Choose your state</option>${locale.states.map((state) => `<option${state === context.state ? " selected" : ""}>${state}</option>`).join("")}</select><p class="state-suggestion" id="state-suggestion"></p><button type="button" class="text-link" id="use-state-suggestion" hidden>Use this suggestion ${icon("arrow")}</button><label for="preferred-invitation-language">Invitation language</label><select id="preferred-invitation-language">${languageOptions(catalogueLanguage(), false)}</select><p class="language-choice-note">All designs use this language. You can switch to another language inside any invitation preview.</p><button type="submit" class="button button-primary">Apply preference ${icon("arrow")}</button></form><p class="location-status" id="location-status" role="status" aria-live="polite"></p>${languageReturnProduct ? '<button class="text-link" data-back-to-preview>Back to invitation preview</button>' : ""}<details class="location-details"><summary>About location suggestions</summary><p>State-level suggestions can be approximate, especially near borders. Location is optional; you can always choose a language yourself. No district or address is collected.</p><p>Boundary data: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a> / DataMeet India community / Election Commission of India. Simplified for this lookup. <a href="https://creativecommons.org/licenses/by/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY 2.5 IN</a>.</p></details></div>`;
     updateStateSuggestion();
     if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
     document.body.classList.add("dialog-open");
     $(".dialog-close").focus();
   }
@@ -666,19 +686,43 @@ export default function initialize(scope, services) {
         if (bPrice === null) return -1;
         return sort === "price-low" ? aPrice - bPrice : bPrice - aPrice;
       });
-    replaceChangedMarkup(
-      $("#product-grid"),
-      selected.length
-        ? selected
-            .map((product, index) =>
-              catalogueCardMarkup(product, index, saved.has(product.id)),
-            )
-            .join("")
-        : emptyState(
-            "Let’s find another match.",
-            "Try another occasion or language to find your invitation.",
-          ),
-    );
+    const grid = $("#product-grid");
+    let changed;
+    if (selected.length) {
+      const cards = selected.map((product, index) => {
+        const signature = JSON.stringify(product);
+        let cached = cardNodes.get(product.id);
+        if (!cached || cached.signature !== signature) {
+          const template = document.createElement("template");
+          template.innerHTML = catalogueCardMarkup(
+            product,
+            index,
+            saved.has(product.id),
+          );
+          cached = { element: template.content.firstElementChild, signature };
+          cardNodes.set(product.id, cached);
+        }
+        const image = cached.element.querySelector("img");
+        if (index < 5) image.loading = "eager";
+        return cached.element;
+      });
+      changed =
+        cards.length !== grid.children.length ||
+        cards.some((card, index) => grid.children[index] !== card);
+      if (changed) grid.replaceChildren(...cards);
+      lastMarkup.delete(grid);
+      refreshSaved();
+    } else {
+      changed = replaceChangedMarkup(
+        grid,
+        emptyState(
+          "Let’s find another match.",
+          "Try another occasion or language to find your invitation.",
+        ),
+      );
+    }
+    if (changed && catalogueRendered) scope.motion.enter(grid);
+    catalogueRendered = true;
     scope
       .querySelectorAll("[data-catalogue-count]")
       .forEach((label) => (label.textContent = products.length));
@@ -736,6 +780,7 @@ export default function initialize(scope, services) {
     railTotal = 0,
     railHref = "/e-invitations/",
     railLabel = "";
+  let railRendered = false;
   function matchesOccasion(p, occasion) {
     if (occasion === "all") return true;
     if (occasion === "celebrations")
@@ -803,7 +848,9 @@ export default function initialize(scope, services) {
     if (replaceChangedMarkup(rail, markup)) {
       railActive = -1;
       goToSlide(0, true);
+      if (railRendered) scope.motion.enter(rail);
     }
+    railRendered = true;
   }
   function slideOffset(index) {
     const rail = $("#featured-rail"),
@@ -1065,6 +1112,7 @@ export default function initialize(scope, services) {
       renderSearch();
     } else if (view === "saved") renderSaved();
     if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
     document.body.classList.add("dialog-open");
     if (view === "search") $("#invitation-search").focus();
   }
@@ -1310,6 +1358,7 @@ export default function initialize(scope, services) {
   }
   [dialog, menu].forEach((element) => {
     scope.listen(element, "close", () => {
+      if (element === dialog) scope.motion.cancel("dialog");
       if (!dialog.open && !menu.open)
         document.body.classList.remove("dialog-open");
       if (element === menu)

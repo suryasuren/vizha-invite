@@ -13,6 +13,7 @@
     "preview": "next start --hostname 127.0.0.1 --port 5175",
     "test:performance": "node tests/performance/audit.mjs",
     "test:performance:regression": "node tests/performance/regression.mjs",
+    "test:motion": "node tests/migration/motion.mjs",
     "test:performance:visual": "node tests/performance/compare.mjs",
     "test:lighthouse": "node tests/performance/lighthouse.mjs",
     "typecheck": "tsc --noEmit",

@@ -65,9 +65,11 @@ export default function initialize(scope) {
       (selector, i) => ($(selector).textContent = content[i]),
     );
     document.title = `${next === "code" ? "Verify code preview" : next === "complete" ? "Account preview ready" : creating ? "Create account" : "Log in"} — Vizha Invites`;
+    scope.motion.enter($("#auth-panel"));
     if (focus) $("#auth-title").focus();
   }
   function selectMode(tab) {
+    if (mode === tab.dataset.mode && step === "email") return;
     mode = tab.dataset.mode;
     tabs.forEach((item) => {
       item.setAttribute("aria-selected", String(item === tab));

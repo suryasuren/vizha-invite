@@ -1,8 +1,11 @@
+import { ViewMotion } from "./view-motion";
+
 type Navigate = (href: string, replace?: boolean) => void;
 
 /** Owns the resources used by an imperative editor or page controller. */
 export class BrowserScope {
   disposed = false;
+  readonly motion = new ViewMotion();
   private cleanups: (() => void)[] = [];
   private exits: (() => void)[] = [];
   private navigationChecks: EventListener[] = [];
@@ -148,6 +151,7 @@ export class BrowserScope {
     if (this.disposed) return;
     this.exits.forEach((exit) => exit());
     this.disposed = true;
+    this.motion.dispose();
     this.controller.abort();
     this.cleanups.reverse().forEach((cleanup) => cleanup());
     this.timers.forEach((id) => window.clearTimeout(id));

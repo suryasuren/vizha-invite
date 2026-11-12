@@ -49,6 +49,7 @@ npm run build
 npx playwright install chrome firefox webkit
 # With the production preview running:
 npm test
+npm run test:motion
 npm run test:performance:regression
 npm run test:performance
 ```

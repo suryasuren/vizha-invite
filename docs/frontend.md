@@ -16,6 +16,10 @@ Use `BrowserScope` for listeners, observers, timers, animation frames, fetches a
 
 ## Visual contract
 
+Tab and route motion uses the shared `ViewMotion` controller. Content fades take 180ms; route content takes 220ms. Semantic state and focus update immediately. A new switch cancels previous motion in that region, closing a dialog cancels its motion, and route disposal releases all animations and media-query listeners. Reduced-motion preferences disable these effects, including preference changes during a session. The CSS in `src/app/motion.css` transitions control colors without changing their final styling or geometry.
+
+Catalogue filtering retains cards by product ID and content signature, preserving existing image elements when a design appears in multiple categories. Changed catalogue records replace only the affected cards. Hovering or focusing an internal destination warms its feature controller alongside Next's normal route prefetching. Keep motion separate from required state changes: functionality must never depend on an animation completing.
+
 Original stylesheets remain in `public/` and load in their original order for each route. Route removal also removes its stylesheets. This prevents studio, account and storefront styling from leaking into one another. Manual stylesheet links are intentional here: combining route styles globally would change the existing cascade.
 
 Original image bytes and dimensions are retained. Native images preserve the approved rendering rather than introducing a new image transformation pipeline. SVG symbols, shell components, dialogs, navigation and the footer are shared. Source artwork and previous design references live outside `public/`.

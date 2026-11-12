@@ -1,0 +1,58 @@
+export class ViewMotion {
+  private preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private active = new Map<
+    string,
+    { element: HTMLElement; animation: Animation }
+  >();
+  private disposed = false;
+  private onPreferenceChange = () => {
+    if (this.preference.matches) this.cancel();
+  };
+
+  constructor() {
+    this.preference.addEventListener("change", this.onPreferenceChange);
+  }
+
+  enter(element: HTMLElement | null, group = "content") {
+    const previous = this.active.get(group);
+    const opacity =
+      previous?.element === element && element
+        ? Number(getComputedStyle(element).opacity)
+        : 0.72;
+    previous?.animation.cancel();
+    if (
+      this.disposed ||
+      this.preference.matches ||
+      !element?.isConnected ||
+      !element.animate
+    )
+      return;
+
+    const animation = element.animate([{ opacity }, { opacity: 1 }], {
+      duration: group === "route" ? 220 : 180,
+      easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+    });
+    animation.id = "vizha-view";
+    this.active.set(group, { element, animation });
+    animation.onfinish = animation.oncancel = () => {
+      if (this.active.get(group)?.animation === animation)
+        this.active.delete(group);
+    };
+  }
+
+  cancel(group?: string) {
+    if (group) {
+      this.active.get(group)?.animation.cancel();
+      this.active.delete(group);
+      return;
+    }
+    for (const { animation } of this.active.values()) animation.cancel();
+    this.active.clear();
+  }
+
+  dispose() {
+    this.disposed = true;
+    this.cancel();
+    this.preference.removeEventListener("change", this.onPreferenceChange);
+  }
+}

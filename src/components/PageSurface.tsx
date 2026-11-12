@@ -37,6 +37,38 @@ function Surface({ feature, children }: Props) {
       if (replace) router.replace(href);
       else router.push(href);
     });
+    const warmed = new Set<string>();
+    const warmDestination = (event: Event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>(
+        "a[href]",
+      );
+      if (!link || link.dataset.info || link.hasAttribute("download")) return;
+      const url = new URL(link.href);
+      if (url.origin !== location.origin || url.pathname === location.pathname)
+        return;
+      const section = url.pathname.split("/")[1];
+      const destination =
+        section === "" || section === "e-invitations"
+          ? "storefront"
+          : section === "studio" || section === "login" || section === "account"
+            ? section
+            : [
+                  "help",
+                  "about",
+                  "privacy",
+                  "shipping",
+                  "refunds",
+                  "terms",
+                ].includes(section)
+              ? "information"
+              : null;
+      if (!destination || warmed.has(destination)) return;
+      warmed.add(destination);
+      // A failed speculative load is retried by the normal route initializer.
+      void features[destination]().catch(() => warmed.delete(destination));
+    };
+    scope.listen(document, "pointerover", warmDestination, { passive: true });
+    scope.listen(document, "focusin", warmDestination);
     // Generated editor links also use the Next router; modified clicks retain browser behavior.
     const navigate = (event: MouseEvent) => {
       if (

@@ -28,6 +28,7 @@ jobs:
           done
           exit 1
       - run: node tests/migration/navigation.mjs
+      - run: npm run test:motion
       - run: npm run test:performance:regression
       - run: node tests/performance/http.mjs
       - run: npm run test:performance

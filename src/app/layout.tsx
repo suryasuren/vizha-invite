@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
 import { SiteBody } from "@/components/SiteBody";
+import { RouteMotion } from "@/components/RouteMotion";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "Vizha Invites",
@@ -18,6 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <SiteBody>
         {children}
+        <RouteMotion />
         <PerformanceMonitor />
       </SiteBody>
     </html>

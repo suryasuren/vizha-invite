@@ -28,6 +28,7 @@ export default function initialize(scope, services) {
   let loaded = false;
   let loading = false;
   let removedId = null;
+  let currentView;
   function readSaved() {
     try {
       const value = JSON.parse(localStorage.getItem(savedKey) || "[]");
@@ -69,11 +70,13 @@ export default function initialize(scope, services) {
     $("#page-eyebrow").textContent = views[view][0];
     $("#page-title").textContent = views[view][1];
     document.title = `${views[view][1].replace(/\.$/, "")} — Vizha Invites`;
+    if (currentView && currentView !== view)
+      scope.motion.enter($(".account-main"));
+    currentView = view;
     if (focus) {
       $("#page-title").focus({
         preventScroll: true,
       });
-      window.scrollTo(0, 0);
     }
   }
   function emptyShortlist() {

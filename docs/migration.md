@@ -55,6 +55,14 @@ The catalogue route was subsequently renamed to `/e-invitations/`, with a perman
 
 The follow-up visual run matched 48 of 50 captures exactly. A missing painted image in the initial catalogue capture did not reproduce: a fresh original-versus-Next capture matched exactly after image decoding. The desktop login capture differs by 21 pixels at the rounded edge of its unchanged submit button, including in the repeat capture; it is retained as a strict pixel-comparison difference. Raw captures and results remain in `performance-results/clean-urls/`, `clean-url-visual-comparison.json` and `clean-url-recheck/`. The original migration results above describe the earlier run.
 
+### Tab and navigation motion follow-up
+
+Short, cancellable fades now accompany changed tab content and route navigation. Catalogue cards retain their DOM/image elements across category changes, and account switches no longer force a scroll to the top. Control colors transition without changing the final design. Reduced-motion preferences disable the new motion. Details are in [architecture](frontend.md).
+
+The production build, lint, TypeScript and formatting checks passed. Verification passed 36 motion journeys and 6 rapid-switch measurements across Chromium, Firefox and WebKit with normal and reduced motion, all 18 navigation journeys, all 14 interaction/memory regressions, and 24 route audits. A separate 390px touch check passed catalogue tabs, navigation dialogs, login tabs and horizontal-overflow checks. Browser automation is not physical-device certification.
+
+Settled screenshots matched 49/50 of the earlier migration captures exactly. The remaining 21 login-button edge pixels are the same pre-existing difference recorded above: the current login image matches the clean-URL follow-up image exactly. No new settled-design differences were found. Evidence is in `performance-results/motion.json`, `motion-mobile.json`, `motion-visual-comparison.json` and `fluid-tabs/`.
+
 Run the commands in [browser verification](../tests/performance/README.md) against a production preview. Local generated evidence is intentionally excluded from Git:
 
 - `performance-results/next-navigation.json`, `regression.json`, `studio-domain.json`, and `http.json` contain functional results.

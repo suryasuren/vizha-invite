@@ -621,6 +621,7 @@ export default function initialize(scope, services) {
       return initial;
     }
     function switchTab(tab) {
+      const changed = $(`#${tab}-panel`)?.hidden !== false;
       studioTools?.onTabChange(tab);
       $$(".studio-tabs [data-tab]").forEach((b) =>
         b.setAttribute("aria-pressed", String(b.dataset.tab === tab)),
@@ -638,6 +639,7 @@ export default function initialize(scope, services) {
       ])
         $(`#${name}-panel`).hidden = name !== tab;
       enhanced?.tab(tab);
+      if (changed) scope.motion.enter($(`#${tab}-panel`), "tools");
     }
     scope.listen($("#workspace"), "click", (event) => {
       const b = event.target.closest("button");

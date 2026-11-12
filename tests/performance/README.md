@@ -5,6 +5,7 @@ Build with `npm run build`, run `npm run preview`, and install browsers with `np
 - `audit.mjs`: 12 routes at desktop and mobile sizes, 50 page/interaction screenshots, accessibility checks, browser errors and lab timing samples.
 - `regression.mjs`: browser history, catalogue filters, nested keyboard dismissal, stable card nodes, studio drag/autosave/undo, and repeated-dialog memory checks across Chromium, Firefox and WebKit.
 - `../migration/navigation.mjs`: client navigation without replacing the document, CSS isolation, draft restoration, editor tools and repeated route changes.
+- `../migration/motion.mjs` (`npm run test:motion`): rapid tab changes, retained catalogue cards, keyboard focus, account history, editor canvas preservation, animation cancellation and normal/reduced-motion preferences in Chromium, Firefox and WebKit.
 - `responsive.mjs`: 132 route/viewport checks, including touch-sized, tablet, landscape and ultrawide layouts.
 - `http.mjs`: Next HTML compression, cache validation, security headers, direct routes, redirects and 404 behavior.
 - `lighthouse.mjs`: explicit desktop/mobile lab profiles. `budgets.mjs` reports whether LCP, CLS and TBT targets pass; existing baseline failures are not waived by a migration.

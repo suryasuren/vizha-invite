@@ -65,6 +65,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const marker = await page.evaluate(
           () => (window.navigationMarker = Math.random()),
         );
+        const sharedStyles = await page
+          .locator('link[rel="stylesheet"][href^="/_next/"]')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => new URL(node.href).pathname),
+          );
+        assert.equal(sharedStyles.length, 1);
         for (let i = 0; i < 3; i++) {
           await page.locator(".vz-nav a").first().click();
           await page.waitForURL("**/e-invitations/");
@@ -91,7 +97,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             .evaluateAll((nodes) =>
               nodes.map((node) => new URL(node.href).pathname),
             ),
-          ["/assets/fonts.css", "/login/login.css", "/assets/storefront.css"],
+          [
+            ...sharedStyles,
+            "/assets/fonts.css",
+            "/login/login.css",
+            "/assets/storefront.css",
+          ],
         );
         await page.goBack();
         await page.waitForURL(base + "/");
