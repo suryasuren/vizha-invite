@@ -12,7 +12,7 @@ Build with `npm run build`, run `npm run preview`, and install browsers with `np
 To compare two captures from the same browser, viewport and rendering settings:
 
 ```sh
-AUDIT_URL=http://127.0.0.1:5184 AUDIT_PHASE=next-baseline node tests/performance/audit.mjs
+CATALOGUE_PATH=/e-invitations.html AUDIT_URL=http://127.0.0.1:5184 AUDIT_PHASE=next-baseline node tests/performance/audit.mjs
 AUDIT_URL=http://127.0.0.1:5175 AUDIT_PHASE=next-migrated node tests/performance/audit.mjs
 BASELINE_PHASE=next-baseline AUDIT_PHASE=next-migrated node tests/performance/compare.mjs
 ```

@@ -27,8 +27,8 @@ export function MenuDialog({ active }: { active: string }) {
             </svg>
           </Link>
           <Link
-            href="/e-invitations.html"
-            aria-current={active === "/e-invitations.html" ? "page" : undefined}
+            href="/e-invitations/"
+            aria-current={active === "/e-invitations/" ? "page" : undefined}
           >
             All e-invitations{" "}
             <svg aria-hidden="true">

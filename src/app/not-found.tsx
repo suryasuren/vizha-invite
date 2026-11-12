@@ -11,7 +11,7 @@ export default function NotFound() {
           This page may have moved. Your saved invitations are still in this
           browser.
         </p>
-        <Link href="/e-invitations.html">Explore invitations</Link>
+        <Link href="/e-invitations/">Explore invitations</Link>
       </main>
     </>
   );

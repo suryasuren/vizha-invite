@@ -8,9 +8,10 @@ if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw Error("Use a local isolated test server.");
 const out = `performance-results/${phase}`;
 await mkdir(out, { recursive: true });
+const cataloguePath = process.env.CATALOGUE_PATH || "/e-invitations/";
 const routes = [
   "/",
-  "/e-invitations.html",
+  cataloguePath,
   "/login/",
   "/account/",
   "/studio/?design=1101&language=ta",
@@ -98,8 +99,9 @@ try {
             }).observe({ type, buffered: true, durationThreshold: 16 });
           } catch {}
       });
+      const capturePath = route === cataloguePath ? "/e-invitations" : route;
       const slug =
-        (route.split("?")[0].replaceAll("/", "_").replace(".html", "") ||
+        (capturePath.split("?")[0].replaceAll("/", "_").replace(".html", "") ||
           "home") +
         "-" +
         viewport.width;
@@ -220,7 +222,7 @@ try {
             nodes: v.nodes.map((n) => n.target),
           }));
         });
-        if (route === "/" || route === "/e-invitations.html") {
+        if (route === "/" || route === cataloguePath) {
           await measure("search open", () => page.keyboard.press("Control+k"));
           await page.locator("#invitation-search").fill("wedding");
           await page.waitForTimeout(200);
@@ -238,7 +240,7 @@ try {
             page.locator('[data-preview-language="en"]').click(),
           );
           await measure("preview close", () => page.keyboard.press("Escape"));
-          if (route === "/e-invitations.html") {
+          if (route === cataloguePath) {
             await measure("occasion tab", () =>
               page.locator('[data-filter="engagement"]').click(),
             );

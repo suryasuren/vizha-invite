@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const publicRoutes = [
   "/",
-  "/e-invitations.html",
+  "/e-invitations/",
   "/help/",
   "/about/",
   "/privacy/",

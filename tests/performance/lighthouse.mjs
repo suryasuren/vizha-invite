@@ -13,7 +13,7 @@ for (const formFactor of (process.env.AUDIT_PROFILES || "mobile,desktop").split(
 ))
   for (const route of [
     "/",
-    "/e-invitations.html",
+    "/e-invitations/",
     "/studio/?design=1101&language=ta",
   ]) {
     const chrome = await launch({

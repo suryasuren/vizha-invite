@@ -67,9 +67,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         );
         for (let i = 0; i < 3; i++) {
           await page.locator(".vz-nav a").first().click();
-          await page.waitForURL("**/e-invitations.html");
+          await page.waitForURL("**/e-invitations/");
           await ready();
-          assert.equal(new URL(page.url()).pathname, "/e-invitations.html");
+          assert.equal(new URL(page.url()).pathname, "/e-invitations/");
           await page.locator("[data-preview]").first().click();
           assert(
             await page
@@ -112,7 +112,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await check(
       "catalogue filters survive reload and back/forward navigation",
       async () => {
-        await page.goto(base + "/e-invitations.html");
+        await page.goto(base + "/e-invitations/");
         await ready();
         await page.locator("[data-filter=engagement]").click();
         const count = await page.locator(".ec-card").count();
@@ -124,7 +124,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.waitForURL(base + "/");
         await ready();
         await page.goBack();
-        await page.waitForURL("**/e-invitations.html");
+        await page.waitForURL("**/e-invitations/");
         await ready();
         assert.equal(
           await page
@@ -154,7 +154,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const wording = page.locator("[data-prop=text]");
         await wording.fill("Migration draft");
         await page.locator("#back-link").click();
-        await page.waitForURL("**/e-invitations.html?**");
+        await page.waitForURL("**/e-invitations/?**");
         await ready();
         assert.equal(
           await page.evaluate(() => typeof window.VizhaEditor),
@@ -243,7 +243,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           );
           page.once("dialog", (dialog) => dialog.accept());
           await page.locator("#back-link").click();
-          await page.waitForURL("**/e-invitations.html?**");
+          await page.waitForURL("**/e-invitations/?**");
           await ready();
           await page.goBack();
           await page.waitForURL("**/studio/?**");
@@ -269,7 +269,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           "/studio/?design=1105&language=en",
           "/help/",
           "/account/",
-          "/e-invitations.html",
+          "/e-invitations/",
           "/",
         ]) {
           await page.evaluate((href) => {

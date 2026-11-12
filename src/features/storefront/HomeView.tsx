@@ -58,7 +58,7 @@ export function HomeView() {
                   <li>
                     <Link
                       className="vh-invite-format is-available"
-                      href="/e-invitations.html"
+                      href="/e-invitations/"
                     >
                       <svg aria-hidden="true">
                         <use href="#i-card"></use>
@@ -113,10 +113,7 @@ export function HomeView() {
                 </ul>{" "}
                 <div className="vh-invite-actions">
                   {" "}
-                  <Link
-                    className="vh-invite-primary"
-                    href="/e-invitations.html"
-                  >
+                  <Link className="vh-invite-primary" href="/e-invitations/">
                     Explore designs{" "}
                     <svg aria-hidden="true">
                       <use href="#i-arrow"></use>
@@ -146,7 +143,7 @@ export function HomeView() {
                 <h2 id="occasion-title">Shop by occasion</h2>
                 <p>Find designs made for each of your family’s celebrations.</p>
               </div>
-              <Link className="vz-link" href="/e-invitations.html">
+              <Link className="vz-link" href="/e-invitations/">
                 View all occasions{" "}
                 <svg aria-hidden="true">
                   <use href="#i-arrow"></use>
@@ -157,7 +154,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=wedding"
+                  href="/e-invitations/?occasion=wedding"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -171,7 +168,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=engagement"
+                  href="/e-invitations/?occasion=engagement"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -183,7 +180,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=birthday"
+                  href="/e-invitations/?occasion=birthday"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -197,7 +194,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=baby-shower"
+                  href="/e-invitations/?occasion=baby-shower"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -211,7 +208,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=housewarming"
+                  href="/e-invitations/?occasion=housewarming"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -223,7 +220,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=ear-piercing"
+                  href="/e-invitations/?occasion=ear-piercing"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -237,7 +234,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=naming"
+                  href="/e-invitations/?occasion=naming"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -251,7 +248,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-occasion"
-                  href="/e-invitations.html?occasion=manjal-neerattu-vizha"
+                  href="/e-invitations/?occasion=manjal-neerattu-vizha"
                 >
                   <span className="vz-occasion-art" aria-hidden="true"></span>
                   <span className="vz-occasion-body">
@@ -284,7 +281,7 @@ export function HomeView() {
               <LiveLink
                 className="fs-see-all"
                 id="featured-see-all"
-                href="/e-invitations.html"
+                href="/e-invitations/"
               >
                 <span>
                   See all
@@ -574,7 +571,7 @@ export function HomeView() {
               <li>
                 <Link
                   className="vz-format-tile vz-format-live vz-format-tile--digital"
-                  href="/e-invitations.html"
+                  href="/e-invitations/"
                   aria-labelledby="format-digital-title"
                 >
                   <div className="vz-format-soon-top">

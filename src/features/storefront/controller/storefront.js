@@ -48,10 +48,15 @@ export default function initialize(scope, services) {
   let homeFeaturedIds = [1101, 1105, 1107, 1201];
   function openCollection(parameters = {}) {
     const query = new URLSearchParams(parameters).toString();
-    scope.navigate(`/e-invitations.html${query ? "?" + query : ""}`, false);
+    scope.navigate(`/e-invitations/${query ? "?" + query : ""}`, false);
   }
   let languageReturnProduct = null;
-  const featured = catalogue.products;
+  const normalizeProducts = (records) =>
+    records.map((product) => ({
+      ...product,
+      image: "/" + product.image.replace(/^\/+/, ""),
+    }));
+  const featured = normalizeProducts(catalogue.products);
   let products = featured;
   let featuredIds = featured.map((p) => p.id);
   let currentFilter = "all";
@@ -171,7 +176,7 @@ export default function initialize(scope, services) {
       {
         name,
         description,
-        image: `assets/vow-and-bloom/${key}.webp`,
+        image: `/assets/vow-and-bloom/${key}.webp`,
       },
     ]),
   );
@@ -729,7 +734,7 @@ export default function initialize(scope, services) {
   let railItems = [],
     railActive = 0,
     railTotal = 0,
-    railHref = "/e-invitations.html",
+    railHref = "/e-invitations/",
     railLabel = "";
   function matchesOccasion(p, occasion) {
     if (occasion === "all") return true;
@@ -758,7 +763,7 @@ export default function initialize(scope, services) {
         : homeOccasion === "celebrations"
           ? " celebration"
           : ` ${occasionLabels[homeOccasion].toLowerCase()}`;
-    railHref = `/e-invitations.html${homeOccasion === "all" ? "" : `?occasion=${homeOccasion}`}`;
+    railHref = `/e-invitations/${homeOccasion === "all" ? "" : `?occasion=${homeOccasion}`}`;
     scope
       .querySelectorAll("[data-home-occasion]")
       .forEach((button) =>
@@ -1176,7 +1181,7 @@ export default function initialize(scope, services) {
       (p) =>
         `• ${p.name} (${occasionLabels[p.categories?.[0]] || "Celebration"}, ${p.languageLabel})`,
     );
-    const text = `Our invitation shortlist from Vizha Invites:\n${lines.join("\n")}\n\nSee them here: ${location.origin}/e-invitations.html`;
+    const text = `Our invitation shortlist from Vizha Invites:\n${lines.join("\n")}\n\nSee them here: ${location.origin}/e-invitations/`;
     try {
       if (navigator.share) {
         await navigator.share({
@@ -1204,7 +1209,7 @@ export default function initialize(scope, services) {
     }
     const missing = saved.size - selected.length;
     $("#dialog-content").innerHTML =
-      `<div class="dialog-content-panel sx-panel sv-panel"><div class="sv-head"><div><h2 id="dialog-title">Your shortlist <span class="sv-count">${selected.length}</span></h2></div>${selected.length ? `<button type="button" class="sv-share" data-share-shortlist>${icon("up-right")} Share shortlist</button>` : ""}</div>${missing ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}<ul class="sv-grid" role="list">${selected.map(savedCard).join("")}</ul><div class="sv-foot"><a class="sv-browse" href="/e-invitations.html">Browse more designs ${icon("arrow")}</a></div></div>`;
+      `<div class="dialog-content-panel sx-panel sv-panel"><div class="sv-head"><div><h2 id="dialog-title">Your shortlist <span class="sv-count">${selected.length}</span></h2></div>${selected.length ? `<button type="button" class="sv-share" data-share-shortlist>${icon("up-right")} Share shortlist</button>` : ""}</div>${missing ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}<ul class="sv-grid" role="list">${selected.map(savedCard).join("")}</ul><div class="sv-foot"><a class="sv-browse" href="/e-invitations/">Browse more designs ${icon("arrow")}</a></div></div>`;
   }
   function setFilter(value, focus = false) {
     currentFilter = value;
@@ -1267,7 +1272,7 @@ export default function initialize(scope, services) {
         !data.products.every(validProduct)
       )
         throw new Error("Invalid catalogue");
-      products = data.products;
+      products = normalizeProducts(data.products);
       if (Array.isArray(data.homeFeaturedIds))
         homeFeaturedIds = data.homeFeaturedIds;
       const availableIds = new Set(products.map((p) => p.id));
@@ -1793,7 +1798,7 @@ export default function initialize(scope, services) {
             ? `<span class="finder-option-symbol">${icon(isLanguage ? "globe" : "lotus")}</span>`
             : isLanguage
               ? `<span class="finder-option-script" lang="${script[1]}">${script[0]}</span>`
-              : `<span class="finder-option-art"><img src="assets/vow-and-bloom/${details[1]}.webp" alt="" width="40" height="54"></span>`;
+              : `<span class="finder-option-art"><img src="/assets/vow-and-bloom/${details[1]}.webp" alt="" width="40" height="54"></span>`;
           const subtitle = isAll
             ? isLanguage
               ? "Explore every available language"

@@ -1139,7 +1139,7 @@ export default function initialize(scope, services) {
       history.replaceState(null, "", `?${params}`);
       $("#studio-language").value = language;
       $("#back-link").href =
-        `/e-invitations.html?design=${product.id}&language=${language}`;
+        `/e-invitations/?design=${product.id}&language=${language}`;
       $("#canvas-label").textContent = `${languages[language]} invitation`;
     }
     scope.listen(window, "beforeunload", (event) => {
@@ -1240,7 +1240,7 @@ export default function initialize(scope, services) {
       $("#workspace").setAttribute("aria-busy", "false");
     } catch (error) {
       $("#canvas-wrap").innerHTML =
-        `<div class="studio-loading"><h2>We couldn’t open this design</h2><p>${esc(error.message)}</p><a href="/e-invitations.html">Back to invitations</a></div>`;
+        `<div class="studio-loading"><h2>We couldn’t open this design</h2><p>${esc(error.message)}</p><a href="/e-invitations/">Back to invitations</a></div>`;
       if (error.damagedDraft) {
         const download = document.createElement("button");
         download.type = "button";

@@ -6,7 +6,7 @@ if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname))
   throw Error("Use a local server.");
 const routes = [
   "/",
-  "/e-invitations.html",
+  "/e-invitations/",
   "/login/",
   "/account/",
   "/studio/?design=1101&language=ta",

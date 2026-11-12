@@ -4,7 +4,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 export function CatalogueView() {
   return (
     <SiteShell
-      active="/e-invitations.html"
+      active="/e-invitations/"
       showHeader
       skipLabel="Skip to invitations"
     >

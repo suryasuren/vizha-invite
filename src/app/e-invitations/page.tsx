@@ -2,7 +2,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata, Viewport } from "next";
 import { PageSurface } from "@/components/PageSurface";
 import { CatalogueView } from "@/features/storefront/CatalogueView";
-export const metadata: Metadata = pageMetadata("/e-invitations.html", {
+export const metadata: Metadata = pageMetadata("/e-invitations/", {
   title: "E-invitations — Vizha Invites",
   description:
     "Wedding and family celebration invitations rooted in South Indian traditions. Explore Vizha Invites designs and language collections for celebrations across India.",

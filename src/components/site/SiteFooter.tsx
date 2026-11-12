@@ -18,7 +18,7 @@ export function SiteFooter() {
                   "Original invitations for South Indian celebrations, previewed in Tamil, Telugu, Kannada, Malayalam, Hindi and English."
                 }
               </p>
-              <Link className="vz-footer-cta" href="/e-invitations.html">
+              <Link className="vz-footer-cta" href="/e-invitations/">
                 Explore the collection{" "}
                 <svg aria-hidden="true">
                   <use href="#i-arrow"></use>
@@ -28,8 +28,8 @@ export function SiteFooter() {
 
             <nav aria-label="Shop">
               <h2>Shop</h2>
-              <Link href="/e-invitations.html">Digital invitations</Link>
-              <Link href="/e-invitations.html?occasion=wedding">Wedding</Link>
+              <Link href="/e-invitations/">Digital invitations</Link>
+              <Link href="/e-invitations/?occasion=wedding">Wedding</Link>
               <a href="#collection" data-info="printed">
                 Printed cards
               </a>

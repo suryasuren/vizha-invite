@@ -17,7 +17,7 @@ export function SiteBody({ children }: { children: ReactNode }) {
   const page =
     section === "studio"
       ? undefined
-      : section === "e-invitations.html"
+      : section === "e-invitations"
         ? "collection"
         : section === "login" || section === "account"
           ? section

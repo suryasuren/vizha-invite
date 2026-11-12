@@ -35,7 +35,7 @@ Set `SITE_URL` to the real deployment origin before building to generate canonic
 - `tools/build-artwork.py` — packages reviewed artwork sources into `public/assets/artwork/` (requires Python and Pillow).
 - `tests/` — document/QR validation, network tests, navigation journeys, visual comparisons, accessibility and performance checks.
 
-Edit `public/assets/catalogue.json` to update the 33-design collection, then rebuild. There is no HTML regeneration step. `/e-invitations.html` is a Next.js route retained for existing links; it is no longer a standalone HTML file. `/printing/` redirects to `/shipping/`.
+Edit `public/assets/catalogue.json` to update the 33-design collection, then rebuild. There is no HTML regeneration step. The catalogue uses `/e-invitations/`; the legacy `/e-invitations.html` address permanently redirects there with query parameters preserved. `/printing/` redirects to `/shipping/`.
 
 ## Checks
 

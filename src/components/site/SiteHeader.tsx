@@ -26,10 +26,8 @@ export function SiteHeader({ active }: { active: string }) {
 
           <nav className="studio-nav vz-nav" aria-label="Main navigation">
             <Link
-              href="/e-invitations.html"
-              aria-current={
-                active === "/e-invitations.html" ? "page" : undefined
-              }
+              href="/e-invitations/"
+              aria-current={active === "/e-invitations/" ? "page" : undefined}
             >
               E-invitations{" "}
               <span className="vz-nav-count" data-catalogue-count="">

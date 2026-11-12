@@ -46,9 +46,7 @@ export function HelpView() {
                       {"Use "}
                       <b>{"Shop by occasion"}</b>
                       {" on the home page, or open "}
-                      <Link href="/e-invitations.html">
-                        {"All e-invitations"}
-                      </Link>
+                      <Link href="/e-invitations/">{"All e-invitations"}</Link>
                       {" and filter by occasion and language."}
                     </p>
                   </article>

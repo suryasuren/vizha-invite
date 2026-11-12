@@ -11,7 +11,7 @@ export function StudioView() {
         <LiveLink
           id="back-link"
           className="back-link"
-          href="/e-invitations.html"
+          href="/e-invitations/"
           aria-label="Back to design"
         >
           ← <span>Back to design</span>

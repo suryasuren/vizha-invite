@@ -122,10 +122,7 @@ export function AboutView() {
                     }
                   </p>
                   <div className="ip-about-actions">
-                    <Link
-                      className="ip-about-browse"
-                      href="/e-invitations.html"
-                    >
+                    <Link className="ip-about-browse" href="/e-invitations/">
                       {"Explore invitations"}
                     </Link>
                     <Link className="ip-about-help" href="/help/">

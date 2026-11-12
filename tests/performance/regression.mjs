@@ -60,7 +60,7 @@ for (const [name, engine] of [
     await test(
       name + " catalogue tabs, refresh, history state",
       async () => {
-        await visit("/e-invitations.html");
+        await visit("/e-invitations/");
         await page.locator(".ec-card").first().waitFor();
         await page.locator('[data-filter="engagement"]').click();
         await page.waitForTimeout(200);
@@ -112,7 +112,7 @@ for (const [name, engine] of [
     await test(
       name + " stable card nodes after repeated language updates",
       async () => {
-        await visit("/e-invitations.html");
+        await visit("/e-invitations/");
         await page.locator(".ec-card").first().waitFor();
         return await page.evaluate(() => {
           const node = document.querySelector(".ec-card");
@@ -190,7 +190,7 @@ for (const [name, engine] of [
       await test(
         "100 search modal cycles: retained DOM and heap",
         async () => {
-          await visit("/e-invitations.html");
+          await visit("/e-invitations/");
           const cdp = await context.newCDPSession(page);
           await cdp.send("HeapProfiler.collectGarbage");
           const before = await cdp.send("Memory.getDOMCounters");

@@ -4,7 +4,7 @@ Verified locally on 13 November 2026 against the preserved pre-migration static 
 
 ## Delivered behavior
 
-All original pages are Next routes under one shared root layout. Internal links use client navigation without replacing the browser document. Existing URLs, including `/e-invitations.html`, remain valid; `/printing/` redirects to `/shipping/`. Direct loading, refresh, query parameters and browser history are supported.
+All original pages are Next routes under one shared root layout. Internal links use client navigation without replacing the browser document. The catalogue uses `/e-invitations/`; the legacy `/e-invitations.html` address permanently redirects there with query parameters preserved. Internal links, metadata and sitemap entries use the clean URL. `/printing/` redirects to `/shipping/`. Direct loading, refresh, query parameters and browser history are supported.
 
 Shared React components provide the site shell, navigation, footer, icons and dialogs. Feature controllers preserve the existing editor and interactive behavior inside managed route lifecycles. Listeners, timers, observers, requests and temporary URLs are disposed when leaving a route. Studio drafts flush before navigation; failed storage writes retain a temporary recovery copy for route re-entry within the same browser document. This copy does not survive closing or refreshing the document.
 
@@ -48,6 +48,12 @@ Lighthouse measurements use the explicit mobile and desktop profiles in the test
 The migrated build passes 12 of 18 LCP/CLS/TBT budget checks. All six TBT results are below 200ms. Mobile LCP on all three pages, desktop catalogue LCP, and studio CLS on both profiles still exceed their targets. Desktop catalogue's overall score decreased in this sample despite its slightly lower LCP. Images, typography and editor geometry were preserved rather than altered to improve these numbers. Responsive and Lighthouse CI steps explicitly report these inherited failures as diagnostics; the functional checks remain required.
 
 ## Evidence and reproduction
+
+### Clean catalogue URL follow-up
+
+The catalogue route was subsequently renamed to `/e-invitations/`, with a permanent redirect from `/e-invitations.html`. Catalogue artwork paths now resolve from the site root so previews, search results and saved designs work on the nested route. No styles, image files or visual markup were changed. The production build, lint, type and formatting checks passed; all 18 navigation journeys, 3 HTTP checks and 24 route audits passed again.
+
+The follow-up visual run matched 48 of 50 captures exactly. A missing painted image in the initial catalogue capture did not reproduce: a fresh original-versus-Next capture matched exactly after image decoding. The desktop login capture differs by 21 pixels at the rounded edge of its unchanged submit button, including in the repeat capture; it is retained as a strict pixel-comparison difference. Raw captures and results remain in `performance-results/clean-urls/`, `clean-url-visual-comparison.json` and `clean-url-recheck/`. The original migration results above describe the earlier run.
 
 Run the commands in [browser verification](../tests/performance/README.md) against a production preview. Local generated evidence is intentionally excluded from Git:
 

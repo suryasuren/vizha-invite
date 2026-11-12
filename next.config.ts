@@ -10,6 +10,11 @@ const config: NextConfig = {
     return [
       { source: "/favicon.ico", destination: "/favicon.svg", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
+      {
+        source: "/e-invitations.html",
+        destination: "/e-invitations/",
+        permanent: true,
+      },
       { source: "/printing", destination: "/shipping/", permanent: true },
     ];
   },
