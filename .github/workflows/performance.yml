@@ -1,0 +1,35 @@
+name: Performance and interaction regression
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  browser-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chrome firefox webkit
+      - run: npm run build
+      - name: Start production preview
+        run: PORT=5175 npm run preview > /tmp/vizha-preview.log 2>&1 &
+      - run: npm run test:performance
+      - if: always()
+        run: npm run test:performance:regression
+      - if: always()
+        run: node tests/performance/responsive.mjs
+      - if: always()
+        run: node tests/performance/http.mjs
+      - if: always()
+        run: npm run test:lighthouse && node tests/performance/budgets.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-evidence
+          path: performance-results/

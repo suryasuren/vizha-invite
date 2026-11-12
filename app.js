@@ -4,6 +4,24 @@ const $ = selector => document.querySelector(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const locale = window.InvitationLocale;
+const priceFormatter = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+const productSearchCache = new WeakMap();
+function searchText(p, description = false) {
+  let text = productSearchCache.get(p);
+  if (!text) {
+    text = `${p.name} ${p.languageLabel} ${p.searchTerms||''} ${p.categories.join(' ')} ${p.categories.map(c=>occasionSearchTerms[c]||'').join(' ')}`.toLocaleLowerCase();
+    productSearchCache.set(p, text);
+  }
+  return description ? text + ' ' + (p.description||'').toLocaleLowerCase() : text;
+}
+const restoredCatalogue = history.state?.vizhaCatalogue;
+const lastMarkup = new WeakMap();
+function replaceChangedMarkup(element, markup) {
+  if (lastMarkup.get(element) === markup) return false;
+  element.innerHTML = markup;
+  lastMarkup.set(element, markup);
+  return true;
+}
 const isHome = document.body.dataset.page === 'home';
 let homeOccasion = 'all';
 let homeFeaturedIds = [1101,1105,1107,1201];
@@ -56,7 +74,7 @@ document.addEventListener('error',event=>{
 
 function productPrice(p) {
   return typeof p.price === 'number' && Number.isFinite(p.price) && p.price >= 0
-    ? `<span class="product-price"><small>Price</small><strong>${new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(p.price).replace(/\.00$/, '')}</strong></span>`
+    ? `<span class="product-price"><small>Price</small><strong>${priceFormatter.format(p.price).replace(/\.00$/, '')}</strong></span>`
     : '<span class="product-price price-pending"><small>Price</small><span>Coming soon</span></span>';
 }
 // All catalogue designs share the visitor's language; language never filters artwork.
@@ -68,7 +86,7 @@ function catalogueLanguage() {
 }
 function catalogueArtwork(p, index) {
   // Match Featured designs with the complete, uncropped invitation artwork.
-  return `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" width="600" height="900" ${index<5?'':'loading="lazy" '}decoding="async">`;
+  return `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" width="600" height="900" ${index===0?'fetchpriority="high" ':index<5?'':'loading="lazy" '}decoding="async">`;
 }
 function productCard(p, index = 0) {
   const name = escapeHTML(p.name);
@@ -302,12 +320,13 @@ function renderProducts() {
   const celebrations = ['birthday','ear-piercing','housewarming','naming','baby-shower','manjal-neerattu-vizha'];
   let selected = products.filter(p => (currentFilter==='all'||(currentFilter==='celebrations'?p.categories.some(c=>celebrations.includes(c)):p.categories.includes(currentFilter))));
   const recommended = [...new Set([1101,1105,1107,1201,...homeFeaturedIds,...featuredIds,...products.map(p=>p.id)])];
-  selected.sort((a,b)=>recommended.indexOf(a.id)-recommended.indexOf(b.id));
+  const rank = new Map(recommended.map((id, index) => [id, index]));
+  selected.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
   selected = selected.filter(p=>currentTheme==='all'||p.collection===currentTheme);
   const query = ($('#catalogue-search')?.value || '').trim();
   const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   selected = selected.filter(p=>{
-    const text = `${p.name} ${p.description||''} ${p.languageLabel} ${p.searchTerms||''} ${p.categories.join(' ')} ${p.categories.map(c=>occasionSearchTerms[c]||'').join(' ')}`.toLocaleLowerCase();
+    const text = searchText(p, true);
     return terms.every(term=>text.includes(term));
   });
   const themeLabel = $('#theme-filter-value');
@@ -318,7 +337,7 @@ function renderProducts() {
     if(aPrice===null)return bPrice===null?0:1;if(bPrice===null)return -1;
     return sort==='price-low'?aPrice-bPrice:bPrice-aPrice;
   });
-  $('#product-grid').innerHTML = selected.length ? selected.map(productCard).join('') : emptyState('Let’s find another match.', 'Try another occasion or language to find your invitation.');
+  replaceChangedMarkup($('#product-grid'), selected.length ? selected.map(productCard).join('') : emptyState('Let’s find another match.', 'Try another occasion or language to find your invitation.'));
   document.querySelectorAll('[data-catalogue-count]').forEach(label=>label.textContent=products.length);
   const languageLabel = locale.labels[language] || 'All languages';
   $('#collection-summary').textContent = `${selected.length} invitation${selected.length===1?'':'s'}${query?` for “${query}”`:''}${currentFilter!=='all'?` · ${occasionLabels[currentFilter]||currentFilter}`:''}${language!=='all'?` · ${languageLabel}`:''}${currentTheme!=='all'?` · ${designThemes[currentTheme]}`:''}`;
@@ -329,6 +348,10 @@ function renderProducts() {
     const count=products.filter(p=>p.categories.includes(label.dataset.occasionCount)).length;
     label.textContent=count?`${count} design${count===1?'':'s'}`:'Coming soon';
   });
+  // Persist while this entry is active; pagehide may run after a new entry becomes current.
+  const navigationState = {filter: currentFilter, theme: currentTheme, query: $('#catalogue-search')?.value || '', sort: $('#catalogue-sort')?.value || 'price-high'};
+  try { if (JSON.stringify(history.state?.vizhaCatalogue) !== JSON.stringify(navigationState)) history.replaceState({...history.state, vizhaCatalogue: navigationState}, ''); } catch {}
+
 }
 /* Home: invitation gallery. The full catalogue lives on /e-invitations.html. */
 const celebrationOccasions=['birthday','ear-piercing','housewarming','naming','baby-shower','manjal-neerattu-vizha'];
@@ -340,7 +363,7 @@ function matchesOccasion(p,occasion){
   return p.categories.includes(occasion);
 }
 function formatPrice(p){
-  return typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0?new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(p.price).replace(/\.00$/,''):'Coming soon';
+  return typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0?priceFormatter.format(p.price).replace(/\.00$/,''):'Coming soon';
 }
 function renderFeaturedRail(){
   const rail=$('#featured-rail');
@@ -361,10 +384,9 @@ function renderFeaturedRail(){
   seeAll.querySelector('span').innerHTML=`See all<span class="fs-see-all-more"> <span data-featured-total>${railTotal}</span>${railLabel} designs</span>`;
   seeAll.setAttribute('aria-label',`See all ${railTotal}${railLabel} designs`);
   const extras=matching.filter(p=>!railItems.includes(p)).concat(railItems).slice(0,3);
-  rail.innerHTML=railItems.map((p,i)=>`<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]]||'Celebration')}, ${escapeHTML(p.languageLabel)}, ${formatPrice(p)}"><span class="fs-artwork"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" ${i<5?'':'loading="lazy" '}decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span><span class="fs-card-link">Preview ${icon('arrow')}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${escapeHTML(p.name)}">${icon('heart')}<span class="fs-sr">${saved.has(p.id)?'Saved':'Save'}</span></button></li>`).join('')
+  const markup=railItems.map((p,i)=>`<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]]||'Celebration')}, ${escapeHTML(p.languageLabel)}, ${formatPrice(p)}"><span class="fs-artwork"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" ${i<5?'':'loading="lazy" '}decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span><span class="fs-card-link">Preview ${icon('arrow')}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${escapeHTML(p.name)}">${icon('heart')}<span class="fs-sr">${saved.has(p.id)?'Saved':'Save'}</span></button></li>`).join('')
     +`<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map(p=>`<img src="${escapeHTML(p.image)}" alt="" loading="lazy" decoding="async">`).join('')}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon('arrow')}</span></a></li>`;
-  railActive=-1;
-  goToSlide(0,true);
+  if (replaceChangedMarkup(rail, markup)) { railActive=-1; goToSlide(0,true); }
 }
 function slideOffset(index){
   const rail=$('#featured-rail'), slide=rail.children[index];
@@ -380,33 +402,26 @@ function goToSlide(index,instant=false){
 function updateRail(){
   const rail=$('#featured-rail');
   if(!rail||!rail.children.length)return;
-  const start=rail.scrollLeft;
+  // Complete layout reads before changing button states or live-region text.
+  const start=rail.scrollLeft,width=rail.clientWidth,end=rail.scrollWidth-width;
+  const origin=rail.children[0].offsetLeft;
+  const boxes=[...rail.children].map((slide,i)=>({index:i,left:slide.offsetLeft-origin,width:slide.offsetWidth}));
   let nearest=0,best=Infinity;
-  [...rail.children].forEach((slide,i)=>{
-    const distance=Math.abs(slideOffset(i)-start);
-    if(distance<best){best=distance;nearest=i;}
-  });
+  for(const box of boxes){const distance=Math.abs(box.left-start);if(distance<best){best=distance;nearest=box.index;}}
+  const visible=boxes.filter(box=>box.left+box.width>start+4&&box.left<start+width-4);
+  const first=visible[0]?.index||0,last=visible.at(-1)?.index||0;
+  const label=first>=railItems.length?'Full collection':`${first+1}–${Math.min(last+1,railItems.length)} of ${railItems.length} featured`;
   $('[data-rail-prev]').disabled=start<=2;
-  $('[data-rail-next]').disabled=start>=rail.scrollWidth-rail.clientWidth-2;
+  $('[data-rail-next]').disabled=start>=end-2;
   railActive=nearest;
-  updateGalleryPosition();
+  if($('#featured-position').textContent!==label){$('#featured-position').textContent=label;$('#home-results').textContent=label;}
 }
 function updateTabsFade(){
   const tabs=$('.fs-tabs');
   if(!tabs)return;
-  const overflow=tabs.scrollWidth-tabs.clientWidth>2;
-  tabs.classList.toggle('fade-end',overflow&&tabs.scrollLeft<tabs.scrollWidth-tabs.clientWidth-2);
-  tabs.classList.toggle('fade-start',overflow&&tabs.scrollLeft>2);
-}
-function updateGalleryPosition(){
-  const rail=$('#featured-rail');
-  const visible=[...rail.children].filter(slide=>slide.offsetLeft-rail.children[0].offsetLeft+slide.offsetWidth>rail.scrollLeft+4&&slide.offsetLeft-rail.children[0].offsetLeft<rail.scrollLeft+rail.clientWidth-4);
-  const first=Number(visible[0]?.dataset.index||0),last=Number(visible.at(-1)?.dataset.index||0);
-  const label=first>=railItems.length?'Full collection':`${first+1}–${Math.min(last+1,railItems.length)} of ${railItems.length} featured`;
-  if($('#featured-position').textContent!==label){
-    $('#featured-position').textContent=label;
-    $('#home-results').textContent=label;
-  }
+  const end=tabs.scrollWidth-tabs.clientWidth,left=tabs.scrollLeft,overflow=end>2;
+  tabs.classList.toggle('fade-end',overflow&&left<end-2);
+  tabs.classList.toggle('fade-start',overflow&&left>2);
 }
 if(isHome){
   const rail=$('#featured-rail');
@@ -481,7 +496,8 @@ function openDialog(view) {
   if(view==='search') {
     searchLimit=12;
     $('#dialog-content').innerHTML = `<div class="dialog-content-panel sx-panel"><h2 id="dialog-title">Find an invitation</h2><label class="search-field sx-field">${icon('search')}<input id="invitation-search" type="search" placeholder="Wedding, Tamil, Seemantham…" aria-label="Search invitation designs" autocomplete="off"></label><div class="sx-chips" role="group" aria-label="Quick searches"><button type="button" data-search-chip="wedding" aria-pressed="false">Wedding</button><button type="button" data-search-chip="engagement" aria-pressed="false">Engagement</button><button type="button" data-search-chip="birthday" aria-pressed="false">Birthday</button><button type="button" data-search-chip="housewarming" aria-pressed="false">Housewarming</button><button type="button" data-search-chip="baby shower" aria-pressed="false">Baby shower</button><button type="button" data-search-chip="tamil" aria-pressed="false">Tamil</button><button type="button" data-search-chip="telugu" aria-pressed="false">Telugu</button><button type="button" data-search-chip="hindi" aria-pressed="false">Hindi</button><button type="button" data-search-chip="english" aria-pressed="false">English</button></div><div class="sx-body"></div><p class="fs-sr" id="sx-status" role="status" aria-live="polite"></p></div>`;
-    $('#invitation-search').addEventListener('input',()=>{searchLimit=12;renderSearch();});
+    let searchFrame=0;
+    $('#invitation-search').addEventListener('input',()=>{searchLimit=12;cancelAnimationFrame(searchFrame);searchFrame=requestAnimationFrame(()=>{if(dialog.open&&dialog.dataset.view==='search')renderSearch();});});
     $('.sx-panel').addEventListener('click',event=>{
       const chip=event.target.closest('[data-search-chip],[data-search-term]');
       const input=$('#invitation-search');
@@ -499,7 +515,7 @@ let searchLimit=12;
 function compactCard(p) {
   const name=escapeHTML(p.name);
   const occasion=escapeHTML(occasionLabels[p.categories?.[0]]||'Celebration');
-  const price=typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0?new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(p.price).replace(/\.00$/,''):'Coming soon';
+  const price=typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0?priceFormatter.format(p.price).replace(/\.00$/,''):'Coming soon';
   return `<li class="sx-card"><button type="button" class="sx-open" data-preview="${p.id}" aria-label="Preview ${name}, ${occasion}, ${escapeHTML(p.languageLabel)}, ${price}"><span class="sx-art"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" loading="lazy" decoding="async"></span><span class="sx-info"><span class="sx-name">${name}</span><span class="sx-meta"><span>${occasion} · ${escapeHTML(p.languageLabel)}</span><b>${price}</b></span></span></button><button type="button" class="sx-save save-button" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${name}">${icon('heart')}</button></li>`;
 }
 const searchOccasions=[['wedding','Wedding','wedding'],['engagement','Engagement','engagement'],['birthday','Birthday','birthday'],['housewarming','Housewarming','housewarming'],['baby-shower','Baby shower','baby shower'],['reception','Reception','reception'],['naming','Naming ceremony','naming'],['ear-piercing','Kaathani Vizha','ear-piercing']];
@@ -508,7 +524,7 @@ function renderSearch() {
   const query = raw.toLocaleLowerCase();
   const terms = query.split(/\s+/).filter(Boolean);
   const matches = products.filter(p => {
-    const text = `${p.name} ${p.languageLabel} ${p.searchTerms||''} ${p.categories.join(' ')} ${p.categories.map(c=>occasionSearchTerms[c]||'').join(' ')}`.toLocaleLowerCase();
+    const text = searchText(p);
     return terms.every(term=>text.includes(term));
   });
   document.querySelectorAll('[data-search-chip]').forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.searchChip===query)));
@@ -531,7 +547,7 @@ function renderSearch() {
 function savedCard(p) {
   const name=escapeHTML(p.name);
   const occasion=escapeHTML(occasionLabels[p.categories?.[0]]||'Celebration');
-  const price=typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0?new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(p.price).replace(/\.00$/,''):'Coming soon';
+  const price=typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0?priceFormatter.format(p.price).replace(/\.00$/,''):'Coming soon';
   // Prefer the language the visitor last previewed, then any language that already has a draft
   const order=[...new Set([previewLanguages.get(p.id),p.language,'ta','te','kn','ml','hi','en'].filter(Boolean))];
   const draftLanguage=order.find(language=>readInvitationDraft(p.id,language));
@@ -634,7 +650,7 @@ $('.filter-tabs')?.addEventListener('keydown',event=>{
   if(next!==undefined){event.preventDefault();setFilter(tabs[next].dataset.filter,true);}
 });
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&(dialog.open||menu.open)){event.preventDefault();(dialog.open?dialog:menu).close();}
+  if(event.key==='Escape'&&!document.querySelector('.vz-pick.is-open')&&(dialog.open||menu.open)){event.preventDefault();(dialog.open?dialog:menu).close();}
   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
     event.preventDefault();if(menu.open)menu.close();openDialog('search');
   }
@@ -820,6 +836,12 @@ addEventListener('storage', event => {
   if (event.key === storageKey || event.key === null) syncBrowserShortlist();
 });
 addEventListener('pageshow', syncBrowserShortlist);
+if (!isHome && restoredCatalogue) {
+  if (Object.hasOwn(occasionLabels, restoredCatalogue.filter)) setFilter(restoredCatalogue.filter);
+  if (Object.hasOwn(designThemes, restoredCatalogue.theme)) currentTheme = restoredCatalogue.theme;
+  if ($('#catalogue-search') && typeof restoredCatalogue.query === 'string') $('#catalogue-search').value = restoredCatalogue.query;
+  if ($('#catalogue-sort') && ['recommended','price-low','price-high'].includes(restoredCatalogue.sort)) $('#catalogue-sort').value = restoredCatalogue.sort;
+}
 updateLanguagePriority();
 renderProducts();
 locale.refreshGrantedLocation();

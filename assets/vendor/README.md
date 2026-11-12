@@ -13,3 +13,7 @@ The independent **jsQR 1.4.0** scanner is also served locally as `jsQR.js`, with
 - Source: https://github.com/cozmo/jsQR
 - Version: 1.4.0
 - QR images and decoded content remain in the browser.
+
+## Web Vitals
+
+`web-vitals.js` is the unmodified ES module from GoogleChrome/web-vitals 6.2.3 (Apache-2.0; `web-vitals.LICENSE`). It powers local performance diagnostics on all routes. Updating the pinned package requires copying its `dist/web-vitals.js` here and rerunning performance and UI checks. No remote monitoring service is contacted by default.

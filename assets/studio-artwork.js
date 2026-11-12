@@ -39,10 +39,11 @@ window.VizhaArtworkLibrary = function (api) {
   });
   host.addEventListener('error',e=>{if(e.target.tagName!=='IMG')return;e.target.hidden=true;const b=e.target.closest('.artwork-add');if(b)b.title='Preview unavailable. Select to try loading the illustration.';},true);
   async function load() {
-    loading=true;$('#asset-load-status').hidden=false;$('#asset-load-status').textContent='Loading artwork…';
-    try {const response=await fetch('/assets/artwork/catalogue.json');if(!response.ok)throw Error();const data=await response.json();if(!Array.isArray(data.assets))throw Error();const ids=new Set();assets=data.assets.filter(m=>{if(!m||typeof m.id!=='string'||!/^[-a-z0-9]+$/.test(m.id)||ids.has(m.id)||typeof m.name!=='string'||typeof m.category!=='string'||!collections.some(([c])=>c===m.collection)||!/^\/assets\/artwork\/[-a-z0-9]+\.webp$/.test(m.src)||!/^\/assets\/artwork\/thumbs\/[-a-z0-9]+\.webp$/.test(m.thumbnail)||!Number.isFinite(m.width)||!Number.isFinite(m.height)||m.width<=0||m.height<=0)return false;ids.add(m.id);m.tags=Array.isArray(m.tags)?m.tags.filter(t=>typeof t==='string'):[];return true;});$('#asset-load-status').hidden=true;}
+    if (loading && load.pending) return;
+    load.pending=true;loading=true;$('#asset-load-status').hidden=false;$('#asset-load-status').textContent='Loading artwork…';
+    try {const data=await window.VizhaNetwork.json('/assets/artwork/catalogue.json');if(!Array.isArray(data.assets))throw Error();const ids=new Set();assets=data.assets.filter(m=>{if(!m||typeof m.id!=='string'||!/^[-a-z0-9]+$/.test(m.id)||ids.has(m.id)||typeof m.name!=='string'||typeof m.category!=='string'||!collections.some(([c])=>c===m.collection)||!/^\/assets\/artwork\/[-a-z0-9]+\.webp$/.test(m.src)||!/^\/assets\/artwork\/thumbs\/[-a-z0-9]+\.webp$/.test(m.thumbnail)||!Number.isFinite(m.width)||!Number.isFinite(m.height)||m.width<=0||m.height<=0)return false;ids.add(m.id);m.tags=Array.isArray(m.tags)?m.tags.filter(t=>typeof t==='string'):[];return true;});$('#asset-load-status').hidden=true;}
     catch {$('#asset-load-status').innerHTML='The illustration library could not load. <button type="button" id="asset-retry">Try again</button>';$('#asset-retry').onclick=load;}
-    loading=false;updateOptions();render();
+    load.pending=false;loading=false;updateOptions();render();
   }
   updateOptions();render();load();
 };

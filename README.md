@@ -88,3 +88,11 @@ Format links for printed, video and web invitations open availability informatio
 The user's screenshot defines the palette: warm ivory `#faf7f2`, maroon actions `#681f35`, deep-maroon footer `#4f1c2d`, champagne/gold accents, and softly tinted rose/ivory card frames. This palette applies across browsing, previews, login and account. The full page layout and all 49 invitation designs remain in place.
 
 QR/photo browser checks: `node ui-checks/studio/media-verify.mjs`. This uses a separate test-only decoder to verify generated codes, including Tamil text and a screenshot of the watermarked preview. Encoder provenance and licensing are in `assets/vendor/README.md`.
+
+## Performance verification and production preview
+
+Run `npm ci` to install pinned verification tools. `npm run build` also emits Brotli/gzip text assets, cache validators and compatible-host security headers. `PORT=5175 npm run preview` serves **dist/** with compression and conditional requests; restart it after a rebuild. Production hosting must provide equivalent compression, HTTPS and headers.
+
+The [performance test instructions](tests/performance/README.md) cover Playwright, Lighthouse, accessibility, responsive behavior, exact screenshots and HTTP checks. The seven `WEB_*.md` reports distinguish verified results, failures and unavailable environments. The current catalogue contains 33 designs; older documentation and some existing studio fixtures refer to retired products.
+
+Web Vitals diagnostics are available at `window.VizhaPerformance.snapshot()`. No telemetry is transmitted by default. See [implementation](WEB_PERFORMANCE_IMPLEMENTATION.md) before configuring a same-origin collector. Live field metrics and physical-device verification are required for release sign-off.

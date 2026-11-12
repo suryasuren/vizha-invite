@@ -9,3 +9,5 @@ research/
 *.log
 __pycache__/
 *.pyc
+
+performance-results/

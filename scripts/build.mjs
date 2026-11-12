@@ -1,10 +1,11 @@
+import {prepareAssets} from './production-assets.mjs';
 import { mkdir, copyFile, cp, rm } from 'node:fs/promises';
 await rm('dist', {recursive:true,force:true});
 await mkdir('dist', {recursive:true});
 for (const file of ['index.html','e-invitations.html','styles.css','app.js','favicon.svg']) await copyFile(file,`dist/${file}`);
 await mkdir('dist/assets', {recursive:true});
 await copyFile('assets/preview-watermark.svg','dist/assets/preview-watermark.svg');
-for (const file of ['occasion-ink-artwork.webp','occasion-stationery.jpg','studio-advanced.css','studio-artwork.js','studio-dom.js','studio-inspector.js','studio-inspector-controls.js','studio-inspector.css','studio-text.js','studio-advanced.js','studio-export.js','studio.css','studio.js','studio-document.js','studio-tools.js','studio-qr.js','vizha-mark.svg','vizha-p7-emblem.png','festive-thoranam.svg','festive-kolam.svg','storefront.css','knots-layout.css','premium.css','featured-rail.css','catalogue-gallery.css','catalogue-lotus.png','how-it-works.css','info-pages.css','fonts.css','catalogue.json','language-preferences.js','invitation-typography.js','invitation-preview.js','nav-location.js','select-enhance.js','hero-show.js','hero-invitation-formats.css','hero-interactive-backdrop.webp','hero-invitation-formats.webp','hero-slab-left.webp','hero-compact-variety.webp','hero-invitation-showcase.webp','hero-invitation-reference.webp','hero-tablet-ribbon.webp','hero-invitation-raised.webp','hero-ceremony.css','hero-ceremony.webp','info-pages.js']) await copyFile(`assets/${file}`,`dist/assets/${file}`);
+for (const file of ['network.js','performance.js','occasion-ink-artwork.webp','occasion-stationery.jpg','studio-advanced.css','studio-artwork.js','studio-dom.js','studio-inspector.js','studio-inspector-controls.js','studio-inspector.css','studio-text.js','studio-advanced.js','studio-export.js','studio.css','studio.js','studio-document.js','studio-tools.js','studio-qr.js','vizha-mark.svg','vizha-p7-emblem.png','festive-thoranam.svg','festive-kolam.svg','storefront.css','knots-layout.css','premium.css','featured-rail.css','catalogue-gallery.css','catalogue-lotus.png','how-it-works.css','info-pages.css','fonts.css','catalogue.json','language-preferences.js','invitation-typography.js','invitation-preview.js','nav-location.js','select-enhance.js','hero-show.js','hero-invitation-formats.css','hero-interactive-backdrop.webp','hero-invitation-formats.webp','hero-slab-left.webp','hero-compact-variety.webp','hero-invitation-showcase.webp','hero-invitation-reference.webp','hero-tablet-ribbon.webp','hero-invitation-raised.webp','hero-ceremony.css','hero-ceremony.webp','info-pages.js']) await copyFile(`assets/${file}`,`dist/assets/${file}`);
 await cp('assets/artwork','dist/assets/artwork',{recursive:true,filter:source=>!source.endsWith('.png')&&!source.endsWith('/prompts.json')&&!source.endsWith('/reviewed.json')});
 await cp('assets/vendor','dist/assets/vendor',{recursive:true});
 await cp('assets/location','dist/assets/location',{recursive:true});
@@ -13,4 +14,5 @@ await cp('assets/vow-and-bloom','dist/assets/vow-and-bloom',{recursive:true});
 await cp('login','dist/login',{recursive:true});
 await cp('account','dist/account',{recursive:true});
 for (const page of ['studio','help','about','printing','privacy','shipping','refunds','terms']) await cp(page,`dist/${page}`,{recursive:true});
+await prepareAssets('dist');
 console.log('Static storefront, login journey and account preview built in dist/');

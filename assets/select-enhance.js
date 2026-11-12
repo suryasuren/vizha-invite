@@ -73,13 +73,13 @@
       }));
       sync();
     }
-    function setActive(index) {
+    function setActive(index, scroll = true) {
       const all = items();
       if (!all.length) return;
       active = Math.max(0, Math.min(all.length - 1, index));
       all.forEach((item, i) => item.classList.toggle('is-active', i === active));
       list.setAttribute('aria-activedescendant', all[active].id);
-      all[active].scrollIntoView({ block: 'nearest' });
+      if (scroll) all[active].scrollIntoView({ block: 'nearest' });
     }
     function open() {
       if (closeOpen) closeOpen(false);
@@ -149,7 +149,7 @@
     });
     list.addEventListener('pointermove', event => {
       const item = event.target.closest('[role=option]');
-      if (item && Number(item.dataset.index) !== active) setActive(Number(item.dataset.index));
+      if (item && Number(item.dataset.index) !== active) setActive(Number(item.dataset.index), false);
     });
     list.addEventListener('focusout', event => {
       if (!list.hidden && !wrap.contains(event.relatedTarget)) close(false);
@@ -165,7 +165,15 @@
     if (closeOpen && !event.target.closest('.vz-pick.is-open')) closeOpen(false);
   });
 
-  const scan = () => document.querySelectorAll(SELECTOR).forEach(enhance);
-  scan();
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  function scan(root) {
+    if (root.nodeType !== Node.ELEMENT_NODE) return;
+    if (root.matches(SELECTOR)) enhance(root);
+    root.querySelectorAll(SELECTOR).forEach(enhance);
+  }
+  scan(document.body);
+  // Only inspect new subtrees; updating a count or a result card must not rescan the document.
+  new MutationObserver(records => {
+    if (closeOpen && !document.querySelector('.vz-pick.is-open')) closeOpen(false);
+    for (const record of records) for (const node of record.addedNodes) scan(node);
+  }).observe(document.body, { childList: true, subtree: true });
 })();

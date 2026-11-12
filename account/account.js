@@ -71,9 +71,7 @@ async function loadCatalogue() {
   loading = true;
   for (const container of ['#saved-designs','#recent-designs']) $(container).innerHTML = '<p class="notice">Loading your saved designs…</p>';
   try {
-    const response = await fetch('/assets/catalogue.json');
-    if (!response.ok) throw new Error('Catalogue unavailable');
-    const data = await response.json();
+    const data = await window.VizhaNetwork.json('/assets/catalogue.json');
     if (!Array.isArray(data.products)) throw new Error('Invalid catalogue');
     products = data.products.filter(p => Number.isInteger(p.id) && typeof p.name === 'string' && typeof p.languageLabel === 'string' && /^assets\/vow-and-bloom\/[a-z-]+\.(?:webp|svg|png)$/.test(p.image));
     if (!products.length) throw new Error('No designs available');

@@ -30,7 +30,7 @@ def card(product):
     return f'''<article class="product-card" data-product="{product['id']}"><div class="product-art"><span class="product-language">{escape(product["languageLabel"])}</span><a href="{url}" data-preview="{product['id']}" aria-label="View {title}"><img src="{image}" alt="{title}" width="600" height="900" loading="lazy" decoding="async"></a><button class="save-button" data-save="{product['id']}" aria-pressed="false" aria-label="Save {title}">{svg('heart')}</button></div><div class="product-details"><div class="product-meta"><span>{occasion}</span><span>E-invitation</span></div><h3><a href="{url}" data-preview="{product['id']}">{title}</a></h3><div class="product-bottom"><span class="product-price">{price}</span><a href="{url}" data-preview="{product['id']}" aria-label="View {title}">View preview <span class="preview-arrow">{svg('up-right')}</span></a></div></div></article>'''
 
 
-def gallery_card(product):
+def gallery_card(product, index=0):
     title = escape(product['name'])
     image = escape(product['image'], quote=True)
     language = escape(product['languageLabel'])
@@ -38,7 +38,8 @@ def gallery_card(product):
     occasion = escape(names.get(product['categories'][0], 'Celebration'))
     pid = product['id']
     price = f"₹{product['price']:g}" if isinstance(product.get('price'), (int,float)) else 'Coming soon'
-    return f'''<article class="product-card ec-card" data-product="{pid}"><a class="ec-art" href="/studio/?design={pid}" data-preview="{pid}" aria-label="Preview {title}"><img src="{image}" alt="{title}" width="600" height="900" loading="lazy" decoding="async"></a><div class="ec-caption"><span class="ec-price">{price}</span><a class="ec-preview" href="/studio/?design={pid}" data-preview="{pid}" aria-label="Preview {title}">Preview {svg('arrow')}</a><button type="button" class="ec-save" data-save="{pid}" aria-pressed="false" aria-label="Save {title}">{svg('heart')}</button></div></article>'''
+    loading = 'fetchpriority="high"' if index == 0 else 'loading="lazy"'
+    return f'''<article class="product-card ec-card" data-product="{pid}"><a class="ec-art" href="/studio/?design={pid}" data-preview="{pid}" aria-label="Preview {title}"><img src="{image}" alt="{title}" width="600" height="900" {loading} decoding="async"></a><div class="ec-caption"><span class="ec-price">{price}</span><a class="ec-preview" href="/studio/?design={pid}" data-preview="{pid}" aria-label="Preview {title}">Preview {svg('arrow')}</a><button type="button" class="ec-save" data-save="{pid}" aria-pressed="false" aria-label="Save {title}">{svg('heart')}</button></div></article>'''
 
 
 for filename in ['index.html', 'e-invitations.html']:
@@ -50,7 +51,7 @@ for filename in ['index.html', 'e-invitations.html']:
             return -price if isinstance(price, (int, float)) and not isinstance(price, bool) and math.isfinite(price) else float('inf')
         visible.sort(key=price_order)
     html = page.read_text()
-    markup = '<!-- PRODUCTS:START -->\n' + '\n'.join((gallery_card if filename == 'e-invitations.html' else card)(product) for product in visible) + '\n<!-- PRODUCTS:END -->'
+    markup = '<!-- PRODUCTS:START -->\n' + '\n'.join((gallery_card(product, i) if filename == 'e-invitations.html' else card(product)) for i, product in enumerate(visible)) + '\n<!-- PRODUCTS:END -->'
     html, count = re.subn(r'<!-- PRODUCTS:START -->[\s\S]*?<!-- PRODUCTS:END -->', lambda _: markup, html)
     if count != 1 and not (filename == 'index.html' and 'id="featured-rail"' in html):
         raise ValueError('Expected exactly one homepage product block')

@@ -77,8 +77,7 @@ function layerDefaults(){return {id:uid(),type:'text',label:'Your text',text:'Yo
 function addLayer(l){if(doc.layers.length>=150){message('This invitation already has 150 layers. Remove a layer before adding more.');return null;}record();doc.layers.push({...layerDefaults(),...l});select(doc.layers.at(-1).id);changed();if(matchMedia('(max-width:800px)').matches)enhanced?.mobile('properties');return doc.layers.at(-1);}
 function rgbHex(rgb){const v=rgb.match(/[\d.]+/g);return v?'#'+v.slice(0,3).map(x=>Math.round(Number(x)).toString(16).padStart(2,'0')).join(''):'#781d2a';}
 async function splitVector(url,width,height){
- const response=await fetch(url);if(!response.ok)throw Error('Artwork unavailable');
- const raw=await response.text();const xml=new DOMParser().parseFromString(raw,'image/svg+xml');const svg=xml.documentElement;
+ const raw=await window.VizhaNetwork.text(url);const xml=new DOMParser().parseFromString(raw,'image/svg+xml');const svg=xml.documentElement;
  if(svg.localName!=='svg')throw Error('Invalid artwork');
  // Only bundled artwork is decomposed. Uploaded SVGs are not accepted.
  const host=document.createElement('div');host.style.cssText=`position:fixed;left:-10000px;top:0;width:${width}px;height:${height}px`;host.append(document.importNode(svg,true));document.body.append(host);
@@ -96,7 +95,7 @@ async function seed(){
  const sample=window.InvitationPreview.content(product,language);if(!sample)throw Error('This design is not available in the studio yet.');
  let old={};try{old=JSON.parse(localStorage.getItem(`vizha-invitation-draft-v1:${product.id}:${language}`))||{};}catch{}
  const content={...sample};for(const field of ['kicker','heading','date','time','place','closing','age'])if(typeof old[field]==='string')content[field]=old[field].slice(0,2000);if(Array.isArray(old.people)&&old.people.length===sample.people.length)content.people=old.people.map(String);
- $('#seed-container').innerHTML=core.template(product,language,content);
+ $('#seed-container').innerHTML=core.template(product,language,{...content,background:new URL(content.background,location.origin+'/').href});
  $('#seed-container').getBoundingClientRect();
  await Promise.all([...$('#seed-container').querySelectorAll('p,span,dd,dt')].map(el=>{const cs=getComputedStyle(el);return document.fonts.load(`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,el.textContent||'A');}));
  await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -184,7 +183,8 @@ $('#stage').addEventListener('pointerdown',event=>{
  object.focus({preventScroll:true});if(l.locked||l.positionLocked)return;
  event.preventDefault();drag={id,x:event.clientX,y:event.clientY,start:clone(l),before:state(),resize,moved:false,el:object,peers:selectedLayers().filter(n=>n.id!==id&&!n.locked&&!n.positionLocked).map(clone)};object.setPointerCapture(event.pointerId);
 });
-$('#stage').addEventListener('pointermove',event=>{
+let dragFrame=0,dragEvent=null;
+function applyDrag(event){
  if(!drag)return;const l=doc.layers.find(l=>l.id===drag.id),dx=(event.clientX-drag.x)/zoom,dy=(event.clientY-drag.y)/zoom;
  if(Math.abs(dx)+Math.abs(dy)<2&&!drag.moved)return;
  if(!drag.moved){undo.push(drag.before);if(undo.length>60)undo.shift();redo=[];drag.moved=true;}
@@ -193,8 +193,13 @@ $('#stage').addEventListener('pointermove',event=>{
  for(const start of drag.peers){const peer=doc.layers.find(n=>n.id===start.id);peer.x=start.x+l.x-drag.start.x;peer.y=start.y+l.y-drag.start.y;const node=$(`#canvas-wrap [data-layer="${peer.id}"]`);if(node)Object.assign(node.style,{left:`${peer.x/doc.width*100}%`,top:`${peer.y/doc.height*100}%`});}
  inspector?.syncPosition($('#properties'),l);
  Object.assign(drag.el.style,{left:`${l.x/doc.width*100}%`,top:`${l.y/doc.height*100}%`,width:`${l.w/doc.width*100}%`,height:`${l.h/doc.height*100}%`});
+}
+$('#stage').addEventListener('pointermove',event=>{
+ if(!drag)return;
+ dragEvent={clientX:event.clientX,clientY:event.clientY,shiftKey:event.shiftKey};
+ if(!dragFrame)dragFrame=requestAnimationFrame(()=>{dragFrame=0;const next=dragEvent;dragEvent=null;if(next)applyDrag(next);});
 });
-function finishDrag(){if(!drag)return;const moved=drag.moved;drag=null;refresh();if(moved)changed();}
+function finishDrag(){if(!drag)return;cancelAnimationFrame(dragFrame);dragFrame=0;if(dragEvent)applyDrag(dragEvent);dragEvent=null;const moved=drag.moved;drag=null;refresh();if(moved)changed();}
 $('#stage').addEventListener('pointerup',finishDrag);$('#stage').addEventListener('pointercancel',finishDrag);
 $('#stage').addEventListener('dblclick',event=>{const el=event.target.closest('[data-layer]');if(el){select(el.dataset.layer);$('#properties textarea')?.focus();}});
 function travel(direction){const from=direction==='undo'?undo:redo,to=direction==='undo'?redo:undo;if(!from.length)return;to.push(state());doc=restoreState(from.pop());if(!doc.layers.some(l=>l.id===selected))selected=null;refresh();changed();}
@@ -226,7 +231,7 @@ enhanced=window.VizhaStudioAdvanced({getDoc:()=>doc,current,selectedLayers,getSe
 window.VizhaEditor=enhanced;
 studioTools=window.VizhaStudioTools({getDoc:()=>doc,addLayer,record,refresh,changed,message,switchTab});
 try{
- const response=await fetch('/assets/catalogue.json');if(!response.ok)throw Error('The design library could not be loaded.');const catalogue=await response.json();
+ const catalogue=await window.VizhaNetwork.json('/assets/catalogue.json');
  product=catalogue.products.find(p=>String(p.id)===(params.get('design')||'1101'));if(!product)throw Error('This invitation could not be found. Please choose a design from the collection.');
  $('#design-title').textContent=product.name;document.title=`${product.name} · Vizha Studio`;
  doc=core.read(product.id,language)||await enhanced.recover(product.id,language)||await seed();await enhanced.opened();syncRoute();refresh();fit();persist();$('#preview-button').disabled=false;$('#workspace').setAttribute('aria-busy','false');
