@@ -4,29 +4,50 @@
   "private": true,
   "description": "Vizha Invites \u2014 original invitations for beautiful beginnings.",
   "scripts": {
-    "dev": "node scripts/serve.mjs",
-    "start": "node scripts/serve.mjs",
-    "build": "node scripts/build.mjs",
-    "test": "node ui-checks/studio/run-all.mjs",
-    "test:studio": "node ui-checks/studio/run-all.mjs",
-    "test:studio:data": "node ui-checks/studio/domain-verify.mjs",
-    "render:catalogue": "python3 scripts/render-homepage-data.py",
-    "render:pages": "python3 scripts/render-info-pages.py",
-    "test:hero": "node ui-checks/hero-studio/verify-static.mjs",
-    "preview": "node scripts/serve.mjs --dist",
+    "dev": "next dev --hostname 127.0.0.1 --port 5173",
+    "start": "next start --hostname 127.0.0.1 --port 5173",
+    "build": "next build",
+    "test": "npm run test:unit && npm run test:studio",
+    "test:studio": "npm run test:studio:data && node tests/migration/navigation.mjs",
+    "test:studio:data": "node tests/studio/domain.mjs",
+    "preview": "next start --hostname 127.0.0.1 --port 5175",
     "test:performance": "node tests/performance/audit.mjs",
     "test:performance:regression": "node tests/performance/regression.mjs",
     "test:performance:visual": "node tests/performance/compare.mjs",
-    "test:lighthouse": "node tests/performance/lighthouse.mjs"
+    "test:lighthouse": "node tests/performance/lighthouse.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests/unit tests/migration next.config.ts",
+    "format": "prettier --write src tests next.config.ts eslint.config.mjs",
+    "format:check": "prettier --check src tests next.config.ts eslint.config.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs"
   },
   "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "axe-core": "4.11.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
     "lighthouse": "13.6.0",
     "pixelmatch": "5.3.0",
     "playwright": "1.62.1",
-    "pngjs": "7.0.0"
+    "pngjs": "7.0.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3"
   },
   "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "web-vitals": "6.2.3"
+  },
+  "type": "module",
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.8"
+    }
+  },
+  "engines": {
+    "node": ">=20.9.0"
   }
 }
