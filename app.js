@@ -67,17 +67,13 @@ function catalogueLanguage() {
     : locale.stateLanguages[context.state] || 'ta';
 }
 function catalogueArtwork(p, index) {
-  const language = catalogueLanguage();
-  const sample = window.InvitationPreview.content(p,language);
-  const source = sample?.background || p.image;
-  const image = `<img src="${escapeHTML(source)}" alt="${escapeHTML(p.name)}" width="600" height="900" ${index<5?'':'loading="lazy" '}decoding="async">`;
-  if(!sample)return image;
-  return `${image}<span class="ec-thumbnail-copy" lang="${escapeHTML(language)}" aria-hidden="true">${sample.age?`<span class="ec-thumbnail-age">${escapeHTML(sample.age)}</span>`:''}<span class="ec-thumbnail-names">${sample.people.map(name=>`<span>${escapeHTML(name)}</span>`).join('')}</span><span class="ec-thumbnail-rule"></span><span class="ec-thumbnail-date">${escapeHTML(sample.date)}</span></span>`;
+  // Match Featured designs with the complete, uncropped invitation artwork.
+  return `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" width="600" height="900" ${index<5?'':'loading="lazy" '}decoding="async">`;
 }
 function productCard(p, index = 0) {
   const name = escapeHTML(p.name);
   const occasion = escapeHTML(occasionLabels[p.categories?.[0]] || 'Celebration');
-  return `<article class="product-card ec-card" data-product="${p.id}"><div class="ec-paper"><a class="ec-art" href="/studio/?design=${p.id}" data-preview="${p.id}" aria-label="Preview ${name}, ${occasion}, ${escapeHTML(locale.labels[catalogueLanguage()])}, ${formatPrice(p)}">${catalogueArtwork(p,index)}</a><button type="button" class="ec-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${name}">${icon('heart')}</button></div><div class="ec-caption"><h3><a href="/studio/?design=${p.id}" data-preview="${p.id}" title="${name}">${name}</a></h3><span class="ec-price">${formatPrice(p)}</span></div></article>`;
+  return `<article class="product-card ec-card" data-product="${p.id}"><a class="ec-art" href="/studio/?design=${p.id}" data-preview="${p.id}" aria-label="Preview ${name}, ${occasion}, ${formatPrice(p)}">${catalogueArtwork(p,index)}</a><div class="ec-caption"><span class="ec-price">${formatPrice(p)}</span><a class="ec-preview" href="/studio/?design=${p.id}" data-preview="${p.id}" aria-label="Preview ${name}">Preview ${icon('arrow')}</a><button type="button" class="ec-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${name}">${icon('heart')}</button></div></article>`;
 }
 
 const scenes = Object.fromEntries([

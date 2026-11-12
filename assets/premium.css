@@ -40,7 +40,7 @@ body[data-page] .vz-button-gold {background:var(--gold-soft);border-color:var(--
 body[data-page] .vz-button-gold:hover {background:var(--cream);border-color:var(--cream)}
 .vz-link {display:inline-flex;align-items:center;gap:8px;min-height:44px;font:700 14px/1 var(--text);color:var(--maroon);text-decoration:none;white-space:nowrap}
 .vz-link svg {width:18px;height:18px;transition:transform .15s ease-out}
-.vz-link:hover {text-decoration:underline;text-underline-offset:4px}
+.vz-link:hover {text-decoration:none;}
 .vz-link:hover svg {transform:translateX(3px)}
 
 /* ---------- Announcement + header ---------- */
@@ -310,7 +310,7 @@ body[data-page=collection] .vz-catalogue {padding:0 0 64px;background:var(--whit
 body[data-page=collection] .vz-catalogue .collection-back,
 body[data-page=collection] .vz-catalogue .section-heading {background:var(--ivory);box-shadow:0 0 0 100vmax var(--ivory);clip-path:inset(0 -100vmax)}
 body[data-page=collection] .vz-catalogue .collection-back {display:flex;width:100%;align-items:center;min-height:44px;margin:0;padding-top:calc(16px + var(--nav-space));font:600 15px/1 var(--text);color:var(--maroon);text-decoration:none}
-body[data-page=collection] .vz-catalogue .collection-back:hover {text-decoration:underline;text-underline-offset:4px}
+body[data-page=collection] .vz-catalogue .collection-back:hover {text-decoration:none;}
 body[data-page=collection] .vz-catalogue .section-heading {display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:0 0 28px;padding:8px 0 36px;border:0;border-radius:0;box-shadow:0 0 0 100vmax var(--ivory),0 1px 0 100vmax var(--line)}
 body[data-page=collection] .vz-catalogue .section-heading::before {display:none}
 body[data-page=collection] .vz-catalogue #collection-title {margin:0 0 8px;font:800 clamp(25px,4.4vw,40px)/1.15 var(--heading);letter-spacing:-.02em;color:var(--ink)}
@@ -327,7 +327,7 @@ body[data-page=collection] .language-personalisation>div>svg {width:44px;height:
 body[data-page=collection] .language-personalisation strong {display:block;font:800 15px/1.35 var(--heading);color:var(--ink)}
 body[data-page=collection] .language-personalisation small {display:block;margin-top:2px;font-size:13px;color:var(--muted)}
 body[data-page=collection] :is(.language-personalisation,.collection-results,.collection-foot-actions) .text-link {display:inline-flex;align-items:center;gap:8px;min-height:44px;font:700 15px/1 var(--text);letter-spacing:0;text-transform:none;color:var(--maroon);text-decoration:none}
-body[data-page=collection] :is(.language-personalisation,.collection-results,.collection-foot-actions) .text-link:hover {text-decoration:underline;text-underline-offset:4px}
+body[data-page=collection] :is(.language-personalisation,.collection-results,.collection-foot-actions) .text-link:hover {text-decoration:none;}
 body[data-page=collection] :is(.language-personalisation,.collection-results,.collection-foot-actions) .text-link svg {width:17px;height:17px}
 body[data-page=collection] .collection-toolbar {position:sticky;top:calc(var(--navigation-height,77px) - 1px);z-index:20;display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:0 0 16px;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--white);box-shadow:none;backdrop-filter:none}
 body[data-page=collection] .filter-tabs {display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}
@@ -435,7 +435,7 @@ body[data-page=collection] .collection-foot-actions {display:flex;align-items:ce
 /* ---------- Navbar experience: count, tooltips, primary action ---------- */
 body[data-page] .vz-announcement p {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px}
 body[data-page] .vz-announcement a {color:var(--gold-soft);font-weight:700;text-decoration:none;white-space:nowrap}
-body[data-page] .vz-announcement a:hover {color:#fff;text-decoration:underline;text-underline-offset:3px}
+body[data-page] .vz-announcement a:hover {color:#fff;text-decoration:none;}
 body[data-page] .vz-nav a {gap:6px}
 .vz-nav-count {display:inline-grid;place-items:center;min-width:22px;height:18px;padding:0 6px;border-radius:999px;background:var(--maroon-tint);font:800 10.5px/1 var(--text);color:var(--maroon);font-variant-numeric:tabular-nums}
 body[data-page] .vz-nav a[aria-current] .vz-nav-count {background:var(--maroon);color:#fff}
@@ -699,7 +699,7 @@ body[data-page] .sx-summary {margin:20px 0 4px;font:600 12.5px/1.3 var(--text);c
 body[data-page] .sx-block-head h3 {margin:0;font:800 15px/1.2 var(--heading);letter-spacing:-.01em;color:var(--ink)}
 .sx-block-head h3 span {margin-left:6px;font:600 13px/1 var(--text);color:var(--muted)}
 .sx-link {padding:6px 2px;border:0;background:none;color:var(--maroon);font:700 13px/1 var(--text);cursor:pointer}
-.sx-link:hover {text-decoration:underline;text-underline-offset:3px}
+.sx-link:hover {text-decoration:none;}
 .sx-link:focus-visible,.sx-occ:focus-visible {outline:3px solid var(--maroon);outline-offset:2px;border-radius:8px}
 
 /* Showcase card: invitation standing on a soft backdrop */
@@ -931,13 +931,13 @@ body[data-page] .vh-store h1 {margin:0;font:700 clamp(36px,3.8vw,56px)/1.08 var(
 body[data-page] .vh-store-actions .button {min-height:50px;padding:0 24px;border-radius:8px;font:700 13px/1.4 'Manrope',sans-serif}
 .vh-preview {display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;font:700 12px/1.4 'Manrope',sans-serif;color:var(--maroon);cursor:pointer}
 .vh-preview svg,.vh-occasion-links svg {width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;transition:transform .2s}
-.vh-preview:hover {text-decoration:underline;text-underline-offset:5px}
+.vh-preview:hover {text-decoration:none;}
 .vh-store-price {display:flex;flex-wrap:wrap;gap:5px;margin:16px 0 0;font:500 11px/1.6 'Manrope',sans-serif;color:#766970}
 .vh-store-price strong {color:var(--maroon);font-weight:800}
 .vh-store-price>span::before {content:'·';margin:0 9px 0 5px}
 .vh-occasion-links {display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:30px}
 .vh-occasion-links a {display:flex;align-items:center;gap:8px;min-height:36px;color:#53434a;font:600 12px/1.5 'Manrope',sans-serif;text-decoration:none}
-.vh-occasion-links a:hover {color:var(--maroon);text-decoration:underline;text-underline-offset:5px}
+.vh-occasion-links a:hover {color:var(--maroon);text-decoration:none;}
 .vh-occasion-links a:hover svg {transform:translate(2px,-2px)}
 .vh-carousel {width:100%;max-width:560px;min-width:0;justify-self:center;padding:28px 0 12px}
 .vh-carousel-controls {display:flex;justify-content:center;align-items:center;gap:12px;margin-top:6px}

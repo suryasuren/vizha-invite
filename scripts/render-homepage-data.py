@@ -38,7 +38,7 @@ def gallery_card(product):
     occasion = escape(names.get(product['categories'][0], 'Celebration'))
     pid = product['id']
     price = f"₹{product['price']:g}" if isinstance(product.get('price'), (int,float)) else 'Coming soon'
-    return f'''<article class="product-card ec-card" data-product="{pid}"><div class="ec-paper"><a class="ec-art" href="/studio/?design={pid}" data-preview="{pid}" aria-label="Preview {title}"><img src="{image}" alt="{title}" width="600" height="900" loading="lazy" decoding="async"></a><button type="button" class="ec-save" data-save="{pid}" aria-pressed="false" aria-label="Save {title}">{svg('heart')}</button></div><div class="ec-caption"><h3><a href="/studio/?design={pid}" data-preview="{pid}" title="{title}">{title}</a></h3><span class="ec-price">{price}</span></div></article>'''
+    return f'''<article class="product-card ec-card" data-product="{pid}"><a class="ec-art" href="/studio/?design={pid}" data-preview="{pid}" aria-label="Preview {title}"><img src="{image}" alt="{title}" width="600" height="900" loading="lazy" decoding="async"></a><div class="ec-caption"><span class="ec-price">{price}</span><a class="ec-preview" href="/studio/?design={pid}" data-preview="{pid}" aria-label="Preview {title}">Preview {svg('arrow')}</a><button type="button" class="ec-save" data-save="{pid}" aria-pressed="false" aria-label="Save {title}">{svg('heart')}</button></div></article>'''
 
 
 for filename in ['index.html', 'e-invitations.html']:

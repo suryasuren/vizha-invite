@@ -55,37 +55,26 @@ body[data-page=collection] .ec-refinements #theme-filter-trigger {max-width:220p
 #theme-filter-value {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ec-shortlist {display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;color:var(--ec-wine);font:700 12px/1.5 var(--ec-text);cursor:pointer}
 .ec-shortlist [data-saved-count] {font-variant-numeric:tabular-nums}
-html body[data-page=collection] #product-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 12px;margin:0;padding:0;border:0;scroll-margin-top:calc(var(--nav-space) + 20px)}
-html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(n) {display:flex;flex-direction:column;min-width:0;margin:0;padding:8px 15px 14px;border:0;border-radius:17px;background:var(--ec-card);box-shadow:none;transform:none;overflow:visible}
-.ec-paper {position:relative;flex:none;min-width:0;background:none}
-.ec-art {position:relative;container-type:inline-size;display:block;width:100%;padding:0;border:0;border-radius:10px;background:#f5e9d8;overflow:hidden;text-decoration:none}
-.ec-art img {display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:fill;object-position:center;border-radius:inherit;transition:filter .18s ease-out}
-.ec-thumbnail-copy {position:absolute;inset:25% 8% auto;display:flex;flex-direction:column;align-items:center;text-align:center;color:#861a30;font-family:'Noto Serif Tamil',Georgia,serif;pointer-events:none}
-.ec-thumbnail-names {display:flex;flex-direction:column;gap:8px;gap:4cqw;font-size:18px;font-size:10cqw;font-weight:700;line-height:1.5}
-.ec-thumbnail-names>span {display:block}
-.ec-thumbnail-rule {width:16%;height:1px;background:#d5a151;margin:10% 0 7%;position:relative}
-.ec-thumbnail-rule:after {content:'';position:absolute;width:3px;height:3px;top:-1px;left:calc(50% - 1px);transform:rotate(45deg);background:#d5a151}
-.ec-thumbnail-date {font:700 7px/1.5 var(--ec-text);font-size:4.3cqw;letter-spacing:.1em}
-.ec-thumbnail-age {display:grid;place-items:center;width:20%;aspect-ratio:1;border:1px solid #dfa1aa;border-radius:50%;margin-bottom:7%;font:400 24px/1 Georgia,serif;font-size:13cqw}
-.ec-thumbnail-copy[lang=te] {font-family:'Noto Serif Telugu',serif}
-.ec-thumbnail-copy[lang=kn] {font-family:'Noto Serif Kannada',serif}
-.ec-thumbnail-copy[lang=ml] {font-family:'Noto Serif Malayalam',serif}
-.ec-thumbnail-copy[lang=hi] {font-family:'Noto Serif Devanagari',serif}
-.ec-thumbnail-copy[lang=en] .ec-thumbnail-names {font-family:Georgia,serif;font-weight:500;font-size:13cqw}
-.ec-save {position:absolute;top:3px;right:3px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#fffefbea;color:var(--ec-wine);box-shadow:0 2px 8px #7b4c3710;cursor:pointer}
-.ec-save:before {content:'';position:absolute;inset:-5px}
-.ec-save svg {width:17px;height:17px;fill:none}
+/* The Featured designs card treatment, arranged as a wrapping catalogue. */
+html body[data-page=collection] #product-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 24px;margin:0;padding:0;border:0;scroll-margin-top:calc(var(--nav-space) + 20px)}
+html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(n) {--ec-paper:#f5ecee;--ec-ink:#432c36;display:flex;flex-direction:column;min-width:0;margin:0;padding:0;border:0;border-radius:16px;background:var(--ec-paper);box-shadow:none;transform:none;overflow:visible;transition:transform .2s,box-shadow .2s}
+html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(5n+2) {--ec-paper:#f7ede9}
+html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(5n+3) {--ec-paper:#f7efdc}
+html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(5n+4) {--ec-paper:#f0ede5;--ec-ink:#41372c}
+html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(5n+5) {--ec-paper:#eaf0e8;--ec-ink:#2e4233}
+.ec-art {display:block;min-width:0;padding:24px 24px 8px;border:0;border-radius:16px 16px 0 0;background:none;text-decoration:none}
+.ec-art img {display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;border-radius:0;filter:drop-shadow(0 3px 4px #38202712);transition:transform .25s ease}
+.ec-caption {display:flex;align-items:center;gap:10px;min-width:0;margin-top:auto;padding:18px 16px 18px 20px}
+.ec-price {margin-right:auto;color:var(--ec-ink);font:700 15px/1.4 var(--ec-text);letter-spacing:-.025em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ec-preview {display:inline-flex;align-items:center;gap:7px;min-height:36px;color:var(--ec-wine);font:600 11px/1.4 var(--ec-text);text-decoration:none}
+.ec-preview svg {width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;transition:transform .18s}
+.ec-save {position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:#ffffffb3;color:var(--ec-wine);box-shadow:none;cursor:pointer;transition:background .18s,color .18s}
+.ec-save svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
 .ec-save[aria-pressed=true] {background:var(--ec-wine);color:#fff}
 .ec-save[aria-pressed=true] svg {fill:currentColor}
-.ec-save:hover {background:#f1dde3}
+.ec-save:hover {background:#eddee4}
 .ec-save[aria-pressed=true]:hover {background:#5b1126}
-.ec-caption {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;min-width:0;padding:16px 0 0}
-html body[data-page=collection] #product-grid .ec-card h3 {min-height:0;margin:0;font:750 10px/1.45 var(--ec-text);letter-spacing:-.025em;text-wrap:initial}
-.ec-caption h3 a {display:block;min-width:0;color:#282528;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ec-caption h3 a:hover {color:var(--ec-wine);text-decoration:underline;text-underline-offset:3px}
-.ec-price {color:#282528;font:800 12px/1.3 var(--ec-text);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ec-caption p {grid-column:1/-1;margin:0;color:var(--ec-muted);font:500 9px/1.5 var(--ec-text)}
-.ec-art .image-fallback {display:grid;place-items:center;aspect-ratio:4/5;padding:16px;color:var(--ec-muted);font:500 12px/1.5 var(--ec-text)}
+.ec-art .image-fallback {display:grid;place-items:center;aspect-ratio:2/3;padding:16px;color:var(--ec-muted);font:500 12px/1.5 var(--ec-text)}
 body[data-page=collection] .ec-ending {display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px;padding:32px;background:#f5ece5;border-radius:16px}
 body[data-page=collection] .ec-ending h2 {font:600 28px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--ec-wine)}
 .ec-ending p {margin-top:8px;font:500 13px/1.6 var(--ec-text);color:var(--ec-muted)}
@@ -96,27 +85,30 @@ body[data-page=collection] #product-grid>.empty-state h3 {font:600 32px/1.2 'Cor
 body[data-page=collection] #product-grid>.empty-state p {max-width:48ch;margin:14px auto 24px;font:500 14px/1.7 var(--ec-text)}
 body[data-page=collection] .vz-catalogue :is(button,a,input,select):focus-visible {outline:3px solid var(--ec-wine);outline-offset:3px}
 html:not(.js) body[data-page=collection] :is(.ec-toolbar-actions,.filter-tabs,.ec-save,.ec-ending>button) {display:none}
-@media(hover:hover) and (pointer:fine) {.ec-art:hover img {filter:brightness(1.035)}}
+@media(hover:hover) and (pointer:fine) {
+ html body[data-page=collection] #product-grid .product-card.ec-card:hover {transform:translateY(-3px);box-shadow:0 12px 22px -15px #442a3555}
+ .ec-art:hover img {transform:scale(1.015)}
+ .ec-preview:hover svg {transform:translateX(3px)}
+}
 @media(min-width:1400px) {
  .ec-hero-inner {min-height:260px}
  .ec-hero-lotus {width:320px;height:213px;top:24px}
  body[data-page=collection] .filter-tabs button {font-size:12px;min-height:42px}
- html body[data-page=collection] #product-grid {gap:30px 18px}
+ html body[data-page=collection] #product-grid {gap:30px 24px}
  html body[data-page=collection] #product-grid .ec-card h3 {font-size:12px}
  .ec-caption p {font-size:11px}
- .ec-price {font-size:14px}
 }
-@media(max-width:1023px) {
+@media(max-width:1100px) {
  body[data-page=collection] .vz-catalogue>.container,.ec-hero-inner {width:calc(100% - 64px)}
- html body[data-page=collection] #product-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+ html body[data-page=collection] #product-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
  .ec-hero-lotus {right:0;width:240px;height:160px;top:40px}
  .ec-intro {max-width:68%}
  body[data-page=collection] .filter-tabs {gap:2px}
  body[data-page=collection] .filter-tabs button {padding-inline:12px}
 }
-@media(max-width:799px) {
+@media(max-width:800px) {
  body[data-page=collection] .vz-catalogue>.container,.ec-hero-inner {width:calc(100% - 40px)}
- html body[data-page=collection] #product-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body[data-page=collection] #product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-page=collection] .collection-toolbar {flex-wrap:wrap;gap:8px;padding-bottom:12px}
  .ec-toolbar-actions {margin-left:auto}
  .ec-hero-lotus {width:200px;height:140px;right:0;top:55px}
@@ -152,15 +144,6 @@ html:not(.js) body[data-page=collection] :is(.ec-toolbar-actions,.filter-tabs,.e
  .ec-filter-toggle {width:40px;height:42px}
  .ec-sort {font-size:11px}
  body[data-page=collection] #catalogue-sort {min-height:42px;width:132px}
- html body[data-page=collection] #product-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
- html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(n) {padding:8px 10px 12px;border-radius:13px}
- .ec-art {border-radius:8px}
- .ec-art img {aspect-ratio:3/4}
- .ec-save {width:34px;height:34px;top:3px;right:3px}
- .ec-caption {padding-top:12px;gap:4px 6px}
- html body[data-page=collection] #product-grid .ec-card h3 {font-size:11px;letter-spacing:-.02em}
- .ec-price {font-size:12px}
- .ec-caption p {font-size:10px}
  .ec-discovery {padding:16px;gap:12px}
  .ec-search {min-width:0}
  .ec-refinements {display:grid;grid-template-columns:minmax(0,1fr);width:100%}
@@ -170,10 +153,18 @@ html:not(.js) body[data-page=collection] :is(.ec-toolbar-actions,.filter-tabs,.e
  body[data-page=collection] .ec-ending {display:block;margin-top:32px;padding:24px}
  .ec-ending>button {margin-top:20px}
 }
+@media(max-width:540px) {
+ html body[data-page=collection] #product-grid {grid-template-columns:minmax(0,1fr);gap:24px}
+ .ec-preview {min-height:44px;font-size:12px}
+ .ec-save {width:44px;height:44px}
+}
 @media(max-width:359px) {
  body[data-page=collection] .filter-tabs button {padding-inline:6px;font-size:10px;gap:3px}
  .ec-tab-count {display:none}
  .ec-hero-lotus {width:150px;height:100px;right:0;top:auto;bottom:5px}
  .ec-intro p {max-width:23ch}
 }
-@media(prefers-reduced-motion:reduce) {.ec-art img {transition:none}}
+@media(prefers-reduced-motion:reduce) {
+ html body[data-page=collection] #product-grid .ec-card,.ec-art img,.ec-preview svg,.ec-save {transition:none}
+ html body[data-page=collection] #product-grid .product-card.ec-card:hover,.ec-art:hover img,.ec-preview:hover svg {transform:none}
+}
