@@ -186,7 +186,7 @@ export default function initialize(scope, services) {
             JSON.stringify(favourites),
           );
         } catch {
-          api.message("Favourites could not be saved on this device.");
+          api.message("Favourites could not be saved on this device.", "error");
         }
         render();
         host
@@ -206,7 +206,10 @@ export default function initialize(scope, services) {
         if (api.add(m) !== null)
           api.message(`${m.name} added. Drag it into place.`);
       } catch {
-        api.message("This illustration could not load. Please try again.");
+        api.message(
+          "This illustration could not load. Please try again.",
+          "error",
+        );
       } finally {
         b.disabled = false;
       }
@@ -263,6 +266,11 @@ export default function initialize(scope, services) {
         });
         $("#asset-load-status").hidden = true;
       } catch {
+        if (!scope.disposed)
+          api.message(
+            "The illustration library could not load. Please try again.",
+            "error",
+          );
         $("#asset-load-status").innerHTML =
           'The illustration library could not load. <button type="button" id="asset-retry">Try again</button>';
         $("#asset-retry").onclick = load;

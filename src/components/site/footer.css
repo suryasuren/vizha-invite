@@ -1,0 +1,163 @@
+.vz-footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.vz-footer .vz-footer-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 10%);
+  color: #f6e8ee;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.vz-footer-social svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vz-footer .vz-footer-social:hover {
+  background: rgb(255 255 255 / 19%);
+  color: #fff;
+}
+
+.vz-footer .vz-footer-social:focus-visible {
+  outline: 2px solid #e8c78e;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-footer .vz-footer-social {
+    transition: none;
+  }
+}
+
+.vz-footer .vz-footer-payment-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-top: 28px;
+  padding: 20px 0 16px;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  color: #e2cfd5;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.vz-footer-payment-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.vz-footer-payment-options ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.vz-footer-payment-options li {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: #faf4ee;
+  color: #4f1c2d;
+  font: 700 11px/1.4 var(--heading, sans-serif);
+}
+
+.vz-footer .vz-footer-india {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.vz-footer-india svg {
+  width: 18px;
+  height: 12px;
+  flex: none;
+}
+
+.vz-footer .vz-footer-business {
+  margin-top: 0;
+  padding-top: 16px;
+  align-items: flex-end;
+  gap: 14px 24px;
+}
+
+.vz-footer-business-copy {
+  min-width: 0;
+  color: #e2cfd5;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.vz-footer .vz-footer-business-copy p {
+  margin: 0;
+  opacity: 1;
+}
+
+.vz-footer-business-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.vz-footer-business-name strong {
+  color: #fff7f1;
+  font-weight: 600;
+}
+
+.vz-footer-business-copy address {
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.vz-footer-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.vz-footer-business .vz-footer-contact-links a {
+  color: inherit;
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vz-footer .vz-footer-business-copy .vz-footer-copyright {
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .vz-footer .vz-footer-payment-strip {
+    gap: 12px;
+    padding-top: 16px;
+  }
+
+  .vz-footer .vz-footer-business {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -59,6 +59,15 @@ export function MenuDialog({ active }: { active: string }) {
               <use href="#i-arrow"></use>
             </svg>
           </a>
+          <Link
+            href="/cart/"
+            aria-current={active === "/cart/" ? "page" : undefined}
+          >
+            Your cart{" "}
+            <svg aria-hidden="true">
+              <use href="#i-bag"></use>
+            </svg>
+          </Link>
           <Link href="/account/">
             My collection{" "}
             <svg aria-hidden="true">

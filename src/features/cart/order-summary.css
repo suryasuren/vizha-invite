@@ -1,0 +1,392 @@
+/* A flexible HTML interior inside a decorative arch. The cap keeps its shape
+   when validation messages or order details increase the panel's height. */
+.cart-page .cart-summary {
+  --summary-gold: #c7a15f;
+  position: relative;
+  margin-top: 64px;
+  padding: 0 14px 10px;
+  background: var(--maroon);
+  border: 2px solid var(--summary-gold);
+  border-top: 0;
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 16px 32px -24px rgb(79 28 45 / 50%);
+  top: auto;
+  isolation: isolate;
+}
+
+.cart-summary-crown {
+  position: absolute;
+  top: -64px;
+  left: -2px;
+  width: calc(100% + 4px);
+  height: 66px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cart-summary-arch {
+  fill: var(--maroon);
+  stroke: var(--summary-gold);
+  stroke-width: 2px;
+}
+
+.cart-summary-bell {
+  position: absolute;
+  width: 28px;
+  height: 48px;
+  top: -57px;
+  left: calc(50% - 14px);
+  fill: none;
+  stroke: #e9c887;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.cart-bell-body {
+  fill: #cfaa65;
+}
+
+.cart-summary-heading {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px 16px;
+}
+
+.cart-summary-heading > svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #e9c887;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cart-page .cart-summary-heading h2 {
+  color: #fff8ed;
+  font:
+    600 30px/1.1 "Cormorant Garamond",
+    Georgia,
+    serif;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.cart-summary-paper {
+  position: relative;
+  padding: 20px 24px;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 22px;
+  background: #fffaf5;
+  color: var(--ink);
+}
+
+.cart-summary-paper .cart-totals {
+  margin: 0;
+  font-size: 13px;
+}
+
+.cart-summary-paper .cart-totals > div {
+  margin: 0 0 14px;
+}
+
+.cart-summary-paper .cart-totals dd {
+  font-weight: 600;
+}
+
+.cart-summary-paper .cart-totals .cart-total {
+  margin: 4px 0 8px;
+  padding-top: 12px;
+  border-top-style: dashed;
+  color: var(--maroon);
+  font:
+    600 34px/1.1 "Cormorant Garamond",
+    Georgia,
+    serif;
+}
+
+.cart-summary-paper .cart-tax-note {
+  margin: 0 0 12px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.cart-coupon-disclosure {
+  border-top: 1px solid var(--line);
+  margin-bottom: 16px;
+  padding-top: 4px;
+}
+
+.cart-coupon-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--maroon);
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+}
+
+.cart-coupon-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cart-coupon-disclosure svg,
+.cart-summary-paper .cart-payment-note svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cart-coupon-chevron {
+  margin-left: auto;
+}
+
+.cart-coupon-disclosure[open] .cart-coupon-chevron {
+  transform: rotate(180deg);
+}
+
+.cart-summary-paper #cart-coupon-form {
+  border: 0;
+  padding: 4px 0 0;
+  margin: 0;
+}
+
+.cart-summary-paper #cart-coupon {
+  min-height: 44px;
+  background: #fffdf9;
+  border-color: #e6d6c7;
+  font-size: 12px;
+}
+
+.cart-summary-paper .cart-coupon-input .button {
+  min-height: 44px;
+  min-width: 80px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff4dc 0%, #f5d9a8 58%, #edc68c 100%);
+  color: #582f20;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 -1px 0 rgb(157 102 38 / 12%),
+    0 2px 4px rgb(112 62 25 / 8%);
+}
+
+.cart-page .cart-summary-paper .cart-review {
+  min-height: 48px;
+  border-radius: 999px;
+  background-color: #eac080;
+  background-image: linear-gradient(
+    180deg,
+    #ffe5b4 0%,
+    #f3cc87 48%,
+    #e6b367 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 -2px 0 rgb(149 88 24 / 16%),
+    0 3px 7px -3px rgb(112 62 25 / 28%);
+  color: #442519;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cart-page .cart-summary-paper .cart-gold-action {
+  border: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform: none;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.cart-gold-action .cart-action-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* The light travels across the gold surface, beneath the label. */
+.cart-gold-action::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto 0 0;
+  width: 65%;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 8%,
+    rgb(255 255 255 / 16%) 28%,
+    rgb(255 255 255 / 68%) 48%,
+    rgb(255 255 255 / 68%) 52%,
+    rgb(255 255 255 / 16%) 72%,
+    transparent 92%
+  );
+  opacity: 0;
+  transform: translateX(-110%);
+  animation: cart-gold-shimmer 7s ease-in-out infinite;
+}
+
+.cart-coupon-apply::before {
+  animation-delay: 900ms;
+}
+
+@keyframes cart-gold-shimmer {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  8%,
+  46% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+    transform: translateX(165%);
+  }
+}
+
+@media (hover: hover) {
+  .cart-page .cart-summary-paper .cart-gold-action:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 95%),
+      inset 0 -2px 0 rgb(149 88 24 / 14%),
+      0 6px 12px -5px rgb(112 62 25 / 32%);
+  }
+
+  .cart-page .cart-summary-paper .cart-review:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #ffedcb, #f8d69b 48%, #edbe79);
+  }
+
+  .cart-page .cart-summary-paper .cart-coupon-apply:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #fff8e8, #ffe5b9 58%, #f4d097);
+  }
+}
+
+.cart-page .cart-summary-paper .cart-gold-action:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 4px;
+}
+
+.cart-page .cart-summary-paper .cart-gold-action:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 3px rgb(112 62 25 / 16%),
+    0 1px 2px rgb(112 62 25 / 8%);
+}
+
+.cart-gold-action:disabled::before {
+  animation: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-gold-action::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  .cart-page .cart-summary-paper .cart-gold-action {
+    transition: none;
+  }
+
+  .cart-page .cart-summary-paper .cart-gold-action:hover:not(:disabled),
+  .cart-page .cart-summary-paper .cart-gold-action:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.cart-summary-paper .cart-payment-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.cart-summary-paper .cart-payment-note svg {
+  width: 15px;
+  height: 17px;
+  color: var(--maroon);
+}
+
+.cart-summary-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 36px;
+  margin-top: 6px;
+  color: #d5b277;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.cart-summary-flourish svg {
+  width: 48px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+}
+
+.cart-summary-flourish span {
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+@media (min-width: 901px) and (min-height: 1000px) {
+  .cart-page .cart-summary {
+    position: sticky;
+    top: calc(var(--nav-space) + 76px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .cart-summary-paper {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .cart-page .cart-summary {
+    width: min(100%, 480px);
+    box-sizing: border-box;
+    justify-self: center;
+  }
+}
+
+@media (max-width: 450px) {
+  .cart-page .cart-summary {
+    padding-inline: 10px;
+  }
+
+  .cart-summary-paper {
+    padding: 18px 16px;
+  }
+}

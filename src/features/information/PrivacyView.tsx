@@ -99,7 +99,7 @@ export function PrivacyView() {
                   </p>
                   <p>
                     {
-                      "You can download watermarked invitation proofs and editable project backups. Checkout, payment processing, order fulfilment and unwatermarked final invitation downloads are not active. We do not currently collect payment-card details, UPI credentials, delivery addresses or guest lists through a checkout. Before introducing these services, we will update this policy and provide the relevant notices at the point of collection."
+                      "You can download watermarked invitation proofs and editable project backups. Checkout, payment processing, order fulfilment and unwatermarked final invitation downloads are not active. The cart interface can hold contact, invoice and delivery details in your browser tab for review. These details are not sent to a server. We do not collect payment-card details, UPI credentials or guest lists through a checkout. Before introducing these services, we will update this policy and provide the relevant notices at the point of collection."
                     }
                   </p>
                 </div>
@@ -217,7 +217,7 @@ export function PrivacyView() {
                   </p>
                   <p>
                     {
-                      "Saved designs, editor drafts, optimised photo copies, uploaded fonts and preferences use local storage; the location-prompt record uses session storage. Named studio copies, recovery snapshots and original uploaded photo files use IndexedDB on this device until you remove them or clear this site’s data. They are not uploaded to us. Editable backups and watermarked proofs you download are files on your device; clearing site data does not remove those files. Fonts, artwork and state-boundary files are served with this website, without external font or map services."
+                      "Saved designs, personalized cart items, editor drafts, optimised photo copies, uploaded fonts and preferences use local storage; the location-prompt record and guest checkout details (name, email, WhatsApp number, country and region, optional WhatsApp update preference, optional GST invoice details, any printed-card delivery address, and payment preference) use session storage in this tab. Guest checkout details are not sent to a server in the current preview. Named studio copies, recovery snapshots and original uploaded photo files use IndexedDB on this device until you remove them or clear this site’s data. They are not uploaded to us. Removing an item from the cart does not erase its editing draft. Fonts, artwork and state-boundary files are served with this website, without external font or map services."
                     }
                   </p>
                 </div>

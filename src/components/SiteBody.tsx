@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 const information = new Set([
   "help",
@@ -13,13 +13,50 @@ const information = new Set([
 ]);
 
 export function SiteBody({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const events = new AbortController();
+    const options = { capture: true, signal: events.signal };
+    document.addEventListener(
+      "pointerdown",
+      () => {
+        document.documentElement.dataset.focusInput = "pointer";
+      },
+      options,
+    );
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        const editing =
+          event.target instanceof Element &&
+          event.target.closest("input,textarea,[contenteditable=true]");
+        if (
+          event.key === "Tab" ||
+          (!editing &&
+            [
+              "ArrowUp",
+              "ArrowDown",
+              "ArrowLeft",
+              "ArrowRight",
+              "Home",
+              "End",
+              "Enter",
+              " ",
+            ].includes(event.key))
+        ) {
+          document.documentElement.dataset.focusInput = "keyboard";
+        }
+      },
+      options,
+    );
+    return () => events.abort();
+  }, []);
   const section = usePathname().split("/")[1];
   const page =
     section === "studio"
       ? undefined
       : section === "e-invitations"
         ? "collection"
-        : section === "login" || section === "account"
+        : section === "login" || section === "account" || section === "cart"
           ? section
           : "home";
   const className =

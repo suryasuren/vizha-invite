@@ -65,17 +65,11 @@ export class BrowserScope {
   ) {
     if (this.disposed) return;
     target.addEventListener(type, listener, options);
-    // Detached controls can be collected immediately; only persistent targets need explicit removal.
-    if (
-      !(target instanceof Node) ||
-      target === document ||
-      target === document.body ||
-      target === document.documentElement
-    ) {
-      this.cleanups.push(() =>
-        target.removeEventListener(type, listener, options),
-      );
-    }
+    // React can replay effects while retaining DOM nodes. Remove listeners from
+    // retained controls as well as global targets before a controller remounts.
+    this.cleanups.push(() =>
+      target.removeEventListener(type, listener, options),
+    );
     if (target === window && type === "pagehide")
       this.exits.push(() => listener(new Event("pagehide")));
     if (target === window && type === "beforeunload")

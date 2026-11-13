@@ -1,5 +1,10 @@
+import { notify as showNotification } from "@/lib/notifications";
+import { initializeInvitationDialog } from "../../personalization/invitation-dialog";
+import { fitInvitationWording } from "../../personalization/fit-wording";
 import { catalogueCardMarkup, formatPrice } from "../cards";
 import { initializeCatalogueTabs } from "../catalogue-tabs";
+import { initializeQuickEditor } from "../../personalization/quick-editor";
+import { wording } from "../../personalization/storage";
 import catalogue from "../../../../public/assets/catalogue.json";
 export default function initialize(scope, services) {
   document.documentElement.classList.add("js");
@@ -118,7 +123,6 @@ export default function initialize(scope, services) {
     birthday: "pirandhanal பிறந்தநாள்",
   };
   let loading = false;
-  let toastTimer;
   const storageKey = "vow-and-bloom-saved-v1";
   let saved;
   try {
@@ -130,6 +134,10 @@ export default function initialize(scope, services) {
     saved = new Set();
   }
   const dialog = $("#content-dialog");
+  const invitationDialog = initializeInvitationDialog(scope, {
+    languageLabel: (language) => locale.labels[language],
+    fit: fitEditorWording,
+  });
   const menu = $("#menu-dialog");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   scope.listen(
@@ -230,7 +238,11 @@ export default function initialize(scope, services) {
   function invitationMarkup(p, language) {
     const sample = services.InvitationPreview.content(p, language);
     return sample
-      ? services.VizhaStudio.template(p, language, sample)
+      ? services.VizhaStudio.template(
+          p,
+          language,
+          wording(sample, quickEditor.previewDraft(p.id, language)),
+        )
       : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`;
   }
   function showPreview(p, message, requestedLanguage, focusTab = false) {
@@ -238,21 +250,27 @@ export default function initialize(scope, services) {
     const language =
       requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
     if (p.id) previewLanguages.set(p.id, language);
+    const copy = `<span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}</div>${previewLanguageMarkup(language, message)}<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalizing ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}`;
+    if (p.id) {
+      invitationDialog.show({
+        product: p,
+        language,
+        art: invitationMarkup(p, language),
+        panel: copy,
+        view: "preview",
+        focusTab,
+      });
+      return;
+    }
     dialog.dataset.view = "preview";
-    dialog.dataset.productId = p.id || "";
-    dialog.dataset.invitationLanguage = language || "";
     $("#dialog-content").innerHTML =
-      `<div class="design-preview"><div class="preview-art"${p.id ? ` id="preview-invitation" role="tabpanel" tabindex="0" aria-labelledby="preview-tab-${language}"` : ""}>${p.id ? invitationMarkup(p, language) : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`}</div><div class="preview-copy"><span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}</div>` : ""}${p.id ? previewLanguageMarkup(language, message) : ""}${p.id ? `<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">${services.VizhaStudio.read(p.id, language) || readInvitationDraft(p.id, language) ? "Continue personalizing" : "Personalize"} ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}<button class="text-link" data-close>Keep exploring ${icon("arrow")}</button></div></div>`;
+      `<div class="design-preview"><div class="preview-art"><img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}"></div><div class="preview-copy">${copy}</div></div>`;
     if (!dialog.open) dialog.showModal();
     scope.motion.enter($("#dialog-content"), "dialog");
     document.body.classList.add("dialog-open");
-    (focusTab ? $(`#preview-tab-${language}`) : $(".dialog-close")).focus({
-      preventScroll: true,
-    });
-    scope.requestAnimationFrame(() =>
-      fitEditorWording($("#preview-invitation .live-invitation")),
-    );
+    $(".dialog-close").focus({ preventScroll: true });
   }
+
   const invitationDrafts = new Map();
   const draftFields = [
     "kicker",
@@ -292,56 +310,25 @@ export default function initialize(scope, services) {
   function showPersonalize(p, language) {
     if (!p) return;
     language = language || previewLanguages.get(p.id) || catalogueLanguage();
-    const query = new URLSearchParams({
-      design: p.id,
-      language,
-    });
-    scope.navigate(`/studio/?${query}`, false);
+    quickEditor.open(p, language);
   }
   function fitEditorWording(card = $("#editor-art .live-invitation")) {
-    if (!card) return;
-    const wording = card.querySelector(".invitation-wording");
-    if (!wording) return;
-    const sizes = [
-      "--name-size",
-      "--heading-size",
-      "--body-size",
-      "--date-size",
-      "--age-size",
-      "--wording-gap",
-      "--main-gap",
-    ];
-    const original = sizes.map((key) =>
-      parseFloat(card.style.getPropertyValue(key)),
-    );
-    const overflows = () => {
-      const box = wording.getBoundingClientRect();
-      return (
-        [
-          ...wording.querySelectorAll(
-            "p,dd,dt,.invitation-names>span,.invitation-age",
-          ),
-        ].some((el) => {
-          const r = el.getBoundingClientRect();
-          if (!r.width || !r.height) return false;
-          return (
-            r.bottom > box.bottom + 2 ||
-            r.left < box.left - 2 ||
-            r.right > box.right + 2 ||
-            (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2)
-          );
-        }) || wording.scrollHeight > wording.clientHeight + 2
-      );
-    };
-    for (let scale = 0.95; overflows() && scale >= 0.6; scale -= 0.05)
-      sizes.forEach((key, i) =>
-        card.style.setProperty(key, `${original[i] * scale}cqw`),
-      );
+    const overflow = fitInvitationWording(card);
     if ($("#editor-fit"))
-      $("#editor-fit").textContent = overflows()
-        ? "Some wording is too long for this design. Shorten the names, venue or message."
+      $("#editor-fit").textContent = overflow
+        ? "Some wording is too long for this design. Shorten it or adjust the layout in the studio."
         : "";
   }
+  const quickEditor = initializeQuickEditor(scope, services, {
+    products,
+    escapeHTML,
+    formatPrice: (amount) => formatPrice({ price: amount }),
+    fit: fitEditorWording,
+    readDraft: readInvitationDraft,
+    invitationDialog,
+    onBack: (product, language) => showPreview(product, undefined, language),
+  });
+  services.VizhaPersonalization = quickEditor;
   scope.listen(document, "click", (event) => {
     const button = event.target.closest("[data-personalize]");
     if (button)
@@ -402,6 +389,10 @@ export default function initialize(scope, services) {
     true,
   );
   function showInfo(view) {
+    if (view === "cart") {
+      quickEditor.cart();
+      return;
+    }
     if (view === "language") {
       showLanguageSettings();
       return;
@@ -492,10 +483,6 @@ export default function initialize(scope, services) {
       privacy: [
         "Your preferences stay with you.",
         "Saved designs, your chosen language and an optional state suggestion are stored in this browser. State suggestions are used for up to seven days. Precise coordinates are used only for the state lookup and are not saved or sent to a geocoding service. No account is needed.",
-      ],
-      cart: [
-        "Start with a design you love.",
-        "Online checkout is not enabled on this preview site. You can explore our digital invitation designs and save your favourites here.",
       ],
     };
     const [title, copy] = messages[view] || messages.about;
@@ -591,6 +578,7 @@ export default function initialize(scope, services) {
       stored
         ? "Language preference updated."
         : "Preference kept for this visit. Browser storage is unavailable.",
+      stored ? "info" : "error",
     );
   });
   scope.listen(document, "click", async (event) => {
@@ -618,6 +606,7 @@ export default function initialize(scope, services) {
     button.innerHTML = `Use my location ${icon("arrow")}`;
     if (result.error) {
       status.textContent = result.error;
+      notify(result.error, "error");
       return;
     }
     const draftChanged =
@@ -635,6 +624,7 @@ export default function initialize(scope, services) {
     renderProducts();
   });
   function renderProducts() {
+    if (!isHome && !$("#product-grid")) return;
     if (isHome) {
       renderFeaturedRail();
       return;
@@ -1062,14 +1052,8 @@ export default function initialize(scope, services) {
         ),
       );
   }
-  function notify(message) {
-    scope.clearTimeout(toastTimer);
-    $(".toast").textContent = message;
-    $(".toast").classList.add("show");
-    toastTimer = scope.setTimeout(
-      () => $(".toast").classList.remove("show"),
-      2600,
-    );
+  function notify(message, tone = "info") {
+    showNotification(message, tone);
   }
   function openDialog(view) {
     dialog.dataset.view = view;
@@ -1245,7 +1229,7 @@ export default function initialize(scope, services) {
       notify("Shortlist copied. Paste it to share with family.");
     } catch (error) {
       if (error?.name !== "AbortError")
-        notify("Couldn’t share right now. Please try again.");
+        notify("Couldn’t share right now. Please try again.", "error");
     }
   }
   scope.listen(document, "click", (event) => {
@@ -1343,6 +1327,8 @@ export default function initialize(scope, services) {
         status.innerHTML = "";
       }
     } catch {
+      if (!scope.disposed)
+        notify("The collection couldn’t load. Please try again.", "error");
       const status = $("#catalogue-status");
       if (status) {
         status.hidden = false;
@@ -1488,7 +1474,7 @@ export default function initialize(scope, services) {
       setFilter("all");
     }
     if (target.hasAttribute("data-close")) target.closest("dialog")?.close();
-    if (target.closest("#menu-dialog") && target.matches('a[href^="#"]'))
+    if (target.closest("#menu-dialog") && target.matches("a[href]"))
       menu.close();
     if (target.hasAttribute("data-filter")) setFilter(target.dataset.filter);
     if (target.hasAttribute("data-clear-filters")) {
@@ -1522,6 +1508,7 @@ export default function initialize(scope, services) {
             ? "Invitation added to your favourites."
             : "Saved for this visit. Browser storage is unavailable."
           : "Invitation removed from your favourites.",
+        persisted ? "info" : "error",
       );
       if (dialog.open && dialog.dataset.view === "saved") {
         renderSaved();
@@ -1756,7 +1743,8 @@ export default function initialize(scope, services) {
   const entryDesign = featured.find(
     (p) => String(p.id) === entryParameters.get("design"),
   );
-  if (entryDesign) showPreview(entryDesign);
+  if (!quickEditor.restore(entryParameters) && entryDesign)
+    showPreview(entryDesign);
   function syncBrowserShortlist() {
     try {
       const values = JSON.parse(localStorage.getItem(storageKey) || "[]");

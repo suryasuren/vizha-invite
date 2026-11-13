@@ -381,7 +381,7 @@ body[data-page=collection] .collection-foot-actions {display:flex;align-items:ce
   body[data-page] .vz-brand .brand-emblem {width:28px;height:28px}
   body[data-page] .site-header .brand.vz-brand>.vz-brand-word {font-size:15px}
   body[data-page] .vz-actions {gap:0}
-  body[data-page] .vz-actions .icon-button:is(.account-action,[data-info=cart]) {display:none}
+  body[data-page] .vz-actions .icon-button:is(.account-action,.cart-action,[data-info=cart]) {display:none}
   .vz-hero {padding:calc(28px + var(--nav-space)) 0 64px}
   .vz-hero-facts {gap:16px}
   .vz-hero-facts strong {font-size:20px}
@@ -596,7 +596,7 @@ html body[data-page] #product-grid {grid-template-columns:repeat(4,minmax(0,1fr)
   html body[data-page] #product-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   html body[data-page] :is(#product-grid,.dialog-products) .product-bottom {flex-direction:column;align-items:stretch}
   html body[data-page] :is(#product-grid,.dialog-products) .product-bottom>a {justify-content:center}
-  body[data-page] .vz-actions .icon-button:is(.account-action,[data-info=cart]),.vz-nav-cta {display:none}
+  body[data-page] .vz-actions .icon-button:is(.account-action,.cart-action,[data-info=cart]),.vz-nav-cta {display:none}
 }
 @media (max-width:640px) {
   :root {--frame:calc(100% - 20px);--section-frame:calc(100% - 32px)}

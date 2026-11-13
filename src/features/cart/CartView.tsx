@@ -1,0 +1,118 @@
+import Link from "next/link";
+import { OrderSummary } from "./OrderSummary";
+import { DeliveryDetails } from "./CheckoutExtras";
+import { CheckoutDetailsDialog } from "./CheckoutDetailsDialog";
+import "./checkout-details.css";
+import "./checkout-details-dialog.css";
+import { SiteShell } from "@/components/site/SiteShell";
+
+export function CartView() {
+  return (
+    <SiteShell active="/cart/" showHeader>
+      <main id="main" className="cart-page" tabIndex={-1}>
+        <header className="cart-page-heading">
+          <div>
+            <h1>Your cart</h1>
+            <p>A little closer to your celebration.</p>
+          </div>
+          <Link className="text-link" href="/e-invitations/">
+            Explore invitations <span aria-hidden="true">→</span>
+          </Link>
+        </header>
+        <p id="cart-status" role="status" aria-live="polite" />
+        <div id="cart-load-state">
+          <p>Loading your invitations…</p>
+          <noscript>
+            Enable JavaScript to view invitations saved in this browser.
+          </noscript>
+        </div>
+        <div className="cart-layout" id="cart-layout" hidden>
+          <div className="cart-main-column">
+            <section
+              aria-labelledby="cart-items-title"
+              className="cart-designs"
+            >
+              <div className="cart-section-heading">
+                <h2 id="cart-items-title">Your invitations</h2>
+                <span id="cart-item-count" />
+              </div>
+              <ul className="cart-items" id="cart-items" />
+            </section>
+            <div className="cart-checkout-details">
+              <section
+                className="cart-contact"
+                aria-labelledby="cart-contact-title"
+              >
+                <div className="cart-section-heading">
+                  <h2 id="cart-contact-title">Your details</h2>
+                  <button
+                    type="button"
+                    id="cart-edit-details"
+                    className="cart-details-edit"
+                    aria-haspopup="dialog"
+                    aria-controls="cart-details-dialog"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-edit" />
+                    </svg>
+                    <span id="cart-edit-details-label">Add details</span>
+                  </button>
+                </div>
+                <p id="cart-contact-empty">
+                  Add your contact details and any invoice preferences for
+                  checkout.
+                </p>
+                <div id="cart-contact-summary" hidden />
+              </section>
+              <DeliveryDetails />
+              <section
+                className="cart-payment"
+                aria-labelledby="cart-payment-title"
+              >
+                <div className="cart-section-heading">
+                  <h2 id="cart-payment-title">Payment preference</h2>
+                  <span>Razorpay · Coming soon</span>
+                </div>
+                <p>Choose how you’d like to pay when online checkout opens.</p>
+                <fieldset className="cart-payment-options">
+                  <legend className="sr-only">Preferred payment method</legend>
+                  <label>
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="upi"
+                      defaultChecked
+                    />
+                    <span>
+                      UPI<small>Pay with your UPI app</small>
+                    </span>
+                  </label>
+                  <label>
+                    <input type="radio" name="payment" value="card" />
+                    <span>
+                      Card<small>Credit or debit card</small>
+                    </span>
+                  </label>
+                  <label>
+                    <input type="radio" name="payment" value="netbanking" />
+                    <span>
+                      Net banking<small>Pay through your bank</small>
+                    </span>
+                  </label>
+                  <label>
+                    <input type="radio" name="payment" value="wallet" />
+                    <span>
+                      Wallet<small>Pay with your wallet</small>
+                    </span>
+                  </label>
+                </fieldset>
+              </section>
+            </div>
+          </div>
+          <OrderSummary />
+        </div>
+        <CheckoutDetailsDialog />
+      </main>
+    </SiteShell>
+  );
+}

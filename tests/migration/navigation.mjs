@@ -70,7 +70,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           .evaluateAll((nodes) =>
             nodes.map((node) => new URL(node.href).pathname),
           );
-        assert.equal(sharedStyles.length, 1);
+        // Next may split shared root and shell styles into separate chunks.
+        assert(sharedStyles.length > 0);
+        assert.equal(new Set(sharedStyles).size, sharedStyles.length);
         for (let i = 0; i < 3; i++) {
           await page.locator(".vz-nav a").first().click();
           await page.waitForURL("**/e-invitations/");

@@ -1,3 +1,12 @@
+import { notify } from "@/lib/notifications";
+import { fitInvitationWording } from "../../personalization/fit-wording";
+import {
+  browserInvitationStore,
+  createInvitation,
+  textSnapshot,
+  wording,
+} from "../../personalization/storage";
+
 export default function initialize(scope, services) {
   return (async () => {
     "use strict";
@@ -5,6 +14,9 @@ export default function initialize(scope, services) {
     const $ = (s) => scope.querySelector(s),
       $$ = (s) => [...scope.querySelectorAll(s)],
       core = services.VizhaStudio;
+    const cartStore = browserInvitationStore(core.validate);
+    let invitation = null;
+    const sessionLanguages = new Map();
     const esc = (s) =>
       String(s).replace(
         /[&<>"']/g,
@@ -59,7 +71,6 @@ export default function initialize(scope, services) {
       redo = [],
       pending = false,
       saveTimer,
-      toastTimer,
       drag = null,
       loadingLanguage = false;
     let studioTools, enhanced, inspector;
@@ -96,15 +107,7 @@ export default function initialize(scope, services) {
     const current = () => doc.layers.find((l) => l.id === selected);
     const uid = () =>
       `layer-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    const message = (text) => {
-      scope.clearTimeout(toastTimer);
-      $("#studio-message").textContent = text;
-      $("#studio-message").hidden = false;
-      toastTimer = scope.setTimeout(
-        () => ($("#studio-message").hidden = true),
-        4500,
-      );
-    };
+    const message = (text, tone = "info") => notify(text, tone, "studio");
     function record() {
       undo.push(state());
       if (undo.length > 60) undo.shift();
@@ -122,12 +125,36 @@ export default function initialize(scope, services) {
         pending = true;
         return false;
       }
-      const ok = core.save(doc);
+      let ok = true;
+      try {
+        if (!params.has("edit")) ok = core.save(doc);
+        if (invitation) {
+          if (invitation.document && invitation.language !== doc.language) {
+            invitation.languageDrafts ||= {};
+            invitation.languageDrafts[invitation.language] = clone(
+              invitation.document,
+            );
+          }
+          invitation.document = clone(doc);
+          invitation.design = doc.design;
+          invitation.language = doc.language;
+          invitation.origin = "studio";
+          cartStore.saveWorking(invitation);
+        }
+      } catch {
+        ok = false;
+      }
       pending = !ok;
       $("#save-status").textContent = ok
         ? "Saved in this browser"
         : "Not saved · browser storage is full or unavailable";
       if (ok) enhanced?.saved();
+      else
+        notify(
+          "Your changes couldn’t be saved. Browser storage is full or unavailable.",
+          "error",
+          "studio",
+        );
       return ok;
     }
     function changed() {
@@ -456,25 +483,14 @@ export default function initialize(scope, services) {
             ),
           ) || {};
       } catch {}
-      const content = {
-        ...sample,
-      };
-      for (const field of [
-        "kicker",
-        "heading",
-        "date",
-        "time",
-        "place",
-        "closing",
-        "age",
-      ])
-        if (typeof old[field] === "string")
-          content[field] = old[field].slice(0, 2000);
-      if (
-        Array.isArray(old.people) &&
-        old.people.length === sample.people.length
-      )
-        content.people = old.people.map(String);
+      const content = wording(
+        sample,
+        (invitation?.basicLanguage || invitation?.language) === language
+          ? invitation.basic
+          : params.has("edit")
+            ? {}
+            : old,
+      );
       $("#seed-container").innerHTML = core.template(product, language, {
         ...content,
         background: new URL(content.background, location.origin + "/").href,
@@ -493,8 +509,9 @@ export default function initialize(scope, services) {
       await new Promise((resolve) =>
         scope.requestAnimationFrame(() => scope.requestAnimationFrame(resolve)),
       );
-      const card = $("#seed-container .live-invitation"),
-        bounds = card.getBoundingClientRect();
+      const card = $("#seed-container .live-invitation");
+      fitInvitationWording(card);
+      const bounds = card.getBoundingClientRect();
       const initial = {
         version: 1,
         design: product.id,
@@ -1097,6 +1114,7 @@ export default function initialize(scope, services) {
         event.target.value = language;
         message(
           "Your current changes could not be saved. Free browser storage before switching languages.",
+          "error",
         );
         return;
       }
@@ -1104,11 +1122,15 @@ export default function initialize(scope, services) {
       event.target.disabled = true;
       const previous = language,
         previousDoc = doc;
+      sessionLanguages.set(previous, clone(doc));
       try {
         language = next;
         doc =
-          core.read(product.id, language) ||
-          (await enhanced.recover(product.id, language)) ||
+          sessionLanguages.get(language) ||
+          core.validate(invitation?.languageDrafts?.[language]) ||
+          (!params.has("edit") &&
+            (core.read(product.id, language) ||
+              (await enhanced.recover(product.id, language)))) ||
           (await seed());
         selected = null;
         selectedIds.clear();
@@ -1116,6 +1138,7 @@ export default function initialize(scope, services) {
         redo = [];
         studioTools.onDocumentChange();
         await enhanced?.opened();
+        if (!persist()) throw Error("The language draft could not be saved.");
         syncRoute();
         refresh();
         fit();
@@ -1129,6 +1152,7 @@ export default function initialize(scope, services) {
         event.target.value = language;
         message(
           "This language could not be opened. Your current design is safe.",
+          "error",
         );
       } finally {
         loadingLanguage = false;
@@ -1140,8 +1164,14 @@ export default function initialize(scope, services) {
       params.set("language", language);
       history.replaceState(null, "", `?${params}`);
       $("#studio-language").value = language;
-      $("#back-link").href =
-        `/e-invitations/?design=${product.id}&language=${language}`;
+      $("#back-link").href = invitation?.cartRevision
+        ? "/cart/"
+        : `/e-invitations/?design=${product.id}&language=${language}`;
+      const backLabel = invitation?.cartRevision
+        ? "Back to cart"
+        : "Back to design";
+      $("#back-link span").textContent = backLabel;
+      $("#back-link").setAttribute("aria-label", backLabel);
       $("#canvas-label").textContent = `${languages[language]} invitation`;
     }
     scope.listen(window, "beforeunload", (event) => {
@@ -1165,6 +1195,23 @@ export default function initialize(scope, services) {
       renderProperties,
     });
     enhanced = services.VizhaStudioAdvanced({
+      isCartSession: () => params.has("edit"),
+      addToCart: () => {
+        if (!doc || !invitation || loadingLanguage) return;
+        try {
+          if (!persist())
+            throw Error(
+              "Your changes could not be saved. Keep the studio open and free some browser storage, then try again.",
+            );
+          cartStore.add(invitation);
+          try {
+            cartStore.saveWorking(invitation);
+          } catch {}
+          scope.navigate("/cart/");
+        } catch (error) {
+          message(error.message, "error");
+        }
+      },
       getDoc: () => doc,
       current,
       selectedLayers,
@@ -1229,34 +1276,43 @@ export default function initialize(scope, services) {
         );
       $("#design-title").textContent = product.name;
       document.title = `${product.name} · Vizha Studio`;
-      doc =
-        core.read(product.id, language) ||
-        (await enhanced.recover(product.id, language)) ||
-        (await seed());
+      if (params.has("edit")) {
+        invitation = cartStore.working(params.get("edit"));
+        if (
+          !invitation ||
+          invitation.design !== product.id ||
+          invitation.language !== language
+        )
+          throw Error(
+            "This editing session is unavailable. Reopen the invitation from your cart or personalize the design again.",
+          );
+        doc = invitation.document || (await seed());
+      } else {
+        doc =
+          core.read(product.id, language) ||
+          (await enhanced.recover(product.id, language)) ||
+          (await seed());
+        invitation = createInvitation(
+          product.id,
+          language,
+          textSnapshot(services.InvitationPreview.content(product, language)),
+        );
+      }
       await enhanced.opened();
       syncRoute();
       refresh();
       fit();
       persist();
       $("#preview-button").disabled = false;
+      $("#add-to-cart-button").disabled = false;
+      $("#add-to-cart-button").textContent = invitation.cartRevision
+        ? "Update cart"
+        : "Add to cart";
       $("#workspace").setAttribute("aria-busy", "false");
     } catch (error) {
+      if (!scope.disposed) notify(error.message);
       $("#canvas-wrap").innerHTML =
         `<div class="studio-loading"><h2>We couldn’t open this design</h2><p>${esc(error.message)}</p><a href="/e-invitations/">Back to invitations</a></div>`;
-      if (error.damagedDraft) {
-        const download = document.createElement("button");
-        download.type = "button";
-        download.textContent = "Download saved draft for recovery";
-        scope.listen(download, "click", () =>
-          enhanced.download(
-            new Blob([error.damagedDraft], {
-              type: "application/json",
-            }),
-            "Vizha-draft-recovery.json",
-          ),
-        );
-        $("#canvas-wrap .studio-loading").append(download);
-      }
       $("#save-status").textContent = "Design unavailable";
       $("#workspace").setAttribute("aria-busy", "false");
       $("#studio-language").disabled = true;

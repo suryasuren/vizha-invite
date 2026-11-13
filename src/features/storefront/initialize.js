@@ -17,4 +17,5 @@ export function initialize(scope) {
   mountStorefront(scope, services);
   mountLocation(scope, services);
   mountSelects(scope, services);
+  return services;
 }

@@ -9,12 +9,14 @@ import {
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BrowserScope } from "@/lib/browser-scope";
+import { notify, dismissNotification } from "@/lib/notifications";
 
 const features = {
   storefront: () => import("@/features/storefront/initialize"),
   information: () => import("@/features/information/initialize"),
   login: () => import("@/features/login/initialize"),
   account: () => import("@/features/account/initialize"),
+  cart: () => import("@/features/cart/initialize"),
   studio: () => import("@/features/studio/initialize"),
 };
 
@@ -24,7 +26,7 @@ type Props = {
   children: ReactNode;
 };
 
-function Surface({ feature, children }: Props) {
+function Surface({ feature, styles, children }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [failed, setFailed] = useState(false);
@@ -50,7 +52,10 @@ function Surface({ feature, children }: Props) {
       const destination =
         section === "" || section === "e-invitations"
           ? "storefront"
-          : section === "studio" || section === "login" || section === "account"
+          : section === "studio" ||
+              section === "login" ||
+              section === "account" ||
+              section === "cart"
             ? section
             : [
                   "help",
@@ -129,8 +134,29 @@ function Surface({ feature, children }: Props) {
     };
     window.addEventListener("click", guardNavigation, true);
     window.addEventListener("click", navigate);
-    void features[feature]()
-      .then((module) => {
+    // Manually scoped route styles may still be loading after client navigation.
+    // Do not open a dialog or measure invitation text against the outgoing CSS.
+    const pendingStyles = styles.flatMap((href) => {
+      const link = [
+        ...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+      ].find((element) => element.href === new URL(href, location.origin).href);
+      if (!link || link.sheet) return [];
+      return [
+        new Promise<void>((resolve, reject) => {
+          scope.listen(link, "load", () => resolve(), { once: true });
+          scope.listen(
+            link,
+            "error",
+            () => reject(new Error("Page styles could not load")),
+            { once: true },
+          );
+        }),
+      ];
+    });
+    if (pendingStyles.length) root.current.style.visibility = "hidden";
+    void Promise.all([features[feature](), Promise.all(pendingStyles)])
+      .then(([module]) => {
+        if (!scope.disposed) root.current?.style.removeProperty("visibility");
         if (!scope.disposed)
           return Promise.resolve(module.initialize(scope)).then(() => {
             if (!scope.disposed && root.current)
@@ -139,18 +165,21 @@ function Surface({ feature, children }: Props) {
       })
       .catch((error) => {
         if (!scope.disposed) {
+          root.current?.style.removeProperty("visibility");
           console.error("Page initialization failed", error);
           setFailed(true);
+          notify("This page couldn’t finish loading. Please try again.");
         }
       });
     return () => {
       scope.dispose();
+      dismissNotification();
       window.removeEventListener("click", navigate);
       window.removeEventListener("click", guardNavigation, true);
       document.body.classList.remove("dialog-open");
       delete document.body.dataset.mobilePanel;
     };
-  }, [feature, router]);
+  }, [feature, router, styles]);
 
   return (
     <div ref={root} style={{ display: "contents" }}>
@@ -168,7 +197,14 @@ function Surface({ feature, children }: Props) {
 function RoutedSurface(props: Props) {
   const pathname = usePathname();
   const query = useSearchParams();
-  return <Surface key={pathname + "?" + query.toString()} {...props} />;
+  const identity = new URLSearchParams(query.toString());
+  if (props.feature === "studio") {
+    // The mounted studio already changes and saves language before replacing
+    // the URL. Remounting here would discard its in-memory language/history state.
+    identity.delete("language");
+    if (!identity.has("design")) identity.set("design", "1101");
+  }
+  return <Surface key={pathname + "?" + identity.toString()} {...props} />;
 }
 
 export function PageSurface(props: Props) {

@@ -1,0 +1,223 @@
+/* Keep the action row independent of status and helper text. This stylesheet
+   is bundled by Next so layout changes also refresh in an already-open editor. */
+#content-dialog .quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 18px;
+  border-top-color: #eee6e0;
+}
+
+#content-dialog .quick-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+#content-dialog .quick-action-buttons > .button {
+  grid-row: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --flare-colour: 255 246 229;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 12px 8px;
+  border-radius: 12px;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+#content-dialog .quick-action-buttons > [data-advanced] {
+  grid-column: 1;
+  --flare-colour: 196 155 80;
+  border-color: #e8ddd6;
+  background: #fcfaf8;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+#content-dialog .quick-action-buttons > [data-advanced]:hover {
+  border-color: rgb(104 31 53 / 30%);
+  background: #fff;
+}
+
+#content-dialog .quick-action-buttons > [data-quick-add] {
+  grid-column: 2;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+/* A broad, full-height ribbon stays at full strength during the sweep.
+   Each button clips it to its own surface, underneath the label. */
+#content-dialog .quick-action-buttons > .button::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset: 0 auto 0 0;
+  width: 70%;
+  opacity: 0;
+  transform: translateX(-110%);
+  background: linear-gradient(
+    110deg,
+    transparent 8%,
+    rgb(var(--flare-colour) / 12%) 28%,
+    rgb(var(--flare-colour) / 32%) 43%,
+    rgb(var(--flare-colour) / 32%) 57%,
+    rgb(var(--flare-colour) / 12%) 72%,
+    transparent 92%
+  );
+}
+
+#content-dialog[open][data-view="personalize"]
+  .quick-action-buttons
+  > .button::before {
+  animation: invitation-button-flare 6s ease-in-out infinite;
+}
+
+#content-dialog .quick-action-buttons > .button span {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes invitation-button-flare {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  4%,
+  30% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    opacity: 0;
+    transform: translateX(155%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #content-dialog[open][data-view="personalize"]
+    .quick-action-buttons
+    > .button::before {
+    animation: none;
+  }
+}
+
+#content-dialog .quick-action-buttons .button span {
+  min-width: 0;
+}
+
+#content-dialog .quick-action-buttons .quick-cart-price {
+  margin-left: 9px;
+  padding-left: 9px;
+  border-left: 1px solid rgb(255 255 255 / 30%);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+#content-dialog .quick-actions > small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#content-dialog[open][data-view="personalize"]
+  .quick-action-buttons
+  > [data-cart-state="saved"]::before {
+  animation: none;
+  opacity: 0;
+}
+
+#content-dialog .quick-action-buttons > [data-cart-state="saved"] {
+  cursor: default;
+}
+
+#content-dialog .quick-cart-confirmation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  animation: quick-cart-confirm 180ms ease-out both;
+}
+
+#content-dialog .quick-cart-check {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  animation: quick-cart-tick 180ms ease-out both;
+}
+
+@keyframes quick-cart-confirm {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes quick-cart-tick {
+  from {
+    transform: scale(0.65);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #content-dialog .quick-cart-confirmation,
+  #content-dialog .quick-cart-check {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #content-dialog .quick-action-buttons > .button {
+    font-size: 12px;
+    min-height: 48px;
+    padding-inline: 6px;
+    border-radius: 10px;
+  }
+
+  #content-dialog .quick-action-buttons .quick-cart-price {
+    margin-left: 6px;
+    padding-left: 6px;
+    font-size: 11px;
+  }
+
+  #content-dialog .quick-action-buttons [data-advanced] [aria-hidden] {
+    display: none;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 900px), (max-width: 360px) {
+  #content-dialog .quick-action-buttons > .button[data-cart-state="saved"] {
+    font-size: 11px;
+  }
+  #content-dialog .quick-action-buttons > .button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+
+  #content-dialog .quick-action-buttons [data-advanced] [aria-hidden] {
+    display: none;
+  }
+
+  #content-dialog .quick-action-buttons .quick-cart-price {
+    margin-left: 6px;
+    padding-left: 6px;
+    font-size: 11px;
+  }
+}

@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   services.VizhaStudioAdvanced = function (api) {
     "use strict";
@@ -5,6 +6,7 @@ export default function initialize(scope, services) {
     const $ = (s) => scope.querySelector(s),
       $$ = (s) => [...scope.querySelectorAll(s)],
       core = services.VizhaStudio;
+    const initialNodes = new Set($$("*"));
     const esc = (s) =>
       String(s ?? "").replace(
         /[&<>"']/g,
@@ -93,7 +95,7 @@ export default function initialize(scope, services) {
       if (label) api.message(label);
     }
     function error(e) {
-      api.message(e.message || String(e));
+      api.message(e.message || String(e), "error");
       const target = $("#tool-error");
       if (target) {
         target.textContent = e.message || String(e);
@@ -197,8 +199,11 @@ export default function initialize(scope, services) {
     }
     $(".studio-header").insertAdjacentHTML(
       "beforeend",
-      button("export", "Download", 'id="download-button" class="primary"') +
-        button("help", "Help", 'class="studio-help-button"'),
+      button(
+        "add-to-cart",
+        "Add to cart",
+        'id="add-to-cart-button" class="primary" disabled',
+      ) + button("help", "Help", 'class="studio-help-button"'),
     );
     $("#preview-button").classList.remove("primary");
     $(".canvas-toolbar").innerHTML =
@@ -225,6 +230,8 @@ export default function initialize(scope, services) {
     );
     $(".library-panel").tabIndex = -1;
     $(".properties-panel").tabIndex = -1;
+    const insertedNodes = $$("*").filter((node) => !initialNodes.has(node));
+    scope.onDispose(() => insertedNodes.forEach((node) => node.remove()));
     scope.listen($("#dialog-close"), "click", closeDialog);
     scope.listen($("#studio-dialog"), "close", () => {
       const d = $("#studio-dialog");
@@ -468,7 +475,7 @@ export default function initialize(scope, services) {
           )
           .join(
             "",
-          )}${button("event", "Add another event")}${group("Languages & guest copies", button("bilingual", "Copy layout to another language") + button("guest-copies", "Create personalised guest copies"))}${group("Wording ideas", '<p class="muted">Starting points in English. Review and adapt them for your family.</p>' + ["Together with our families, we invite you to celebrate", "Your presence will make our celebration complete", "With love and blessings from our families"].map((t) => button("wording", esc(t), `data-wording="${esc(t)}"`)).join(""))}`;
+          )}${button("event", "Add another event")}${group("Languages & guest copies", button("bilingual", "Copy layout to another language"))}${group("Wording ideas", '<p class="muted">Starting points in English. Review and adapt them for your family.</p>' + ["Together with our families, we invite you to celebrate", "Your presence will make our celebration complete", "With love and blessings from our families"].map((t) => button("wording", esc(t), `data-wording="${esc(t)}"`)).join(""))}`;
     }
     function pageData(d) {
       const page = copy(d);
@@ -540,7 +547,7 @@ export default function initialize(scope, services) {
     async function renderProjects() {
       const target = $("#projects-panel");
       target.innerHTML =
-        '<div class="panel-intro"><h2>Your projects</h2><p>Saved on this device. Download a backup to move your work elsewhere.</p></div>' +
+        '<div class="panel-intro"><h2>Your projects</h2><p>Saved on this device. Add your finished invitation to the cart.</p></div>' +
         input(
           "project-name",
           "Project name",
@@ -548,7 +555,6 @@ export default function initialize(scope, services) {
         ) +
         '<div class="project-actions">' +
         button("save-copy", "Save a named copy") +
-        button("backup", "Download editable backup") +
         button("import", "Open backup file") +
         '</div><h3>Saved copies &amp; recovery</h3><div id="project-list" role="status">Loading saved projects…</div>' +
         button("reset", "Restore original design") +
@@ -571,7 +577,8 @@ export default function initialize(scope, services) {
         }
       } catch {
         $("#project-list").textContent =
-          "Device project storage is unavailable. Use Download editable backup.";
+          "Device project storage is unavailable. Keep the studio open and try again.";
+        if (!scope.disposed) notify($("#project-list").textContent);
       }
     }
     async function snapshot(name, auto = false) {
@@ -655,7 +662,7 @@ export default function initialize(scope, services) {
           "beforeend",
           group(
             "Crop & photo adjustments",
-            `<p class="muted">Move the photo inside its frame without changing the original.</p>${prop("cropZoom", "Zoom inside frame", l.cropZoom || 1, "range", 'min="1" max="5" step="0.05"')}${prop("cropX", "Horizontal crop %", l.cropX ?? 50, "range", 'min="0" max="100"')}${prop("cropY", "Vertical crop %", l.cropY ?? 50, "range", 'min="0" max="100"')}<div class="property-actions">${button("reset-crop", "Reset crop")}${l.originalAsset ? button("original-photo", "Download original") : ""}${button("photo-background", "Use as background")}</div>${["brightness", "contrast", "saturation", "warmth", "hue"].map((k) => prop(k, k[0].toUpperCase() + k.slice(1), l[k] ?? (["warmth", "hue"].includes(k) ? 0 : 100), "range", `min="${k === "hue" ? -180 : 0}" max="${k === "hue" ? 180 : k === "warmth" ? 100 : 200}"`)).join("")}${button("reset-photo", "Reset adjustments")}<p class="muted">${l.sourceWidth ? `Image: ${l.sourceWidth} × ${l.sourceHeight} px. At 2× export, ${l.sourceWidth < l.w * 2 || l.sourceHeight < l.h * 2 ? "this photo may look soft." : "resolution is sufficient at its current size."}` : "Check photo sharpness in the downloaded output."}</p>`,
+            `<p class="muted">Move the photo inside its frame without changing the original.</p>${prop("cropZoom", "Zoom inside frame", l.cropZoom || 1, "range", 'min="1" max="5" step="0.05"')}${prop("cropX", "Horizontal crop %", l.cropX ?? 50, "range", 'min="0" max="100"')}${prop("cropY", "Vertical crop %", l.cropY ?? 50, "range", 'min="0" max="100"')}<div class="property-actions">${button("reset-crop", "Reset crop")}${button("photo-background", "Use as background")}</div>${["brightness", "contrast", "saturation", "warmth", "hue"].map((k) => prop(k, k[0].toUpperCase() + k.slice(1), l[k] ?? (["warmth", "hue"].includes(k) ? 0 : 100), "range", `min="${k === "hue" ? -180 : 0}" max="${k === "hue" ? 180 : k === "warmth" ? 100 : 200}"`)).join("")}${button("reset-photo", "Reset adjustments")}<p class="muted">${l.sourceWidth ? `Image: ${l.sourceWidth} × ${l.sourceHeight} px. At 2× export, ${l.sourceWidth < l.w * 2 || l.sourceHeight < l.h * 2 ? "this photo may look soft." : "resolution is sufficient at its current size."}` : "Check photo sharpness in the invitation preview."}</p>`,
             true,
           ),
         );
@@ -675,7 +682,7 @@ export default function initialize(scope, services) {
       if (l.qr)
         panel.insertAdjacentHTML(
           "beforeend",
-          `<p class="muted qr-destination"><strong>Scan destination</strong><br>${esc(services.VizhaQR.payload(l.qr))}</p>${button("qr-caption", "Add a scan caption")}${button("export", "Check the finished QR")}`,
+          `<p class="muted qr-destination"><strong>Scan destination</strong><br>${esc(services.VizhaQR.payload(l.qr))}</p>${button("qr-caption", "Add a scan caption")}${button("preview-invitation", "Preview the finished QR")}`,
         );
       panel.insertAdjacentHTML(
         "beforeend",
@@ -900,7 +907,7 @@ export default function initialize(scope, services) {
         if (action === "help")
           dialog(
             "A little help, right here",
-            `<p>Start in <strong>Details</strong> to change names and event information. Select an element on the invitation for its appearance and position controls.</p><dl class="shortcut-list"><dt>Shift + click</dt><dd>Select several elements</dd><dt>⌘ / Ctrl + A</dt><dd>Select all elements</dd><dt>⌘ / Ctrl + C / V</dt><dd>Copy / paste elements</dd><dt>⌘ / Ctrl + D</dt><dd>Duplicate selection</dd><dt>⌘ / Ctrl + G</dt><dd>Group selection</dd><dt>Arrow keys</dt><dd>Move 1 px; hold Shift for 10 px</dd><dt>⌘ / Ctrl + Z</dt><dd>Undo; add Shift to redo</dd></dl><p>Use numeric fields and alignment buttons instead of dragging. Save a backup in Projects before moving to another device.</p>`,
+            `<p>Start in <strong>Details</strong> to change names and event information. Select an element on the invitation for its appearance and position controls.</p><dl class="shortcut-list"><dt>Shift + click</dt><dd>Select several elements</dd><dt>⌘ / Ctrl + A</dt><dd>Select all elements</dd><dt>⌘ / Ctrl + C / V</dt><dd>Copy / paste elements</dd><dt>⌘ / Ctrl + D</dt><dd>Duplicate selection</dd><dt>⌘ / Ctrl + G</dt><dd>Group selection</dd><dt>Arrow keys</dt><dd>Move 1 px; hold Shift for 10 px</dd><dt>⌘ / Ctrl + Z</dt><dd>Undo; add Shift to redo</dd></dl><p>Use numeric fields and alignment buttons instead of dragging. Add your finished invitation to the cart. Drafts and cart items stay in this browser.</p>`,
           );
         if (action.endsWith("-tab")) {
           api.switchTab(action.replace("-tab", ""));
@@ -1500,7 +1507,7 @@ export default function initialize(scope, services) {
           ) {
             if (!api.persist())
               throw Error(
-                "Save or download your current draft before opening another design.",
+                "Save your current draft before opening another design.",
               );
             scope.navigate(
               `/studio/?design=${project.doc.design}&language=${project.doc.language}&project=${encodeURIComponent(project.id)}`,
@@ -1562,13 +1569,8 @@ export default function initialize(scope, services) {
         }
         if (action === "import-svg") $("#svg-import").click();
         if (action === "raster") await rasterDialog(l);
-        if (action === "export")
-          await services.VizhaStudioExport.open(api, {
-            dialog,
-            button,
-            download,
-            esc,
-          });
+        if (action === "add-to-cart") api.addToCart();
+        if (action === "preview-invitation") $("#preview-button").click();
       } catch (err) {
         error(err);
       }
@@ -1647,6 +1649,23 @@ export default function initialize(scope, services) {
       "keydown",
       (e) => {
         if (
+          api.getDoc() &&
+          (e.metaKey || e.ctrlKey) &&
+          e.key.toLowerCase() === "s"
+        ) {
+          e.preventDefault();
+          if (api.persist())
+            api.message(
+              "Draft saved in this browser. Add it to the cart when you’re ready.",
+            );
+          else
+            api.message(
+              "Your draft could not be saved. Keep the studio open and free some browser storage.",
+              "error",
+            );
+          return;
+        }
+        if (
           !api.getDoc() ||
           e.target.matches("input,textarea,select,[contenteditable=true]") ||
           e.target.isContentEditable ||
@@ -1662,7 +1681,6 @@ export default function initialize(scope, services) {
             v: "paste",
             d: "duplicate-selected",
             g: e.shiftKey ? "ungroup" : "group",
-            s: "backup",
           };
         if (commands[key]) {
           e.preventDefault();
@@ -1829,7 +1847,7 @@ export default function initialize(scope, services) {
     function fontUpload() {
       dialog(
         "Use your own font",
-        `<p>Upload a WOFF2, WOFF or TTF file, up to 2 MB. The font is saved inside this project and its backup.</p><label class="tool-field">Font file<input id="custom-font" type="file" accept=".woff2,.woff,.ttf"></label><label class="ratio-control"><input type="checkbox" id="font-license"> I have permission to use and embed this font.</label>${button("load-font", "Add font", 'class="primary"')}<p id="font-status" role="status"></p>`,
+        `<p>Upload a WOFF2, WOFF or TTF file, up to 2 MB. The font is saved with this invitation.</p><label class="tool-field">Font file<input id="custom-font" type="file" accept=".woff2,.woff,.ttf"></label><label class="ratio-control"><input type="checkbox" id="font-license"> I have permission to use and embed this font.</label>${button("load-font", "Add font", 'class="primary"')}<p id="font-status" role="status"></p>`,
       );
       $('[data-tool="load-font"]').onclick = async () => {
         const file = $("#custom-font").files[0],
@@ -1837,6 +1855,7 @@ export default function initialize(scope, services) {
         if (!file || !$("#font-license").checked) {
           status.textContent =
             "Choose a font and confirm your permission to use it.";
+          notify(status.textContent);
           return;
         }
         if (
@@ -1844,10 +1863,12 @@ export default function initialize(scope, services) {
           !/\.(woff2?|ttf)$/i.test(file.name)
         ) {
           status.textContent = "Choose a WOFF2, WOFF or TTF smaller than 2 MB.";
+          notify(status.textContent);
           return;
         }
         if ((api.getDoc().fonts || []).length >= 4) {
           status.textContent = "A project supports up to four uploaded fonts.";
+          notify(status.textContent);
           return;
         }
         try {
@@ -1882,6 +1903,7 @@ export default function initialize(scope, services) {
         } catch {
           status.textContent =
             "This font could not be opened. Check the file and try again.";
+          notify(status.textContent);
         }
       };
     }
@@ -2023,6 +2045,7 @@ export default function initialize(scope, services) {
       const d = api.getDoc();
       if (
         !d ||
+        api.isCartSession() ||
         e.key !== core.key(d.design, d.language) ||
         e.newValue === lastSaved
       )
@@ -2032,8 +2055,7 @@ export default function initialize(scope, services) {
         "Another tab changed this design · review before saving";
       dialog(
         "Another tab saved this design",
-        "<p>Your current work is still open here. Download a backup before choosing which version to keep.</p>" +
-          button("backup", "Download my backup") +
+        "<p>Your current work is still open here. Choose which version to keep.</p>" +
           button("keep-local", "Keep this tab’s version") +
           button("load-other", "Open the other tab’s version"),
       );
@@ -2383,7 +2405,7 @@ export default function initialize(scope, services) {
       const assets = await db("getAll", undefined, "assets");
       dialog(
         "Original uploads on this device",
-        `<p>Removing an original file here keeps the optimised copies already on your invitations. Download a backup before clearing browser data.</p>${assets.length ? assets.map((a) => `<div class="saved-project"><div><strong>${esc(a.name)}</strong><small>${Math.round((a.file?.size || 0) / 1024)} KB</small></div>${button("download-asset", "Download", `data-original="${a.id}"`)}${button("remove-asset", "Remove original", `data-original="${a.id}"`)}</div>`).join("") : "<p>No original uploads stored.</p>"}`,
+        `<p>Removing an original file here keeps the optimised copies already on your invitations. Add your invitation to the cart before leaving the studio.</p>${assets.length ? assets.map((a) => `<div class="saved-project"><div><strong>${esc(a.name)}</strong><small>${Math.round((a.file?.size || 0) / 1024)} KB</small></div>${button("remove-asset", "Remove original", `data-original="${a.id}"`)}</div>`).join("") : "<p>No original uploads stored.</p>"}`,
       );
       $$("[data-original]").forEach(
         (b) =>
@@ -2461,13 +2483,14 @@ export default function initialize(scope, services) {
               });
             if (!core.save(next))
               throw Error(
-                "The destination could not be saved. Download a backup and free some browser storage.",
+                "The destination could not be saved. Keep the studio open and free some browser storage.",
               );
             $("#language-copy-status").textContent =
               "Layout saved. Use Invitation language to open and review its wording.";
             $('[data-tool="apply-language-copy"]').disabled = true;
           } catch (err) {
             $("#language-copy-status").textContent = err.message;
+            notify(err.message);
           }
         };
       };
@@ -2540,6 +2563,7 @@ export default function initialize(scope, services) {
             "Guest proofs downloaded. Review each page before sharing.";
         } catch (err) {
           status.textContent = err.message;
+          notify(err.message);
         } finally {
           b.disabled = false;
         }
@@ -2594,7 +2618,7 @@ export default function initialize(scope, services) {
           }
         } catch {}
         const err = Error(
-          "Your saved draft could not be read. It has been kept unchanged. Download it for recovery, or return to the collection.",
+          "Your saved draft could not be read. It has been kept unchanged. Return to the collection to choose another design.",
         );
         err.damagedDraft = raw;
         throw err;

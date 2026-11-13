@@ -419,7 +419,7 @@ export default function initialize(scope, services) {
         if (api.getDoc() !== targetDoc) return;
         insert(p);
       } catch {
-        api.message("This font could not load. Please try again.");
+        api.message("This font could not load. Please try again.", "error");
       } finally {
         b.disabled = false;
       }

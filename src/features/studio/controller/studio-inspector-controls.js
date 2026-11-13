@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   services.VizhaInspectorControls = function (api) {
     "use strict";
@@ -594,6 +595,7 @@ export default function initialize(scope, services) {
         } catch (err) {
           error.hidden = false;
           error.textContent = err.message;
+          notify(err.message);
           input.setAttribute("aria-invalid", "true");
           input.focus();
         }

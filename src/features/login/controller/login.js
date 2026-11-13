@@ -1,3 +1,5 @@
+import { notify, dismissNotification } from "@/lib/notifications";
+
 export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
   const tabs = [...scope.querySelectorAll('[role="tab"]')];
@@ -11,6 +13,7 @@ export default function initialize(scope) {
   let timer;
   emailForm.querySelector('[type="submit"]').disabled = false;
   function clearError(input, error) {
+    dismissNotification("login");
     input.removeAttribute("aria-invalid");
     error.hidden = true;
     error.textContent = "";
@@ -20,6 +23,7 @@ export default function initialize(scope) {
     error.hidden = false;
     input.setAttribute("aria-invalid", "true");
     input.focus();
+    notify(message, "error", "login");
   }
   function clearCooldown() {
     scope.clearInterval(timer);

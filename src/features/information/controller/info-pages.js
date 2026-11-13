@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notifications";
 import { clearDraftRecovery } from "@/features/studio/controller/studio-document";
 
 export default function initialize(scope) {
@@ -102,6 +103,7 @@ export default function initialize(scope) {
         } catch {
           status.textContent =
             "Your browser blocked access to its storage. You can clear site data from your browser settings.";
+          notify(status.textContent);
         }
       });
     }

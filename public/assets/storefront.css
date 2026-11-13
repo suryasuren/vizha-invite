@@ -285,8 +285,16 @@ body[data-page=login] .brand-story::after {background:linear-gradient(0deg,#4f1c
 .studio-object>img {display:block;width:100%;height:100%;max-height:none!important;object-fit:fill;pointer-events:none}
 .studio-card>.invitation-watermark {z-index:2;background-size:35% auto}
 @media(max-width:760px){.preview-art .studio-card{max-width:34vh}}
-body[data-page] .preview-actions {display:grid;gap:10px;margin-top:20px}
-body[data-page] .preview-actions .button {width:100%;justify-content:center;min-height:48px;margin:0}
+body[data-page] .preview-actions {display:grid;grid-template-columns:5% 40% 10% 40% 5%;gap:0;margin-top:20px}
+body[data-page] .preview-actions .button {width:100%;min-width:0;justify-content:center;min-height:48px;margin:0;padding:10px 6px;gap:6px;font-size:13px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+body[data-page] .preview-actions .button:first-child {grid-column:2}
+body[data-page] .preview-actions .button:nth-child(2) {grid-column:4}
+body[data-page] .preview-actions .button svg {width:16px;height:16px;flex-shrink:0}
+body[data-page] .preview-actions .button span {min-width:0}
+@media(max-width:480px) {
+  body[data-page] .preview-actions .button {font-size:12px}
+  body[data-page] .preview-actions .button svg {display:none}
+}
 body[data-page] .preview-actions .button-outline {background:transparent;color:var(--maroon);border:1px solid var(--line);box-shadow:none}
 .invitation-editor {padding:40px 32px 28px}
 .editor-heading {padding-right:28px;margin-bottom:24px}
@@ -319,3 +327,48 @@ body[data-page] .preview-actions .button-outline {background:transparent;color:v
   .editor-actions {display:grid;grid-template-columns:1fr}
   .editor-actions .button,.editor-actions .text-link {justify-content:center}
 }
+
+/* Quick personalization and cart share the invitation renderer and boutique surfaces. */
+.quick-details {display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
+.quick-details #personalize-form {overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:16px 14px 8px 4px;margin:0}
+.quick-details .editor-field {font-size:12px;font-weight:700;gap:8px;margin-bottom:17px}
+.quick-details .editor-field textarea {width:100%;min-height:44px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--white,#fffaf3);color:var(--ink);line-height:1.6;font-size:16px;box-sizing:border-box;transition:border-color .15s ease,box-shadow .15s ease}
+.quick-details .editor-field textarea:focus {border-color:rgba(104,31,53,.32);box-shadow:0 0 0 3px rgba(104,31,53,.06)}
+html:not([data-focus-input="pointer"]) .quick-details .editor-field textarea:focus-visible {outline:2px solid rgba(104,31,53,.6);outline-offset:2px}
+.quick-labels {border-top:1px solid var(--line);padding-top:6px}
+.quick-labels summary {cursor:pointer;font-size:12px;color:var(--maroon);padding:14px 0;min-height:44px;box-sizing:border-box}
+.quick-actions {border-top:1px solid var(--line);padding-top:12px}
+.quick-actions small {font-size:11px;line-height:1.5;color:var(--muted);text-align:center}
+#personalization-status,#cart-status {font-size:12px;line-height:1.6;color:var(--maroon);margin:0 0 8px}
+#personalization-status:empty,#cart-status:empty {display:none}
+.content-dialog[data-view=cart] {width:min(800px,calc(100vw - 32px))}
+.invitation-cart {padding:38px 32px 28px}
+.invitation-cart header {padding-right:30px}
+.invitation-cart h2 {font-size:32px;line-height:1.2;margin:12px 0}
+.invitation-cart header>p,.cart-empty p {font-size:13px;line-height:1.6;color:var(--muted)}
+.cart-items {padding:0;margin:24px 0;list-style:none}
+.cart-item {display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line);align-items:center}
+.cart-art {width:120px;pointer-events:none;background:var(--blush);border-radius:8px;overflow:hidden}
+.cart-art .live-invitation,.cart-art .studio-card {width:100%;max-width:none}
+.cart-item h3 {font:700 19px/1.35 var(--heading,var(--sans));margin:0 0 8px;overflow-wrap:anywhere}
+.cart-item-copy>p {font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 12px}
+.cart-item-copy>strong {font-size:16px}
+.cart-item-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px}
+.cart-item-actions .button,.cart-item-actions .text-link {min-height:44px;font-size:12px;margin:0}
+.cart-footer {border-top:1px solid var(--line);padding-top:16px}
+.cart-footer>p {display:flex;align-items:center;justify-content:space-between;font-size:16px;margin:0 0 20px}
+.cart-footer .button {width:100%;justify-content:center;min-height:48px}
+.cart-empty {padding:32px 0 8px}
+@media(max-width:700px) {
+  .quick-details #personalize-form {padding-top:10px;padding-right:8px}
+  .quick-actions {padding-top:8px}
+  .quick-actions small {font-size:10px}
+  .invitation-cart {padding:44px 20px 24px}
+  .invitation-cart h2 {font-size:27px}
+  .cart-item {grid-template-columns:82px minmax(0,1fr);gap:14px}
+  .cart-art {width:82px}
+  .cart-item h3 {font-size:16px}
+  .cart-item-actions {gap:4px 12px;margin-top:12px}
+  .cart-item-actions .button {padding:8px 12px}
+}
+@media(prefers-reduced-motion:reduce) {.quick-details .editor-field textarea {transition:none}}

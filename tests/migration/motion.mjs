@@ -257,7 +257,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
                 document.querySelector("#content-dialog").dataset
                   .invitationLanguage,
               animations: document
-                .querySelector("#dialog-content")
+                .querySelector(".invitation-dialog-panel")
                 .getAnimations()
                 .filter((a) => a.id === "vizha-view" && a.playState !== "idle")
                 .length,

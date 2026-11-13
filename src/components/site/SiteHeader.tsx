@@ -68,17 +68,17 @@ export function SiteHeader({ active }: { active: string }) {
                 Log in to your account
               </span>
             </Link>
-            <a
-              className="icon-button"
-              href="#collection"
-              data-info="cart"
+            <Link
+              className="icon-button cart-action"
+              href="/cart/"
+              aria-current={active === "/cart/" ? "page" : undefined}
               aria-label="Shopping bag"
             >
               <svg aria-hidden="true">
                 <use href="#i-bag"></use>
               </svg>
               <span className="sidebar-action-label">Shopping bag</span>
-            </a>
+            </Link>
             <button
               className="vz-nav-location"
               type="button"

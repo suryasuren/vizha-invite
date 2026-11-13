@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   services.VizhaStudioTools = function (api) {
     const $ = (s) => scope.querySelector(s),
@@ -133,6 +134,7 @@ export default function initialize(scope, services) {
       ) {
         $("#upload-status").textContent =
           "Choose a PNG, JPG or WebP smaller than 5 MB.";
+        notify($("#upload-status").textContent);
         return;
       }
       uploadBusy = true;
@@ -171,6 +173,7 @@ export default function initialize(scope, services) {
         if (api.getDoc() !== uploadDocument) {
           $("#upload-status").textContent =
             "The invitation language changed during upload. Please upload the photo again in the language you want.";
+          notify($("#upload-status").textContent);
           return;
         }
         if (!placePhoto(photo)) return;
@@ -191,9 +194,11 @@ export default function initialize(scope, services) {
             (originalAsset ? "Original file saved on this device. " : "") +
             "Canvas copy is optimised to 1200 px; reuse it from Your uploads."
           : "Added to your invitation. This photo library could not be saved; check the draft save status above.";
+        if (!saved) notify($("#upload-status").textContent);
       } catch {
         $("#upload-status").textContent =
           "This image could not be opened. Try a different PNG, JPG or WebP.";
+        notify($("#upload-status").textContent);
       } finally {
         uploadBusy = false;
         $("#upload-photo").disabled = false;
@@ -235,7 +240,7 @@ export default function initialize(scope, services) {
           p.collection = $("#upload-collection").value.trim();
           if (!saveGallery()) {
             Object.assign(p, old);
-            api.message("The upload name could not be saved.");
+            api.message("The upload name could not be saved.", "error");
             return;
           }
           renderGallery();
@@ -252,6 +257,7 @@ export default function initialize(scope, services) {
           uploads = old;
           $("#upload-status").textContent =
             "The library change could not be saved. Your photos have been kept.";
+          notify($("#upload-status").textContent);
         } else
           $("#upload-status").textContent =
             "Removed from uploads. Photos on the invitation are unchanged.";
@@ -396,6 +402,7 @@ export default function initialize(scope, services) {
       } catch (error) {
         invalidate();
         $("#qr-error").textContent = error.message;
+        notify(error.message);
         $("#qr-error").hidden = false;
         const invalid = /colour/i.test(error.message)
           ? "#qr-colour"

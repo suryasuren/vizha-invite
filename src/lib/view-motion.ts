@@ -30,7 +30,14 @@ export class ViewMotion {
     )
       return;
 
-    const animation = element.animate([{ opacity }, { opacity: 1 }], {
+    const frames =
+      group === "invitation-panel"
+        ? [
+            { opacity, transform: "translateX(8px)" },
+            { opacity: 1, transform: "translateX(0)" },
+          ]
+        : [{ opacity }, { opacity: 1 }];
+    const animation = element.animate(frames, {
       duration: group === "route" ? 220 : 180,
       easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
     });

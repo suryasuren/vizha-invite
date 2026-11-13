@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   services.VizhaStudioExport = (() => {
     const core = services.VizhaStudio,
@@ -418,6 +419,7 @@ export default function initialize(scope, services) {
           file = null;
           $("#export-status").textContent =
             `Could not prepare the proof: ${e.message} Your editable draft is unchanged.`;
+          notify($("#export-status").textContent);
         } finally {
           prepare.disabled = false;
         }
@@ -459,9 +461,11 @@ export default function initialize(scope, services) {
               "Sharing is unavailable here. The proof was downloaded for you to attach.";
           }
         } catch (e) {
-          if (e.name !== "AbortError")
+          if (e.name !== "AbortError") {
             $("#export-status").textContent =
               "Sharing failed. Use Download proof instead.";
+            notify($("#export-status").textContent);
+          }
         }
       };
     }

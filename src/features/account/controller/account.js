@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   const $ = (selector) => scope.querySelector(selector);
   const icon = (name) => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
@@ -45,9 +46,8 @@ export default function initialize(scope, services) {
       saved = next;
       return true;
     } catch {
-      toast(
+      notify(
         "Your browser couldn’t save this change. Your shortlist hasn’t changed.",
-        false,
       );
       return false;
     }
@@ -126,6 +126,8 @@ export default function initialize(scope, services) {
       loaded = true;
       render();
     } catch {
+      if (!scope.disposed)
+        notify("We couldn’t load the designs. Please try again.");
       loaded = false;
       for (const container of ["#saved-designs", "#recent-designs"])
         $(container).innerHTML =
@@ -201,6 +203,7 @@ export default function initialize(scope, services) {
     } catch {
       $("#preference-status").textContent =
         "Your browser couldn’t save this preference. You can still browse matching designs.";
+      notify($("#preference-status").textContent);
     }
   });
   scope.listen(window, "hashchange", () => route(true));
