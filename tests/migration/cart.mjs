@@ -359,8 +359,16 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.locator("input[value=wallet]").check();
         await page.locator(".cart-review").click();
         assert.match(
+          await page.locator("#cart-contact-summary").innerText(),
+          /GST invoice[\s\S]*Example Studio[\s\S]*33ABCDE1234F1Z5[\s\S]*12 Sample Road, Chennai/,
+        );
+        assert.match(
           await page.locator("#cart-reviewed-details").innerText(),
-          /GST invoice requested for Example Studio/,
+          /Wallet selected/,
+        );
+        assert.doesNotMatch(
+          await page.locator("#cart-reviewed-details").innerText(),
+          /ananya@example.com|12 Sample Road/,
         );
         await page.reload();
         await ready();

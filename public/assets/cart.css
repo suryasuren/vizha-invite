@@ -154,9 +154,57 @@
 .cart-page .cart-item-actions > .cart-item-edit:active {background:#ead7de;color:#4f1c2d}
 .cart-page .cart-item-actions > .cart-item-remove:active {background:#f5e2df;color:#813333}
 @media (max-width:600px) {
-  .cart-page .cart-item {padding-top:104px}
+  .cart-page {width:calc(100% - 28px);padding-top:calc(var(--nav-space) + 16px);padding-bottom:32px}
+  .cart-page .cart-page-heading {gap:6px;padding-bottom:14px;margin-bottom:16px}
+  .cart-page h1 {font-size:30px;margin-bottom:5px}
+  .cart-page .cart-page-heading > .text-link {padding:0;min-height:44px;background:none;border:0;font-size:12px}
+  .cart-page .cart-main-column {gap:14px}
+  .cart-page .cart-layout {gap:20px}
+  .cart-page .cart-designs,.cart-page .cart-checkout-details {padding:16px;border-radius:16px}
+  .cart-page h2 {font-size:18px}
+  .cart-page .cart-items {margin-top:12px}
+  .cart-page .cart-item {grid-template-columns:76px minmax(0,1fr) 44px;gap:12px;padding-top:14px;align-items:start}
+  .cart-page .cart-art {width:76px;border-width:4px;border-radius:6px}
+  .cart-page .cart-item h3 {font-size:16px;line-height:1.4;text-wrap:pretty;margin:0}
   .cart-page .cart-item-copy {padding-right:0}
-  .cart-page .cart-item-actions {top:8px}
+  .cart-page .cart-item-copy > p {font-size:11px;line-height:1.5;margin:5px 0 8px}
+  .cart-page .cart-item-copy > strong {font-size:16px}
+  .cart-page .cart-item-actions {position:static;grid-column:3;grid-row:1;margin:0;gap:6px}
+  .cart-page .cart-section-heading {flex-wrap:nowrap;align-items:center;gap:8px}
+  .cart-page .cart-section-heading > span {font-size:10px;text-align:right}
+  .cart-page .cart-details-edit {font-size:11px;padding:8px 10px;gap:5px;flex:none}
+  .cart-page #cart-contact-summary {margin:12px 0 16px}
+  .cart-page .cart-saved-name {font-size:17px;margin-bottom:10px}
+  .cart-page .cart-saved-details {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+  .cart-page .cart-saved-details > div:first-child {grid-column:1/-1}
+  .cart-page .cart-saved-details dt {font-size:10px;margin-bottom:2px}
+  .cart-page .cart-saved-details dd {font-size:12px;line-height:1.5}
+  .cart-page .cart-delivery-section {padding:12px;margin-bottom:14px;border-radius:10px}
+  .cart-page .cart-delivery-section h2 {font-size:15px}
+  .cart-page .cart-delivery-section > p {font-size:11px;line-height:1.6;margin-top:5px}
+  .cart-page .cart-payment {padding-top:14px}
+  .cart-page .cart-payment > p {font-size:12px;line-height:1.5;margin:6px 0 12px}
+  .cart-page .cart-payment .cart-section-heading {align-items:flex-start;flex-direction:column;gap:3px}
+  .cart-page .cart-payment .cart-payment-options {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cart-page .cart-payment-options label {min-height:48px;padding:10px;gap:8px;box-sizing:border-box}
+  .cart-page .cart-payment-options small {display:none}
+  .cart-page .cart-summary {width:100%;margin-top:0;padding:12px;border:1px solid #c7a15f;border-radius:18px}
+  .cart-page .cart-summary-crown,.cart-page .cart-summary-bell,.cart-page .cart-summary-flourish {display:none}
+  .cart-page .cart-summary-heading {flex-direction:row;justify-content:center;gap:8px;padding:4px 0 14px}
+  .cart-page .cart-summary-heading > svg {width:18px;height:18px}
+  .cart-page .cart-summary-heading h2 {font-size:27px}
+  .cart-page .cart-summary-paper {padding:16px;border-radius:12px}
+  .cart-page .cart-summary-paper .cart-totals > div {margin-bottom:10px}
+  .cart-page .cart-summary-paper .cart-total {font-size:28px;padding-top:10px}
+  .cart-page .cart-summary-paper .cart-tax-note {font-size:10px}
+  .cart-page .cart-summary-paper .cart-coupon-disclosure {margin-bottom:12px}
+  .cart-page .cart-summary-paper .cart-payment-note {font-size:10px;line-height:1.5;margin-top:12px}
+}
+@media (max-width:360px) {
+  .cart-page .cart-designs,.cart-page .cart-checkout-details {padding:12px}
+  .cart-page .cart-item {grid-template-columns:60px minmax(0,1fr) 44px;gap:8px}
+  .cart-page .cart-art {width:60px}
+  .cart-page .cart-item h3 {font-size:14px}
 }
 @media (prefers-reduced-motion:reduce) {
   .cart-page .cart-item-actions > button {transition:none}

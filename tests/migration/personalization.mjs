@@ -433,18 +433,24 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const delayed = new Promise((resolve) => {
           releaseStyle = resolve;
         });
+        let styleRequested;
+        const requested = new Promise((resolve) => {
+          styleRequested = resolve;
+        });
         await page.route("**/assets/premium.css", async (route) => {
+          const response = await route.fetch();
+          styleRequested();
           await delayed;
-          await route.continue();
+          await route.fulfill({ response });
         });
         try {
           await page.locator("#add-to-cart-button").click();
-          await page.waitForURL("**/cart/");
-          await page
-            .locator('link[href="/assets/premium.css"]')
-            .waitFor({ state: "attached" });
+          await requested;
+          // Retain the styled studio until cart assets are ready to commit.
+          assert(await page.locator("#add-to-cart-button").isVisible());
           assert.equal(await page.locator("#content-dialog[open]").count(), 0);
           releaseStyle();
+          await page.waitForURL("**/cart/");
           await ready();
           assert.equal(await page.locator("#content-dialog[open]").count(), 0);
           assert.equal(

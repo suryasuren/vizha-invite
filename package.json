@@ -16,7 +16,7 @@
     "test:performance:regression": "node tests/performance/regression.mjs",
     "test:motion": "node tests/migration/motion.mjs",
     "test:personalization": "node tests/migration/personalization.mjs",
-    "test:cart": "node tests/migration/cart.mjs",
+    "test:cart": "node tests/migration/cart.mjs && node tests/migration/cart-mobile-navigation.mjs",
     "test:performance:visual": "node tests/performance/compare.mjs",
     "test:lighthouse": "node tests/performance/lighthouse.mjs",
     "typecheck": "tsc --noEmit",

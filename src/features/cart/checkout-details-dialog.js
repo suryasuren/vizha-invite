@@ -169,7 +169,11 @@ export function initializeCheckoutDetails(
   }
 
   function close(force = false) {
-    if (dialog.open && (!saving || force === true)) dialog.close();
+    if (dialog.open && (!saving || force === true)) {
+      dialog.close();
+      // Unlock scrolling with the close, rather than waiting for its queued event.
+      document.body.classList.remove("cart-details-open");
+    }
   }
 
   scope.listen($("#cart-edit-details"), "click", () => open());

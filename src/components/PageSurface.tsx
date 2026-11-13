@@ -6,10 +6,12 @@ import {
   useState,
   type ReactNode,
   Suspense,
+  use,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BrowserScope } from "@/lib/browser-scope";
 import { notify, dismissNotification } from "@/lib/notifications";
+import { pendingRouteStyles } from "@/lib/route-styles";
 
 const features = {
   storefront: () => import("@/features/storefront/initialize"),
@@ -69,6 +71,7 @@ function Surface({ feature, styles, children }: Props) {
               : null;
       if (!destination || warmed.has(destination)) return;
       warmed.add(destination);
+      router.prefetch(url.pathname + url.search);
       // A failed speculative load is retried by the normal route initializer.
       void features[destination]().catch(() => warmed.delete(destination));
     };
@@ -153,10 +156,8 @@ function Surface({ feature, styles, children }: Props) {
         }),
       ];
     });
-    if (pendingStyles.length) root.current.style.visibility = "hidden";
     void Promise.all([features[feature](), Promise.all(pendingStyles)])
       .then(([module]) => {
-        if (!scope.disposed) root.current?.style.removeProperty("visibility");
         if (!scope.disposed)
           return Promise.resolve(module.initialize(scope)).then(() => {
             if (!scope.disposed && root.current)
@@ -165,7 +166,6 @@ function Surface({ feature, styles, children }: Props) {
       })
       .catch((error) => {
         if (!scope.disposed) {
-          root.current?.style.removeProperty("visibility");
           console.error("Page initialization failed", error);
           setFailed(true);
           notify("This page couldn’t finish loading. Please try again.");
@@ -208,6 +208,8 @@ function RoutedSurface(props: Props) {
 }
 
 export function PageSurface(props: Props) {
+  const pending = pendingRouteStyles(props.styles);
+  if (pending) use(pending);
   return (
     <>
       {props.styles.map((href) => (

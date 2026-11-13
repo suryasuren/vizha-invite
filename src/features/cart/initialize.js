@@ -83,7 +83,7 @@ export function initialize(scope) {
       : "Included";
     $("#cart-delivery-description").textContent = delivery.requiresShipping
       ? `${delivery.hasDigital ? "Digital delivery is included. " : ""}Add an address for your printed cards. Shipping will be added at checkout.`
-      : "Digital delivery is included, with no shipping address needed. Your email is the delivery contact when checkout opens.";
+      : "Delivered by email when checkout opens. No shipping address needed.";
     contactEditor.refresh();
   }
 
@@ -267,10 +267,10 @@ export function initialize(scope) {
       (entry) => entry.code === details.country,
     )?.label;
     $("#cart-reviewed-details").textContent =
-      `${details.name} · ${details.email} · ${details.phone}. ${paymentLabels[payment]} selected · ${money(totals.total)} including GST${delivery.requiresShipping ? ", excluding shipping" : ""}. ${[details.state, countryLabel].filter(Boolean).join(", ")}. ${details.whatsappUpdates ? "WhatsApp updates requested." : "Email updates only."}${details.invoice ? ` GST invoice requested for ${details.invoice.company} (${details.invoice.gstin}); billing address: ${details.invoice.billingAddress}.` : ""}${details.shipping ? ` Deliver printed cards to: ${details.shipping.address}, ${details.shipping.city}, ${details.shipping.postcode}. Shipping is calculated at checkout.` : " Digital delivery included."}`;
+      `${paymentLabels[payment]} selected · ${money(totals.total)} including GST${delivery.requiresShipping ? ", excluding shipping" : ""}. ${[details.state, countryLabel].filter(Boolean).join(", ")}.`;
     $("#cart-reviewed").hidden = false;
     $("#cart-review-status").textContent =
-      "Your details are ready. Payment will be available once online checkout opens.";
+      "Order reviewed. Payments are coming soon.";
   });
   scope.listen(window, "vizha:cart-change", (event) =>
     render(event.detail?.message || "Your cart has been updated."),
