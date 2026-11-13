@@ -29,9 +29,13 @@ body[data-page=collection] .vz-catalogue #collection-title {margin:0;color:var(-
 body[data-page=collection] .collection-toolbar {position:relative;top:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 20px;padding:6px 0 12px;background:none;border:0;border-bottom:1px solid #efe7e0;box-shadow:none;z-index:2}
 body[data-page=collection] .filter-tabs {display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;width:auto;overflow:visible}
 body[data-page=collection] .filter-tabs button {display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:38px;padding:0 17px;border:0;border-radius:999px;background:none;color:#272426;font:800 10px/1.4 var(--ec-text);white-space:nowrap;cursor:pointer}
-body[data-page=collection] .filter-tabs button[aria-selected=true] {background:var(--ec-wine);color:#fff;box-shadow:0 3px 7px #79132f12}
+body[data-page=collection] .filter-tabs button[aria-selected=true] {background:var(--ec-wine);color:#fff;font-weight:800;box-shadow:0 3px 7px #79132f12}
 body[data-page=collection] .filter-tabs button:hover {background:#f2e6e5;color:var(--ec-wine)}
 body[data-page=collection] .filter-tabs button[aria-selected=true]:hover {background:#5b1126;color:#fff}
+body[data-page=collection] .filter-tabs.has-tab-indicator {position:relative;isolation:isolate}
+body[data-page=collection] .ec-tab-indicator {position:absolute;pointer-events:none;border-radius:999px;background:var(--ec-wine);box-shadow:0 3px 7px #79132f12;transform-origin:0 0}
+body[data-page=collection] .filter-tabs.has-tab-indicator button {position:relative;z-index:1}
+body[data-page=collection] .filter-tabs.has-tab-indicator button[aria-selected=true] {background:transparent;box-shadow:none}
 .ec-tab-count {font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;opacity:1}
 .ec-toolbar-actions {display:flex;align-items:center;gap:0;flex:none;min-height:36px;padding:0 10px 0 5px;border:1px solid #f3e8e2;border-radius:999px;background:#fffdfa;box-shadow:0 2px 5px #6e253305;color:var(--ec-wine)}
 .ec-filter-toggle {display:grid;place-items:center;width:30px;height:34px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}

@@ -18,7 +18,9 @@ export class ViewMotion {
     const opacity =
       previous?.element === element && element
         ? Number(getComputedStyle(element).opacity)
-        : 0.72;
+        : group === "catalogue"
+          ? 0.5
+          : 0.72;
     previous?.animation.cancel();
     if (
       this.disposed ||
@@ -33,6 +35,27 @@ export class ViewMotion {
       easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
     });
     animation.id = "vizha-view";
+    this.active.set(group, { element, animation });
+    animation.onfinish = animation.oncancel = () => {
+      if (this.active.get(group)?.animation === animation)
+        this.active.delete(group);
+    };
+  }
+
+  move(element: HTMLElement, from: string, group: string) {
+    this.cancel(group);
+    if (
+      this.disposed ||
+      this.preference.matches ||
+      !element.isConnected ||
+      !element.animate
+    )
+      return;
+    const animation = element.animate(
+      [{ transform: from }, { transform: "none" }],
+      { duration: 200, easing: "ease-out" },
+    );
+    animation.id = "vizha-tab-indicator";
     this.active.set(group, { element, animation });
     animation.onfinish = animation.oncancel = () => {
       if (this.active.get(group)?.animation === animation)

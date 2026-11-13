@@ -20,6 +20,8 @@ Tab and route motion uses the shared `ViewMotion` controller. Content fades take
 
 Catalogue filtering retains cards by product ID and content signature, preserving existing image elements when a design appears in multiple categories. Changed catalogue records replace only the affected cards. Hovering or focusing an internal destination warms its feature controller alongside Next's normal route prefetching. Keep motion separate from required state changes: functionality must never depend on an animation completing.
 
+Catalogue occasion tabs use one decorative pill that moves to the selected button over 200ms. A new selection retargets it from its current visual position; labels keep a consistent weight so switching does not resize the tabs. A scoped resize observer keeps the pill aligned after responsive or font changes. The grid uses a short opacity fade while retaining card nodes. Selection, results and keyboard focus update immediately, and reduced motion disables both animations.
+
 Original stylesheets remain in `public/` and load in their original order for each route. Route removal also removes its stylesheets. This prevents studio, account and storefront styling from leaking into one another. Manual stylesheet links are intentional here: combining route styles globally would change the existing cascade.
 
 Original image bytes and dimensions are retained. Native images preserve the approved rendering rather than introducing a new image transformation pipeline. SVG symbols, shell components, dialogs, navigation and the footer are shared. Source artwork and previous design references live outside `public/`.

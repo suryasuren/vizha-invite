@@ -60,8 +60,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           assert.equal(
             await page.evaluate(
               () =>
-                document.getAnimations().filter((a) => a.id === "vizha-view")
-                  .length,
+                document
+                  .getAnimations()
+                  .filter((a) =>
+                    ["vizha-view", "vizha-tab-indicator"].includes(a.id),
+                  ).length,
             ),
             0,
           );
@@ -144,6 +147,81 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             status: "PASS",
             durationMs: state.durationMs,
           });
+        },
+      );
+
+      await check(
+        "catalogue pill retargets continuously and stays aligned on mobile",
+        async () => {
+          await visit("/e-invitations/");
+          await page.evaluate(() => document.fonts.ready);
+          await page.waitForTimeout(60);
+          const state = await page.evaluate(async () => {
+            const pill = document.querySelector(".ec-tab-indicator");
+            const wedding = document.querySelector('[data-filter="wedding"]');
+            const celebrations = document.querySelector(
+              '[data-filter="celebrations"]',
+            );
+            wedding.click();
+            const animation = pill.getAnimations()[0];
+            if (animation) {
+              animation.pause();
+              animation.currentTime = 100;
+            }
+            const halfway = pill.getBoundingClientRect();
+            celebrations.click();
+            const restarted = pill.getBoundingClientRect();
+            await new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            );
+            return {
+              animated: !!animation,
+              continuous:
+                Math.abs(halfway.left - restarted.left) < 1 &&
+                Math.abs(halfway.width - restarted.width) < 1,
+              animations: pill.getAnimations().length,
+            };
+          });
+          expectMotion(Number(state.animated));
+          assert(state.animations <= 1);
+          expectMotion(state.animations);
+          if (reducedMotion === "no-preference") assert(state.continuous);
+          const assertAligned = async () => {
+            const aligned = await page.evaluate(() => {
+              const pill = document
+                .querySelector(".ec-tab-indicator")
+                .getBoundingClientRect();
+              const active = document
+                .querySelector('.filter-tabs [aria-selected="true"]')
+                .getBoundingClientRect();
+              return ["left", "top", "width", "height"].every(
+                (key) => Math.abs(pill[key] - active[key]) < 1,
+              );
+            });
+            assert(aligned, "Active pill must match the selected tab");
+          };
+          await page.waitForTimeout(240);
+          await assertAligned();
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.waitForTimeout(100);
+          await assertAligned();
+          await page.locator('[data-filter="wedding"]').click();
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          await page.waitForTimeout(40);
+          await assertAligned();
+          assert.equal(
+            await page
+              .locator(".ec-tab-indicator")
+              .evaluate((element) => element.getAnimations().length),
+            0,
+          );
+          assert(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+          await page.emulateMedia({ reducedMotion });
+          await page.setViewportSize({ width: 1440, height: 900 });
         },
       );
 
@@ -297,6 +375,16 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             ),
           );
           await page.emulateMedia({ reducedMotion: "reduce" });
+          // WebKit delivers preference changes asynchronously to existing queries.
+          await page.waitForFunction(
+            () =>
+              matchMedia("(prefers-reduced-motion: reduce)").matches &&
+              !document
+                .getAnimations()
+                .some((animation) =>
+                  ["vizha-view", "vizha-tab-indicator"].includes(animation.id),
+                ),
+          );
           await page.evaluate(() =>
             document.querySelector('[data-filter="engagement"]').click(),
           );

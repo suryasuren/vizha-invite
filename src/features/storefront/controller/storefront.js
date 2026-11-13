@@ -1,8 +1,10 @@
 import { catalogueCardMarkup, formatPrice } from "../cards";
+import { initializeCatalogueTabs } from "../catalogue-tabs";
 import catalogue from "../../../../public/assets/catalogue.json";
 export default function initialize(scope, services) {
   document.documentElement.classList.add("js");
   const $ = (selector) => scope.querySelector(selector);
+  const updateTabIndicator = initializeCatalogueTabs(scope);
   const icon = (name) =>
     `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const escapeHTML = (value) =>
@@ -721,7 +723,7 @@ export default function initialize(scope, services) {
         ),
       );
     }
-    if (changed && catalogueRendered) scope.motion.enter(grid);
+    if (changed && catalogueRendered) scope.motion.enter(grid, "catalogue");
     catalogueRendered = true;
     scope
       .querySelectorAll("[data-catalogue-count]")
@@ -738,6 +740,7 @@ export default function initialize(scope, services) {
         matchesOccasion(p, label.dataset.collectionCount),
       ).length;
     });
+    updateTabIndicator();
     scope.querySelectorAll("[data-occasion-count]").forEach((label) => {
       const count = products.filter((p) =>
         p.categories.includes(label.dataset.occasionCount),
