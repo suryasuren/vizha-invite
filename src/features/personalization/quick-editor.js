@@ -1,5 +1,10 @@
 import { notify, dismissNotification } from "@/lib/notifications";
 import {
+  isImportedTemplate,
+  importedFields,
+  importedLinkError,
+} from "./imported-template.js";
+import {
   browserInvitationStore,
   createInvitation,
   textSnapshot,
@@ -50,7 +55,46 @@ export function initializeQuickEditor(
     if (message) notify(message, "error", "personalization");
     else dismissNotification("personalization");
   }
-  function save() {
+  function updateWording(key, value) {
+    if (key.startsWith("template-") && content.templateValues)
+      content.templateValues[key.slice(9)] = value;
+    else if (key.startsWith("person-"))
+      content.people[Number(key.slice(7))] = value;
+    else if (key.startsWith("label-"))
+      content.detailLabels[key.slice(6)] = value;
+    else content[key] = value;
+  }
+  function ensureSession() {
+    if (active && content && product) return;
+    // React refresh/effect replay can retain an open dialog while replacing its
+    // controller. Reconnect it to the same working copy before accepting input.
+    product = find(dialog.dataset.productId);
+    const language = dialog.dataset.invitationLanguage;
+    const initial = product && sample(product, language);
+    if (!initial)
+      throw Error("Please reopen this invitation to continue personalizing.");
+    const item = dialog.dataset.invitationEditId
+      ? store.working(dialog.dataset.invitationEditId)
+      : null;
+    content = wording(
+      initial,
+      item?.basic || savedWording(product.id, language),
+    );
+    dialog
+      .querySelectorAll("[data-wording]")
+      .forEach((input) => updateWording(input.dataset.wording, input.value));
+    active =
+      item || createInvitation(product.id, language, textSnapshot(content));
+    active.basic = textSnapshot(content);
+    drafts.set(`${product.id}:${language}`, active);
+    dialog.dataset.invitationEditId = active.id;
+  }
+  function save(validateLinks = false) {
+    ensureSession();
+    if (validateLinks && isImportedTemplate(product)) {
+      const message = importedLinkError(content);
+      if (message) throw Error(message);
+    }
     unsaved = true;
     active.basic = textSnapshot(content);
     store.saveWorking(active);
@@ -92,6 +136,10 @@ export function initializeQuickEditor(
     );
   }
   function renderWording() {
+    if (isImportedTemplate(product)) {
+      invitationDialog.refreshArtwork();
+      return;
+    }
     const tree = document.createElement("template");
     tree.innerHTML = core.template(product, active.language, content);
     const next = tree.content.firstElementChild;
@@ -103,8 +151,23 @@ export function initializeQuickEditor(
       .replaceWith(next.querySelector(".invitation-wording"));
     fit(art);
   }
+  function importedForm(pageIndex) {
+    $("#personalize-form").innerHTML = importedFields(pageIndex)
+      .map((item) =>
+        field(
+          `template-${item.id}`,
+          item.label,
+          content.templateValues[item.id],
+          item.link ? 1000 : 500,
+        ),
+      )
+      .join("");
+    $("#personalize-form").scrollTop = 0;
+  }
   function open(p, language, item) {
     if (!p) return;
+    if (p.languages && !p.languages.includes(language))
+      language = p.languages[0];
     cartConfirmed = false;
     const remembered = drafts.get(`${p.id}:${language}`);
     if (!item && previewItem?.design === p.id) {
@@ -124,6 +187,7 @@ export function initializeQuickEditor(
     const draft = savedWording(p.id, language);
     content = wording(sample(p, language), item?.basic || draft);
     active = item || createInvitation(p.id, language, textSnapshot(content));
+    dialog.dataset.invitationEditId = active.id;
     drafts.set(`${p.id}:${language}`, active);
     const hasAge = Boolean(sample(p, language).age);
     const names = content.people
@@ -153,6 +217,10 @@ export function initializeQuickEditor(
       language,
       view: "personalize",
       art: core.template(p, language, content),
+      renderPage: isImportedTemplate(p)
+        ? (index) => core.template(p, language, content, index)
+        : undefined,
+      onPage: isImportedTemplate(p) ? importedForm : undefined,
       panel: `<span id="dialog-title" hidden>Personalize invitation</span><form id="personalize-form">${fields}<details class="quick-labels"><summary>Edit date, time &amp; venue labels</summary>${["date", "time", "place"].map((key) => field(`label-${key}`, `${{ date: "Date", time: "Time", place: "Venue" }[key]} label`, content.detailLabels[key], 60)).join("")}</details></form><footer class="quick-actions"><p id="personalization-status" role="status" aria-live="polite"></p><div class="quick-action-buttons"><button type="button" class="button button-outline" data-advanced aria-label="Advanced personalization in the studio"><span>Open studio</span><span aria-hidden="true">→</span></button><button type="submit" form="personalize-form" class="button button-primary" data-quick-add aria-live="polite" aria-atomic="true"><span>${active.cartRevision ? "Update cart" : "Add to cart"}</span><span class="quick-cart-price">${formatPrice(p.price)}</span></button></div><small>Fine-tune every detail in the studio.</small></footer>`,
     });
     renderWording();
@@ -179,15 +247,12 @@ export function initializeQuickEditor(
   }
   scope.listen(dialog, "input", (event) => {
     const key = event.target.dataset.wording;
-    if (!key || !active || dialog.dataset.view !== "personalize") return;
-    resetCartConfirmation();
-    if (key.startsWith("person-"))
-      content.people[Number(key.slice(7))] = event.target.value;
-    else if (key.startsWith("label-"))
-      content.detailLabels[key.slice(6)] = event.target.value;
-    else content[key] = event.target.value;
-    renderWording();
+    if (!key || dialog.dataset.view !== "personalize") return;
     try {
+      ensureSession();
+      resetCartConfirmation();
+      updateWording(key, event.target.value);
+      renderWording();
       save();
       error("");
     } catch (e) {
@@ -199,7 +264,7 @@ export function initializeQuickEditor(
     event.preventDefault();
     if (cartConfirmed) return;
     try {
-      save();
+      save(true);
       const updating = Boolean(active.cartRevision);
       store.add(active);
       for (const [key, draft] of drafts)
@@ -224,7 +289,7 @@ export function initializeQuickEditor(
         onBack(product, active.language);
       }
       if (button.hasAttribute("data-advanced")) {
-        save();
+        save(true);
         scope.navigate(
           `/studio/?design=${active.design}&language=${active.language}&edit=${active.id}`,
         );
@@ -271,6 +336,15 @@ export function initializeQuickEditor(
     } catch {
       event.preventDefault();
       event.returnValue = "";
+    }
+  });
+  scope.queueMicrotask(() => {
+    if (!dialog.open || dialog.dataset.view !== "personalize" || active) return;
+    try {
+      ensureSession();
+      open(product, active.language, active);
+    } catch (e) {
+      error(e.message);
     }
   });
   return {

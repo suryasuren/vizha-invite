@@ -1,6 +1,33 @@
 import catalogue from "../../../public/assets/catalogue.json";
 
-export type Invitation = (typeof catalogue.products)[number];
+export type Invitation = {
+  id: number;
+  name: string;
+  image: string;
+  categories: string[];
+  price?: number;
+};
+const products: Invitation[] = catalogue.products;
+export const emptyCatalogueMarkup =
+  '<div class="empty-state"><h3>No invitations available</h3><p>There are currently no designs in this collection.</p></div>';
+
+export function catalogueCount(occasion = "all") {
+  const celebrations = [
+    "birthday",
+    "ear-piercing",
+    "housewarming",
+    "naming",
+    "baby-shower",
+    "manjal-neerattu-vizha",
+  ];
+  return products.filter(
+    (product) =>
+      occasion === "all" ||
+      (occasion === "celebrations"
+        ? product.categories.some((category) => celebrations.includes(category))
+        : product.categories.includes(occasion)),
+  ).length;
+}
 const price = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
@@ -45,11 +72,11 @@ export function initialCatalogue() {
       1201,
       ...catalogue.homeFeaturedIds,
       ...catalogue.featuredIds,
-      ...catalogue.products.map((product) => product.id),
+      ...products.map((product) => product.id),
     ]),
   ];
   const rank = new Map(recommended.map((id, index) => [id, index]));
-  return [...catalogue.products].sort(
+  return [...products].sort(
     (a, b) =>
       (b.price ?? -1) - (a.price ?? -1) || rank.get(a.id)! - rank.get(b.id)!,
   );

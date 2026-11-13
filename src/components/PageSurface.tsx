@@ -208,8 +208,7 @@ function RoutedSurface(props: Props) {
 }
 
 export function PageSurface(props: Props) {
-  const pending = pendingRouteStyles(props.styles);
-  if (pending) use(pending);
+  use(pendingRouteStyles(props.styles));
   return (
     <>
       {props.styles.map((href) => (

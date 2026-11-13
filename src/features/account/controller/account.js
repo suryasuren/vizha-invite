@@ -122,7 +122,6 @@ export default function initialize(scope, services) {
           typeof p.languageLabel === "string" &&
           /^assets\/vow-and-bloom\/[a-z-]+\.(?:webp|svg|png)$/.test(p.image),
       );
-      if (!products.length) throw new Error("No designs available");
       loaded = true;
       render();
     } catch {

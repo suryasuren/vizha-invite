@@ -32,12 +32,16 @@ export function wording(sample, draft) {
   for (const field of ["date", "time", "place"])
     if (typeof draft.detailLabels?.[field] === "string")
       result.detailLabels[field] = draft.detailLabels[field].slice(0, 2000);
+  if (result.templateValues && draft.templateValues)
+    for (const key of Object.keys(result.templateValues))
+      if (typeof draft.templateValues[key] === "string")
+        result.templateValues[key] = draft.templateValues[key].slice(0, 2000);
   return result;
 }
 
 export function textSnapshot(content) {
   return Object.fromEntries(
-    [...textFields, "people", "detailLabels"].map((key) => [
+    [...textFields, "people", "detailLabels", "templateValues"].map((key) => [
       key,
       copy(content[key] ?? ""),
     ]),

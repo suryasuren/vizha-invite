@@ -1,3 +1,7 @@
+import {
+  isImportedTemplate,
+  importedDocument,
+} from "../../personalization/imported-template.js";
 const unsavedDrafts = new Map();
 
 export function clearDraftRecovery() {
@@ -18,7 +22,15 @@ export default function initialize(scope, services) {
             "'": "&#39;",
           })[c],
       );
-    function template(p, language, text) {
+    function template(p, language, text, pageIndex = 0) {
+      if (isImportedTemplate(p)) {
+        const doc = validate(importedDocument(text));
+        const page = [doc, ...doc.pages][pageIndex] || doc;
+        return markup(page).replace(
+          'class="studio-card',
+          'class="live-invitation imported-invitation studio-card',
+        );
+      }
       const type = text.typography;
       const typeStyle = `--name-family:'${type.family}';--support-family:'${type.supporting}';--title-family:'${type.titleFamily}';--name-size:${type.names}cqw;--name-weight:${type.weight};--name-leading:${type.leading};--heading-size:${type.heading}cqw;--body-size:${type.body}cqw;--date-size:${type.date}cqw;--age-size:${type.age}cqw;--wording-gap:${type.gap}cqw;--main-gap:${type.mainGap}cqw`;
       const people = `<div class="invitation-names">${text.people.map((name) => `<span>${escapeHTML(name)}</span>`).join('<span class="invitation-ampersand" aria-hidden="true">&amp;</span>')}</div>`;
@@ -85,8 +97,8 @@ export default function initialize(scope, services) {
           src: l.src,
           x: number(l.x, 0, -9600, 9600),
           y: number(l.y, 0, -12800, 12800),
-          w: number(l.w, 200, 10, 9600),
-          h: number(l.h, 50, 10, 12800),
+          w: number(l.w, 200, l.type === "image" ? 1 : 10, 9600),
+          h: number(l.h, 50, l.type === "image" ? 1 : 10, 12800),
           rotation: number(l.rotation, 0, -360, 360),
           opacity: number(l.opacity, 1, 0, 1),
           hidden: !!l.hidden,
@@ -95,6 +107,10 @@ export default function initialize(scope, services) {
             .replace(/[^a-zA-Z0-9 ,'-]/g, "")
             .slice(0, 100),
           size: number(l.size, 24, 6, 960),
+          psdBaseline: Number.isFinite(l.psdBaseline)
+            ? number(l.psdBaseline, 0.8, 0, 3)
+            : null,
+          psdInset: number(l.psdInset, 0, -100, 100),
           weight: number(l.weight, 400, 100, 900),
           italic: !!l.italic,
           underline: !!l.underline,
@@ -370,6 +386,33 @@ export default function initialize(scope, services) {
             )
             .join("") || escapeHTML(visibleText(l.text));
         content = `<span class="studio-text-frame" style="display:flex;flex-direction:column;justify-content:${l.vertical === "center" ? "center" : l.vertical === "bottom" ? "flex-end" : "flex-start"};padding:${((l.padding || 0) / doc.width) * 100}cqw;${textStyle(l, doc)}"><span class="studio-text-content">${wording}</span></span>`;
+        if (
+          l.psdBaseline !== null &&
+          Number.isFinite(l.psdBaseline) &&
+          !l.runs
+        ) {
+          const x =
+            (l.align === "center" ? l.w / 2 : l.align === "right" ? l.w : 0) +
+            l.psdInset +
+            (l.align === "left"
+              ? l.padding
+              : l.align === "right"
+                ? -l.padding
+                : 0);
+          const lines = visibleText(l.text).split(/\r?\n/);
+          const remaining = Math.max(
+            0,
+            l.h - 2 * l.padding - l.size * l.leading * lines.length,
+          );
+          const y =
+            l.padding +
+            (l.vertical === "center"
+              ? remaining / 2
+              : l.vertical === "bottom"
+                ? remaining
+                : 0);
+          content = `<svg class="studio-text-frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${l.w} ${l.h}" style="display:block;width:100%;height:100%;overflow:visible;pointer-events:none" aria-label="${escapeHTML(l.text)}"><text class="studio-text-content" text-anchor="${l.align === "center" ? "middle" : l.align === "right" ? "end" : "start"}" style="${textStyle(l, doc)}font-size:${l.size}px;letter-spacing:${l.tracking}px;fill:${l.color};-webkit-text-stroke:0;stroke:${l.outline ? l.outlineColor : "none"};stroke-width:${l.outline || 0};paint-order:stroke fill">${lines.map((line, index) => `<tspan x="${x}" y="${y + l.size * (l.psdBaseline + index * l.leading)}">${escapeHTML(line)}</tspan>`).join("")}</text></svg>`;
+        }
         if (
           ["arc", "arc-down", "circle", "wave", "rise"].includes(l.textPath)
         ) {

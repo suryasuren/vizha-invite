@@ -3,9 +3,15 @@
 const resources = new Map<string, Promise<void>>();
 const ready = new Set<string>();
 const groups = new Map<string, Promise<void>>();
+const settled = Promise.resolve();
 
 export function pendingRouteStyles(styles: string[]) {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined") return settled;
+  // React must read the same promise on the suspended render and its retry,
+  // even after some or all of these stylesheets have finished loading.
+  const key = JSON.stringify(styles);
+  const existing = groups.get(key);
+  if (existing) return existing;
   const pending = styles.filter((href) => {
     if (ready.has(href)) return false;
     const loaded = Array.from(document.styleSheets).some(
@@ -14,8 +20,10 @@ export function pendingRouteStyles(styles: string[]) {
     if (loaded) ready.add(href);
     return !loaded;
   });
-  if (!pending.length) return;
-  const key = pending.join("|");
+  if (!pending.length) {
+    groups.set(key, settled);
+    return settled;
+  }
   let group = groups.get(key);
   if (!group) {
     group = Promise.all(

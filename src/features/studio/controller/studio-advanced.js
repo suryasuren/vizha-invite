@@ -31,7 +31,7 @@ export default function initialize(scope, services) {
       `<label class="tool-field" for="${id}">${label}<select id="${id}">${values.map(([v, t]) => `<option value="${v}"${v === value ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
     const group = (title, body, open = false) =>
       `<details class="studio-section"${open ? " open" : ""}><summary>${title}</summary><div>${body}</div></details>`;
-    let tabName = "layers",
+    let tabName = "details",
       conflict = false,
       lastSaved = "",
       snapshotTimer,
@@ -182,21 +182,6 @@ export default function initialize(scope, services) {
         preventScroll: true,
       });
     }
-    for (const [id, label] of [
-      ["details", "Details"],
-      ["colours", "Colours"],
-      ["pages", "Pages"],
-      ["projects", "Projects"],
-    ]) {
-      $(".studio-tabs").insertAdjacentHTML(
-        "beforeend",
-        `<button type="button" data-tab="${id}" aria-pressed="false" aria-controls="${id}-panel">${label}</button>`,
-      );
-      $(".library-bottom").insertAdjacentHTML(
-        "beforebegin",
-        `<section id="${id}-panel" hidden></section>`,
-      );
-    }
     $(".studio-header").insertAdjacentHTML(
       "beforeend",
       button(
@@ -222,7 +207,7 @@ export default function initialize(scope, services) {
     );
     $("body").insertAdjacentHTML(
       "beforeend",
-      '<nav class="studio-mobile-nav" aria-label="Studio areas"><button data-mobile="canvas" aria-pressed="true">Canvas</button><button data-mobile="tools" aria-pressed="false">Tools</button><button data-mobile="properties" aria-pressed="false">Properties</button></nav><dialog id="studio-dialog" aria-labelledby="studio-dialog-heading"><header><h2 id="studio-dialog-heading"></h2><button id="dialog-close" type="button" aria-label="Close dialog">×</button></header><div id="studio-dialog-body"></div></dialog><input type="file" id="project-import" accept=".json,application/json" hidden><input type="file" id="svg-import" accept=".svg,image/svg+xml" hidden><p id="selection-status" class="visually-hidden" role="status"></p>',
+      '<nav class="studio-mobile-nav" aria-label="Studio areas"><button data-mobile="canvas" aria-pressed="true">Canvas</button><button data-mobile="tools" aria-pressed="false">Tools</button><button data-mobile="properties" aria-pressed="false">Properties</button></nav><dialog id="studio-dialog" aria-labelledby="studio-dialog-heading"><header><h2 id="studio-dialog-heading"></h2><button id="dialog-close" type="button" aria-label="Close dialog">×</button></header><div id="studio-dialog-body"></div></dialog><input type="file" id="svg-import" accept=".svg,image/svg+xml" hidden><p id="selection-status" class="visually-hidden" role="status"></p>',
     );
     $(".library-bottom").insertAdjacentHTML(
       "beforeend",
@@ -544,43 +529,6 @@ export default function initialize(scope, services) {
       api.select(null);
       api.fit();
     }
-    async function renderProjects() {
-      const target = $("#projects-panel");
-      target.innerHTML =
-        '<div class="panel-intro"><h2>Your projects</h2><p>Saved on this device. Add your finished invitation to the cart.</p></div>' +
-        input(
-          "project-name",
-          "Project name",
-          api.getDoc()?.name || "Invitation",
-        ) +
-        '<div class="project-actions">' +
-        button("save-copy", "Save a named copy") +
-        button("import", "Open backup file") +
-        '</div><h3>Saved copies &amp; recovery</h3><div id="project-list" role="status">Loading saved projects…</div>' +
-        button("reset", "Restore original design") +
-        button("storage", "Manage original uploads") +
-        '<p class="muted" id="storage-size"></p>';
-      try {
-        const projects = (await db("getAll")).sort((a, b) => b.time - a.time);
-        $("#project-list").innerHTML = projects.length
-          ? projects
-              .map(
-                (p) =>
-                  `<div class="saved-project"><div><strong>${esc(p.name)}</strong><small>${new Date(p.time).toLocaleString()} · ${esc(p.doc.language)}</small></div>${button("open-project", "Open", `data-id="${esc(p.id)}"`)}${button("delete-project", "Remove", `data-id="${esc(p.id)}"`)}</div>`,
-              )
-              .join("")
-          : '<p class="muted">No copies yet. Save one before trying a new direction.</p>';
-        if (navigator.storage?.estimate) {
-          const usage = await navigator.storage.estimate();
-          $("#storage-size").textContent =
-            `This site uses approximately ${(usage.usage / 1048576).toFixed(1)} MB of device storage.`;
-        }
-      } catch {
-        $("#project-list").textContent =
-          "Device project storage is unavailable. Keep the studio open and try again.";
-        if (!scope.disposed) notify($("#project-list").textContent);
-      }
-    }
     async function snapshot(name, auto = false) {
       const d = copy(api.getDoc());
       await db("put", {
@@ -643,6 +591,9 @@ export default function initialize(scope, services) {
           if (![...family.options].some((o) => o.value === font.name))
             family.add(new Option(font.name, font.name));
         }
+        if (![...family.options].some((option) => option.value === l.font))
+          family.add(new Option(l.font, l.font));
+        family.value = l.font;
         const extra = group(
           "More text options",
           `<label class="tool-field">Find a font<input id="font-search" type="search" placeholder="Search available fonts"></label><div class="font-sample" style="font-family:${esc(l.font)}">${esc(l.text.slice(0, 80) || "Your invitation")}</div><p class="muted">Regional Noto fonts support the selected invitation language. Decorative Latin fonts may fall back for regional scripts.</p><div class="property-row">${prop("weight", "Weight", l.weight, "number", 'min="100" max="900" step="100"')}${prop("padding", "Text padding", l.padding || 0, "number", 'min="0" max="100"')}</div><label class="tool-field">Vertical alignment<select data-prop="vertical">${["top", "center", "bottom"].map((v) => `<option ${v === (l.vertical || "top") ? "selected" : ""}>${v}</option>`).join("")}</select></label><div class="property-actions">${button("fit-text", "Fit text to box")}${button("expand-text", "Expand text box")}${button("inline-text", "Edit on canvas")}</div><div class="property-actions">${button("copy-style", "Copy formatting")}${button("reset-type", "Reset typography")}${button("paste-style", "Paste formatting")}${button("rich-text", "Format selected words")}${button("font-upload", "Upload your font")}</div><label class="ratio-control"><input type="checkbox" data-prop="shadow" ${l.shadow ? "checked" : ""}> Soft text shadow</label><div class="property-row">${prop("outline", "Outline width", l.outline || 0, "number", 'min="0" max="5" step="0.5"')}${prop("outlineColor", "Outline colour", l.outlineColor || "#ffffff", "color")}</div>`,
@@ -1250,10 +1201,19 @@ export default function initialize(scope, services) {
         if (action === "fit-text" || action === "expand-text")
           fitText(action === "expand-text");
         if (action === "inline-text" && l?.type === "text") {
-          const el = $(
+          let el = $(
             `#canvas-wrap [data-layer="${l.id}"] .studio-text-content`,
           );
           if (!el) throw Error("Use the wording field to edit text on a path.");
+          if (el.namespaceURI === "http://www.w3.org/2000/svg") {
+            const svg = el.closest("svg");
+            const input = document.createElement("div");
+            input.className = "studio-text-content";
+            input.textContent = l.text;
+            input.style.cssText = `width:100%;min-height:100%;font-family:${l.font};font-size:${(l.size / d.width) * 100}cqw;font-weight:${l.weight};line-height:${l.leading};color:${l.color};text-align:${l.align};white-space:pre-wrap;`;
+            svg.replaceWith(input);
+            el = input;
+          }
           if (el.isContentEditable) return;
           el.contentEditable = "true";
           el.setAttribute("role", "textbox");
@@ -1468,13 +1428,6 @@ export default function initialize(scope, services) {
           }
           previewChange("Review resized invitation", next);
         }
-        if (action === "save-copy") {
-          d.name = $("#project-name").value.trim() || "Invitation";
-          await snapshot(d.name);
-          api.changed();
-          await renderProjects();
-          api.message("Project copy saved on this device.");
-        }
         if (action === "backup")
           download(
             new Blob(
@@ -1495,31 +1448,6 @@ export default function initialize(scope, services) {
             ),
             (d.name || "invitation") + ".vizha.json",
           );
-        if (action === "import") $("#project-import").click();
-        if (action === "open-project") {
-          const project = (await db("getAll")).find(
-            (p) => p.id === b.dataset.id,
-          );
-          if (!project) throw Error("This project is no longer available.");
-          if (
-            project.doc.design !== d.design ||
-            project.doc.language !== d.language
-          ) {
-            if (!api.persist())
-              throw Error(
-                "Save your current draft before opening another design.",
-              );
-            scope.navigate(
-              `/studio/?design=${project.doc.design}&language=${project.doc.language}&project=${encodeURIComponent(project.id)}`,
-            );
-            return;
-          }
-          previewChange("Restore saved project", core.validate(project.doc));
-        }
-        if (action === "delete-project") {
-          await db("delete", b.dataset.id);
-          await renderProjects();
-        }
         if (action === "reset") {
           const next = await api.seed();
           previewChange("Restore original design", next);
@@ -1806,40 +1734,6 @@ export default function initialize(scope, services) {
         api.message(
           "SVG imported. Scripts and external resources are excluded; text uses available fonts.",
         );
-      } catch (err) {
-        error(err);
-      }
-    });
-    scope.listen($("#project-import"), "change", async (e) => {
-      const file = e.target.files[0];
-      e.target.value = "";
-      if (!file) return;
-      try {
-        if (file.size > 20000000) throw Error("Choose a backup below 20 MB.");
-        const raw = JSON.parse(await file.text());
-        if (raw.format !== "vizha-studio-project" || raw.version !== 1)
-          throw Error("Choose a Vizha editable project backup.");
-        const d = core.validate(raw.document);
-        if (!d)
-          throw Error("This backup is damaged or uses an unsupported format.");
-        if (
-          d.design !== api.getDoc().design ||
-          d.language !== api.getDoc().language
-        )
-          throw Error(
-            `Open design ${d.design} in ${d.language} before importing this backup.`,
-          );
-        for (const page of [d, ...d.pages])
-          for (const l of page.layers) {
-            if (l.qr) {
-              l.src = services.VizhaQR.generate(l.qr).src;
-              continue;
-            }
-            if (svgText(l)) l.src = toSVG(sanitizeSVG(svgText(l)));
-            if (l.originalSrc?.startsWith("data:image/svg+xml"))
-              l.originalSrc = null;
-          }
-        previewChange("Review imported project", d);
       } catch (err) {
         error(err);
       }
@@ -2637,7 +2531,6 @@ export default function initialize(scope, services) {
         if (name === "colours") renderColours();
         if (name === "details") renderDetails();
         if (name === "pages") renderPages();
-        if (name === "projects") renderProjects();
       },
       async opened() {
         conflict = false;

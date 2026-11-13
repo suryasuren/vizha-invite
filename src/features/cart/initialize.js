@@ -10,6 +10,7 @@ import { checkoutCountries } from "./checkout-options";
 import catalogue from "../../../public/assets/catalogue.json";
 import { initializeCheckoutDetails } from "./checkout-details-dialog";
 import { notify, dismissNotification } from "@/lib/notifications";
+import { initializeReviewEmailTest } from "./review-email-test";
 
 const esc = (value) =>
   String(value).replace(
@@ -47,6 +48,14 @@ export function initialize(scope) {
   let coupon = null;
   let totals = null;
   let delivery = deliveryFor([]);
+  let sendingReviewEmail = false;
+  const reviewEmail = initializeReviewEmailTest(scope, {
+    setBusy: (value) => {
+      sendingReviewEmail = value;
+      const button = $(".cart-review");
+      if (button) button.disabled = value || !totals || !items.length;
+    },
+  });
   const status = (message) => {
     $("#cart-status").textContent = message;
   };
@@ -88,42 +97,39 @@ export function initialize(scope) {
   }
 
   function summarize() {
-    const unavailable = items.some((item) => !find(item.design));
     delivery = deliveryFor(items.map((item) => find(item.design)));
-    totals =
-      unavailable || delivery.unknown
-        ? null
-        : quote(
-            items.map((item) => find(item.design).price),
-            coupon,
-          );
+    totals = delivery.unknown
+      ? null
+      : quote(
+          items.map((item) => find(item.design).price),
+          coupon,
+        );
     for (const key of ["subtotal", "discount", "tax", "total"])
       $(`#cart-${key}`).textContent = totals
         ? `${key === "discount" ? "−" : ""}${money(totals[key])}`
         : "—";
     $("#cart-tax-label").textContent = `GST (${checkoutConfig.gstPercent}%)`;
     $("#cart-discount-row").hidden = !coupon;
-    $(".cart-review").disabled = !totals || !items.length;
+    $(".cart-review").disabled = sendingReviewEmail || !totals || !items.length;
     renderDelivery();
-    if (unavailable)
-      status(
-        "Remove unavailable designs to review your order. Your other invitations are saved.",
-      );
-    else if (delivery.unknown)
+    if (delivery.unknown)
       status(
         "Delivery details are unavailable for a design in your cart. Please try again later.",
       );
-    if (unavailable || delivery.unknown) notify($("#cart-status").textContent);
+    if (delivery.unknown) notify($("#cart-status").textContent);
     invalidateReview();
   }
 
   function itemMarkup(item) {
     const p = find(item.design);
-    if (!p)
-      return `<li class="cart-item" data-cart-item="${esc(item.id)}"><div class="cart-item-copy"><h3>Design unavailable</h3><p>Your saved invitation is kept in this browser.</p><button type="button" class="text-link" data-cart-remove="${esc(item.id)}">Remove item</button></div></li>`;
+    if (!p) return "";
     const art =
       item.origin === "studio"
-        ? core.markup(item.document)
+        ? core.markup(
+            [item.document, ...(item.document.pages || [])].sort(
+              (a, b) => a.pageOrder - b.pageOrder,
+            )[0],
+          )
         : core.template(
             p,
             item.language,
@@ -132,13 +138,19 @@ export function initialize(scope) {
               item.basic,
             ),
           );
-    return `<li class="cart-item" data-cart-item="${esc(item.id)}"><div class="cart-art" aria-hidden="true">${art}</div><div class="cart-item-copy"><h3>${esc(p.name)}</h3><p>${esc(services.InvitationLocale.labels[item.language])} · ${item.origin === "basic" ? "Quick personalization" : "Studio personalization"}</p><strong>${money(Math.round(p.price * 100))}</strong></div><div class="cart-item-actions"><button type="button" class="button cart-item-edit" title="Edit invitation" data-cart-edit="${esc(item.id)}" aria-label="Edit ${esc(p.name)} again"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg></button><button type="button" class="text-link cart-item-remove" title="Remove invitation" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(p.name)} from cart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div></li>`;
+    return `<li class="cart-item" data-cart-item="${esc(item.id)}"><div class="cart-art" aria-hidden="true">${art}</div><div class="cart-item-copy"><h3>${esc(p.name)}</h3><p>${esc(services.InvitationLocale.labels[item.language])}${p.pageCount ? ` · ${p.pageCount} pages` : ""} · ${item.origin === "basic" ? "Quick personalization" : "Studio personalization"}</p><strong>${money(Math.round(p.price * 100))}</strong></div><div class="cart-item-actions"><button type="button" class="button cart-item-edit" title="Edit invitation" data-cart-edit="${esc(item.id)}" aria-label="Edit ${esc(p.name)} again"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg></button><button type="button" class="text-link cart-item-remove" title="Remove invitation" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(p.name)} from cart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div></li>`;
   }
 
   function render(message = "") {
     status(message);
     try {
-      items = store.list();
+      // The bundled catalogue is authoritative, not a fallible network lookup.
+      // Deleted designs must not leave orphan rows blocking valid purchases.
+      items = store.list().filter((item) => {
+        if (find(item.design)) return true;
+        store.remove(item.id);
+        return false;
+      });
       $("#cart-layout").hidden = !items.length;
       $("#cart-load-state").hidden = Boolean(items.length);
       $("#cart-items").innerHTML = items.map(itemMarkup).join("");
@@ -252,7 +264,8 @@ export function initialize(scope) {
     }
   });
 
-  scope.listen($(".cart-review"), "click", () => {
+  scope.listen($(".cart-review"), "click", async () => {
+    if (reviewEmail.pending) return;
     // Refresh the quote in case another tab changed the cart since the last paint.
     render();
     if (!items.length || !totals) return;
@@ -271,6 +284,7 @@ export function initialize(scope) {
     $("#cart-reviewed").hidden = false;
     $("#cart-review-status").textContent =
       "Order reviewed. Payments are coming soon.";
+    await reviewEmail.send(structuredClone(items), details);
   });
   scope.listen(window, "vizha:cart-change", (event) =>
     render(event.detail?.message || "Your cart has been updated."),

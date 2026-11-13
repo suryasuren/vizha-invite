@@ -1,3 +1,4 @@
+import { catalogueCount } from "./cards";
 import { CatalogueGrid } from "./CatalogueGrid";
 import { SiteShell } from "@/components/site/SiteShell";
 
@@ -80,7 +81,7 @@ export function CatalogueView() {
                 >
                   <span data-tab-label="">All designs</span>
                   <span className="ec-tab-count" data-collection-count="all">
-                    33
+                    {catalogueCount("all")}
                   </span>
                 </button>{" "}
                 <button
@@ -96,7 +97,7 @@ export function CatalogueView() {
                     className="ec-tab-count"
                     data-collection-count="wedding"
                   >
-                    18
+                    {catalogueCount("wedding")}
                   </span>
                 </button>{" "}
                 <button
@@ -112,7 +113,7 @@ export function CatalogueView() {
                     className="ec-tab-count"
                     data-collection-count="engagement"
                   >
-                    3
+                    {catalogueCount("engagement")}
                   </span>
                 </button>{" "}
                 <button
@@ -128,7 +129,7 @@ export function CatalogueView() {
                     className="ec-tab-count"
                     data-collection-count="celebrations"
                   >
-                    11
+                    {catalogueCount("celebrations")}
                   </span>
                 </button>{" "}
               </div>{" "}
@@ -140,7 +141,8 @@ export function CatalogueView() {
                 role="status"
                 aria-live="polite"
               >
-                33 original designs · All occasions · All languages
+                {catalogueCount()} original designs · All occasions · All
+                languages
               </p>
             </div>{" "}
             <div

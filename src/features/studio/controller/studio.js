@@ -1,4 +1,8 @@
 import { notify } from "@/lib/notifications";
+import {
+  isImportedTemplate,
+  importedDocument,
+} from "../../personalization/imported-template.js";
 import { fitInvitationWording } from "../../personalization/fit-wording";
 import {
   browserInvitationStore,
@@ -491,6 +495,14 @@ export default function initialize(scope, services) {
             ? {}
             : old,
       );
+      if (isImportedTemplate(product)) {
+        await Promise.all(
+          [400, 600, 700].map((weight) =>
+            document.fonts.load(`${weight} 40px "Invitation Tamil"`, "திருமணம்"),
+          ),
+        );
+        return core.validate(importedDocument(content));
+      }
       $("#seed-container").innerHTML = core.template(product, language, {
         ...content,
         background: new URL(content.background, location.origin + "/").href,
@@ -637,11 +649,21 @@ export default function initialize(scope, services) {
       $("#seed-container").innerHTML = "";
       return initial;
     }
+    let addSection = "text";
+    const addSections = ["text", "add", "photos", "qr"];
     function switchTab(tab) {
+      if (tab === "insert") tab = addSection;
+      const adding = addSections.includes(tab);
+      if (adding) addSection = tab;
+      const primary = adding ? "insert" : tab === "colours" ? "layers" : tab;
+      $("#add-tools").hidden = !adding;
+      $$("#add-tools [data-tab]").forEach((button) =>
+        button.setAttribute("aria-pressed", String(button.dataset.tab === tab)),
+      );
       const changed = $(`#${tab}-panel`)?.hidden !== false;
       studioTools?.onTabChange(tab);
       $$(".studio-tabs [data-tab]").forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.tab === tab)),
+        b.setAttribute("aria-pressed", String(b.dataset.tab === primary)),
       );
       for (const name of [
         "layers",
@@ -652,7 +674,6 @@ export default function initialize(scope, services) {
         "colours",
         "details",
         "pages",
-        "projects",
       ])
         $(`#${name}-panel`).hidden = name !== tab;
       enhanced?.tab(tab);
@@ -836,10 +857,6 @@ export default function initialize(scope, services) {
     });
     scope.listen($("#properties"), "focusout", (event) => {
       delete event.target.dataset.recorded;
-    });
-    scope.listen($("#add-text"), "click", () => {
-      addLayer({});
-      $("#properties textarea")?.focus();
     });
     scope.listen($("#paper-colour"), "change", (event) => {
       record();
@@ -1274,6 +1291,12 @@ export default function initialize(scope, services) {
         throw Error(
           "This invitation could not be found. Please choose a design from the collection.",
         );
+      if (product.languages?.length) {
+        if (!product.languages.includes(language))
+          language = product.languages[0];
+        for (const option of $("#studio-language").options)
+          option.disabled = !product.languages.includes(option.value);
+      }
       $("#design-title").textContent = product.name;
       document.title = `${product.name} · Vizha Studio`;
       if (params.has("edit")) {
@@ -1299,6 +1322,7 @@ export default function initialize(scope, services) {
         );
       }
       await enhanced.opened();
+      switchTab("details");
       syncRoute();
       refresh();
       fit();

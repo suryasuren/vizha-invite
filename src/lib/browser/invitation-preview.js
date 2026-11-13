@@ -1,3 +1,8 @@
+import {
+  isImportedTemplate,
+  importedContent,
+} from "../../features/personalization/imported-template.js";
+
 export default function initialize(scope, services) {
   (() => {
     const languages = ["en", "ta", "te", "kn", "ml", "hi"];
@@ -299,6 +304,7 @@ export default function initialize(scope, services) {
       },
     };
     function content(product, language) {
+      if (isImportedTemplate(product)) return importedContent();
       const d = designs[product.id] || product.wording;
       if (!d) return null;
       const index = languages.indexOf(language);

@@ -62,49 +62,52 @@ export function StudioView() {
       <main className="studio-workspace" id="workspace" aria-busy="true">
         <aside className="library-panel" aria-label="Design tools">
           <div className="studio-tabs" aria-label="Design tools">
-            <button
-              type="button"
-              data-tab="layers"
-              aria-pressed="true"
-              aria-controls="layers-panel"
-            >
-              Layers
-            </button>
-            <button
-              type="button"
-              data-tab="add"
-              aria-pressed="false"
-              aria-controls="add-panel"
-            >
-              Elements
-            </button>
-            <button
-              type="button"
-              data-tab="text"
-              aria-pressed="false"
-              aria-controls="text-panel"
-            >
-              Text
-            </button>
-            <button
-              type="button"
-              data-tab="photos"
-              aria-pressed="false"
-              aria-controls="photos-panel"
-            >
-              Photos
-            </button>
-            <button
-              type="button"
-              data-tab="qr"
-              aria-pressed="false"
-              aria-controls="qr-panel"
-            >
-              QR code
-            </button>
+            {[
+              ["details", "Details"],
+              ["layers", "Layers"],
+              ["pages", "Pages"],
+              ["insert", "Add"],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                data-tab={id}
+                aria-pressed={id === "details"}
+                aria-controls={id === "insert" ? "add-tools" : `${id}-panel`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+          <div
+            id="add-tools"
+            className="studio-add-tools"
+            role="group"
+            aria-label="Add to invitation"
+            hidden
+          >
+            {[
+              ["text", "Text"],
+              ["add", "Elements"],
+              ["photos", "Photos"],
+              ["qr", "QR code"],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                data-tab={id}
+                aria-pressed={id === "text"}
+                aria-controls={`${id}-panel`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <section id="details-panel"></section>
+          <section id="pages-panel" hidden></section>
+          <section id="colours-panel" hidden></section>
 
-          <div id="layers-panel">
+          <div id="layers-panel" hidden>
             <div className="panel-intro">
               <h2>Your invitation</h2>
               <p>Select a layer to make it yours.</p>
@@ -124,31 +127,12 @@ export function StudioView() {
 
           <div id="add-panel" hidden={true}>
             <div className="panel-intro">
-              <h2>Make it personal</h2>
-              <p>Add a little more of your story.</p>
+              <h2>Elements</h2>
+              <p>Add decorations and finishing touches.</p>
             </div>
-
-            <button type="button" id="add-text" className="add-text">
-              <span aria-hidden="true">T</span>
-              <span>
-                Add text
-                <small>A name, blessing or personal note</small>
-              </span>
-              <span aria-hidden="true">+</span>
-            </button>
 
             <h3>Finishing touches</h3>
             <div id="decoration-list" className="decoration-grid"></div>
-
-            <h3>A personal connection</h3>
-            <div className="element-shortcuts">
-              <button type="button" data-tab="photos">
-                Add a photo <span aria-hidden="true">↑</span>
-              </button>
-              <button type="button" data-tab="qr">
-                Add a QR code <span aria-hidden="true">+</span>
-              </button>
-            </div>
 
             <h3>Paper colour</h3>
             <label className="colour-field">

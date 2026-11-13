@@ -1,7 +1,11 @@
 import { notify as showNotification } from "@/lib/notifications";
 import { initializeInvitationDialog } from "../../personalization/invitation-dialog";
 import { fitInvitationWording } from "../../personalization/fit-wording";
-import { catalogueCardMarkup, formatPrice } from "../cards";
+import {
+  catalogueCardMarkup,
+  formatPrice,
+  emptyCatalogueMarkup,
+} from "../cards";
 import { initializeCatalogueTabs } from "../catalogue-tabs";
 import { initializeQuickEditor } from "../../personalization/quick-editor";
 import { wording } from "../../personalization/storage";
@@ -223,34 +227,40 @@ export default function initialize(scope, services) {
     hi: "हिन्दी",
     en: "Aa",
   };
-  function previewLanguageMarkup(language, message) {
+  function previewLanguageMarkup(language, message, product) {
     return `<div class="preview-language"><span class="preview-language-label" id="preview-language-label">Invitation language</span><div class="preview-language-tabs" role="tablist" aria-labelledby="preview-language-label">${Object.entries(
       nativeLanguageLabels,
     )
+      .filter(([key]) => !product?.languages || product.languages.includes(key))
       .map(
         ([key, label]) =>
           `<button type="button" role="tab" id="preview-tab-${key}" data-preview-language="${key}" aria-controls="preview-invitation" aria-selected="${key === language}" tabindex="${key === language ? "0" : "-1"}"><span lang="${key}">${label}</span>${key !== "en" ? `<small>${locale.labels[key]}</small>` : "<small>English</small>"}</button>`,
       )
       .join(
         "",
-      )}</div><p id="preview-language-note" role="status">${escapeHTML(message || `Previewing in ${locale.labels[language]}. Same design, your preferred language.`)}</p><button class="text-link" data-info="language">Suggest a language from my state ${icon("pin")}</button></div>`;
+      )}</div><p id="preview-language-note" role="status">${escapeHTML(message || `Previewing in ${locale.labels[language]}. Same design, your preferred language.`)}</p>${product?.languages?.length === 1 ? "" : `<button class="text-link" data-info="language">Suggest a language from my state ${icon("pin")}</button>`}</div>`;
   }
-  function invitationMarkup(p, language) {
+  function invitationMarkup(p, language, pageIndex = 0) {
     const sample = services.InvitationPreview.content(p, language);
     return sample
       ? services.VizhaStudio.template(
           p,
           language,
           wording(sample, quickEditor.previewDraft(p.id, language)),
+          pageIndex,
         )
       : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`;
   }
   function showPreview(p, message, requestedLanguage, focusTab = false) {
     if (!p) return;
-    const language =
+    const requested =
       requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
+    const language =
+      p.languages && !p.languages.includes(requested)
+        ? p.languages[0]
+        : requested;
     if (p.id) previewLanguages.set(p.id, language);
-    const copy = `<span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}</div>${previewLanguageMarkup(language, message)}<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalizing ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}`;
+    const copy = `<span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}${p.pageCount ? `<span class="preview-page-count">${p.pageCount} pages included</span>` : ""}</div>${previewLanguageMarkup(language, p.languages?.length === 1 ? "Tamil wording · Personalize both pages." : message, p)}<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalizing ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}`;
     if (p.id) {
       invitationDialog.show({
         product: p,
@@ -259,6 +269,10 @@ export default function initialize(scope, services) {
         panel: copy,
         view: "preview",
         focusTab,
+        renderPage:
+          p.pageCount > 1
+            ? (index) => invitationMarkup(p, language, index)
+            : undefined,
       });
       return;
     }
@@ -310,6 +324,8 @@ export default function initialize(scope, services) {
   function showPersonalize(p, language) {
     if (!p) return;
     language = language || previewLanguages.get(p.id) || catalogueLanguage();
+    if (p.languages && !p.languages.includes(language))
+      language = p.languages[0];
     quickEditor.open(p, language);
   }
   function fitEditorWording(card = $("#editor-art .live-invitation")) {
@@ -707,10 +723,12 @@ export default function initialize(scope, services) {
     } else {
       changed = replaceChangedMarkup(
         grid,
-        emptyState(
-          "Let’s find another match.",
-          "Try another occasion or language to find your invitation.",
-        ),
+        !products.length
+          ? emptyCatalogueMarkup
+          : emptyState(
+              "Let’s find another match.",
+              "Try another occasion or language to find your invitation.",
+            ),
       );
     }
     if (changed && catalogueRendered) scope.motion.enter(grid, "catalogue");
@@ -830,6 +848,18 @@ export default function initialize(scope, services) {
       .filter((p) => !railItems.includes(p))
       .concat(railItems)
       .slice(0, 3);
+    if (!matching.length) {
+      replaceChangedMarkup(
+        rail,
+        `<li class="fs-slide">${emptyCatalogueMarkup}</li>`,
+      );
+      $("[data-rail-prev]").disabled = true;
+      $("[data-rail-next]").disabled = true;
+      $("#featured-position").textContent = "No invitations available";
+      $("#home-results").textContent = "No invitations available";
+      railRendered = true;
+      return;
+    }
     const markup =
       railItems
         .map(
@@ -863,6 +893,7 @@ export default function initialize(scope, services) {
   function updateRail() {
     const rail = $("#featured-rail");
     if (!rail || !rail.children.length) return;
+    if (!railItems.length) return;
     const start = rail.scrollLeft,
       width = rail.clientWidth,
       end = rail.scrollWidth - width;
@@ -1301,11 +1332,7 @@ export default function initialize(scope, services) {
       });
       if (!response.ok) throw new Error("Unavailable");
       const data = await response.json();
-      if (
-        !Array.isArray(data.products) ||
-        !data.products.length ||
-        !data.products.every(validProduct)
-      )
+      if (!Array.isArray(data.products) || !data.products.every(validProduct))
         throw new Error("Invalid catalogue");
       products = normalizeProducts(data.products);
       if (Array.isArray(data.homeFeaturedIds))

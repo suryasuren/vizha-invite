@@ -69,3 +69,13 @@
   .studio-header #preview-button span {display:none}
   .studio-header #save-status {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* Four primary sections; insertion tools are grouped under Add. */
+.studio-page .studio-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px;margin-bottom:16px}
+.studio-page .studio-tabs button{min-height:44px;font-size:12px;white-space:nowrap}
+.studio-add-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex-shrink:0;margin:0 0 18px;padding:5px;border-radius:12px;background:#eee7e3}
+.studio-add-tools[hidden]{display:none}
+.studio-page .studio-add-tools button{min-height:40px;padding:8px;border:0;border-radius:8px;background:transparent;color:#665960;font-size:12px;transition:background-color 180ms ease,color 180ms ease}
+.studio-page .studio-add-tools button[aria-pressed=true]{background:#fffdfa;color:#681f35;box-shadow:0 1px 4px #3814210a;font-weight:600}
+@media(max-width:800px){.studio-page .studio-tabs button,.studio-page .studio-add-tools button{min-height:44px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.studio-page .studio-add-tools button{transition:none}}

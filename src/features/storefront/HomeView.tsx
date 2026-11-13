@@ -1,3 +1,4 @@
+import { catalogueCount } from "./cards";
 import { LiveLink } from "@/components/LiveLink";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -287,7 +288,8 @@ export function HomeView() {
                   See all
                   <span className="fs-see-all-more">
                     {" "}
-                    <span data-featured-total="">33</span> designs
+                    <span data-featured-total="">{catalogueCount()}</span>{" "}
+                    designs
                   </span>
                 </span>
                 <svg aria-hidden="true">
@@ -308,7 +310,7 @@ export function HomeView() {
                 >
                   All{" "}
                   <span className="fs-count" data-occasion-total="all">
-                    33
+                    {catalogueCount("all")}
                   </span>
                 </button>
                 <button
@@ -318,7 +320,7 @@ export function HomeView() {
                 >
                   Wedding{" "}
                   <span className="fs-count" data-occasion-total="wedding">
-                    18
+                    {catalogueCount("wedding")}
                   </span>
                 </button>
                 <button
@@ -328,7 +330,7 @@ export function HomeView() {
                 >
                   Engagement{" "}
                   <span className="fs-count" data-occasion-total="engagement">
-                    3
+                    {catalogueCount("engagement")}
                   </span>
                 </button>
                 <button
@@ -338,7 +340,7 @@ export function HomeView() {
                 >
                   Celebrations{" "}
                   <span className="fs-count" data-occasion-total="celebrations">
-                    11
+                    {catalogueCount("celebrations")}
                   </span>
                 </button>
               </div>

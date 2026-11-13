@@ -1,10 +1,120 @@
 export function initializeInvitationDialog(scope, { languageLabel, fit }) {
   const $ = (selector) => scope.querySelector(selector);
   const dialog = $("#content-dialog");
+  if (dialog.hasAttribute("data-invitation-page")) {
+    dialog.dataset.invitationPageIndex = dialog.dataset.invitationPage;
+    delete dialog.dataset.invitationPage;
+  }
   let invitationOpen = false;
+  let current = null;
+  let pageIndex = 0;
+  let artworkRevision = 0;
+  let pageAnimations = [];
+  let outgoing = null;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function finishPageTransition() {
+    pageAnimations.forEach((animation) => animation.cancel());
+    pageAnimations = [];
+    outgoing?.remove();
+    outgoing = null;
+  }
+  scope.onDispose(finishPageTransition);
+  scope.listen(reducedMotion, "change", finishPageTransition);
+  const pageButtons = () => $(".invitation-page-controls");
+  function refreshArtwork(direction = 0) {
+    if (!current?.renderPage) return;
+    const revision = ++artworkRevision;
+    const frame = $(".invitation-preview-frame");
+    const tree = document.createElement("template");
+    tree.innerHTML = current.renderPage(pageIndex);
+    const commit = () => {
+      if (scope.disposed || revision !== artworkRevision || !frame.isConnected)
+        return;
+      finishPageTransition();
+      const previous = frame.firstElementChild;
+      frame.replaceChildren(tree.content);
+      frame.removeAttribute("aria-busy");
+      const next = frame.firstElementChild;
+      if (!direction || reducedMotion.matches || !previous || !next?.animate)
+        return;
+      outgoing = previous;
+      previous.classList.add("invitation-page-outgoing");
+      previous.setAttribute("aria-hidden", "true");
+      previous.inert = true;
+      frame.append(previous);
+      const options = {
+        duration: 460,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "both",
+      };
+      pageAnimations = [
+        previous.animate(
+          [
+            { opacity: 1, transform: "translateX(0)" },
+            { opacity: 0, transform: `translateX(${-direction * 18}%)` },
+          ],
+          options,
+        ),
+        next.animate(
+          [
+            { opacity: 0, transform: `translateX(${direction * 18}%)` },
+            { opacity: 1, transform: "translateX(0)" },
+          ],
+          options,
+        ),
+      ];
+      pageAnimations.forEach((animation) => {
+        animation.id = "vizha-invitation-page";
+      });
+      const animations = pageAnimations;
+      Promise.all(
+        animations.map((animation) => animation.finished.catch(() => {})),
+      ).then(() => {
+        if (pageAnimations === animations) finishPageTransition();
+      });
+    };
+    const images = [...tree.content.querySelectorAll("img")];
+    if (images.every((image) => image.complete)) commit();
+    else {
+      frame.setAttribute("aria-busy", "true");
+      Promise.all(images.map((image) => image.decode().catch(() => {}))).then(
+        commit,
+      );
+    }
+  }
+  function selectPage(index, focus = false) {
+    if (!current?.renderPage) return;
+    const previousIndex = pageIndex;
+    pageIndex = Math.max(
+      0,
+      Math.min(index, (current.product.pageCount || 1) - 1),
+    );
+    if (focus && previousIndex === pageIndex) return;
+    dialog.dataset.invitationPageIndex = String(pageIndex);
+    pageButtons().dataset.page = String(pageIndex);
+    refreshArtwork(Math.sign(pageIndex - previousIndex));
+    pageButtons()
+      .querySelectorAll("button")
+      .forEach((button, i) =>
+        button.setAttribute("aria-pressed", String(i === pageIndex)),
+      );
+    current.onPage?.(pageIndex);
+    if (pageIndex !== previousIndex)
+      scope.motion.enter($("#personalize-form"), "invitation-fields");
+    if (focus)
+      pageButtons()
+        .querySelectorAll("button")
+        [pageIndex]?.focus({ preventScroll: true });
+  }
+  scope.listen(dialog, "click", (event) => {
+    const button = event.target.closest("button[data-invitation-page]");
+    if (button) selectPage(Number(button.dataset.invitationPage), true);
+  });
   scope.listen(dialog, "close", () => {
     scope.motion.cancel("invitation-panel");
     if (!invitationOpen || dialog.open) return;
+    artworkRevision++;
+    finishPageTransition();
     invitationOpen = false;
     const url = new URL(location.href);
     if (!url.searchParams.has("design") && !url.searchParams.has("edit"))
@@ -21,18 +131,46 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
   });
 
   return {
-    show({ product, language, art, panel, view, focusTab = false }) {
+    refreshArtwork,
+    get pageIndex() {
+      return pageIndex;
+    },
+    show({
+      product,
+      language,
+      art,
+      panel,
+      view,
+      focusTab = false,
+      renderPage,
+      onPage,
+    }) {
       invitationOpen = true;
       const wasOpen = dialog.open;
       let shell = $(".invitation-dialog-shell");
       if (!shell) {
         $("#dialog-content").innerHTML =
-          `<section class="invitation-dialog-shell"><button type="button" class="invitation-dialog-back" data-quick-back aria-label="Back to design details" title="Back to design details" hidden>←</button><div class="invitation-dialog-preview"><div class="preview-art invitation-preview-frame"></div><p class="invitation-preview-caption"></p><p id="editor-fit" role="status"></p></div><div class="invitation-dialog-panel"></div></section>`;
+          `<section class="invitation-dialog-shell"><button type="button" class="invitation-dialog-back" data-quick-back aria-label="Back to design details" title="Back to design details" hidden>←</button><div class="invitation-dialog-preview"><div class="preview-art invitation-preview-frame"></div><div class="invitation-page-controls" role="group" aria-label="Invitation pages" hidden></div><p class="invitation-preview-caption"></p><p id="editor-fit" role="status"></p></div><div class="invitation-dialog-panel"></div></section>`;
         shell = $(".invitation-dialog-shell");
       }
       const frame = $(".invitation-preview-frame");
       const identity = `${product.id}:${language}`;
       const changedArt = shell.dataset.invitation !== identity;
+      current = { product, renderPage, onPage };
+      pageIndex = changedArt
+        ? 0
+        : Number(dialog.dataset.invitationPageIndex || 0);
+      const multiplePages = product.pageCount > 1 && renderPage;
+      pageButtons().hidden = !multiplePages;
+      pageButtons().dataset.page = String(pageIndex);
+      pageButtons().innerHTML = multiplePages
+        ? ["Page 1", "Page 2"]
+            .map(
+              (label, i) =>
+                `<button type="button" data-invitation-page="${i}" aria-pressed="${i === pageIndex}">${label}</button>`,
+            )
+            .join("")
+        : "";
       if (changedArt) {
         frame.innerHTML = art;
         shell.dataset.invitation = identity;
@@ -58,6 +196,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       const scrollTop = focusTab ? right.scrollTop : 0;
       right.className = `invitation-dialog-panel ${editing ? "quick-details" : "preview-copy"}`;
       right.innerHTML = panel;
+      if (renderPage) selectPage(pageIndex);
       right.scrollTop = scrollTop;
       $("[data-quick-back]").hidden = !editing;
       dialog.scrollTop = 0;

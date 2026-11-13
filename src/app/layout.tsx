@@ -8,6 +8,7 @@ import "./focus.css";
 import "./notifications.css";
 import "@/features/personalization/quick-actions.css";
 import "@/features/personalization/invitation-dialog.css";
+import "@/features/personalization/imported-template.css";
 
 export const metadata: Metadata = {
   title: "Vizha Invites",
