@@ -29,10 +29,7 @@ export function SiteHeader({ active }: { active: string }) {
               href="/e-invitations/"
               aria-current={active === "/e-invitations/" ? "page" : undefined}
             >
-              E-invitations{" "}
-              <span className="vz-nav-count" data-catalogue-count="">
-                33
-              </span>
+              E-invitations
             </Link>
             <a href="#collection" data-info="printed">
               Printed cards
