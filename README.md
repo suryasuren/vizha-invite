@@ -24,6 +24,10 @@ The production preview uses http://localhost:5175. `npm start` serves the produc
 
 Set `SITE_URL` to the real deployment origin before building to generate canonical URLs and the public sitemap. No backend credentials are required.
 
+For Netlify, the repository-root `netlify.toml` sets `npm run build` and the `.next` publish directory, overriding the former `dist` setting in the dashboard. Keep the base directory at this repository root, where `package.json` lives. The official `@netlify/plugin-nextjs` adapter is explicitly enabled in `netlify.toml` and installed in `devDependencies`; it creates the server handler, public assets and routing rules needed to serve this app. Publishing raw `.next` files without this adapter produces a Netlify 404 even when `next build` succeeds. This app is not a static export.
+
+Commit and push `netlify.toml`, `package.json` and `package-lock.json`, then redeploy with the build cache cleared. Remove `NETLIFY_NEXT_PLUGIN_SKIP` from the Netlify environment if it was previously set to `true` or `1`. The deploy log should show the Next.js plugin running and functions being packaged. To verify packaging locally without publishing, run `npx netlify-cli build --offline`. See [Netlify’s Next.js adapter](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/).
+
 ## Structure
 
 - `src/app/` — routes, metadata, shared document layout, error pages, robots and sitemap.
