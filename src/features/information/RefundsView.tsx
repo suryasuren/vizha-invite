@@ -66,7 +66,7 @@ export function RefundsView() {
                       <p className="lg-soon">
                         <b>{"Ordering opens soon."}</b>
                         {
-                          " This policy applies to orders placed once checkout is live."
+                          " This policy applies to orders placed once live checkout opens. Current Razorpay Test Mode payments move no real money and do not require a monetary refund."
                         }
                       </p>
                     </div>

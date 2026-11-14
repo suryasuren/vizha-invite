@@ -1,0 +1,383 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { paymentConfig } from "../../src/server/payments/config.js";
+import { paymentStore } from "../../src/server/payments/store.js";
+import {
+  paymentService,
+  prepareOrder,
+} from "../../src/server/payments/service.js";
+import {
+  validSignature,
+  razorpayClient,
+} from "../../src/server/payments/razorpay.js";
+import { readBody, sameOrigin } from "../../src/server/payments/http.js";
+
+const config = {
+  keyId: "rzp_test_fixture",
+  secret: "fixture-secret",
+  dataKey: "ab".repeat(32),
+  storage: "local",
+  webhookSecrets: ["webhook-fixture", "old-webhook"],
+};
+const payload = () => ({
+  items: [
+    {
+      id: "invitation-1",
+      design: 1,
+      origin: "basic",
+      language: "en",
+      basic: { people: ["A", "B"] },
+      price: 0.01,
+    },
+  ],
+  details: {
+    name: "Test Guest",
+    email: "test@example.com",
+    phone: "9876543210",
+    country: "IN",
+    state: "Tamil Nadu",
+  },
+  expectedTotal: 1,
+});
+const sign = (body, key = config.secret) =>
+  createHmac("sha256", key).update(body).digest("hex");
+async function setup(t) {
+  const directory = await mkdtemp(join(tmpdir(), "vizha-payments-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const store = paymentStore(config, directory);
+  let order;
+  let payments = [];
+  let posts = 0;
+  const api = async (path, body) => {
+    if (path === "orders") {
+      posts++;
+      order = {
+        ...body,
+        id: "order_fixture",
+        status: "created",
+        amount_paid: 0,
+        amount_due: body.amount,
+      };
+      return order;
+    }
+    if (path.startsWith("orders?receipt="))
+      return { items: order ? [structuredClone(order)] : [] };
+    if (path === "orders/order_fixture") return structuredClone(order);
+    if (path === "orders/order_fixture/payments")
+      return { items: structuredClone(payments) };
+    if (path.startsWith("payments/"))
+      return structuredClone(payments.find((p) => p.id === path.split("/")[1]));
+    throw Error("Unexpected API path");
+  };
+  return {
+    store,
+    directory,
+    api,
+    service: paymentService({ config, store, api }),
+    posts: () => posts,
+    setPayment(status = "captured", extra = {}) {
+      payments = [
+        {
+          id: "pay_fixture",
+          order_id: "order_fixture",
+          amount: 29382,
+          currency: "INR",
+          status,
+          captured: status === "captured",
+          amount_refunded: 0,
+          ...extra,
+        },
+      ];
+      if (status === "captured")
+        Object.assign(order, {
+          status: "paid",
+          amount_paid: 29382,
+          amount_due: 0,
+        });
+    },
+    mutateOrder(patch) {
+      Object.assign(order, patch);
+    },
+  };
+}
+const verification = () => ({
+  orderId: "order_fixture",
+  razorpay_order_id: "order_fixture",
+  razorpay_payment_id: "pay_fixture",
+  razorpay_signature: sign("order_fixture|pay_fixture"),
+});
+
+test("configuration rejects missing setup and all live keys", () => {
+  const env = {
+    RAZORPAY_MODE: "test",
+    RAZORPAY_KEY_ID: config.keyId,
+    RAZORPAY_KEY_SECRET: config.secret,
+    PAYMENT_DATA_KEY: config.dataKey,
+  };
+  assert.equal(paymentConfig(env).storage, "netlify");
+  for (const change of [
+    { RAZORPAY_MODE: "live" },
+    { RAZORPAY_KEY_ID: "rzp_live_fixture" },
+    { PAYMENT_DATA_KEY: "short" },
+    { RAZORPAY_KEY_SECRET: "" },
+    { PAYMENT_STORE: "local", NETLIFY: "true" },
+  ])
+    assert.throws(() => paymentConfig({ ...env, ...change }));
+});
+test("server pricing ignores browser amounts, rejects unavailable products and invalid details", () => {
+  assert.equal(prepareOrder(payload()).totals.total, 29382);
+  const unknown = payload();
+  unknown.items[0].design = 999;
+  assert.throws(() => prepareOrder(unknown), /available digital/);
+  assert.throws(
+    () => prepareOrder(payload(), [{ id: 1, price: 249, format: "printed" }]),
+    /shipping/,
+  );
+  const duplicate = payload();
+  duplicate.items.push(duplicate.items[0]);
+  assert.throws(() => prepareOrder(duplicate), /duplicate/);
+  const invalid = payload();
+  invalid.details.email = "bad";
+  assert.throws(() => prepareOrder(invalid), /contact/);
+  assert.throws(() => prepareOrder({ ...payload(), coupon: "FREE" }), /coupon/);
+});
+test("durable encrypted inserts are atomic, survive new instances and reject corrupt ciphertext", async (t) => {
+  const f = await setup(t);
+  const outcomes = await Promise.all(
+    Array.from({ length: 12 }, () =>
+      f.store.insert("example", { secret: "customer@example.com" }),
+    ),
+  );
+  assert.equal(outcomes.filter(Boolean).length, 1);
+  assert.deepEqual(await paymentStore(config, f.directory).get("example"), {
+    secret: "customer@example.com",
+  });
+  const namespace = (await readdir(f.directory))[0];
+  assert.doesNotMatch(
+    await readFile(join(f.directory, namespace, "example"), "utf8"),
+    /customer/,
+  );
+  await assert.rejects(() =>
+    paymentStore({ ...config, dataKey: "cd".repeat(32) }, f.directory).get(
+      "example",
+    ),
+  );
+  await assert.rejects(() => f.store.get("../secret"));
+});
+test("concurrent and repeated checkout creates at most one Razorpay order", async (t) => {
+  const f = await setup(t);
+  const results = await Promise.allSettled(
+    Array.from({ length: 8 }, () => f.service.create(payload(), "owner")),
+  );
+  assert(results.some((r) => r.status === "fulfilled"));
+  assert.equal(f.posts(), 1);
+  assert.equal(
+    (await f.service.create(payload(), "owner")).orderId,
+    "order_fixture",
+  );
+  assert.equal(f.posts(), 1);
+});
+test("uncertain Orders POST is not automatically retried", async (t) => {
+  const f = await setup(t);
+  let calls = 0;
+  const service = paymentService({
+    config,
+    store: f.store,
+    api: async (path) => {
+      if (path.startsWith("orders?")) return { items: [] };
+      calls++;
+      throw Error("timeout after provider accepted order");
+    },
+  });
+  await assert.rejects(() => service.create(payload(), "owner"), /timeout/);
+  await assert.rejects(() => service.create(payload(), "owner"), /pending/);
+  assert.equal(calls, 1);
+});
+
+test("a lost order-create response recovers the same provider order by receipt", async (t) => {
+  const f = await setup(t);
+  let lost = false;
+  const service = paymentService({
+    config,
+    store: f.store,
+    api: async (path, body) => {
+      const result = await f.api(path, body);
+      if (path === "orders" && !lost) {
+        lost = true;
+        throw Error("lost response");
+      }
+      return result;
+    },
+  });
+  await assert.rejects(
+    () => service.create(payload(), "owner"),
+    /lost response/,
+  );
+  assert.equal(
+    (await service.create(payload(), "owner")).orderId,
+    "order_fixture",
+  );
+  assert.equal(f.posts(), 1);
+});
+test("verification binds server order, signature, owner, amount and currency", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment();
+  await assert.rejects(
+    () => f.service.verify(verification(), "other"),
+    /browser/,
+  );
+  await assert.rejects(
+    () =>
+      f.service.verify(
+        { ...verification(), razorpay_order_id: "order_other" },
+        "owner",
+      ),
+    /signature/,
+  );
+  await assert.rejects(
+    () =>
+      f.service.verify(
+        { ...verification(), razorpay_signature: "bad" },
+        "owner",
+      ),
+    /signature/,
+  );
+  for (const extra of [
+    { amount: 1 },
+    { currency: "USD" },
+    { order_id: "order_other" },
+  ]) {
+    f.setPayment("captured", extra);
+    await assert.rejects(
+      () => f.service.verify(verification(), "owner"),
+      /match/,
+    );
+    assert.equal(await f.store.get("paid-order_fixture"), null);
+  }
+  f.setPayment();
+  assert.equal(
+    (await f.service.verify(verification(), "owner")).status,
+    "paid",
+  );
+  assert.equal((await f.store.get("paid-order_fixture")).mode, "test");
+});
+test("authorization alone and inconsistent order states never confirm payment", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment("authorized");
+  assert.equal(
+    (await f.service.verify(verification(), "owner")).status,
+    "pending",
+  );
+  assert.equal(await f.store.get("paid-order_fixture"), null);
+  f.setPayment();
+  f.mutateOrder({ amount_paid: 100, amount_due: 29282 });
+  assert.equal(
+    (await f.service.status("order_fixture", "owner")).status,
+    "pending",
+  );
+  assert.equal(await f.store.get("paid-order_fixture"), null);
+});
+test("lost callbacks recover, failed retries reuse orders, refunds are not paid", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment("failed");
+  assert.equal((await f.service.create(payload(), "owner")).status, "failed");
+  assert.equal(f.posts(), 1);
+  f.setPayment();
+  assert.equal(
+    (await f.service.status("order_fixture", "owner")).status,
+    "paid",
+  );
+  f.setPayment("refunded", { amount_refunded: 29382 });
+  assert.equal(
+    (await f.service.status("order_fixture", "owner")).status,
+    "refunded",
+  );
+});
+test("webhooks authenticate original bytes, deduplicate and reconcile late failure events", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment();
+  const raw = Buffer.from(
+    JSON.stringify(
+      {
+        event: "payment.failed",
+        payload: { payment: { entity: { order_id: "order_fixture" } } },
+      },
+      null,
+      2,
+    ),
+  );
+  const signature = sign(raw, config.webhookSecrets[0]);
+  await assert.rejects(
+    () => f.service.webhook(raw, "0".repeat(64), "event1"),
+    /signature/,
+  );
+  await assert.rejects(
+    () =>
+      f.service.webhook(
+        Buffer.from(JSON.stringify(JSON.parse(raw))),
+        signature,
+        "event1",
+      ),
+    /signature/,
+  );
+  await f.service.webhook(raw, signature, "event1");
+  assert.equal((await f.store.get("event-event1")).result.status, "paid");
+  const original = await f.store.get("event-event1");
+  await f.service.webhook(raw, signature, "event1");
+  assert.deepEqual(await f.store.get("event-event1"), original);
+  await f.service.webhook(raw, sign(raw, "old-webhook"), "event2");
+  assert(await f.store.get("event-event2"));
+});
+test("provider failures are sanitized; HMAC validation handles malformed input", async () => {
+  assert.equal(validSignature("message", "x", "key"), false);
+  assert.equal(validSignature("message", sign("message"), config.secret), true);
+  const api = razorpayClient(
+    config,
+    async () => new Response("sensitive-provider-detail", { status: 400 }),
+  );
+  await assert.rejects(
+    () => api("orders"),
+    (error) => !error.message.includes("sensitive-provider-detail"),
+  );
+});
+test("HTTP guards reject cross-origin requests and oversized bodies", async () => {
+  assert.doesNotThrow(() =>
+    sameOrigin(
+      new Request("http://localhost:5175/api/payments/orders/", {
+        headers: { origin: "http://127.0.0.1:5175", host: "127.0.0.1:5175" },
+      }),
+    ),
+  );
+  assert.throws(
+    () =>
+      sameOrigin(
+        new Request("https://example.com/api/payments/orders/", {
+          headers: { origin: "https://evil.example" },
+        }),
+      ),
+    /website/,
+  );
+  assert.doesNotThrow(() =>
+    sameOrigin(
+      new Request("https://example.com/api/payments/orders/", {
+        headers: { origin: "https://example.com" },
+      }),
+    ),
+  );
+  await assert.rejects(
+    () =>
+      readBody(
+        new Request("https://example.com", { method: "POST", body: "12345" }),
+        4,
+      ),
+    /large/,
+  );
+});

@@ -80,7 +80,7 @@ export function SiteFooter() {
                 <li>VISA</li>
                 <li>Mastercard</li>
               </ul>
-              <span>Payments coming soon</span>
+              <span>Razorpay test payments</span>
             </div>
             <p className="vz-footer-india">
               <svg viewBox="0 0 24 16" aria-hidden="true">

@@ -22,7 +22,7 @@ npm run preview
 
 The production preview uses http://localhost:5175. `npm start` serves the production build on port 5173. Deploy with a Next.js-compatible host; `.next/` replaces the former `dist/` build.
 
-Set `SITE_URL` to the real deployment origin before building to generate canonical URLs and the public sitemap. No backend credentials are required.
+Set `SITE_URL` to the real deployment origin before building to generate canonical URLs and the public sitemap. Browsing and editing require no backend credentials. Test checkout requires the server-only Razorpay configuration below.
 
 For Netlify, the repository-root `netlify.toml` sets `npm run build` and the `.next` publish directory, overriding the former `dist` setting in the dashboard. Keep the base directory at this repository root, where `package.json` lives. The official `@netlify/plugin-nextjs` adapter is explicitly enabled in `netlify.toml` and installed in `devDependencies`; it creates the server handler, public assets and routing rules needed to serve this app. Publishing raw `.next` files without this adapter produces a Netlify 404 even when `next build` succeeds. This app is not a static export.
 
@@ -62,7 +62,7 @@ Browser tests use disposable profiles and a local preview. Set `AUDIT_URL` to te
 
 ## Frontend boundaries
 
-Login and account screens remain demos. Saved designs, language preferences and studio drafts remain local to the browser. There is no production authentication, checkout, payment processing, cloud storage or email delivery. The studio keeps its existing editing, uploads, QR generation, previews and watermarked proof exports.
+Login and account screens remain demos. Saved designs, language preferences and studio drafts remain local to the browser. Razorpay Test Mode checkout is implemented; production authentication, live payment acceptance and automated customer delivery are not enabled. The studio keeps its existing editing, uploads, QR generation, previews and watermarked proof exports.
 
 Read [frontend architecture](docs/frontend.md) before extending a controller or editor tool. The mandatory rules remain [CLAUDE.md](CLAUDE.md), [PUBLIC-WEBSITE-STANDARDS.md](PUBLIC-WEBSITE-STANDARDS.md), and [FRONTEND-SYSTEM-DESIGN.md](FRONTEND-SYSTEM-DESIGN.md).
 
@@ -74,7 +74,7 @@ The email contains all pages of one invitation. A three-item order creates three
 
 ### Local Review order test
 
-Set `ENABLE_REVIEW_EMAIL_TEST=true` in `.env.local` to send test emails when **Review order** is clicked after saving valid contact details. The usual order review remains visible; no payment is taken and the cart is retained. All pages of each committed cart item are rendered, with one separate email per item. The recipient is always the server's `RESEND_TEST_EMAIL`, regardless of the email entered at checkout. The button shows progress and results use the existing five-second toast. Repeating an unchanged invitation does not send it again; editing it produces a new test version.
+When Razorpay test checkout is not configured, set `ENABLE_REVIEW_EMAIL_TEST=true` in `.env.local` to send test emails when **Review order** is clicked after saving valid contact details. The usual order review remains visible; no payment is taken and the cart is retained. All pages of each committed cart item are rendered, with one separate email per item. The recipient is always the server's `RESEND_TEST_EMAIL`, regardless of the email entered at checkout. The button shows progress and results use the existing five-second toast. Repeating an unchanged invitation does not send it again; editing it produces a new test version.
 
 This endpoint is restricted to development mode, localhost, same-origin JSON requests and test sending mode. It is disabled on production/Netlify even if the flag is accidentally enabled. It limits a request to five invitations/12 MB of editing data and runs one render/send worker at a time. Test receipts are retained under `performance-results/cart-review-email/`. Do not delete a pending receipt to retry an uncertain delivery; check Resend first. The CLI test-send command below remains available.
 
@@ -101,3 +101,7 @@ The ledger adapter must implement atomic unique claims on `(orderId, itemId)`, p
 Validation: `node --test tests/unit/invitation-delivery.test.mjs` covers page preservation, different cart items, duplicate fulfillment, failure isolation, unsafe links, provider failures and test-only recipient restrictions. Preview rendering additionally checks real fonts, images, QR scanning and narrow-email layout. Email-client inbox testing and actual Resend delivery remain pending credentials.
 
 [AGENTS.md](AGENTS.md) points coding agents to the installed Next.js version’s local documentation.
+
+## Razorpay test payments
+
+See [Razorpay Test Mode setup and recovery](docs/razorpay-test-payments.md). The cart now supports secure test checkout, server verification, encrypted order storage, status recovery and authenticated webhooks. Test payments never trigger live delivery. Run `npm run payments:check` to inspect setup without revealing credentials. Dashboard webhook registration and hosted deployment are separate setup steps.

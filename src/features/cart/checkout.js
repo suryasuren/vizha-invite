@@ -1,5 +1,5 @@
-// Temporary storefront settings. Replace with an authoritative server quote and
-// admin-managed settings when checkout is connected. Never charge this client quote.
+// Shared display/pricing policy. The payment server independently resolves every
+// product from its catalogue and calculates the amount; never charge a client quote.
 import { checkoutCountries } from "./checkout-options.js";
 
 export const checkoutConfig = Object.freeze({ gstPercent: 18, coupons: [] });

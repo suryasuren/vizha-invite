@@ -73,7 +73,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await page.locator("#email").fill("");
     await page.locator('#auth-form [type="submit"]').click();
     await page.locator(".app-notification").waitFor();
-    await page.locator(".brand").first().click();
+    await page.locator(".login-brand").click();
     await page.waitForURL(`${base}/`);
     await page.locator("[data-ready=true]").waitFor();
     assert.equal(await page.locator(".app-notification").count(), 0);

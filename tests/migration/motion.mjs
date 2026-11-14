@@ -270,33 +270,30 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         },
       );
 
-      await check(
-        "login tabs preserve input and keyboard selection",
-        async () => {
-          await visit("/login/");
-          await page.locator("#email").fill("motion@example.com");
-          const count = await page.evaluate(() => {
-            document.querySelector('[data-mode="create"]').click();
-            return document
-              .querySelector("#auth-panel")
-              .getAnimations()
-              .filter((a) => a.id === "vizha-view").length;
-          });
-          expectMotion(count);
-          await page.locator('[data-mode="create"]').focus();
-          await page.keyboard.press("ArrowLeft");
-          assert.equal(
-            await page
-              .locator('[data-mode="login"]')
-              .getAttribute("aria-selected"),
-            "true",
-          );
-          assert.equal(
-            await page.locator("#email").inputValue(),
-            "motion@example.com",
-          );
-        },
-      );
+      await check("login email steps preserve input and focus", async () => {
+        await visit("/login/");
+        await page.locator("#email").fill("motion@example.com");
+        await page.evaluate(() => {
+          window.motionStarts = [];
+          document.querySelector("#auth-form").requestSubmit();
+        });
+        await page.locator("#verification-step").waitFor();
+        const count = await page.evaluate(
+          () =>
+            window.motionStarts.filter((motion) => motion.id === "auth-panel")
+              .length,
+        );
+        expectMotion(count);
+        await page.locator("#change-email").click();
+        assert.equal(
+          await page.evaluate(() => document.activeElement.id),
+          "email",
+        );
+        assert.equal(
+          await page.locator("#email").inputValue(),
+          "motion@example.com",
+        );
+      });
 
       await check(
         "account tabs preserve history and focus without forced scroll resets",

@@ -71,9 +71,12 @@ export function CartView() {
               >
                 <div className="cart-section-heading">
                   <h2 id="cart-payment-title">Payment preference</h2>
-                  <span>Razorpay · Coming soon</span>
+                  <span>Razorpay · Test mode</span>
                 </div>
-                <p>Choose how you’d like to pay when online checkout opens.</p>
+                <p>
+                  Choose a preference. Available methods are shown in secure
+                  checkout.
+                </p>
                 <fieldset className="cart-payment-options">
                   <legend className="sr-only">Preferred payment method</legend>
                   <label>

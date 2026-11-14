@@ -11,6 +11,7 @@ import catalogue from "../../../public/assets/catalogue.json";
 import { initializeCheckoutDetails } from "./checkout-details-dialog";
 import { notify, dismissNotification } from "@/lib/notifications";
 import { initializeReviewEmailTest } from "./review-email-test";
+import { initializeRazorpay } from "./razorpay-checkout";
 
 const esc = (value) =>
   String(value).replace(
@@ -49,6 +50,7 @@ export function initialize(scope) {
   let totals = null;
   let delivery = deliveryFor([]);
   let sendingReviewEmail = false;
+  const payments = initializeRazorpay(scope);
   const reviewEmail = initializeReviewEmailTest(scope, {
     setBusy: (value) => {
       sendingReviewEmail = value;
@@ -60,6 +62,7 @@ export function initialize(scope) {
     $("#cart-status").textContent = message;
   };
   const invalidateReview = () => {
+    payments.invalidate();
     $("#cart-reviewed").hidden = true;
     $("#cart-review-status").textContent = "";
   };
@@ -92,7 +95,7 @@ export function initialize(scope) {
       : "Included";
     $("#cart-delivery-description").textContent = delivery.requiresShipping
       ? `${delivery.hasDigital ? "Digital delivery is included. " : ""}Add an address for your printed cards. Shipping will be added at checkout.`
-      : "Delivered by email when checkout opens. No shipping address needed.";
+      : "Digital invitation delivery needs no shipping address. Test payments do not start live delivery.";
     contactEditor.refresh();
   }
 
@@ -282,9 +285,18 @@ export function initialize(scope) {
     $("#cart-reviewed-details").textContent =
       `${paymentLabels[payment]} selected · ${money(totals.total)} including GST${delivery.requiresShipping ? ", excluding shipping" : ""}. ${[details.state, countryLabel].filter(Boolean).join(", ")}.`;
     $("#cart-reviewed").hidden = false;
+    payments.review({
+      items,
+      details,
+      coupon: coupon?.code || null,
+      expectedTotal: totals.total,
+      method: payment,
+    });
     $("#cart-review-status").textContent =
-      "Order reviewed. Payments are coming soon.";
-    await reviewEmail.send(structuredClone(items), details);
+      "Order reviewed. Continue to secure test payment when ready.";
+    await payments.ready;
+    if (!payments.enabled)
+      await reviewEmail.send(structuredClone(items), details);
   });
   scope.listen(window, "vizha:cart-change", (event) =>
     render(event.detail?.message || "Your cart has been updated."),

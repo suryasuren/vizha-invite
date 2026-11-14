@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function OrderSummary() {
   return (
     <aside className="cart-summary" aria-labelledby="cart-summary-title">
@@ -122,18 +124,35 @@ export function OrderSummary() {
         <p id="cart-review-status" role="status" aria-live="polite" />
         <div id="cart-reviewed" hidden>
           <p id="cart-reviewed-details" />
-          <button className="button button-primary" type="button" disabled>
-            Payment unavailable
+          <button
+            id="cart-pay"
+            className="button button-primary"
+            type="button"
+            aria-describedby="cart-payment-status"
+            disabled
+          >
+            Pay securely · Test mode
           </button>
         </div>
+        <p id="cart-payment-status" role="status" aria-live="polite" />
+        <button
+          id="cart-check-payment"
+          className="text-link"
+          type="button"
+          hidden
+        >
+          Check payment status
+        </button>
         <p className="cart-payment-note">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="5" y="10" width="14" height="11" rx="2" />
             <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
           </svg>
           <span>
-            Online payments aren’t available yet. Reviewing your order won’t
-            place an order or charge you.
+            Razorpay Test Mode. No real money is charged and no live delivery is
+            started. Reviewing your order does not start a payment. Selecting
+            Pay saves your order on our server and shares contact details with
+            Razorpay. <Link href="/privacy/">Privacy details</Link>.
           </span>
         </p>
       </div>

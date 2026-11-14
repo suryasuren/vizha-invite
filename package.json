@@ -26,7 +26,9 @@
     "lint": "eslint src tests/unit tests/migration next.config.ts",
     "format": "prettier --write src tests next.config.ts eslint.config.mjs",
     "format:check": "prettier --check src tests next.config.ts eslint.config.mjs",
-    "test:unit": "node --test tests/unit/*.test.mjs"
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "payments:check": "node scripts/check-payment-config.mjs",
+    "test:payments": "node tests/migration/payments.mjs"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.16.6",
@@ -44,6 +46,7 @@
     "typescript": "6.0.3"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.9",
     "@next/env": "16.4.6",
     "next": "16.4.6",
     "react": "19.3.1",

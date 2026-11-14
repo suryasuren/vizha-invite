@@ -102,8 +102,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           [
             ...sharedStyles,
             "/assets/fonts.css",
-            "/login/login.css",
             "/assets/storefront.css",
+            "/login/login.css",
           ],
         );
         await page.goBack();

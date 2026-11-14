@@ -163,13 +163,13 @@ export function TermsView() {
                     <div className="ip-document-copy">
                       <p>
                         {
-                          "Prices are shown in Indian Rupees (₹) and include applicable taxes. Payments will be processed through a secure payment provider. We may cancel an order that appears fraudulent or was placed at an obviously incorrect price, and refund any amount paid."
+                          "Prices are shown in Indian Rupees (₹). The cart shows the item subtotal, GST and final total before payment. The server confirms the payable amount before opening Razorpay Standard Checkout. Only simulated Test Mode payments are currently supported."
                         }
                       </p>
                       <p className="lg-soon">
-                        <b>{"Ordering opens soon."}</b>
+                        <b>{"Live ordering opens soon."}</b>
                         {
-                          " Until then, no order or payment can be placed on this site."
+                          " Test payments do not charge real money, start live fulfilment or constitute a paid live order."
                         }
                       </p>
                     </div>

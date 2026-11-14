@@ -51,7 +51,7 @@ export function ShippingView() {
                   <p className="lg-soon">
                     <b>{"Opening soon."}</b>
                     {
-                      " E-invitation checkout is being set up, and printed cards are planned. These terms apply once each is available."
+                      " E-invitation checkout currently uses Razorpay Test Mode. Test payments do not start delivery. Live delivery and printed cards are planned; the delivery terms below apply once those services are available."
                     }
                   </p>
                 </div>
