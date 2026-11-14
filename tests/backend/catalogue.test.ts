@@ -336,6 +336,8 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
           payment: { ...payment, id: `pay_failed${suffix}`, status: "failed" },
         });
         assert.equal((await metrics()).completedPurchases, "0");
+        const unpaidCart = await getCart(pool, userId);
+        assert.equal(unpaidCart.items.length, 3);
         await Promise.all([
           hooks.onReconciled(record, { status: "paid", payment }),
           hooks.onReconciled(record, { status: "paid", payment }),
@@ -345,8 +347,14 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
         assert.equal(m.unitsPurchased, "1");
         assert.equal(m.revenueExcludingTaxBeforeRefunds, "101");
         assert.equal(m.collectedIncludingTax, "119");
-        // Test checkout intentionally preserves drafts for repeated testing.
-        assert.equal(m.savedCartCopies, "2");
+        // Test checkout completes the same cart lifecycle as live checkout.
+        assert.equal(m.savedCartCopies, "1");
+        const paidCart = await getCart(pool, userId);
+        assert.deepEqual(
+          paidCart.items.map((i: { id: string }) => i.id),
+          ["third"],
+        );
+        assert.equal(paidCart.revision, unpaidCart.revision + 1);
         assert.equal((await metrics("live")).completedPurchases, "0");
         await hooks.onReconciled(record, {
           status: "failed",
@@ -421,6 +429,11 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
     await t.test(
       "verified live capture removes only purchased saved copies",
       async () => {
+        const cart = await getCart(pool, userId);
+        await saveCart(pool, userId, {
+          revision: cart.revision,
+          items: [itemA, itemB, cartItem("third")],
+        });
         const live = {
           ...record,
           mode: "live",
@@ -488,6 +501,43 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
         );
       },
     );
+    for (const mode of ["test", "live"]) {
+      await t.test(
+        `${mode} capture preserves later edits and re-added copies`,
+        async () => {
+          let cart = await getCart(pool, userId);
+          await saveCart(pool, userId, {
+            revision: cart.revision,
+            items: [itemA],
+          });
+          const checkout = {
+            ...record,
+            mode,
+            orderId: `order_preserve${mode}${suffix}`,
+            receipt: `preserve_${mode}_${suffix}`,
+          };
+          await hooks.onOrder(checkout);
+          cart = await getCart(pool, userId);
+          const laterItems = [
+            { ...itemA, basic: { name: "Edited after checkout" } },
+            itemB,
+            cartItem("new-after-checkout"),
+          ];
+          await saveCart(pool, userId, {
+            revision: cart.revision,
+            items: laterItems,
+          });
+          const beforeCapture = await getCart(pool, userId);
+          const state = {
+            status: "paid",
+            payment: { ...payment, id: `pay_preserve${mode}${suffix}` },
+          };
+          await hooks.onReconciled(checkout, state);
+          await hooks.onReconciled(checkout, state);
+          assert.deepEqual(await getCart(pool, userId), beforeCapture);
+        },
+      );
+    }
   } finally {
     await editor.query(
       "UPDATE products SET status='archived' WHERE code LIKE 'TEST-%'",

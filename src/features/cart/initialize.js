@@ -36,7 +36,18 @@ export async function initialize(scope) {
   let coupon = null;
   let totals = null;
   let delivery = deliveryFor([]);
-  const payments = initializeRazorpay(scope, { prepare: preparePayment });
+  let confirmedPayment = null;
+  const payments = initializeRazorpay(scope, {
+    prepare: preparePayment,
+    async onPaid(result) {
+      if (scope.disposed) return;
+      confirmedPayment = result;
+      if (!(await render()))
+        throw new Error("The updated cart could not load.");
+      if (!scope.disposed && !items.length)
+        $("#main").focus({ preventScroll: true });
+    },
+  });
   const invitationPreview = initializeCartPreview(scope, {
     store,
     core,
@@ -129,7 +140,12 @@ export async function initialize(scope) {
   let renderVersion = 0;
   async function render(message = "", reload = true) {
     const version = ++renderVersion;
-    status(message);
+    status(
+      message ||
+        (confirmedPayment
+          ? "Test payment confirmed. Your purchase is saved in order history. No real money was charged and live delivery has not been started."
+          : ""),
+    );
     try {
       if (reload) await store.refresh();
       if (scope.disposed || version !== renderVersion) return false;
@@ -146,8 +162,9 @@ export async function initialize(scope) {
         coupon = null;
         $("#cart-coupon").value = "";
         $("#cart-coupon-status").textContent = "";
-        $("#cart-load-state").innerHTML =
-          `<section class="cart-empty"><svg aria-hidden="true"><use href="#i-bag"/></svg><h2>Make something yours.</h2><p>Choose an invitation, add your words, and find it here.</p><a href="/e-invitations/" class="button button-primary">Explore invitations <span aria-hidden="true">→</span></a></section>`;
+        $("#cart-load-state").innerHTML = confirmedPayment
+          ? `<section class="cart-empty"><svg aria-hidden="true"><use href="#i-bag"/></svg><h2>Payment successful.</h2><p>Your purchased invitations are saved in your order history.</p><p>Order: ${esc(confirmedPayment.orderId)}</p><a href="/account/#orders" class="button button-primary">View your orders <span aria-hidden="true">→</span></a></section>`
+          : `<section class="cart-empty"><svg aria-hidden="true"><use href="#i-bag"/></svg><h2>Make something yours.</h2><p>Choose an invitation, add your words, and find it here.</p><a href="/e-invitations/" class="button button-primary">Explore invitations <span aria-hidden="true">→</span></a></section>`;
       }
       summarize();
       const fit = () =>

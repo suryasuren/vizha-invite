@@ -10,11 +10,11 @@ import { createPool } from "../../src/server/database/pool";
 import { createAuthentication } from "../../src/server/auth/factory";
 import { handleAuth } from "../../src/server/auth/handler";
 import { commerceHooks } from "../../src/server/commerce/orders";
-import { useLocalStagingForTests } from "./local-test-environment";
+import { useLocalStagingForTests as configureLocalStagingForTests } from "./local-test-environment";
 nextEnv.loadEnvConfig(process.cwd(), true);
 if (process.env.APP_ENV && process.env.APP_ENV !== "staging")
   throw Error("Browser tests are staging-only.");
-await useLocalStagingForTests();
+await configureLocalStagingForTests();
 const source = new URL(process.env.STAGING_DATABASE_URL!);
 if (source.hostname !== "127.0.0.1" || source.port !== "55432")
   throw Error("Only isolated local Staging is supported.");
@@ -524,6 +524,31 @@ try {
         "Payment button changed height",
       );
     }
+    // Simulate the post-reconciliation cart response. Database removal and
+    // snapshot protection are exercised by the PostgreSQL commerce tests.
+    await page.route("**/api/cart/", (route) =>
+      route.fulfill({
+        json: { ...storedCart, revision: storedCart.revision + 1, items: [] },
+      }),
+    );
+    await page.locator("#cart-check-payment").click();
+    await page.getByRole("heading", { name: "Payment successful." }).waitFor();
+    assert.equal(await page.locator("[data-cart-item]").count(), 0);
+    assert.equal(
+      await page.locator(".cart-action [data-cart-count]").isVisible(),
+      false,
+    );
+    assert.equal(
+      await page
+        .getByRole("link", { name: "View your orders" })
+        .getAttribute("href"),
+      "/account/#orders",
+    );
+    await page.screenshot({
+      path: `performance-results/backend/paid-cart-empty-${width}.png`,
+      fullPage: true,
+    });
+    await page.unroute("**/api/cart/");
     await page.unroute("**/api/payments/orders/");
     await page.unroute("**/api/payments/verify/");
     await page.unroute("**/api/payments/status/");

@@ -61,9 +61,18 @@ export function MenuDialog({ active }: { active: string }) {
           </a>
           <Link
             href="/cart/"
+            data-cart-link=""
             aria-current={active === "/cart/" ? "page" : undefined}
           >
             Your cart{" "}
+            <span
+              className="cart-count"
+              data-cart-count=""
+              aria-hidden="true"
+              hidden
+            >
+              0
+            </span>
             <svg aria-hidden="true">
               <use href="#i-bag"></use>
             </svg>

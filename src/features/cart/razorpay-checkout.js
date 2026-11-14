@@ -29,7 +29,7 @@ export function loadRazorpay() {
   return checkoutScript;
 }
 
-export function initializeRazorpay(scope, { prepare }) {
+export function initializeRazorpay(scope, { prepare, onPaid }) {
   const $ = (selector) => scope.querySelector(selector);
   let enabled = false;
   let busy = false;
@@ -86,13 +86,20 @@ export function initializeRazorpay(scope, { prepare }) {
     pending = orderId;
     if (!scope.disposed) $("#cart-check-payment").hidden = false;
   }
-  function display(result) {
+  async function display(result) {
     awaitingConfirmation = result.status === "pending";
     if (result.status === "paid") {
       completed = true;
       say(
-        `Test payment confirmed. Reference: ${result.paymentId}. No real money was charged. Your invitations remain in the cart; live delivery has not been started.`,
+        `Test payment confirmed. Reference: ${result.paymentId}. Your purchase is saved in order history. No real money was charged; live delivery has not been started.`,
       );
+      try {
+        await onPaid?.(result);
+      } catch {
+        say(
+          "Your payment is confirmed, but the updated cart could not load. Refresh the page or check payment status again. Do not pay again.",
+        );
+      }
     } else if (result.status === "refunded") {
       completed = true;
       say(`This test payment was refunded. Order: ${result.orderId}.`);
@@ -114,7 +121,7 @@ export function initializeRazorpay(scope, { prepare }) {
     setBusy(true, "Checking payment…");
     say("Checking payment status…");
     try {
-      display(await request("status", { orderId: pending }));
+      await display(await request("status", { orderId: pending }));
     } catch (error) {
       awaitingConfirmation = true;
       say(
@@ -173,7 +180,7 @@ export function initializeRazorpay(scope, { prepare }) {
       remember(order.orderId);
       if (scope.disposed) return;
       if (["paid", "pending", "refunded"].includes(order.status)) {
-        display(order);
+        await display(order);
         return;
       }
       if (order.amount !== snapshot.expectedTotal) {
@@ -226,7 +233,7 @@ export function initializeRazorpay(scope, { prepare }) {
               await new Promise((resolve) => setTimeout(resolve, 3000));
               result = await request("status", { orderId: order.orderId });
             }
-            display(result);
+            await display(result);
           } catch (error) {
             say(
               `Payment confirmation is incomplete. ${error.message} Use Check payment status; do not pay again.`,
@@ -234,7 +241,11 @@ export function initializeRazorpay(scope, { prepare }) {
           } finally {
             confirming = false;
             setBusy(false);
-            if (!scope.disposed) $("#cart-check-payment").focus();
+            if (!scope.disposed)
+              ($("#cart-layout").hidden
+                ? $("#main")
+                : $("#cart-check-payment")
+              ).focus({ preventScroll: true });
           }
         },
       });

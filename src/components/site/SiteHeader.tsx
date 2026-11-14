@@ -66,12 +66,11 @@ export function SiteHeader({ active }: { active: string }) {
               <svg aria-hidden="true">
                 <use href="#i-user"></use>
               </svg>
-              <span className="sidebar-action-label">
-                Your account
-              </span>
+              <span className="sidebar-action-label">Your account</span>
             </Link>
             <Link
               className="icon-button cart-action"
+              data-cart-link=""
               href="/cart/"
               aria-current={active === "/cart/" ? "page" : undefined}
               aria-label="Shopping bag"
@@ -80,6 +79,14 @@ export function SiteHeader({ active }: { active: string }) {
                 <use href="#i-bag"></use>
               </svg>
               <span className="sidebar-action-label">Shopping bag</span>
+              <span
+                className="cart-count"
+                data-cart-count=""
+                aria-hidden="true"
+                hidden
+              >
+                0
+              </span>
             </Link>
             <button
               className="vz-nav-location"

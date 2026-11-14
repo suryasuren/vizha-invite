@@ -1,4 +1,4 @@
-import { invitationStore, validateInvitation } from "./storage";
+import { invitationStore, validateInvitation } from "./storage.js";
 
 // Working edits may live in memory while navigating the editor. Committed cart
 // data is read/written only through the authenticated API, never Web Storage.
@@ -36,6 +36,12 @@ export function createAccountCart(scope, validateDocument) {
     pending = 0,
     failure = null;
   let generation = 0;
+  const countListeners = new Set();
+  const cartCount = () => (failure || !owner ? null : items.size);
+  const notifyCount = () => {
+    for (const listener of countListeners) listener(cartCount());
+  };
+  scope.onDispose(() => countListeners.clear());
   async function request(path, method = "GET", body) {
     const response = await scope.fetch(path, {
       method,
@@ -77,6 +83,7 @@ export function createAccountCart(scope, validateDocument) {
     revision = data.revision;
     products = data.products || [];
     failure = null;
+    notifyCount();
   }
   async function refresh() {
     if (reading) return reading;
@@ -94,6 +101,7 @@ export function createAccountCart(scope, validateDocument) {
           products = [];
           clearAccountCart();
         }
+        notifyCount();
         throw error;
       })
       .finally(() => {
@@ -135,6 +143,12 @@ export function createAccountCart(scope, validateDocument) {
   return {
     ready,
     refresh,
+    subscribeCount(listener) {
+      if (scope.disposed) return () => {};
+      countListeners.add(listener);
+      listener(cartCount());
+      return () => countListeners.delete(listener);
+    },
     get products() {
       return products;
     },

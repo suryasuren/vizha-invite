@@ -127,10 +127,9 @@ export function commerceHooks(pool: Pool) {
     paid_at=CASE WHEN $2 IN ('paid','refunded') THEN coalesce(paid_at,now()) ELSE paid_at END,updated_at=now() WHERE id=$1`,
         [order.id, state.status],
       );
-      if (
-        record.mode === "live" &&
-        (state.status === "paid" || state.status === "refunded")
-      ) {
+      if (state.status === "paid" || state.status === "refunded") {
+        // Test checkout follows the same cart lifecycle; fulfilment remains
+        // separate and disabled for test payments.
         // Lock the cart in the same order as saveCart. Preserve drafts edited or
         // re-added after checkout, and advance revision so stale clients conflict.
         const cart = (

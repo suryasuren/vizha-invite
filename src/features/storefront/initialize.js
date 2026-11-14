@@ -8,6 +8,7 @@ import initializeDocuments from "@/features/studio/controller/studio-document.js
 import mountStorefront from "@/features/storefront/controller/storefront.js";
 import mountLocation from "@/lib/browser/nav-location.js";
 import mountSelects from "@/lib/browser/select-enhance.js";
+import { initializeCartCount } from "@/lib/browser/cart-count.js";
 
 export async function initialize(scope) {
   const services = {};
@@ -17,6 +18,7 @@ export async function initialize(scope) {
   initializePreview(scope, services);
   initializeDocuments(scope, services);
   services.cart = createAccountCart(scope, services.VizhaStudio.validate);
+  initializeCartCount(scope, services.cart);
   services.catalogue = await loadCatalogue(scope);
   await services.cart.ready;
   if (scope.disposed) return services;

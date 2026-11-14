@@ -972,3 +972,19 @@ body[data-page] .vh-store .vh-store-details {display:flex;align-items:center;jus
 @media(prefers-reduced-motion:reduce) {
  .vh-occasion-links svg {transition:none}
 }
+
+/* Counts reflect the authenticated cart, including mobile navigation. */
+body[data-page] .cart-count {
+  display:inline-grid;place-items:center;flex:none;
+  min-width:18px;height:18px;padding:0 5px;border-radius:999px;
+  background:var(--maroon);color:var(--white);
+  font:700 10px/1 var(--text);font-variant-numeric:tabular-nums;
+}
+body[data-page] .cart-count[hidden] {display:none}
+body[data-page] .vz-actions .cart-action {position:relative;overflow:visible}
+body[data-page] .vz-actions .cart-count {
+  position:absolute;top:0;right:-2px;pointer-events:none;
+  box-shadow:0 0 0 2px var(--white);
+}
+body[data-page] .vz-menu [data-cart-link] .cart-count {margin-left:auto}
+body[data-page] .vz-menu [data-cart-link] > svg {margin-left:8px}
