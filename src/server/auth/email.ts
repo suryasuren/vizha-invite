@@ -1,0 +1,58 @@
+import { createHmac } from "node:crypto";
+import { BackendError, type BackendConfig } from "../environment";
+export function otpSender(
+  config: BackendConfig,
+  request: typeof fetch = fetch,
+) {
+  return async ({ email, otp }: { email: string; otp: string }) => {
+    if (!config.emailKey || !config.emailFrom)
+      throw new BackendError("Email sign-in is temporarily unavailable.");
+    if (
+      config.environment === "staging" &&
+      !config.emailAllowlist.includes(email.toLowerCase())
+    )
+      throw new BackendError(
+        "This email is not enabled for Staging. Please use an approved test email.",
+        403,
+        "STAGING_RECIPIENT",
+      );
+    const idempotency = createHmac("sha256", config.secret)
+      .update(`${email}:${otp}:${Math.floor(Date.now() / 300000)}`)
+      .digest("hex");
+    const response = await request("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.emailKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `auth-${config.environment}-${idempotency}`,
+      },
+      body: JSON.stringify({
+        from: config.emailFrom,
+        to: [email],
+        subject: `${otp} is your Vizha Invites sign-in code`,
+        text: `Your Vizha Invites sign-in code is ${otp}. It expires in 5 minutes and can be used once. Do not share it. If you did not request this code, ignore this email.`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:32px;color:#231f20"><h1 style="color:#851b40;font-size:24px">Vizha Invites</h1><h2>Your sign-in code</h2><p>Enter this code to continue:</p><p style="font-size:32px;letter-spacing:8px;font-weight:bold;color:#851b40">${otp}</p><p>Valid for 5 minutes. This code can be used once.</p><p>Do not share this code. If you did not request it, you can ignore this email.</p></div>`,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      if (response.status === 403 && /@resend\.dev\b/i.test(config.emailFrom)) {
+        const details = await response.json().catch(() => ({}));
+        if (
+          typeof details.message === "string" &&
+          /only send testing emails to your own email/i.test(details.message)
+        )
+          throw new BackendError(
+            "This Staging sender can only email the Resend account owner. Use that email address or configure a verified sending domain.",
+            503,
+            "EMAIL_TEST_RECIPIENT",
+          );
+      }
+      throw new BackendError(
+        "We couldn’t send your code. Please try again shortly.",
+        503,
+        "EMAIL_UNAVAILABLE",
+      );
+    }
+  };
+}

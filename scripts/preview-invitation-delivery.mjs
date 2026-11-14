@@ -5,15 +5,21 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { prepareInvitationDelivery } from "../src/server/delivery/prepare.js";
-import { importedContent } from "../src/features/personalization/imported-template.js";
+import {
+  importedContent,
+  importedDocument,
+} from "../src/features/personalization/imported-template.js";
 import { renderDelivery } from "./lib/render-delivery.mjs";
 import { configuredSiteURL } from "../src/server/delivery/config.js";
 
 const catalogue = JSON.parse(
-  await readFile("public/assets/catalogue.json", "utf8"),
+  await readFile("tests/fixtures/catalogue-preview.json", "utf8"),
 );
 const product = catalogue.products.find(
   (p) => p.template === "invitation-0001",
+);
+product.templateDocument = JSON.parse(
+  await readFile("tests/fixtures/invitation-legacy/template.json", "utf8"),
 );
 const folder = resolve("performance-results/email-delivery");
 await mkdir(folder, { recursive: true });
@@ -31,11 +37,17 @@ try {
       id: "preview-invitation",
       design: product.id,
       origin: "basic",
-      basic: importedContent(),
+      basic: importedContent(product),
+      document: importedDocument({}, product),
     },
     product,
     siteURL: configuredSiteURL(),
-    render: (doc, options) => renderDelivery(browser, doc, options),
+    render: (doc, options) =>
+      renderDelivery(browser, doc, {
+        ...options,
+        offline: true,
+        templateDocument: product.templateDocument,
+      }),
   });
   for (const image of delivery.message.attachments)
     await writeFile(

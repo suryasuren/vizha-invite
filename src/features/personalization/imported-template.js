@@ -1,13 +1,22 @@
-import silkTemplate from "../../../public/assets/invitations/invitation-0001/template.json" with { type: "json" };
 import initializeQR from "../studio/controller/studio-qr.js";
 import qrcode from "../studio/vendor/qrcode-generator.cjs";
 
 const qrServices = { qrcode };
 initializeQR({}, qrServices);
-export const isImportedTemplate = (product) =>
-  product?.template === "invitation-0001";
+export const isImportedTemplate = (product) => Boolean(product?.template);
 const copy = (value) => JSON.parse(JSON.stringify(value));
-const sourcePages = [silkTemplate, ...silkTemplate.pages];
+function source(product) {
+  const doc = product?.templateDocument;
+  if (!doc?.layers || !Array.isArray(doc.pages))
+    throw new Error(
+      "This invitation template is unavailable. Please try again.",
+    );
+  return doc;
+}
+const pages = (product) => {
+  const doc = source(product);
+  return [doc, ...doc.pages];
+};
 let measureContext;
 function fitChangedText(layer, originalText) {
   if (layer.text === originalText || typeof document === "undefined") return;
@@ -29,12 +38,12 @@ function fitChangedText(layer, originalText) {
   layer.size = Math.max(6, layer.size * scale);
 }
 
-export function importedContent() {
+export function importedContent(product) {
   return {
     people: [],
     detailLabels: {},
     templateValues: Object.fromEntries(
-      sourcePages.flatMap((page) =>
+      pages(product).flatMap((page) =>
         page.layers
           .filter((layer) => layer.type === "text" || layer.qr)
           .map((layer) => [layer.id, layer.qr ? layer.qr.value : layer.text]),
@@ -43,9 +52,9 @@ export function importedContent() {
   };
 }
 
-export function importedFields(pageIndex) {
-  return sourcePages[pageIndex].layers
-    .filter((layer) => layer.type === "text" || layer.qr)
+export function importedFields(pageIndex, product) {
+  return pages(product)
+    [pageIndex].layers.filter((layer) => layer.type === "text" || layer.qr)
     .map((layer) => ({
       id: layer.id,
       label: layer.qr
@@ -57,8 +66,8 @@ export function importedFields(pageIndex) {
     }));
 }
 
-export function importedDocument(content = {}) {
-  const doc = copy(silkTemplate);
+export function importedDocument(content = {}, product) {
+  const doc = copy(source(product));
   for (const page of [doc, ...doc.pages]) {
     for (const layer of page.layers) {
       const value = content.templateValues?.[layer.id];
@@ -82,9 +91,9 @@ export function importedDocument(content = {}) {
   return doc;
 }
 
-export function importedLinkError(content) {
+export function importedLinkError(content, product) {
   try {
-    for (const page of sourcePages)
+    for (const page of pages(product))
       for (const layer of page.layers)
         if (layer.qr)
           qrServices.VizhaQR.payload({

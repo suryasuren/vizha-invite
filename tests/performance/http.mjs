@@ -55,7 +55,7 @@ await test("Direct entry, redirect, HEAD and unknown route", async () => {
   assert([307, 308].includes(redirect.status));
   assert.equal(redirect.headers.location, "/shipping/");
   assert.equal((await get("/no-such-page/")).status, 404);
-  assert.equal((await get("/assets/catalogue.json")).status, 200);
+  assert.equal((await get("/api/storefront/catalogue/")).status, 200);
   return "Expected route behavior";
 });
 await test("Clean catalogue URL and legacy redirect preserve query parameters", async () => {

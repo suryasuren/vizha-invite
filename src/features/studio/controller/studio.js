@@ -5,7 +5,6 @@ import {
 } from "../../personalization/imported-template.js";
 import { fitInvitationWording } from "../../personalization/fit-wording";
 import {
-  browserInvitationStore,
   createInvitation,
   textSnapshot,
   wording,
@@ -18,7 +17,7 @@ export default function initialize(scope, services) {
     const $ = (s) => scope.querySelector(s),
       $$ = (s) => [...scope.querySelectorAll(s)],
       core = services.VizhaStudio;
-    const cartStore = browserInvitationStore(core.validate);
+    const cartStore = services.cart;
     let invitation = null;
     const sessionLanguages = new Map();
     const esc = (s) =>
@@ -149,13 +148,19 @@ export default function initialize(scope, services) {
         ok = false;
       }
       pending = !ok;
-      $("#save-status").textContent = ok
-        ? "Saved in this browser"
-        : "Not saved · browser storage is full or unavailable";
+      $("#save-status").textContent = params.has("edit")
+        ? ok
+          ? "Working changes · Update cart to save"
+          : "Changes could not be prepared"
+        : ok
+          ? "Saved in this browser"
+          : "Not saved · browser storage is full or unavailable";
       if (ok) enhanced?.saved();
       else
         notify(
-          "Your changes couldn’t be saved. Browser storage is full or unavailable.",
+          params.has("edit")
+            ? "Your changes could not be prepared. Keep this editor open and try again."
+            : "Your changes couldn’t be saved. Browser storage is full or unavailable.",
           "error",
           "studio",
         );
@@ -501,7 +506,7 @@ export default function initialize(scope, services) {
             document.fonts.load(`${weight} 40px "Invitation Tamil"`, "திருமணம்"),
           ),
         );
-        return core.validate(importedDocument(content));
+        return core.validate(importedDocument(content, product));
       }
       $("#seed-container").innerHTML = core.template(product, language, {
         ...content,
@@ -1113,7 +1118,11 @@ export default function initialize(scope, services) {
       persist();
       $("#preview-content").innerHTML = core.markup(doc);
       $(".preview-footnote").textContent =
-        (pending ? "Not saved in this browser" : "Saved in this browser") +
+        (params.has("edit")
+          ? "Update cart to save these changes"
+          : pending
+            ? "Not saved in this browser"
+            : "Saved in this browser") +
         " · Preview includes the Vizha watermark";
       $("#studio-preview").showModal();
       $("#close-preview").focus();
@@ -1213,14 +1222,26 @@ export default function initialize(scope, services) {
     });
     enhanced = services.VizhaStudioAdvanced({
       isCartSession: () => params.has("edit"),
-      addToCart: () => {
+      addToCart: async () => {
         if (!doc || !invitation || loadingLanguage) return;
         try {
           if (!persist())
             throw Error(
               "Your changes could not be saved. Keep the studio open and free some browser storage, then try again.",
             );
-          cartStore.add(invitation);
+          const button = $("#add-to-cart-button");
+          if (button.disabled) return;
+          button.disabled = true;
+          button.setAttribute("aria-busy", "true");
+          try {
+            await cartStore.add(invitation);
+          } finally {
+            if (!scope.disposed) {
+              button.disabled = false;
+              button.setAttribute("aria-busy", "false");
+            }
+          }
+          if (scope.disposed) return;
           try {
             cartStore.saveWorking(invitation);
           } catch {}
@@ -1281,9 +1302,7 @@ export default function initialize(scope, services) {
       switchTab,
     });
     try {
-      const catalogue = await services.VizhaNetwork.json(
-        "/assets/catalogue.json",
-      );
+      const catalogue = services.catalogue;
       product = catalogue.products.find(
         (p) => String(p.id) === (params.get("design") || "1101"),
       );
@@ -1300,6 +1319,7 @@ export default function initialize(scope, services) {
       $("#design-title").textContent = product.name;
       document.title = `${product.name} · Vizha Studio`;
       if (params.has("edit")) {
+        // Working edits are reused only when their database version is current.
         invitation = cartStore.working(params.get("edit"));
         if (
           !invitation ||

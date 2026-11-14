@@ -1,6 +1,6 @@
 // Local development worker. Customer recipients and production sends are forbidden.
 import "./lib/email-env.mjs";
-import { readFile } from "node:fs/promises";
+import { databaseCatalogue } from "./lib/database-catalogue.mjs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { prepareInvitationDelivery } from "../src/server/delivery/prepare.js";
@@ -30,8 +30,8 @@ for await (const chunk of process.stdin) {
     throw new Error("Payload too large.");
 }
 const payload = validateReviewPayload(JSON.parse(input));
-const catalogue = JSON.parse(
-  await readFile("public/assets/catalogue.json", "utf8"),
+const catalogue = await databaseCatalogue(
+  payload.items.map((item) => item.design),
 );
 let browser;
 process.once("SIGTERM", async () => {
@@ -58,7 +58,11 @@ try {
         item,
         product,
         siteURL: configuredSiteURL(),
-        render: (doc, options) => renderDelivery(browser, doc, options),
+        render: (doc, options) =>
+          renderDelivery(browser, doc, {
+            ...options,
+            templateDocument: product.templateDocument,
+          }),
       });
       delivery.message.subject = `[Test invitation] ${delivery.message.subject}`;
       const result = dryRun

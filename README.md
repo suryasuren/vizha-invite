@@ -1,6 +1,6 @@
 # Vizha Invites
 
-Next.js App Router frontend for the invitation storefront and browser-based studio. The approved visual design, original styles, artwork, fonts, routes, and local storage keys are preserved.
+Next.js App Router frontend for the invitation storefront and browser-based studio. The approved visual design, styles, artwork, fonts and routes are preserved. Product and signed-in cart data are served by PostgreSQL.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Stop any older static server using that port first.
+Open http://127.0.0.1:5173. Authentication uses this exact configured origin. During local Staging development, page navigation through `localhost` on the same configured port redirects to that origin before sign-in. API origin checks remain strict; hosted environments do not receive this local redirect.
 
 For the production build:
 
@@ -22,7 +22,7 @@ npm run preview
 
 The production preview uses http://localhost:5175. `npm start` serves the production build on port 5173. Deploy with a Next.js-compatible host; `.next/` replaces the former `dist/` build.
 
-Set `SITE_URL` to the real deployment origin before building to generate canonical URLs and the public sitemap. Browsing and editing require no backend credentials. Test checkout requires the server-only Razorpay configuration below.
+Set `SITE_URL` to the real deployment origin before building to generate canonical URLs and the public sitemap. The server requires its environment-specific PostgreSQL configuration for the catalogue and authenticated cart. Credentials are never provided to the browser. Test checkout requires the server-only Razorpay configuration below.
 
 For Netlify, the repository-root `netlify.toml` sets `npm run build` and the `.next` publish directory, overriding the former `dist` setting in the dashboard. Keep the base directory at this repository root, where `package.json` lives. The official `@netlify/plugin-nextjs` adapter is explicitly enabled in `netlify.toml` and installed in `devDependencies`; it creates the server handler, public assets and routing rules needed to serve this app. Publishing raw `.next` files without this adapter produces a Netlify 404 even when `next build` succeeds. This app is not a static export.
 
@@ -34,12 +34,12 @@ Commit and push `netlify.toml`, `package.json` and `package-lock.json`, then red
 - `src/components/` — shared navigation, site shell, dialogs, route lifecycle and monitoring.
 - `src/features/` — storefront, account, login, information pages and studio. React views own page composition; scoped controllers own interactive DOM regions.
 - `src/lib/` — shared browser services, resource cleanup and site metadata.
-- `public/` — original CSS, fonts, images and catalogue data. Application JavaScript is bundled by Next.js.
+- `public/` — original CSS, fonts, images and versioned editor templates. Application JavaScript is bundled by Next.js.
 - `design-assets/` — retained source artwork, generation records and visual references; never served as application assets.
 - `tools/build-artwork.py` — packages reviewed artwork sources into `public/assets/artwork/` (requires Python and Pillow).
 - `tests/` — document/QR validation, network tests, navigation journeys, visual comparisons, accessibility and performance checks.
 
-Edit `public/assets/catalogue.json` to update the 33-design collection, then rebuild. There is no HTML regeneration step. The catalogue uses `/e-invitations/`; the legacy `/e-invitations.html` address permanently redirects there with query parameters preserved. `/printing/` redirects to `/shipping/`.
+`public/assets/catalogue.json` has been removed. PostgreSQL supplies the storefront, editor product metadata, cart product details and authoritative checkout prices. The first product cover is hosted in Supabase Storage; reusable editor templates remain versioned application assets. New designs need both a database entry and compatible rendering templates. The fixture under `tests/fixtures/` is only for the offline email preview, never an application fallback. See [catalogue architecture](docs/backend/catalogue-plan.md). The catalogue uses `/e-invitations/`; the legacy `/e-invitations.html` address permanently redirects there with query parameters preserved. `/printing/` redirects to `/shipping/`.
 
 ## Checks
 
@@ -62,9 +62,21 @@ Browser tests use disposable profiles and a local preview. Set `AUDIT_URL` to te
 
 ## Frontend boundaries
 
-Login and account screens remain demos. Saved designs, language preferences and studio drafts remain local to the browser. Razorpay Test Mode checkout is implemented; production authentication, live payment acceptance and automated customer delivery are not enabled. The studio keeps its existing editing, uploads, QR generation, previews and watermarked proof exports.
+Email OTP authentication, profile onboarding, database sessions, authenticated carts and purchase history now use the Node.js/PostgreSQL backend. Google and password login are disabled. Signed-in cart items and their committed personalization are stored only in PostgreSQL. Add/update/remove actions confirm only after the API succeeds. Temporary cart-editor working copies stay in bounded memory until saved; they are not the cart authority. Shortlists, language preferences and standalone Studio projects retain their existing browser-local behavior. Razorpay checkout remains Test Mode; live payment acceptance and automated customer fulfilment are not enabled. The local app is connected to the hosted Supabase Staging database; Production is not provisioned or deployed.
+
+See [backend setup and release requirements](docs/backend/implementation-plan.md). Local development uses `APP_ENV=staging`, with separate application and migration database credentials in ignored `.env.local`. Run `npm run backend:setup`, `npm run backend:migrate -- --initialize`, then `npm run backend:check`. The setup script requires Homebrew PostgreSQL 16 and starts its own isolated database on port 55432. It does not install PostgreSQL or use a production database.
+
+`npm run test:backend` creates and migrates an isolated local test database. When the app uses hosted Staging, tests load the preserved local credentials from ignored `.local/staging/local-test-environment.json`; they never run fixtures against Supabase. Then `npm run test:backend:browser` starts a disposable server on port 5176 and tests desktop/mobile OTP, onboarding, failed-save feedback, stale edits, item removal, personalized quick/Studio restoration in fresh browser contexts, history and logout using captured email delivery. These tests never send real email and do not demonstrate inbox delivery. The earlier preview-only login tests using `123456` are superseded by these tests.
+
+`GET /api/storefront/catalogue/?page=1` supplies the existing renderer contract from database rows. The public `GET /api/catalogue/?category=wedding&page=1` endpoint returns paginated product information, types and categories, without financial reports or customer data. Run `npm run backend:catalogue:report -- --mode=test` for private Staging metrics (use `--mode=live` to report live orders separately; this does not enable live checkout). `--page=2` selects the next 50 products. Amounts are strings in paise; refunds are explicitly labelled proportional order allocations. `npm run backend:catalogue:backfill` fills provable legacy line finances in Staging only and reports any missing facts. No admin dashboard or public reporting endpoint is enabled.
 
 Read [frontend architecture](docs/frontend.md) before extending a controller or editor tool. The mandatory rules remain [CLAUDE.md](CLAUDE.md), [PUBLIC-WEBSITE-STANDARDS.md](PUBLIC-WEBSITE-STANDARDS.md), and [FRONTEND-SYSTEM-DESIGN.md](FRONTEND-SYSTEM-DESIGN.md).
+
+## Product artwork storage
+
+Staging uses the public `catalogue-public` Supabase bucket for non-personalized product covers. `npm run backend:catalogue:upload-cover` checks the selected Staging project and database identity, uploads an immutable SHA-256-addressed WebP, downloads it to verify its bytes, and only then updates the product URL in PostgreSQL. Re-running it safely reuses the same verified object. `STAGING_SUPABASE_SECRET_KEY` belongs only in ignored environment secrets; it is used by the operator upload command, never frontend code. Personalized names, invitation layouts and customer exports must not be put in this public bucket.
+
+`GET /api/cart/` reads the authenticated account's cart. `PUT`/`DELETE /api/cart/items/:id/` mutate a single saved invitation using its last server-issued version. A conflicting edit returns 409; it cannot silently overwrite another device's work. Current limits are five cart items and 4 MiB per mutation. The legacy full-cart PUT remains revision-protected for compatibility, but the frontend uses item operations.
 
 ## Invitation delivery preparation
 

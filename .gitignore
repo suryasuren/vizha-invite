@@ -16,3 +16,6 @@ performance-results/
 .netlify/
 *.tsbuildinfo
 .payment-data/
+.local/
+
+.next-backend-test/

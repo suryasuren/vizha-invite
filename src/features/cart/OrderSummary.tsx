@@ -75,7 +75,7 @@ export function OrderSummary() {
             Shipping is not included in this estimate.
           </span>
         </p>
-        <details className="cart-coupon-disclosure" open>
+        <details className="cart-coupon-disclosure">
           <summary>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V7Z" />
@@ -114,26 +114,20 @@ export function OrderSummary() {
           </form>
         </details>
         <button
-          className="button button-primary cart-review cart-gold-action"
+          id="cart-pay"
+          className="button cart-pay cart-gold-action"
           type="button"
+          aria-describedby="cart-payment-status"
+          disabled
         >
           <span className="cart-action-label">
-            Review order <span aria-hidden="true">→</span>
+            <span className="cart-save-spinner" aria-hidden="true" hidden />
+            <span id="cart-pay-label">Pay securely</span>
+            <span id="cart-pay-arrow" aria-hidden="true">
+              →
+            </span>
           </span>
         </button>
-        <p id="cart-review-status" role="status" aria-live="polite" />
-        <div id="cart-reviewed" hidden>
-          <p id="cart-reviewed-details" />
-          <button
-            id="cart-pay"
-            className="button button-primary"
-            type="button"
-            aria-describedby="cart-payment-status"
-            disabled
-          >
-            Pay securely · Test mode
-          </button>
-        </div>
         <p id="cart-payment-status" role="status" aria-live="polite" />
         <button
           id="cart-check-payment"
@@ -150,9 +144,9 @@ export function OrderSummary() {
           </svg>
           <span>
             Razorpay Test Mode. No real money is charged and no live delivery is
-            started. Reviewing your order does not start a payment. Selecting
-            Pay saves your order on our server and shares contact details with
-            Razorpay. <Link href="/privacy/">Privacy details</Link>.
+            started. Selecting Pay saves your order on our server and opens
+            secure checkout, sharing your contact details with Razorpay.{" "}
+            <Link href="/privacy/">Privacy details</Link>.
           </span>
         </p>
       </div>

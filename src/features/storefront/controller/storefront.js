@@ -9,8 +9,9 @@ import {
 import { initializeCatalogueTabs } from "../catalogue-tabs";
 import { initializeQuickEditor } from "../../personalization/quick-editor";
 import { wording } from "../../personalization/storage";
-import catalogue from "../../../../public/assets/catalogue.json";
+import { loadCatalogue as fetchCatalogue, assetURL } from "../catalogue-client";
 export default function initialize(scope, services) {
+  const catalogue = services.catalogue;
   document.documentElement.classList.add("js");
   const $ = (selector) => scope.querySelector(selector);
   const updateTabIndicator = initializeCatalogueTabs(scope);
@@ -65,7 +66,7 @@ export default function initialize(scope, services) {
   const normalizeProducts = (records) =>
     records.map((product) => ({
       ...product,
-      image: "/" + product.image.replace(/^\/+/, ""),
+      image: assetURL(product.image),
     }));
   const featured = normalizeProducts(catalogue.products);
   let products = featured;
@@ -414,7 +415,7 @@ export default function initialize(scope, services) {
       return;
     }
     if (view === "account") {
-      scope.navigate("/login/", false);
+      scope.navigate("/account/", false);
       return;
     }
     if (view === "formats") {
@@ -1312,8 +1313,8 @@ export default function initialize(scope, services) {
       ["ta", "en", "te", "kn", "ml", "hi"].includes(p.language) &&
       typeof p.languageLabel === "string" &&
       p.url === "#collection" &&
-      p.status === "concept" &&
-      /^assets\/vow-and-bloom\/[a-z-]+\.(?:webp|svg|png)$/.test(p.image)
+      p.status === "active" &&
+      typeof p.image === "string"
     );
   }
   async function loadCatalogue() {
@@ -1327,14 +1328,10 @@ export default function initialize(scope, services) {
     const controller = new AbortController();
     const timeout = scope.setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await scope.fetch("/assets/catalogue.json", {
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error("Unavailable");
-      const data = await response.json();
+      const data = await fetchCatalogue(scope);
       if (!Array.isArray(data.products) || !data.products.every(validProduct))
         throw new Error("Invalid catalogue");
-      products = normalizeProducts(data.products);
+      products.splice(0, products.length, ...normalizeProducts(data.products));
       if (Array.isArray(data.homeFeaturedIds))
         homeFeaturedIds = data.homeFeaturedIds;
       const availableIds = new Set(products.map((p) => p.id));
@@ -1360,7 +1357,7 @@ export default function initialize(scope, services) {
       if (status) {
         status.hidden = false;
         status.innerHTML =
-          "<span>The full collection couldn’t load. You can still explore our selected invitations.</span><button data-retry>Try again</button>";
+          "<span>The collection couldn’t refresh. Please try again.</span><button data-retry>Try again</button>";
       }
     } finally {
       scope.clearTimeout(timeout);
@@ -1588,7 +1585,7 @@ export default function initialize(scope, services) {
     }
   }
   refreshSaved();
-  loadCatalogue();
+  renderProducts();
   const sectionPicker = $(".section-picker");
   const sectionLinks = [...scope.querySelectorAll("[data-section-link]")];
   const chapterIds = new Set([

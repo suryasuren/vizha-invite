@@ -11,12 +11,12 @@ import {
 } from "../../src/server/delivery/prepare.js";
 import { importedContent } from "../../src/features/personalization/imported-template.js";
 
-const product = { id: 1, template: "invitation-0001", name: "Silk & Temple" };
+import { product } from "../fixtures/imported-product.mjs";
 const item = () => ({
   id: "cart-one",
   design: 1,
   origin: "basic",
-  basic: importedContent(),
+  basic: importedContent(product),
 });
 const order = () => ({
   id: "order-one",

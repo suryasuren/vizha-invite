@@ -6,16 +6,31 @@ import {
   deliveryDocument,
   orderedPages,
 } from "../../src/server/delivery/prepare.js";
-import { importedDocument } from "../../src/features/personalization/imported-template.js";
+import { createHash } from "node:crypto";
+import { databaseRenderAssets } from "./database-catalogue.mjs";
 
 // Run in an isolated Chromium worker, not a short-lived Netlify request.
-// Only packaged public assets/data URIs are allowed; no external network access.
+// Only packaged shared assets, data URIs and checksum-verified database artwork are allowed.
 export async function renderDelivery(
   browser,
   document,
-  { basic = false } = {},
+  { basic = false, offline = false, templateDocument = document } = {},
 ) {
+  const normalized = deliveryDocument.validate(document);
+  if (
+    !normalized ||
+    orderedPages(normalized).length !== orderedPages(document).length ||
+    orderedPages(normalized).some(
+      (page, i) =>
+        page.layers.length !== orderedPages(document)[i].layers.length,
+    )
+  )
+    throw Error("Invalid invitation layers; rendering stopped.");
+  document = normalized;
   const root = await realpath(resolve("public"));
+  const assets = offline
+    ? new Map()
+    : await databaseRenderAssets(document.design);
   // Export at the original document resolution, never the small on-screen preview.
   const context = await browser.newContext({
     deviceScaleFactor: 1,
@@ -27,6 +42,51 @@ export async function renderDelivery(
     const url = new URL(route.request().url());
     if (url.protocol === "data:") return route.continue();
     try {
+      const asset =
+        assets.get(url.href) ||
+        (url.origin === "https://vizha-render.invalid"
+          ? assets.get(url.pathname)
+          : null);
+      if (asset) {
+        if (asset.bytes > 10 * 1024 * 1024) throw Error("Asset too large");
+        const response = await fetch(asset.url, {
+          signal: AbortSignal.timeout(20000),
+          redirect: "error",
+        });
+        if (!response.ok) throw Error("Storage unavailable");
+        const chunks = [];
+        let size = 0;
+        for await (const chunk of response.body) {
+          size += chunk.length;
+          if (size > asset.bytes) throw Error("Asset size mismatch");
+          chunks.push(chunk);
+        }
+        const body = Buffer.concat(chunks);
+        if (createHash("sha256").update(body).digest("hex") !== asset.sha256)
+          throw Error("Asset checksum mismatch");
+        await route.fulfill({ status: 200, body, contentType: asset.mimeType });
+        return;
+      }
+      if (
+        offline &&
+        url.origin === "https://vizha-render.invalid" &&
+        /^\/assets\/invitations\/invitation-0001\/[\w.-]+$/.test(url.pathname)
+      ) {
+        const body = await readFile(
+          resolve(
+            "tests/fixtures/invitation-legacy",
+            url.pathname.split("/").pop(),
+          ),
+        );
+        await route.fulfill({
+          status: 200,
+          body,
+          contentType: url.pathname.endsWith("woff2")
+            ? "font/woff2"
+            : "image/webp",
+        });
+        return;
+      }
       if (
         url.origin !== "https://vizha-render.invalid" ||
         !url.pathname.startsWith("/assets/")
@@ -67,7 +127,7 @@ export async function renderDelivery(
     )
       .match(/@font-face\s*\{[^}]+\}/g)
       .join("\n");
-    const source = importedDocument();
+    const source = templateDocument;
     const originals = new Map(
       orderedPages(source).flatMap((p) => p.layers.map((l) => [l.id, l.text])),
     );

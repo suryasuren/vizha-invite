@@ -216,3 +216,12 @@ body[data-page="login"] .login-submit[aria-busy="true"] { background: linear-gra
   .login-art-stage { width: calc(100% + 24px); margin-left: -12px; }
 }
 @media (prefers-reduced-motion: reduce) { .login-page *, .login-page *::before, .login-page *::after { transition: none !important; animation: none !important; } }
+/* Verified profile onboarding shares the login card's form language. */
+.login-page .login-profile-input { display: block; width: 100%; min-height: 46px; padding: 10px 12px; margin-bottom: 14px; border: 1px solid #ddbcb6; border-radius: 12px; background: #fffaf7; color: var(--login-ink); font: inherit; font-size: 16px; }
+.login-page .login-profile-input[readonly] { background: #f6ece9; color: #666a6c; }
+.login-profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.login-page .login-whatsapp-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 10px; font-size: 12px; }
+.login-whatsapp-check input { width: 18px; height: 18px; accent-color: var(--login-accent); }
+.login-page .login-google:disabled { cursor: not-allowed; color: #777; background: #f5f1ef; box-shadow: none; transform: none; }
+.login-page #login-error { margin-top: 14px; }
+@media(max-width:420px) { .login-profile-grid { grid-template-columns: 1fr; gap: 0; } }

@@ -1,3 +1,5 @@
+import { readyBackend } from "@/server/runtime";
+import { storefrontCatalogue } from "@/server/commerce/catalogue";
 import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
 import { PageSurface } from "@/components/PageSurface";
@@ -7,7 +9,10 @@ export const metadata: Metadata = pageMetadata("/", {
   description:
     "Wedding and family celebration invitations rooted in South Indian traditions. Explore Vizha Invites designs and language collections for celebrations across India.",
 });
-export default function Page() {
+export const dynamic = "force-dynamic";
+export default async function Page() {
+  const { pool } = await readyBackend();
+  const { products } = await storefrontCatalogue(pool);
   return (
     <PageSurface
       feature="storefront"
@@ -21,7 +26,7 @@ export default function Page() {
         "/assets/hero-invitation-formats.css",
       ]}
     >
-      <HomeView />
+      <HomeView products={products} />
     </PageSurface>
   );
 }

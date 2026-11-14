@@ -30,7 +30,7 @@ export class BrowserScope {
     return (
       !event.defaultPrevented ||
       window.confirm(
-        "Your latest changes could not be saved in this browser. Leave this page?",
+        "Your latest changes may not be saved yet. Leave this page?",
       )
     );
   }
@@ -133,12 +133,12 @@ export class BrowserScope {
     });
 
   fetch = (input: RequestInfo | URL, init: RequestInit = {}) => {
-    const controller = new AbortController();
-    const abort = () => controller.abort();
-    this.controller.signal.addEventListener("abort", abort, { once: true });
-    init.signal?.addEventListener("abort", abort, { once: true });
-    if (this.disposed || init.signal?.aborted) controller.abort();
-    return window.fetch(input, { ...init, signal: controller.signal });
+    // Native signal composition avoids retaining one event listener per request
+    // for the entire page lifetime, while also cancelling response-body reads.
+    const signal = init.signal
+      ? AbortSignal.any([this.controller.signal, init.signal])
+      : this.controller.signal;
+    return window.fetch(input, { ...init, signal });
   };
 
   dispose() {

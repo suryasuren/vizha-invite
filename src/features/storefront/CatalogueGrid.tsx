@@ -1,9 +1,10 @@
 import {
   catalogueCardMarkup,
+  type Invitation,
   initialCatalogue,
   emptyCatalogueMarkup,
 } from "./cards";
-export function CatalogueGrid() {
+export function CatalogueGrid({ products }: { products: Invitation[] }) {
   // The controller owns this interactive island; SSR and filtering share the same escaped renderer.
   return (
     <div
@@ -14,7 +15,7 @@ export function CatalogueGrid() {
       tabIndex={0}
       dangerouslySetInnerHTML={{
         __html:
-          initialCatalogue()
+          initialCatalogue(products)
             .map((product, index) => catalogueCardMarkup(product, index))
             .join("") || emptyCatalogueMarkup,
       }}

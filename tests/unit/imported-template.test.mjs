@@ -1,3 +1,4 @@
+import { product } from "../fixtures/imported-product.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
@@ -18,7 +19,7 @@ initializeDocument({}, services);
 const core = services.VizhaStudio;
 
 test("PSD conversion retains both pages, all layers, font baselines and fine rules", () => {
-  const doc = core.validate(importedDocument());
+  const doc = core.validate(importedDocument({}, product));
   assert.equal(doc.layers.length, 23);
   assert.equal(doc.pages[0].layers.length, 55);
   assert.equal(doc.width, 1440);
@@ -36,13 +37,13 @@ test("PSD conversion retains both pages, all layers, font baselines and fine rul
 });
 
 test("quick personalization survives saving and Studio conversion on both pages", () => {
-  const sample = importedContent();
+  const sample = importedContent(product);
   sample.templateValues["p1-layer-14"] = "கார்த்திகேயன்";
   sample.templateValues["p2-layer-24"] = "புதிய திருமண மண்டபம்";
   sample.templateValues["not-a-layer"] = "ignored";
-  const restored = wording(importedContent(), textSnapshot(sample));
+  const restored = wording(importedContent(product), textSnapshot(sample));
   assert.equal(restored.templateValues["not-a-layer"], undefined);
-  const doc = core.validate(importedDocument(restored));
+  const doc = core.validate(importedDocument(restored, product));
   assert.equal(
     doc.layers.find((l) => l.id === "p1-layer-14").text,
     "கார்த்திகேயன்",
@@ -52,24 +53,29 @@ test("quick personalization survives saving and Studio conversion on both pages"
     "புதிய திருமண மண்டபம்",
   );
   assert.equal(
-    importedDocument().layers.find((l) => l.id === "p1-layer-14").text,
+    importedDocument({}, product).layers.find((l) => l.id === "p1-layer-14")
+      .text,
     "அரவிந்தன்",
   );
 });
 
 test("imported text escapes markup and venue links reject unsafe schemes", () => {
-  const content = importedContent();
+  const content = importedContent(product);
   content.templateValues["p1-layer-14"] = '<img src=x onerror="alert(1)">';
-  const html = core.markup(core.validate(importedDocument(content)));
+  const html = core.markup(core.validate(importedDocument(content, product)));
   assert(!html.includes("<img src=x"));
   assert(html.includes("&lt;img"));
   content.templateValues["p2-layer-33"] = "javascript:alert(1)";
-  assert(importedLinkError(content));
+  assert(importedLinkError(content, product));
 });
 
 test("both exported QR codes decode to the confirmed venues", async () => {
-  for (const layer of importedDocument().pages[0].layers.filter((l) => l.qr)) {
-    const { data, info } = await sharp("public" + layer.src)
+  for (const layer of importedDocument({}, product).pages[0].layers.filter(
+    (l) => l.qr,
+  )) {
+    const { data, info } = await sharp(
+      "tests/fixtures/invitation-legacy/" + layer.src.split("/").pop(),
+    )
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
@@ -79,11 +85,11 @@ test("both exported QR codes decode to the confirmed venues", async () => {
 });
 
 test("changing a Maps link generates a new scannable QR while preserving its position", async () => {
-  const content = importedContent();
+  const content = importedContent(product);
   const url = "https://maps.google.com/?q=Erode";
   content.templateValues["p2-layer-33"] = url;
-  assert.equal(importedLinkError(content), "");
-  const qr = importedDocument(content).pages[0].layers.find(
+  assert.equal(importedLinkError(content, product), "");
+  const qr = importedDocument(content, product).pages[0].layers.find(
     (l) => l.id === "p2-layer-33",
   );
   const svg = decodeURIComponent(qr.src.split(",")[1]);

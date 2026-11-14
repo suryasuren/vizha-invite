@@ -1,0 +1,111 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID, randomInt } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { backendConfig } from "../../src/server/environment";
+import { createPool } from "../../src/server/database/pool";
+import { freezeBasicDocuments } from "../../src/server/commerce/template-snapshots";
+import { storefrontCatalogue } from "../../src/server/commerce/catalogue";
+
+if (
+  process.env.VIZHA_BACKEND_TEST !== "true" ||
+  new URL(process.env.STAGING_DATABASE_URL!).hostname !== "127.0.0.1" ||
+  !new URL(process.env.STAGING_DATABASE_URL!).pathname.endsWith("_staging_test")
+)
+  throw Error("Isolated local database required.");
+test("template replacement preserves saved wording and old layouts without exposing the private master", async () => {
+  const config = backendConfig(),
+    pool = createPool(config),
+    editor = createPool(config, true);
+  const design = randomInt(100000, 1000000000),
+    suffix = randomUUID();
+  let id: string | undefined;
+  try {
+    id = (
+      await editor.query(
+        `INSERT INTO products(legacy_design_id,type_id,code,slug,name,status,template_key,metadata)
+   SELECT $1,id,upper($2),lower($2),'Revision fixture','active','test-template','{"templateRevision":"new-v2"}' FROM product_types WHERE code='digital-e-invitation' RETURNING id`,
+        [design, `REV-${suffix}`],
+      )
+    ).rows[0].id;
+    await editor.query(
+      "INSERT INTO product_variants(product_id,sku,name,is_default,unit_amount) VALUES($1,upper($2),'Default',true,24900)",
+      [id, suffix],
+    );
+    const legacy = JSON.parse(
+      await readFile("tests/fixtures/invitation-legacy/template.json", "utf8"),
+    );
+    legacy.design = design;
+    legacy.pages[0].design = design;
+    const current = structuredClone(legacy);
+    current.layers[0].x = 123;
+    for (const [revision, doc] of [
+      ["legacy-v1", legacy],
+      ["new-v2", current],
+    ])
+      await editor.query(
+        "INSERT INTO product_template_revisions(product_id,revision,document,assets,source_archive) VALUES($1,$2,$3,$4,$5)",
+        [
+          id,
+          revision,
+          doc,
+          {},
+          { bucket: "private-master", path: "secret-source.zip" },
+        ],
+      );
+    const item = {
+      design,
+      origin: "basic",
+      basic: { templateValues: { "p1-layer-14": "Personalized name" } },
+    };
+    const [old] = await freezeBasicDocuments(pool, [item], true),
+      [fresh] = await freezeBasicDocuments(pool, [item]);
+    assert.equal(
+      (old as typeof old & { document: typeof legacy }).document.layers[0].x,
+      legacy.layers[0].x,
+    );
+    assert.equal(
+      (fresh as typeof fresh & { document: typeof legacy }).document.layers[0]
+        .x,
+      123,
+    );
+    assert.equal(
+      (old as typeof old & { document: typeof legacy }).document.layers.find(
+        (l: { id: string; text: string }) => l.id === "p1-layer-14",
+      ).text,
+      "Personalized name",
+    );
+    assert.equal(
+      (old as typeof old & { document: typeof legacy }).document.pages.length,
+      1,
+    );
+    assert.deepEqual((await freezeBasicDocuments(pool, [old]))[0], old);
+    const catalogue = await storefrontCatalogue(pool, 1, [design]);
+    assert.equal(
+      (catalogue.products[0].templateDocument as typeof legacy).layers[0].x,
+      123,
+    );
+    assert(!JSON.stringify(catalogue).includes("private-master"));
+    assert(!JSON.stringify(catalogue).includes("secret-source.zip"));
+    await assert.rejects(
+      pool.query(
+        "UPDATE product_template_revisions SET document=$1 WHERE product_id=$2",
+        [legacy, id],
+      ),
+      /permission denied/,
+    );
+  } finally {
+    if (id) {
+      await editor.query(
+        "DELETE FROM product_template_revisions WHERE product_id=$1",
+        [id],
+      );
+      await editor.query("DELETE FROM product_variants WHERE product_id=$1", [
+        id,
+      ]);
+      await editor.query("DELETE FROM products WHERE id=$1", [id]);
+    }
+    await pool.end();
+    await editor.end();
+  }
+});

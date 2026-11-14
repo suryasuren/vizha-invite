@@ -1,0 +1,152 @@
+import type { Pool, PoolClient } from "pg";
+import { BackendError } from "../environment";
+
+export type CheckoutProduct = {
+  id: number;
+  catalogProductId: string;
+  variantId: string;
+  code: string;
+  sku: string;
+  name: string;
+  format: string;
+  price: number;
+  unitAmount: number;
+};
+
+// The legacy numeric ID only locates an editor design. Prices and availability
+// come from the database; client-supplied UUIDs, SKUs and prices are ignored.
+export async function checkoutProducts(db: Pool | PoolClient, ids: number[]) {
+  if (ids.length > 5 || ids.some((id) => !Number.isSafeInteger(id) || id < 1))
+    throw new BackendError(
+      "Invalid invitation selection.",
+      400,
+      "INVALID_CART",
+    );
+  const { rows } = await db.query<CheckoutProduct>(
+    `SELECT p.legacy_design_id AS id,p.id AS "catalogProductId",v.id AS "variantId",
+      p.code,v.sku,p.name,'digital' AS format,v.unit_amount AS "unitAmount",
+      v.unit_amount::float8 / 100 AS price
+     FROM products p JOIN product_types t ON t.id=p.type_id
+     JOIN product_variants v ON v.product_id=p.id AND v.is_default
+     WHERE p.legacy_design_id=ANY($1::integer[]) AND p.status='active'
+       AND t.status='available' AND t.code='digital-e-invitation'
+       AND v.status='active' AND v.currency='INR'`,
+    [ids],
+  );
+  return rows;
+}
+
+export async function publicCatalogue(pool: Pool, page = 1, category?: string) {
+  const { rows } = await pool.query(
+    `SELECT p.id,p.legacy_design_id AS "designId",p.code,p.slug,p.name,p.description,
+     p.preview_image AS "previewImage",t.code AS "productType",v.id AS "variantId",v.sku,
+     v.unit_amount AS "unitAmount",v.currency,
+     coalesce((SELECT jsonb_agg(jsonb_build_object('slug',c.slug,'name',c.name) ORDER BY c.sort_order,c.slug)
+       FROM product_category_links l JOIN product_categories c ON c.id=l.category_id
+       WHERE l.product_id=p.id AND c.status='active'),'[]'::jsonb) AS categories
+     FROM products p JOIN product_types t ON t.id=p.type_id
+     JOIN product_variants v ON v.product_id=p.id AND v.is_default AND v.status='active'
+     WHERE p.status='active' AND t.status='available' AND ($2::text IS NULL OR EXISTS(
+       SELECT 1 FROM product_category_links l JOIN product_categories c ON c.id=l.category_id
+       WHERE l.product_id=p.id AND c.slug=$2 AND c.status='active'))
+     ORDER BY p.code,p.id LIMIT 51 OFFSET $1`,
+    [(page - 1) * 50, category || null],
+  );
+  return { products: rows.slice(0, 50), page, hasMore: rows.length > 50 };
+}
+
+export type StorefrontProduct = {
+  id: number;
+  catalogProductId: string;
+  code: string;
+  name: string;
+  description: string;
+  image: string;
+  categories: string[];
+  price: number;
+  unitAmount: number;
+  format: string;
+  language: string;
+  languageLabel: string;
+  languages: string[];
+  template: string;
+  templateDocument: Record<string, unknown> | null;
+  templateRevision: string | null;
+  pageCount: number;
+  collection: string;
+  searchTerms: string;
+  status: string;
+  available: boolean;
+  url: string;
+};
+
+// The renderer contract is derived from persisted product fields. There is no
+// fallback to a bundled product list if the database is unavailable.
+export async function storefrontCatalogue(
+  pool: Pool,
+  page = 1,
+  designIds?: number[],
+) {
+  const { rows } = await pool.query(
+    `SELECT p.id,p.legacy_design_id,p.code,p.name,p.description,p.preview_image,
+    p.template_key,p.metadata,p.status,r.document AS template_document,r.revision AS template_revision,v.unit_amount,t.code AS type_code,
+    (p.status='active' AND t.status='available' AND v.status='active') AS available,
+    coalesce((SELECT jsonb_agg(c.slug ORDER BY c.sort_order,c.slug) FROM product_category_links l
+      JOIN product_categories c ON c.id=l.category_id WHERE l.product_id=p.id AND c.status='active'),'[]') AS categories
+    FROM products p JOIN product_types t ON t.id=p.type_id
+    LEFT JOIN product_template_revisions r ON r.product_id=p.id AND r.revision=p.metadata->>'templateRevision'
+    JOIN product_variants v ON v.product_id=p.id AND v.is_default
+    WHERE p.legacy_design_id IS NOT NULL AND
+      (($2::integer[] IS NULL AND p.status='active' AND t.status='available' AND v.status='active')
+        OR p.legacy_design_id=ANY($2::integer[]))
+    ORDER BY p.code,p.id LIMIT 51 OFFSET $1`,
+    [(page - 1) * 50, designIds ?? null],
+  );
+  const labels: Record<string, string> = {
+    ta: "Tamil",
+    te: "Telugu",
+    kn: "Kannada",
+    ml: "Malayalam",
+    hi: "Hindi",
+    en: "English",
+  };
+  const products: StorefrontProduct[] = rows.slice(0, 50).map((row) => {
+    const languages = Array.isArray(row.metadata.languages)
+      ? row.metadata.languages.filter((value: string) =>
+          Object.hasOwn(labels, value),
+        )
+      : [];
+    return {
+      id: row.legacy_design_id,
+      catalogProductId: row.id,
+      code: row.code,
+      name: row.name,
+      description: row.description,
+      image: row.preview_image || "",
+      categories: row.categories,
+      price: row.unit_amount / 100,
+      unitAmount: row.unit_amount,
+      format:
+        row.type_code === "digital-e-invitation" ? "digital" : row.type_code,
+      language: languages[0] || "ta",
+      languageLabel: labels[languages[0]] || "Tamil",
+      languages,
+      template: row.template_key,
+      templateDocument: row.template_document || null,
+      templateRevision: row.template_revision || null,
+      pageCount: row.metadata.pageCount || 1,
+      collection: row.metadata.collection || "",
+      searchTerms: row.metadata.searchTerms || "",
+      status: row.status,
+      available: row.available,
+      url: "#collection",
+    };
+  });
+  return {
+    products,
+    page,
+    hasMore: rows.length > 50,
+    featuredIds: products.map((p) => p.id),
+    homeFeaturedIds: products.map((p) => p.id),
+  };
+}

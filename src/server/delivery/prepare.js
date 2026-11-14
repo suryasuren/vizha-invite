@@ -20,9 +20,12 @@ export function resolveDeliveryDocument(item, product) {
   else if (item.origin === "basic" && isImportedTemplate(product)) {
     if (!item.basic?.templateValues)
       throw new Error("Missing personalized invitation wording.");
-    const error = importedLinkError(item.basic);
+    const originalProduct = product.legacyTemplateDocument
+      ? { ...product, templateDocument: product.legacyTemplateDocument }
+      : product;
+    const error = importedLinkError(item.basic, originalProduct);
     if (error) throw new Error(error);
-    raw = importedDocument(item.basic);
+    raw = importedDocument(item.basic, originalProduct);
   }
   if (!raw)
     throw new Error(

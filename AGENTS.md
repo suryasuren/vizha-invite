@@ -7,3 +7,15 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Product naming convention
+
+User-defined format: `VI-TT-NNNN`, for example `VI-01-0001`.
+
+- `VI` means **Vizha Invite**.
+- `01` is the product-type code for **Digital E Invitation**. It is not a category code; wedding, birthday and other digital invitation categories share `01`.
+- `0001` is the four-digit invitation code. Subsequent digital invitations use `VI-01-0002`, `VI-01-0003`, and so on.
+- Use the product code consistently in catalogue records, PSD filenames and asset organization. Variant SKUs may append a variant suffix; internal database UUIDs remain separate.
+- Preserve assigned codes across design revisions, category changes and renames. Never recycle a retired code or allocate numbers from a browser-side count.
+- Other product-type numbers have not been assigned by the user. Do not invent their mapping.
+- Do not rewrite previously applied migrations or historical order snapshots to change naming. Use forward migrations for any necessary data corrections.

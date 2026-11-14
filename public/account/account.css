@@ -11,3 +11,11 @@
 /* Vizha: a festive garland above an invitation envelope. */
 .brand .brand-mark{border:0;border-radius:0;flex-shrink:0;background:none}
 .brand .brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.account-order-card { padding:24px; margin-bottom:18px; border:1px solid #e4d6d0; border-radius:16px; background:#fffdfa; }
+.account-order-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.account-order-card h2 { font-size:20px; margin:0; }
+.account-order-card p { margin:10px 0 18px; color:#6c6060; }
+.account-order-card dl { margin:0; display:grid; gap:10px; }
+.account-order-card dl div { display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap; }
+.account-order-card dd { margin:0; overflow-wrap:anywhere; }
+.account-identity small { overflow-wrap:anywhere; }

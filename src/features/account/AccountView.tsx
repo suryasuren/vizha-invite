@@ -1,7 +1,20 @@
 import { LiveLink } from "@/components/LiveLink";
 import Link from "next/link";
 
-export function AccountView() {
+export function AccountView({
+  user,
+  profile,
+  environment,
+}: {
+  user: { name: string; email: string };
+  profile: {
+    name: string;
+    mobile: string;
+    state: string;
+    whatsapp_mobile: string;
+  };
+  environment: string;
+}) {
   return (
     <>
       <a className="skip-link" href="#page-title">
@@ -78,17 +91,19 @@ export function AccountView() {
                 <use href="#arrow"></use>
               </svg>
             </Link>
-            <Link className="exit-link" href="/">
-              Exit preview
-            </Link>
+            <button className="exit-link" type="button" data-account-logout>
+              Sign out
+            </button>
           </div>
         </div>
       </header>
       <div className="preview-banner">
-        <span>ACCOUNT PREVIEW</span>
+        <span>
+          {environment === "staging" ? "STAGING ACCOUNT" : "YOUR ACCOUNT"}
+        </span>
         <p>
           {
-            "You’re not signed in. Saved designs work in this browser; orders and invitations aren’t connected yet."
+            "Your profile and purchase history are connected to your account. Your design shortlist remains saved in this browser."
           }
         </p>
       </div>
@@ -101,8 +116,8 @@ export function AccountView() {
               </svg>
             </span>
             <div>
-              <strong>Your celebration space</strong>
-              <small>A preview of what’s to come</small>
+              <strong>{profile.name}</strong>
+              <small>{user.email}</small>
             </div>
           </div>
           <nav aria-label="Your account">
@@ -155,7 +170,7 @@ export function AccountView() {
             </Link>
           </div>
           <Link className="login-link" href="/login/">
-            Try the login preview{" "}
+            Manage your sign-in{" "}
             <svg aria-hidden="true">
               <use href="#arrow"></use>
             </svg>
@@ -172,7 +187,11 @@ export function AccountView() {
                 Your celebration, at a glance.
               </h1>
             </div>
-            <span className="local-label">Browser preview</span>
+            <span className="local-label">
+              {environment === "staging"
+                ? "Staging · Test purchases"
+                : "Your account"}
+            </span>
           </div>
 
           <section
@@ -370,7 +389,7 @@ export function AccountView() {
               </h2>
               <p>
                 {
-                  "No invitation account is connected. This is where your personalised invitations will appear once the service is connected."
+                  "Published invitations will appear here when delivery is available. Your saved cart and purchase history are available in their respective sections."
                 }
               </p>
               <Link className="button button-primary" href="/#invite-finder">
@@ -402,30 +421,17 @@ export function AccountView() {
             <p className="section-intro">
               A clear place to follow your order and review your invitation.
             </p>
-            <div className="empty-panel">
-              <span className="empty-icon">
-                <svg aria-hidden="true">
-                  <use href="#bag"></use>
-                </svg>
-              </span>
-              <span className="eyebrow">ORDER AREA · PREVIEW</span>
-              <h2>
-                Every lovely detail,
-                <br />
-                in one place.
-              </h2>
-              <p>
-                {
-                  "Live orders and design proofs aren’t connected to this preview. No purchases or payment details are shown here."
-                }
-              </p>
-              <Link className="button button-primary" href="/#collection">
-                Explore the collection{" "}
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </Link>
+            <div id="account-orders" aria-live="polite">
+              <p>Loading your purchase history…</p>
             </div>
+            <button
+              type="button"
+              className="button button-outline"
+              id="account-orders-more"
+              hidden
+            >
+              Load more orders
+            </button>
             <div className="help-note">
               <strong>Digital invitations only, for now.</strong>
               <p>
@@ -454,21 +460,37 @@ export function AccountView() {
                 </span>
                 <div>
                   <h2>Your account</h2>
-                  <p>No account is connected in this preview.</p>
+                  <p>Your verified email identifies your account.</p>
                 </div>
               </div>
               <dl className="account-details">
                 <div>
                   <dt>Sign-in status</dt>
-                  <dd>Not signed in</dd>
+                  <dd>Signed in</dd>
                 </div>
                 <div>
                   <dt>Email address</dt>
-                  <dd>Not stored</dd>
+                  <dd>{user.email}</dd>
+                </div>
+                <div>
+                  <dt>Full name</dt>
+                  <dd>{profile.name}</dd>
+                </div>
+                <div>
+                  <dt>Mobile</dt>
+                  <dd>{profile.mobile}</dd>
+                </div>
+                <div>
+                  <dt>State</dt>
+                  <dd>{profile.state}</dd>
+                </div>
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd>{profile.whatsapp_mobile}</dd>
                 </div>
               </dl>
               <Link className="button button-outline" href="/login/">
-                Explore login &amp; account creation{" "}
+                Return to sign-in{" "}
                 <svg aria-hidden="true">
                   <use href="#arrow"></use>
                 </svg>
@@ -521,7 +543,7 @@ export function AccountView() {
               <strong>Your shortlist stays on this device.</strong>
               <p>
                 {
-                  "Saved designs, your language preference, and optional state suggestions use your browser’s local storage. Precise coordinates are not stored. Clearing browser data removes them. No email, password, or payment details are saved by this preview."
+                  "Saved designs, language preferences and optional state suggestions use this browser’s storage. Your verified email, profile, saved cart and purchase history are stored on our server. Clearing browser data does not delete your account or orders. We do not store a sign-in password or card credentials."
                 }
               </p>
             </div>

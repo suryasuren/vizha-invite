@@ -4,6 +4,7 @@ import { DeliveryDetails } from "./CheckoutExtras";
 import { CheckoutDetailsDialog } from "./CheckoutDetailsDialog";
 import "./checkout-details.css";
 import "./checkout-details-dialog.css";
+import "./invitation-preview.css";
 import { SiteShell } from "@/components/site/SiteShell";
 
 export function CartView() {
@@ -13,7 +14,7 @@ export function CartView() {
         <header className="cart-page-heading">
           <div>
             <h1>Your cart</h1>
-            <p>A little closer to your celebration.</p>
+            <p>Review your personalised invitations before checkout.</p>
           </div>
           <Link className="text-link" href="/e-invitations/">
             Explore invitations <span aria-hidden="true">→</span>
@@ -23,7 +24,7 @@ export function CartView() {
         <div id="cart-load-state">
           <p>Loading your invitations…</p>
           <noscript>
-            Enable JavaScript to view invitations saved in this browser.
+            Enable JavaScript to view invitations saved to your account.
           </noscript>
         </div>
         <div className="cart-layout" id="cart-layout" hidden>
@@ -65,51 +66,6 @@ export function CartView() {
                 <div id="cart-contact-summary" hidden />
               </section>
               <DeliveryDetails />
-              <section
-                className="cart-payment"
-                aria-labelledby="cart-payment-title"
-              >
-                <div className="cart-section-heading">
-                  <h2 id="cart-payment-title">Payment preference</h2>
-                  <span>Razorpay · Test mode</span>
-                </div>
-                <p>
-                  Choose a preference. Available methods are shown in secure
-                  checkout.
-                </p>
-                <fieldset className="cart-payment-options">
-                  <legend className="sr-only">Preferred payment method</legend>
-                  <label>
-                    <input
-                      type="radio"
-                      name="payment"
-                      value="upi"
-                      defaultChecked
-                    />
-                    <span>
-                      UPI<small>Pay with your UPI app</small>
-                    </span>
-                  </label>
-                  <label>
-                    <input type="radio" name="payment" value="card" />
-                    <span>
-                      Card<small>Credit or debit card</small>
-                    </span>
-                  </label>
-                  <label>
-                    <input type="radio" name="payment" value="netbanking" />
-                    <span>
-                      Net banking<small>Pay through your bank</small>
-                    </span>
-                  </label>
-                  <label>
-                    <input type="radio" name="payment" value="wallet" />
-                    <span>
-                      Wallet<small>Pay with your wallet</small>
-                    </span>
-                  </label>
-                </fieldset>
-              </section>
             </div>
           </div>
           <OrderSummary />

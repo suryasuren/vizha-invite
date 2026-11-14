@@ -1,3 +1,4 @@
+import { product as fixtureProduct } from "../fixtures/imported-product.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import {
@@ -37,10 +38,10 @@ const basic = {
   id: "worker-basic",
   design: 1,
   origin: "basic",
-  basic: importedContent(),
+  basic: importedContent(fixtureProduct),
 };
 basic.basic.templateValues["p1-layer-14"] = "திருத்திய பெயர்";
-const original = importedDocument();
+const original = importedDocument({}, fixtureProduct);
 const { pages, ...cover } = original;
 const extra = { ...structuredClone(cover), pageId: "extra-page", pageOrder: 2 };
 const studio = {

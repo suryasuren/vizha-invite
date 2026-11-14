@@ -2563,6 +2563,7 @@ export default function initialize(scope, services) {
       },
       changing() {
         scope.clearTimeout(snapshotTimer);
+        if (api.isCartSession()) return;
         snapshotTimer = scope.setTimeout(
           () => snapshot("Automatic recovery", true).catch(() => {}),
           2500,

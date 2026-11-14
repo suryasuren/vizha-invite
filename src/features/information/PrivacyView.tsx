@@ -94,7 +94,7 @@ export function PrivacyView() {
                 <div className="ip-document-copy">
                   <p>
                     {
-                      "You can browse designs, create previews and save a shortlist or draft in your browser. The login and account screens are demonstrations: they do not create a real account, send a verification email or synchronise your information with a server."
+                      "You can browse designs, create previews and save a shortlist or working draft in your browser. Email sign-in sends a six-digit code through Resend, valid for five minutes. Verified users can create an account and save their name, email, mobile number, state and WhatsApp number. Signed-in carts and purchase history are stored on our server. Google sign-in is currently disabled. Staging access is limited to approved test email addresses."
                     }
                   </p>
                   <p>
@@ -116,7 +116,7 @@ export function PrivacyView() {
                   <p>
                     <strong>{"Information you enter."}</strong>
                     {
-                      " The editor uses the names, wording, date, time, venue and age you choose to enter to create your preview. These drafts are stored in this browser; the current editor does not upload them to us. The login demonstration uses your entered email and preview code within the page, without sending them to us or saving them in the site’s persistent storage."
+                      " The editor uses names, wording, dates, times, venues and other details you enter. Working drafts remain in this browser. When you save an invitation to a signed-in cart or submit it for checkout, its committed snapshot is sent to our server and can include personalised text and artwork. Email sign-in sends your email address and code to our server for verification. We store account profiles and session records; we do not use a sign-in password."
                     }
                   </p>
                   <p>
@@ -172,7 +172,7 @@ export function PrivacyView() {
                 <div className="ip-document-copy">
                   <p>
                     {
-                      "This website does not set cookies. It saves a few things in your browser to remember your choices. These do not sync to a Vizha account or cloud backup."
+                      "Necessary HttpOnly cookies maintain your sign-in and payment sessions. Sign-in sessions expire after seven days unless renewed through use; signing out revokes the current session. Saved design shortlists, preferences and working drafts remain browser-local. Signed-in cart snapshots are also saved to your account."
                     }
                   </p>
                   <ul className="privacy-storage-simple">
@@ -258,7 +258,7 @@ export function PrivacyView() {
                   <p>
                     <strong>{"Website delivery and support."}</strong>
                     {
-                      " Hosting providers necessarily handle the connection information needed to serve the site. If you contact us by email or messaging, that service handles the message under its own terms. We limit information shared for our services to what is needed for the stated purpose."
+                      " Hosting providers handle connection information needed to serve the site. Resend receives your email address and sign-in code to deliver verification messages. Razorpay receives the checkout details described above. If you contact us by email or messaging, that service handles the message under its own terms. We limit information shared for our services to what is needed for the stated purpose."
                     }
                   </p>
                   <p>

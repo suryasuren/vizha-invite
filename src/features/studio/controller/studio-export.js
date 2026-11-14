@@ -28,7 +28,19 @@ export default function initialize(scope, services) {
       return cache.get(url);
     }
     async function fontCSS(doc) {
-      const css = await services.VizhaNetwork.text("/assets/fonts.css"),
+      const css =
+          (await services.VizhaNetwork.text("/assets/fonts.css")) +
+          [...document.styleSheets]
+            .flatMap((sheet) => {
+              try {
+                return [...sheet.cssRules]
+                  .filter((rule) => rule.type === CSSRule.FONT_FACE_RULE)
+                  .map((rule) => rule.cssText);
+              } catch {
+                return [];
+              }
+            })
+            .join("\n"),
         families = new Set(
           doc.layers.filter((l) => l.type === "text").map((l) => l.font),
         );

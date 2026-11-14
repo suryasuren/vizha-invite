@@ -58,14 +58,16 @@ export function SiteHeader({ active }: { active: string }) {
             </button>
             <Link
               className="icon-button account-action"
-              href="/login/"
-              aria-label="Log in to your account"
+              href="/account/"
+              prefetch={false}
+              aria-label="Your account"
+              aria-current={active === "/account/" ? "page" : undefined}
             >
               <svg aria-hidden="true">
                 <use href="#i-user"></use>
               </svg>
               <span className="sidebar-action-label">
-                Log in to your account
+                Your account
               </span>
             </Link>
             <Link

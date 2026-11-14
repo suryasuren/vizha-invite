@@ -12,6 +12,10 @@ export function IconLibrary() {
         <symbol id="i-up-right" viewBox="0 0 24 24">
           <path d="m6 18 12-12M6 6h12v12"></path>
         </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
         <symbol id="i-search" viewBox="0 0 24 24">
           <circle cx="10.5" cy="10.5" r="6.5"></circle>
           <path d="m16 16 5 5"></path>

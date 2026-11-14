@@ -61,7 +61,7 @@ export function createInvitation(design, language, basic) {
   };
 }
 
-function validate(value, validateDocument) {
+export function validateInvitation(value, validateDocument) {
   if (
     !value ||
     value.version !== 1 ||
@@ -97,13 +97,13 @@ export function invitationStore(storage, validateDocument) {
     if (!validId(id)) throw Error("This invitation link is invalid.");
     const raw = storage.getItem(prefix + id);
     if (!raw) return null;
-    const value = validate(JSON.parse(raw), validateDocument);
+    const value = validateInvitation(JSON.parse(raw), validateDocument);
     if (value.id !== id)
       throw Error("This invitation link does not match the saved design.");
     return value;
   };
   const write = (prefix, value) => {
-    validate(copy(value), validateDocument);
+    validateInvitation(copy(value), validateDocument);
     try {
       storage.setItem(prefix + value.id, JSON.stringify(value));
     } catch {
@@ -155,19 +155,4 @@ export function invitationStore(storage, validateDocument) {
       storage.removeItem(CART_PREFIX + id);
     },
   };
-}
-
-export function browserInvitationStore(validateDocument) {
-  return invitationStore(
-    {
-      getItem: (key) => localStorage.getItem(key),
-      setItem: (key, value) => localStorage.setItem(key, value),
-      removeItem: (key) => localStorage.removeItem(key),
-      key: (index) => localStorage.key(index),
-      get length() {
-        return localStorage.length;
-      },
-    },
-    validateDocument,
-  );
 }

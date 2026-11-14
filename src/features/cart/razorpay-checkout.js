@@ -1,4 +1,3 @@
-const pendingKey = "vizha-razorpay-order-v1";
 let checkoutScript;
 
 export function loadRazorpay() {
@@ -30,27 +29,40 @@ export function loadRazorpay() {
   return checkoutScript;
 }
 
-export function initializeRazorpay(scope) {
+export function initializeRazorpay(scope, { prepare }) {
   const $ = (selector) => scope.querySelector(selector);
   let enabled = false;
   let busy = false;
-  let review;
+  let busyLabel = "Preparing payment…";
+  let total = null;
   let active;
   let pending;
   let completed = false;
   let confirming = false;
-  try {
-    pending = localStorage.getItem(pendingKey);
-  } catch {}
-  if (!/^order_[A-Za-z0-9]+$/.test(pending || "")) pending = null;
+  let awaitingConfirmation = false;
   const say = (message) => {
     if (!scope.disposed) $("#cart-payment-status").textContent = message;
   };
-  const setBusy = (value) => {
+  const setBusy = (value, label) => {
+    if (label) busyLabel = label;
+    else if (value && !busy) busyLabel = "Preparing payment…";
     busy = value;
     if (scope.disposed) return;
-    $("#cart-pay").disabled = value || !enabled || !review || completed;
+    const available = Number.isSafeInteger(total) && total > 0;
+    $("#cart-pay").disabled =
+      value || !enabled || !available || completed || awaitingConfirmation;
     $("#cart-pay").setAttribute("aria-busy", String(value));
+    $("#cart-pay-label").textContent = value
+      ? busyLabel
+      : completed
+        ? "Payment complete"
+        : awaitingConfirmation
+          ? "Awaiting confirmation"
+          : available
+            ? `Pay ₹${(total / 100).toFixed(2)}`
+            : "Pay securely";
+    $("#cart-pay .cart-save-spinner").hidden = !value;
+    $("#cart-pay-arrow").hidden = value || completed || awaitingConfirmation;
     $("#cart-check-payment").disabled = value;
   };
   async function request(action, body) {
@@ -63,18 +75,19 @@ export function initializeRazorpay(scope) {
       signal: AbortSignal.timeout(30000),
     });
     const result = await response.json();
-    if (!response.ok)
+    if (!response.ok) {
+      if (["UNAUTHENTICATED", "PROFILE_REQUIRED"].includes(result.code))
+        scope.navigate("/login/?next=/cart/");
       throw new Error(result.error || "Payment status could not be checked.");
+    }
     return result;
   }
   function remember(orderId) {
     pending = orderId;
-    try {
-      localStorage.setItem(pendingKey, orderId);
-    } catch {}
     if (!scope.disposed) $("#cart-check-payment").hidden = false;
   }
   function display(result) {
+    awaitingConfirmation = result.status === "pending";
     if (result.status === "paid") {
       completed = true;
       say(
@@ -98,11 +111,12 @@ export function initializeRazorpay(scope) {
   }
   async function check() {
     if (!pending || busy) return;
-    setBusy(true);
+    setBusy(true, "Checking payment…");
     say("Checking payment status…");
     try {
       display(await request("status", { orderId: pending }));
     } catch (error) {
+      awaitingConfirmation = true;
       say(
         `${error.message} Keep reference ${pending} and check again before paying.`,
       );
@@ -113,23 +127,46 @@ export function initializeRazorpay(scope) {
   const ready = request("config")
     .then((result) => {
       enabled = result.enabled === true && result.mode === "test";
+      if (!enabled)
+        say(
+          "Test payments are not available right now. Your invitations are saved.",
+        );
+      if (/^order_[A-Za-z0-9]+$/.test(result.pendingOrderId || "")) {
+        remember(result.pendingOrderId);
+        awaitingConfirmation = true;
+      }
       setBusy(false);
       if (pending) return check();
     })
     .catch(() => {
+      enabled = false;
+      setBusy(false);
       say(
-        "Test payments are not available right now. Your invitations are saved.",
+        "Test payments are not available right now. Your invitations are saved. Please refresh to try again.",
       );
     });
   scope.listen($("#cart-check-payment"), "click", check);
   if (pending) $("#cart-check-payment").hidden = false;
   scope.listen($("#cart-pay"), "click", async () => {
-    if (busy || !review || !enabled || completed) return;
-    const snapshot = structuredClone(review);
+    if (busy || !total || !enabled || completed || awaitingConfirmation) return;
+    const displayedTotal = total;
     setBusy(true);
     say("Preparing secure test checkout…");
     let handedOff = false;
     try {
+      const prepared = await prepare();
+      if (scope.disposed) return;
+      if (!prepared) {
+        say("");
+        return;
+      }
+      const snapshot = structuredClone(prepared);
+      if (snapshot.expectedTotal !== displayedTotal) {
+        say(
+          "Your cart total has changed. Check the updated summary and select Pay again.",
+        );
+        return;
+      }
       const Razorpay = await loadRazorpay();
       if (scope.disposed) return;
       const order = await request("orders", snapshot);
@@ -140,9 +177,7 @@ export function initializeRazorpay(scope) {
         return;
       }
       if (order.amount !== snapshot.expectedTotal) {
-        review.expectedTotal = order.amount;
-        $("#cart-pay").textContent =
-          `Pay ₹${(order.amount / 100).toFixed(2)} · Test mode`;
+        total = order.amount;
         say(
           `The server total has changed to ₹${(order.amount / 100).toFixed(2)} including GST. Review this amount and select Pay to continue.`,
         );
@@ -156,7 +191,7 @@ export function initializeRazorpay(scope) {
         currency: order.currency,
         name: "Vizha Invites",
         description: "Digital invitations · Test payment",
-        prefill: { ...order.prefill, method: snapshot.method },
+        prefill: order.prefill,
         notes: { integration: "vizha-test" },
         retry: { enabled: true },
         modal: {
@@ -173,6 +208,8 @@ export function initializeRazorpay(scope) {
         handler: async (response) => {
           finished = true;
           confirming = true;
+          awaitingConfirmation = true;
+          setBusy(true, "Confirming payment…");
           say("Verifying your test payment securely…");
           try {
             let result = await request("verify", {
@@ -208,6 +245,7 @@ export function initializeRazorpay(scope) {
       );
       active.open();
       handedOff = true;
+      setBusy(true, "Complete in Razorpay…");
       say(
         "Complete the test payment in Razorpay. No real money will be charged.",
       );
@@ -223,16 +261,12 @@ export function initializeRazorpay(scope) {
       return enabled;
     },
     ready,
-    invalidate() {
-      review = null;
-      completed = false;
-      setBusy(busy);
+    get busy() {
+      return busy;
     },
-    review(payload) {
-      review = structuredClone(payload);
-      completed = false;
-      $("#cart-pay").textContent =
-        `Pay ₹${(payload.expectedTotal / 100).toFixed(2)} · Test mode`;
+    setTotal(amount) {
+      total = amount;
+      // Cart refreshes must not clear a completed or uncertain payment state.
       setBusy(busy);
     },
   };

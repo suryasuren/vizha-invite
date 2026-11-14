@@ -1,9 +1,11 @@
-import { catalogueCount } from "./cards";
+import { catalogueCount as countProducts, type Invitation } from "./cards";
 import { LiveLink } from "@/components/LiveLink";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 
-export function HomeView() {
+export function HomeView({ products }: { products: Invitation[] }) {
+  const catalogueCount = (occasion = "all") =>
+    countProducts(products, occasion);
   return (
     <SiteShell active="/" showHeader>
       <main id="main">

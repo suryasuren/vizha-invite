@@ -1,7 +1,7 @@
 import { initialize as initializeStorefront } from "@/features/storefront/initialize";
 import mountInformation from "./controller/info-pages";
 
-export function initialize(scope) {
-  initializeStorefront(scope);
+export async function initialize(scope) {
+  await initializeStorefront(scope);
   mountInformation(scope);
 }

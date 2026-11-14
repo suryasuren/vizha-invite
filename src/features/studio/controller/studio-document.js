@@ -24,7 +24,7 @@ export default function initialize(scope, services) {
       );
     function template(p, language, text, pageIndex = 0) {
       if (isImportedTemplate(p)) {
-        const doc = validate(importedDocument(text));
+        const doc = validate(importedDocument(text, p));
         const page = [doc, ...doc.pages][pageIndex] || doc;
         return markup(page).replace(
           'class="studio-card',
@@ -54,6 +54,9 @@ export default function initialize(scope, services) {
     const safeImage = (src) =>
       typeof src === "string" &&
       (/^\/?assets\/[a-zA-Z0-9/_.-]+$/.test(src) ||
+        /^https:\/\/[a-z]{20}\.supabase\.co\/storage\/v1\/object\/public\/catalogue-assets-public\/products\/[A-Z0-9-]+\/[a-f0-9]{64}\.webp$/.test(
+          src,
+        ) ||
         /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/.test(src));
     function validate(raw, depth = 0) {
       if (

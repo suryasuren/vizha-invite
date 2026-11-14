@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { paymentConfig, PaymentError } from "./config.js";
 import { paymentStore } from "./store.js";
 import { razorpayClient } from "./razorpay.js";
@@ -36,15 +35,6 @@ export async function readBody(request, limit) {
   }
   return Buffer.concat(chunks);
 }
-function session(request) {
-  const value = request.headers
-    .get("cookie")
-    ?.split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith("vizha-payment-session="))
-    ?.split("=")[1];
-  return /^[a-f0-9]{64}$/.test(value || "") ? value : null;
-}
 export function sameOrigin(request) {
   const target = new URL(request.url);
   let origin;
@@ -66,6 +56,14 @@ export function sameOrigin(request) {
 }
 export async function handlePayment(request, action) {
   try {
+    if (process.env.APP_ENV === "production")
+      throw new PaymentError("Production checkout is not enabled yet.", 503);
+    const { readyBackend } = await import("../runtime.ts");
+    const { requireUser } = await import("../auth/authorization.ts");
+    const { commerceHooks, checkoutRecoveryOrder } =
+      await import("../commerce/orders.ts");
+    const { checkoutProducts } = await import("../commerce/catalogue.ts");
+    const runtime = await readyBackend();
     const config = paymentConfig();
     if (
       config.storage === "local" &&
@@ -80,16 +78,31 @@ export async function handlePayment(request, action) {
     if (action === "config") {
       if (request.headers.get("sec-fetch-site") === "cross-site")
         throw new PaymentError("Invalid origin.", 403);
-      const owner = session(request) || randomBytes(32).toString("hex");
-      return json({ enabled: true, mode: "test" }, 200, {
-        "Set-Cookie": `vizha-payment-session=${owner}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${new URL(request.url).protocol === "https:" ? "; Secure" : ""}`,
+      const session = await runtime.auth.api.getSession({
+        headers: request.headers,
+        query: { disableCookieCache: true },
       });
+      const pendingOrderId = session?.user.emailVerified
+        ? await checkoutRecoveryOrder(runtime.pool, session.user.id)
+        : null;
+      return json({ enabled: true, mode: "test", pendingOrderId });
     }
     const store = paymentStore(config);
     const service = paymentService({
       config,
       store,
       api: razorpayClient(config),
+      ...commerceHooks(runtime.pool),
+      loadProducts: async (payload) => {
+        if (!Array.isArray(payload?.items) || payload.items.length > 5)
+          throw new PaymentError(
+            "Choose between one and five invitations for checkout.",
+          );
+        const ids = payload.items.map((item) => item?.design);
+        if (ids.some((id) => !Number.isSafeInteger(id) || id < 1))
+          throw new PaymentError("Invalid invitation selection.");
+        return checkoutProducts(runtime.pool, ids);
+      },
     });
     if (action === "webhook") {
       const raw = await readBody(request, 1024 * 1024);
@@ -102,12 +115,8 @@ export async function handlePayment(request, action) {
       );
     }
     sameOrigin(request);
-    const owner = session(request);
-    if (!owner)
-      throw new PaymentError(
-        "Please reload checkout to start a secure session.",
-        401,
-      );
+    const { user, profile } = await requireUser(request.headers, true);
+    const owner = `user:${runtime.config.environment}:${user.id}`;
     if (!request.headers.get("content-type")?.startsWith("application/json"))
       throw new PaymentError("Expected JSON.", 415);
     const raw = await readBody(
@@ -134,10 +143,19 @@ export async function handlePayment(request, action) {
         429,
         { "Retry-After": "3" },
       );
-    if (action === "orders") return json(await service.create(payload, owner));
+    if (action === "orders") {
+      payload.details = {
+        ...payload.details,
+        email: user.email,
+        name: profile.name,
+      };
+      return json(await service.create(payload, owner, user.id));
+    }
     if (action === "verify") return json(await service.verify(payload, owner));
     return json(await service.status(payload.orderId, owner));
   } catch (error) {
+    if (error?.code === "UNAUTHENTICATED" || error?.code === "PROFILE_REQUIRED")
+      return json({ error: error.message, code: error.code }, error.status);
     if (error instanceof PaymentError)
       return json({ error: error.message }, error.status);
     console.error("Payment request failed", { action });

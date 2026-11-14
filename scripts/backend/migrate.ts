@@ -1,0 +1,169 @@
+import nextEnv from "@next/env";
+import { readFile, readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { backendConfig } from "../../src/server/environment";
+import { createPool } from "../../src/server/database/pool";
+nextEnv.loadEnvConfig(process.cwd(), true);
+const config = backendConfig();
+if (
+  config.environment === "production" &&
+  !process.argv.includes("--production-release")
+)
+  throw Error(
+    "Production migrations require an explicit release invocation on the Production host.",
+  );
+const pool = createPool(config, true);
+const client = await pool.connect();
+const applied: string[] = [];
+try {
+  await client.query("BEGIN");
+  await client.query("SELECT pg_advisory_xact_lock(889012349)");
+  const exists = await client.query(
+    "SELECT to_regclass('public.deployment_identity') AS name",
+  );
+  if (!exists.rows[0].name) {
+    if (!process.argv.includes("--initialize"))
+      throw Error(
+        "Database is uninitialized; explicitly initialize a new isolated database.",
+      );
+    const existingTables = await client.query(
+      "SELECT tablename FROM pg_tables WHERE schemaname='public' LIMIT 1",
+    );
+    if (existingTables.rowCount)
+      throw Error(
+        "Refusing to initialize an existing public schema without an environment identity.",
+      );
+    await client.query(
+      "CREATE TABLE deployment_identity (singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), environment text NOT NULL CHECK(environment IN ('staging','production')), instance_id uuid NOT NULL UNIQUE)",
+    );
+    await client.query(
+      "INSERT INTO deployment_identity(singleton,environment,instance_id) VALUES(true,$1,$2)",
+      [config.environment, config.databaseId],
+    );
+  }
+  const identity = await client.query(
+    "SELECT environment,instance_id FROM deployment_identity WHERE singleton=true",
+  );
+  if (
+    identity.rows[0]?.environment !== config.environment ||
+    identity.rows[0]?.instance_id !== config.databaseId
+  )
+    throw Error(
+      "Database environment identity mismatch; nothing was migrated.",
+    );
+  await client.query(
+    "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())",
+  );
+  for (const name of (await readdir("src/server/database/migrations"))
+    .filter((n) => /^\d+_.*\.sql$/.test(n))
+    .sort()) {
+    const sql = await readFile(
+      `src/server/database/migrations/${name}`,
+      "utf8",
+    );
+    const checksum = createHash("sha256").update(sql).digest("hex");
+    const old = await client.query(
+      "SELECT checksum FROM schema_migrations WHERE name=$1",
+      [name],
+    );
+    if (old.rowCount) {
+      if (old.rows[0].checksum !== checksum)
+        throw Error(`Migration ${name} changed after application.`);
+      continue;
+    }
+    await client.query(sql);
+    await client.query(
+      "INSERT INTO schema_migrations(name,checksum) VALUES($1,$2)",
+      [name, checksum],
+    );
+    applied.push(name);
+  }
+  // Separate app and migration credentials are required; quote role names safely.
+  const role = config.databaseRole;
+  const quoted = '"' + role.replaceAll('"', '""') + '"';
+  const migrationRole = (await client.query("SELECT current_user AS name"))
+    .rows[0].name;
+  if (role === migrationRole)
+    throw Error("Application and migration database roles must be separate.");
+  const tables = [
+    "users",
+    "auth_sessions",
+    "auth_accounts",
+    "auth_verifications",
+    "user_profiles",
+    "request_limits",
+    "carts",
+    "cart_items",
+    "orders",
+    "order_items",
+    "payments",
+    "account_audit_events",
+    "deployment_identity",
+    "schema_migrations",
+    "product_types",
+    "product_categories",
+    "products",
+    "product_category_links",
+    "product_variants",
+    "order_item_financials",
+    "product_template_revisions",
+    "catalogue_asset_aliases",
+  ];
+  // Schema privileges are established by the administrator during bootstrap.
+  // A hosted migration role owns our tables, not Supabase's public schema.
+  const privileges = await client.query(
+    "SELECT has_schema_privilege($1,'public','USAGE') AS can_use, has_schema_privilege($1,'public','CREATE') AS can_create",
+    [role],
+  );
+  if (!privileges.rows[0]?.can_use || privileges.rows[0]?.can_create)
+    throw Error(
+      "Application schema privileges are unsafe; fix bootstrap grants before migrating.",
+    );
+  const publicRoles = await client.query(
+    "SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')",
+  );
+  for (const table of tables) {
+    const name = `"${table}"`;
+    await client.query(`REVOKE ALL ON ${name} FROM PUBLIC`);
+    for (const row of publicRoles.rows)
+      await client.query(`REVOKE ALL ON ${name} FROM "${row.rolname}"`);
+    if (table === "schema_migrations") {
+      await client.query(`REVOKE ALL ON ${name} FROM ${quoted}`);
+      continue;
+    }
+    await client.query(
+      `GRANT SELECT,INSERT,UPDATE,DELETE ON ${name} TO ${quoted}`,
+    );
+    const policy = await client.query(
+      "SELECT (roles=ARRAY[$2]::name[] AND cmd='ALL' AND qual='true' AND with_check='true') AS expected FROM pg_policies WHERE schemaname='public' AND tablename=$1 AND policyname='backend_only'",
+      [table, role],
+    );
+    const existing = policy.rows[0];
+    // Recreating unchanged policies takes exclusive locks on busy auth tables.
+    // Keep the established policy; fail closed on unexpected policy drift.
+    if (existing) {
+      if (!existing.expected)
+        throw Error(
+          `Unexpected backend policy on ${table}; review before migration.`,
+        );
+    } else {
+      await client.query(
+        `CREATE POLICY backend_only ON ${name} FOR ALL TO ${quoted} USING (true) WITH CHECK (true)`,
+      );
+    }
+  }
+  await client.query(
+    `REVOKE INSERT,UPDATE,DELETE ON deployment_identity,product_types,product_categories,products,product_category_links,product_variants,product_template_revisions,catalogue_asset_aliases FROM ${quoted}; REVOKE UPDATE,DELETE ON order_items,order_item_financials FROM ${quoted}`,
+  );
+  await client.query("COMMIT");
+  for (const name of applied) console.log(`Applied ${name}`);
+  console.log(
+    `Migrations complete for ${config.environment}; environment identity verified.`,
+  );
+} catch (error) {
+  await client.query("ROLLBACK");
+  throw error;
+} finally {
+  client.release();
+  await pool.end();
+}

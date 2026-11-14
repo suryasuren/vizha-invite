@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import catalogue from "../../../public/assets/catalogue.json" with { type: "json" };
 import { checkoutStates } from "../../features/cart/checkout-options.js";
 import {
   quote,
@@ -25,7 +24,7 @@ function canonical(value) {
   return value;
 }
 
-export function prepareOrder(payload, products = catalogue.products) {
+export function prepareOrder(payload, products = []) {
   if (
     !payload ||
     !Array.isArray(payload.items) ||
@@ -66,6 +65,16 @@ export function prepareOrder(payload, products = catalogue.products) {
         id: item.id,
         design: product.id,
         name: product.name,
+        unitAmount: Math.round(product.price * 100),
+        quantity: 1,
+        ...(product.catalogProductId
+          ? {
+              catalogProductId: product.catalogProductId,
+              variantId: product.variantId,
+              productCode: product.code,
+              sku: product.sku,
+            }
+          : {}),
         language: item.language,
         origin: item.origin,
         basic: item.basic || null,
@@ -111,14 +120,23 @@ export function prepareOrder(payload, products = catalogue.products) {
   };
 }
 
-export function paymentService({ config, store, api }) {
+export function paymentService({
+  config,
+  store,
+  api,
+  onOrder = async () => {},
+  onReconciled = async () => {},
+  loadProducts = async () => {
+    throw new PaymentError("The product catalogue is unavailable.", 503);
+  },
+}) {
   async function owned(orderId, owner) {
     if (!idPattern.test(orderId || ""))
       throw new PaymentError("Invalid order reference.");
     const record = await store.get(orderId);
     if (!record || record.owner !== digest(owner))
       throw new PaymentError(
-        "This order is not available in this browser.",
+        "This order is not available for your signed-in account.",
         404,
       );
     return record;
@@ -139,6 +157,7 @@ export function paymentService({ config, store, api }) {
     };
   }
   async function reconcile(record, paymentId) {
+    await onOrder(record);
     const order = await api(`orders/${record.orderId}`);
     if (
       order.id !== record.orderId ||
@@ -189,6 +208,7 @@ export function paymentService({ config, store, api }) {
         mode: "test",
         verifiedAt: new Date().toISOString(),
       });
+      await onReconciled(record, { status: "paid", payment: paid });
       // Test payments never invoke live fulfilment, email delivery or publishing.
       return {
         status: "paid",
@@ -208,11 +228,17 @@ export function paymentService({ config, store, api }) {
         : payments.length && payments.every((p) => p.status === "failed")
           ? "failed"
           : "created";
+    const observed =
+      payments.find((p) => p.amount_refunded > 0 || p.status === "refunded") ||
+      payments.find((p) =>
+        ["authorized", "captured", "failed"].includes(p.status),
+      );
+    await onReconciled(record, { status, payment: observed });
     return { status, orderId: record.orderId, mode: "test" };
   }
   return {
-    async create(payload, owner) {
-      const prepared = prepareOrder(payload);
+    async create(payload, owner, userId) {
+      const prepared = prepareOrder(payload, await loadProducts(payload));
       const fingerprint = digest(
         JSON.stringify(canonical({ owner: digest(owner), ...prepared })),
       );
@@ -270,6 +296,7 @@ export function paymentService({ config, store, api }) {
         );
       const record = {
         ...prepared,
+        ...(userId ? { userId } : {}),
         receipt,
         orderId: order.id,
         owner: digest(owner),
@@ -278,6 +305,7 @@ export function paymentService({ config, store, api }) {
       };
       await store.insert(order.id, record);
       await store.insert(requestKey, { orderId: order.id });
+      await onOrder(record);
       return {
         ...publicOrder(record),
         ...(claimed ? { status: "created" } : await reconcile(record)),

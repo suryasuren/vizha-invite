@@ -304,7 +304,7 @@ export default function initialize(scope, services) {
       },
     };
     function content(product, language) {
-      if (isImportedTemplate(product)) return importedContent();
+      if (isImportedTemplate(product)) return importedContent(product);
       const d = designs[product.id] || product.wording;
       if (!d) return null;
       const index = languages.indexOf(language);

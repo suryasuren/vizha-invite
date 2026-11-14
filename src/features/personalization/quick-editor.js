@@ -2,31 +2,19 @@ import { notify, dismissNotification } from "@/lib/notifications";
 import {
   isImportedTemplate,
   importedFields,
+  importedDocument,
   importedLinkError,
 } from "./imported-template.js";
-import {
-  browserInvitationStore,
-  createInvitation,
-  textSnapshot,
-  wording,
-} from "./storage";
+import { createInvitation, textSnapshot, wording } from "./storage";
 
 export function initializeQuickEditor(
   scope,
   services,
-  {
-    products,
-    escapeHTML: esc,
-    formatPrice,
-    fit,
-    readDraft,
-    invitationDialog,
-    onBack,
-  },
+  { products, escapeHTML: esc, formatPrice, fit, invitationDialog, onBack },
 ) {
   const $ = (selector) => scope.querySelector(selector);
   const core = services.VizhaStudio;
-  const store = browserInvitationStore(core.validate);
+  const store = services.cart;
   const dialog = $("#content-dialog");
   let active = null;
   let content = null;
@@ -35,19 +23,13 @@ export function initializeQuickEditor(
   let unsaved = false;
   let previewItem = null;
   let cartConfirmed = false;
+  let committing = false;
   const drafts = new Map();
   const sample = (p, language) =>
     services.InvitationPreview.content(p, language);
   const find = (id) => products.find((p) => p.id === Number(id));
-  function savedWording(id, language) {
-    let draft = readDraft(id, language);
-    try {
-      draft =
-        JSON.parse(
-          localStorage.getItem(`vizha-invitation-draft-v1:${id}:${language}`),
-        ) || draft;
-    } catch {}
-    return draft;
+  function savedWording() {
+    return null;
   }
   function error(message) {
     const target = $("#personalization-status") || $("#cart-status");
@@ -92,17 +74,14 @@ export function initializeQuickEditor(
   function save(validateLinks = false) {
     ensureSession();
     if (validateLinks && isImportedTemplate(product)) {
-      const message = importedLinkError(content);
+      const message = importedLinkError(content, product);
       if (message) throw Error(message);
     }
     unsaved = true;
     active.basic = textSnapshot(content);
+    if (isImportedTemplate(product))
+      active.document = importedDocument(content, product);
     store.saveWorking(active);
-    if (!active.cartRevision)
-      localStorage.setItem(
-        `vizha-invitation-draft-v1:${active.design}:${active.language}`,
-        JSON.stringify(active.basic),
-      );
     unsaved = false;
   }
   function field(key, label, value, limit = 500) {
@@ -152,7 +131,7 @@ export function initializeQuickEditor(
     fit(art);
   }
   function importedForm(pageIndex) {
-    $("#personalize-form").innerHTML = importedFields(pageIndex)
+    $("#personalize-form").innerHTML = importedFields(pageIndex, product)
       .map((item) =>
         field(
           `template-${item.id}`,
@@ -166,6 +145,8 @@ export function initializeQuickEditor(
   }
   function open(p, language, item) {
     if (!p) return;
+    if (item?.document && isImportedTemplate(p))
+      p = { ...p, templateDocument: item.document };
     if (p.languages && !p.languages.includes(language))
       language = p.languages[0];
     cartConfirmed = false;
@@ -259,14 +240,19 @@ export function initializeQuickEditor(
       error(e.message);
     }
   });
-  scope.listen(dialog, "submit", (event) => {
+  scope.listen(dialog, "submit", async (event) => {
     if (event.target.id !== "personalize-form") return;
     event.preventDefault();
-    if (cartConfirmed) return;
+    if (cartConfirmed || committing) return;
+    committing = true;
+    const button = $("[data-quick-add]");
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
     try {
       save(true);
       const updating = Boolean(active.cartRevision);
-      store.add(active);
+      await store.add(active);
+      if (scope.disposed) return;
       for (const [key, draft] of drafts)
         if (draft.id === active.id) drafts.delete(key);
       drafts.set(`${active.design}:${active.language}`, active);
@@ -277,6 +263,12 @@ export function initializeQuickEditor(
       confirmCart(updating);
     } catch (e) {
       error(e.message);
+    } finally {
+      committing = false;
+      if (!scope.disposed) {
+        button.disabled = false;
+        button.setAttribute("aria-busy", "false");
+      }
     }
   });
   scope.listen(dialog, "click", (event) => {

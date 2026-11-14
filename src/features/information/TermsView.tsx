@@ -126,7 +126,7 @@ export function TermsView() {
                     <div className="ip-document-copy">
                       <p>
                         {
-                          "You do not need an account to browse, preview, personalise or save designs. If you create an account in future, keep your phone number and email secure. You are responsible for activity on your account."
+                          "You do not need an account to browse, preview, personalise or save designs in this browser. Signing in is required for account cart synchronisation, purchase history and checkout. Keep your email account secure and never share your verification code. You are responsible for activity on your account."
                         }
                       </p>
                     </div>

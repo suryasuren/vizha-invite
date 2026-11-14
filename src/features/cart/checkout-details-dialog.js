@@ -18,7 +18,7 @@ const esc = (value) =>
 
 export function initializeCheckoutDetails(
   scope,
-  { states, getDelivery, canEdit, paymentLabels, onSave },
+  { states, getDelivery, canEdit, onSave },
 ) {
   const $ = (selector) => scope.querySelector(selector);
   const dialog = $("#cart-details-dialog");
@@ -49,7 +49,6 @@ export function initializeCheckoutDetails(
       ? "Saving your details…"
       : "";
   }
-  const payment = () => $('input[name="payment"]:checked').value;
   const validate = (values) =>
     validateCheckout(values, {
       states,
@@ -67,8 +66,6 @@ export function initializeCheckoutDetails(
       if (typeof saved?.[key] === "string") seed[key] = saved[key];
     for (const key of ["whatsappUpdates", "invoiceRequested"])
       seed[key] = saved?.[key] === true;
-    if (paymentLabels[saved?.payment])
-      $(`input[name="payment"][value="${saved.payment}"]`).checked = true;
     // Adopt complete details from the earlier inline form; keep partial entries as a draft.
     if (!Object.keys(validate(seed).errors).length) committed = { ...seed };
   } catch {
@@ -257,7 +254,7 @@ export function initializeCheckoutDetails(
       try {
         sessionStorage.setItem(
           contactKey,
-          JSON.stringify({ ...next, payment: payment(), detailsSaved: true }),
+          JSON.stringify({ ...next, detailsSaved: true }),
         );
       } catch {
         error.textContent =
@@ -284,16 +281,6 @@ export function initializeCheckoutDetails(
       if (!canEdit()) close(true);
       syncFields();
       renderSummary();
-    },
-    savePayment() {
-      sessionStorage.setItem(
-        contactKey,
-        JSON.stringify({
-          ...(committed || seed),
-          payment: payment(),
-          detailsSaved: Boolean(committed),
-        }),
-      );
     },
   };
 }

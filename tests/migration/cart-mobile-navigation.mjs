@@ -80,18 +80,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const item = box(".cart-item"),
           art = box(".cart-art"),
           actions = box(".cart-item-actions");
-        const options = [
-          ...document.querySelectorAll(".cart-payment-options label"),
-        ].map((el) => {
-          const r = el.getBoundingClientRect();
-          return { x: r.x, y: r.y, width: r.width, height: r.height };
-        });
         return {
           overflow: document.documentElement.scrollWidth > innerWidth,
           artGap: art.y - item.y,
           actionsTop: actions.y,
           artTop: art.y,
-          options,
         };
       });
       assert(!geometry.overflow, `${name} ${width}: horizontal overflow`);
@@ -101,10 +94,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           Math.abs(geometry.actionsTop - geometry.artTop) <= 2,
           `${width}: actions aren't aligned with invitation`,
         );
-        assert.equal(geometry.options[0].y, geometry.options[1].y);
-        assert.equal(geometry.options[2].y, geometry.options[3].y);
-        assert(geometry.options[2].y > geometry.options[0].y);
-        assert(geometry.options.every((option) => option.height >= 44));
       }
       await page.screenshot({
         path: `performance-results/cart-compact-${name}-${width}.png`,

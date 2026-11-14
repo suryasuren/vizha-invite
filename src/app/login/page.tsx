@@ -1,4 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/server/auth/authorization";
+import { BackendError } from "@/server/environment";
 import { PageSurface } from "@/components/PageSurface";
 import { LoginView } from "@/features/login/LoginView";
 export const metadata: Metadata = {
@@ -7,7 +11,23 @@ export const metadata: Metadata = {
     "Welcome to Vizha Invites. Invitations for your people, your traditions, and your beautiful beginnings.",
   robots: { index: false, follow: false },
 };
-export default function Page() {
+export const dynamic = "force-dynamic";
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  let account;
+  try {
+    account = await requireUser(await headers());
+  } catch (error) {
+    if (!(error instanceof BackendError && error.status === 401)) throw error;
+  }
+  // Verified users with unfinished profiles still need the onboarding form.
+  if (account?.profile) {
+    const { next } = await searchParams;
+    redirect(next === "/cart/" || next === "/" ? next : "/account/");
+  }
   return (
     <PageSurface
       feature="login"

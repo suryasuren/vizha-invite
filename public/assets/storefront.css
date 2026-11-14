@@ -113,7 +113,7 @@ body[data-page] .preview-copy>p {font-size:14px;line-height:1.8;color:var(--mute
 body[data-page] .preview-copy .eyebrow {font-size:10px;letter-spacing:1px;color:var(--muted)}
 .preview-price {margin-top:20px}
 .preview-price .product-price strong {font-size:26px}
-body[data-page] .preview-language-tabs button {border-radius:4px}
+body[data-page] .preview-language-tabs button {border-radius:12px}
 body[data-page] .preview-language-tabs button[aria-selected=true] {background:var(--maroon);color:#fff;border-color:var(--maroon)}
 body[data-page] .preview-art {background:#f3e9df;border-radius:3px}
 body[data-page] .dialog-close {width:44px;height:44px}

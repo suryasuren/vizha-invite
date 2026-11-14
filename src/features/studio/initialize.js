@@ -1,3 +1,5 @@
+import { createAccountCart } from "../personalization/account-cart";
+import { loadCatalogue } from "../storefront/catalogue-client";
 import initializeNetwork from "@/lib/browser/network.js";
 import initializeTypography from "@/lib/browser/invitation-typography.js";
 import initializePreview from "@/lib/browser/invitation-preview.js";
@@ -30,5 +32,9 @@ export async function initialize(scope) {
   initializeArtwork(scope, services);
   initializeText(scope, services);
   initializeAdvanced(scope, services);
+  services.cart = createAccountCart(scope, services.VizhaStudio.validate);
+  services.catalogue = await loadCatalogue(scope);
+  await services.cart.ready;
+  if (scope.disposed) return;
   await mountStudio(scope, services);
 }

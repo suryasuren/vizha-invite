@@ -1,17 +1,12 @@
 import { initialize as initializeStorefront } from "../storefront/initialize";
-import {
-  browserInvitationStore,
-  wording,
-  CART_PREFIX,
-} from "../personalization/storage";
+import { wording } from "../personalization/storage";
 import { fitInvitationWording } from "../personalization/fit-wording";
 import { checkoutConfig, quote, findCoupon, deliveryFor } from "./checkout";
-import { checkoutCountries } from "./checkout-options";
-import catalogue from "../../../public/assets/catalogue.json";
+import { assetURL } from "../storefront/catalogue-client";
 import { initializeCheckoutDetails } from "./checkout-details-dialog";
 import { notify, dismissNotification } from "@/lib/notifications";
-import { initializeReviewEmailTest } from "./review-email-test";
 import { initializeRazorpay } from "./razorpay-checkout";
+import { initializeCartPreview } from "./invitation-preview";
 
 const esc = (value) =>
   String(value).replace(
@@ -27,53 +22,35 @@ const money = (paise) =>
     currency: "INR",
     minimumFractionDigits: 2,
   }).format(paise / 100);
-const paymentLabels = {
-  upi: "UPI",
-  card: "Card",
-  netbanking: "Net banking",
-  wallet: "Wallet",
-};
 
-export function initialize(scope) {
-  const services = initializeStorefront(scope);
+export async function initialize(scope) {
+  const services = await initializeStorefront(scope);
+  if (scope.disposed) return;
   const core = services.VizhaStudio;
-  const store = browserInvitationStore(core.validate);
+  const store = services.cart;
   const $ = (selector) => scope.querySelector(selector);
-  const products = catalogue.products.map((p) => ({
-    ...p,
-    image: "/" + p.image.replace(/^\/+/, ""),
-  }));
-  const find = (id) => products.find((p) => p.id === Number(id));
+  let productIndex = new Map();
+  const find = (id) => productIndex.get(Number(id));
   const states = services.InvitationLocale.states;
   let items = [];
   let coupon = null;
   let totals = null;
   let delivery = deliveryFor([]);
-  let sendingReviewEmail = false;
-  const payments = initializeRazorpay(scope);
-  const reviewEmail = initializeReviewEmailTest(scope, {
-    setBusy: (value) => {
-      sendingReviewEmail = value;
-      const button = $(".cart-review");
-      if (button) button.disabled = value || !totals || !items.length;
-    },
+  const payments = initializeRazorpay(scope, { prepare: preparePayment });
+  const invitationPreview = initializeCartPreview(scope, {
+    store,
+    core,
+    preview: services.InvitationPreview,
+    labels: services.InvitationLocale.labels,
   });
   const status = (message) => {
     $("#cart-status").textContent = message;
   };
-  const invalidateReview = () => {
-    payments.invalidate();
-    $("#cart-reviewed").hidden = true;
-    $("#cart-review-status").textContent = "";
-  };
-
   const contactEditor = initializeCheckoutDetails(scope, {
     states,
     getDelivery: () => delivery,
     canEdit: () => items.length > 0,
-    paymentLabels,
     onSave: () => {
-      invalidateReview();
       status("Your details have been saved.");
     },
   });
@@ -113,47 +90,53 @@ export function initialize(scope) {
         : "—";
     $("#cart-tax-label").textContent = `GST (${checkoutConfig.gstPercent}%)`;
     $("#cart-discount-row").hidden = !coupon;
-    $(".cart-review").disabled = sendingReviewEmail || !totals || !items.length;
     renderDelivery();
     if (delivery.unknown)
       status(
         "Delivery details are unavailable for a design in your cart. Please try again later.",
       );
     if (delivery.unknown) notify($("#cart-status").textContent);
-    invalidateReview();
+    if (items.some((item) => !find(item.design)?.available)) {
+      totals = null;
+      status(
+        "A design in your cart is unavailable for purchase. Your personalization is still saved.",
+      );
+    }
+    payments.setTotal(items.length ? totals?.total : null);
   }
 
   function itemMarkup(item) {
     const p = find(item.design);
-    if (!p) return "";
-    const art =
-      item.origin === "studio"
-        ? core.markup(
-            [item.document, ...(item.document.pages || [])].sort(
-              (a, b) => a.pageOrder - b.pageOrder,
-            )[0],
-          )
-        : core.template(
-            p,
-            item.language,
-            wording(
-              services.InvitationPreview.content(p, item.language),
-              item.basic,
-            ),
-          );
-    return `<li class="cart-item" data-cart-item="${esc(item.id)}"><div class="cart-art" aria-hidden="true">${art}</div><div class="cart-item-copy"><h3>${esc(p.name)}</h3><p>${esc(services.InvitationLocale.labels[item.language])}${p.pageCount ? ` · ${p.pageCount} pages` : ""} · ${item.origin === "basic" ? "Quick personalization" : "Studio personalization"}</p><strong>${money(Math.round(p.price * 100))}</strong></div><div class="cart-item-actions"><button type="button" class="button cart-item-edit" title="Edit invitation" data-cart-edit="${esc(item.id)}" aria-label="Edit ${esc(p.name)} again"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg></button><button type="button" class="text-link cart-item-remove" title="Remove invitation" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(p.name)} from cart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div></li>`;
+    if (!p)
+      return `<li class="cart-item" data-cart-item="${esc(item.id)}"><p>This design is unavailable. Your personalization is still saved.</p><button type="button" data-cart-remove="${esc(item.id)}">Remove invitation</button></li>`;
+    const art = item.document
+      ? core.markup(
+          [item.document, ...(item.document.pages || [])].sort(
+            (a, b) => a.pageOrder - b.pageOrder,
+          )[0],
+        )
+      : core.template(
+          p,
+          item.language,
+          wording(
+            services.InvitationPreview.content(p, item.language),
+            item.basic,
+          ),
+        );
+    return `<li class="cart-item" data-cart-item="${esc(item.id)}"><div class="cart-art"><div class="cart-artwork" aria-hidden="true" inert>${art}</div><button type="button" class="cart-preview-trigger" data-cart-preview="${esc(item.id)}" aria-label="Preview your personalised ${esc(p.name)} invitation" aria-haspopup="dialog" aria-controls="content-dialog"><span class="cart-preview-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg><span>Preview</span></span></button></div><div class="cart-item-copy"><h3>${esc(p.name)}</h3>${p.code ? `<p class="cart-invitation-code">Invitation code: <span>${esc(p.code)}</span></p>` : ""}<p>${esc(services.InvitationLocale.labels[item.language])}${p.pageCount ? ` · ${p.pageCount} pages` : ""} · ${item.origin === "basic" ? "Quick personalization" : "Studio personalization"}</p><strong>${money(Math.round(p.price * 100))}</strong></div><div class="cart-item-actions"><button type="button" class="button cart-item-edit" title="Edit invitation" data-cart-edit="${esc(item.id)}" aria-label="Edit ${esc(p.name)} again"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-edit"/></svg></button><button type="button" class="text-link cart-item-remove" title="Remove invitation" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(p.name)} from cart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div></li>`;
   }
 
-  function render(message = "") {
+  let renderVersion = 0;
+  async function render(message = "", reload = true) {
+    const version = ++renderVersion;
     status(message);
     try {
-      // The bundled catalogue is authoritative, not a fallible network lookup.
-      // Deleted designs must not leave orphan rows blocking valid purchases.
-      items = store.list().filter((item) => {
-        if (find(item.design)) return true;
-        store.remove(item.id);
-        return false;
-      });
+      if (reload) await store.refresh();
+      if (scope.disposed || version !== renderVersion) return false;
+      productIndex = new Map(
+        store.products.map((p) => [p.id, { ...p, image: assetURL(p.image) }]),
+      );
+      items = store.list();
       $("#cart-layout").hidden = !items.length;
       $("#cart-load-state").hidden = Boolean(items.length);
       $("#cart-items").innerHTML = items.map(itemMarkup).join("");
@@ -175,20 +158,28 @@ export function initialize(scope) {
       document.fonts.ready.then(() => {
         if (!scope.disposed) fit();
       });
+      return true;
     } catch (error) {
+      if (scope.disposed || version !== renderVersion) return false;
       totals = null;
       notify(error.message);
       $("#cart-layout").hidden = true;
       $("#cart-load-state").hidden = false;
-      $("#cart-load-state").innerHTML =
-        `<section class="cart-empty"><h2>Your cart couldn’t load</h2><p>${esc(error.message)}</p><button type="button" class="button button-outline" data-cart-retry>Try again</button></section>`;
+      $("#cart-load-state").innerHTML = [401, 403].includes(error.status)
+        ? `<section class="cart-empty"><h2>Sign in to see your cart</h2><p>Your invitations are saved to your account.</p><a class="button button-primary" href="/login/?next=/cart/">Continue to sign in</a></section>`
+        : `<section class="cart-empty"><h2>Your cart couldn’t load</h2><p>${esc(error.message)}</p><button type="button" class="button button-outline" data-cart-retry>Try again</button></section>`;
+      return false;
     }
   }
 
-  scope.listen($("#main"), "click", (event) => {
+  scope.listen($("#main"), "click", async (event) => {
     const button = event.target.closest("button");
     if (!button) return;
     try {
+      if (button.dataset.cartPreview) {
+        invitationPreview.open(button.dataset.cartPreview, button);
+        return;
+      }
       if (button.dataset.cartEdit) {
         const item = store.item(button.dataset.cartEdit);
         if (!item) {
@@ -213,8 +204,17 @@ export function initialize(scope) {
         const index = items.findIndex(
           (item) => item.id === button.dataset.cartRemove,
         );
-        store.remove(button.dataset.cartRemove);
-        render("Invitation removed from your cart.");
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+        try {
+          await store.remove(button.dataset.cartRemove);
+        } finally {
+          if (button.isConnected) {
+            button.disabled = false;
+            button.setAttribute("aria-busy", "false");
+          }
+        }
+        await render("Invitation removed from your cart.", false);
         const controls = scope.querySelectorAll("[data-cart-edit]");
         (
           controls[Math.min(index, controls.length - 1)] || $(".cart-empty a")
@@ -256,57 +256,28 @@ export function initialize(scope) {
     dismissNotification("coupon");
   });
 
-  scope.listen($(".cart-payment-options"), "change", () => {
-    invalidateReview();
-    try {
-      contactEditor.savePayment();
-    } catch {
-      $("#cart-review-status").textContent =
-        "Your payment preference couldn’t be saved in this tab.";
-      notify($("#cart-review-status").textContent);
-    }
-  });
-
-  scope.listen($(".cart-review"), "click", async () => {
-    if (reviewEmail.pending) return;
-    // Refresh the quote in case another tab changed the cart since the last paint.
-    render();
-    if (!items.length || !totals) return;
+  async function preparePayment() {
+    // Refresh the account cart before creating an immutable payment snapshot.
+    if (!(await render()) || scope.disposed || !items.length || !totals)
+      return null;
     const saved = contactEditor.saved();
     if (!saved || Object.keys(saved.errors).length) {
-      contactEditor.open($(".cart-review"), Boolean(saved));
-      return;
+      contactEditor.open($("#cart-pay"), Boolean(saved));
+      return null;
     }
-    const { details } = saved;
-    const payment = $('input[name="payment"]:checked').value;
-    const countryLabel = checkoutCountries.find(
-      (entry) => entry.code === details.country,
-    )?.label;
-    $("#cart-reviewed-details").textContent =
-      `${paymentLabels[payment]} selected · ${money(totals.total)} including GST${delivery.requiresShipping ? ", excluding shipping" : ""}. ${[details.state, countryLabel].filter(Boolean).join(", ")}.`;
-    $("#cart-reviewed").hidden = false;
-    payments.review({
+    return {
       items,
-      details,
+      details: saved.details,
       coupon: coupon?.code || null,
       expectedTotal: totals.total,
-      method: payment,
-    });
-    $("#cart-review-status").textContent =
-      "Order reviewed. Continue to secure test payment when ready.";
-    await payments.ready;
-    if (!payments.enabled)
-      await reviewEmail.send(structuredClone(items), details);
-  });
+    };
+  }
   scope.listen(window, "vizha:cart-change", (event) =>
     render(event.detail?.message || "Your cart has been updated."),
   );
-  scope.listen(window, "storage", (event) => {
-    if (!event.key || event.key.startsWith(CART_PREFIX))
-      render("Cart updated in another tab.");
-  });
+  scope.listen(window, "vizha:cart-loaded", () => render("", false));
   scope.listen(window, "pageshow", (event) => {
     if (event.persisted) render();
   });
-  render();
+  await render("", false);
 }

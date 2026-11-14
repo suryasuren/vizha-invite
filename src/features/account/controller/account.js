@@ -1,5 +1,9 @@
+import {
+  loadCatalogue as fetchCatalogue,
+  assetURL,
+} from "../../storefront/catalogue-client";
 import { notify } from "@/lib/notifications";
-export default function initialize(scope, services) {
+export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
   const icon = (name) => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
   const escapeHTML = (value) =>
@@ -85,7 +89,7 @@ export default function initialize(scope, services) {
   function card(p) {
     const name = escapeHTML(p.name);
     const link = `/?design=${p.id}#collection`;
-    return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img src="/${escapeHTML(p.image)}" alt="${name}" width="600" height="900" loading="lazy"></a><small>${escapeHTML(p.languageLabel)} · E-invitation card</small><h3><a href="${link}">${name}</a></h3><div class="saved-actions"><a href="${link}" aria-label="View ${name}">View design ${icon("arrow")}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon("heart")}</button></div></article>`;
+    return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img src="${escapeHTML(assetURL(p.image))}" alt="${name}" width="600" height="900" loading="lazy"></a><small>${escapeHTML(p.languageLabel)} · E-invitation card</small><h3><a href="${link}">${name}</a></h3><div class="saved-actions"><a href="${link}" aria-label="View ${name}">View design ${icon("arrow")}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon("heart")}</button></div></article>`;
   }
   function render() {
     scope
@@ -113,14 +117,14 @@ export default function initialize(scope, services) {
       $(container).innerHTML =
         '<p class="notice">Loading your saved designs…</p>';
     try {
-      const data = await services.VizhaNetwork.json("/assets/catalogue.json");
+      const data = await fetchCatalogue(scope);
       if (!Array.isArray(data.products)) throw new Error("Invalid catalogue");
       products = data.products.filter(
         (p) =>
           Number.isInteger(p.id) &&
           typeof p.name === "string" &&
           typeof p.languageLabel === "string" &&
-          /^assets\/vow-and-bloom\/[a-z-]+\.(?:webp|svg|png)$/.test(p.image),
+          typeof p.image === "string",
       );
       loaded = true;
       render();

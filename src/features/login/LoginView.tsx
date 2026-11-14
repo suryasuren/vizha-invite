@@ -1,3 +1,4 @@
+import { checkoutStates } from "../cart/checkout-options";
 import Link from "next/link";
 
 function Arrow() {
@@ -181,12 +182,18 @@ export function LoginView() {
                 </svg>
               </div>
               <p className="login-intro" id="auth-intro">
-                Sign in or create a new account to get started
+                Sign in or create an account with your email.
               </p>
               <p
                 id="login-loading-status"
                 className="login-sr-only"
                 role="status"
+              />
+              <p
+                id="login-error"
+                className="login-field-error"
+                role="alert"
+                hidden
               />
               <form id="auth-form" noValidate>
                 <label htmlFor="email">Email address</label>
@@ -220,13 +227,13 @@ export function LoginView() {
                 </button>
                 <noscript>
                   <p className="login-field-hint">
-                    Enable JavaScript to try the sign-in preview.
+                    Enable JavaScript to sign in securely.
                   </p>
                 </noscript>
               </form>
               <section
                 id="verification-step"
-                aria-label="Code verification preview"
+                aria-label="Email code verification"
                 hidden
               >
                 <div className="login-verification-address">
@@ -236,8 +243,8 @@ export function LoginView() {
                   </button>
                 </div>
                 <p className="login-code-note" id="code-hint">
-                  No email was sent. Use <strong>123456</strong> to try the
-                  preview. The code expires in 5 minutes.
+                  Your code expires in 5 minutes and can be used once. Never
+                  share it with anyone.
                 </p>
                 <form id="code-form" noValidate>
                   <label htmlFor="verification-code">
@@ -258,14 +265,14 @@ export function LoginView() {
                   />
                   <p id="code-error" className="login-field-error" hidden />
                   <button type="submit" className="login-submit submit-button">
-                    <span>Verify preview code</span>
+                    <span>Verify and continue</span>
                     <Arrow />
                   </button>
                 </form>
                 <div className="login-resend">
-                  <span>Need another try?</span>
+                  <span>Didn’t receive an email?</span>
                   <button type="button" id="resend-code">
-                    Reset preview code
+                    Resend code
                   </button>
                 </div>
                 <p
@@ -276,9 +283,101 @@ export function LoginView() {
               </section>
 
               <section
+                id="profile-step"
+                aria-label="Complete your profile"
+                hidden
+              >
+                <form id="profile-form">
+                  <label htmlFor="profile-name">Full name</label>
+                  <input
+                    className="login-profile-input"
+                    id="profile-name"
+                    name="name"
+                    autoComplete="name"
+                    minLength={2}
+                    maxLength={100}
+                    required
+                  />
+                  <label htmlFor="profile-email">Verified email address</label>
+                  <input
+                    className="login-profile-input"
+                    id="profile-email"
+                    type="email"
+                    readOnly
+                    autoComplete="email"
+                  />
+                  <div className="login-profile-grid">
+                    <div>
+                      <label htmlFor="profile-mobile">Mobile number</label>
+                      <input
+                        className="login-profile-input"
+                        id="profile-mobile"
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder="+91"
+                        maxLength={20}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="profile-state">
+                        State / Union territory
+                      </label>
+                      <select
+                        className="login-profile-input"
+                        id="profile-state"
+                        autoComplete="address-level1"
+                        defaultValue=""
+                        required
+                      >
+                        <option value="" disabled>
+                          Select your state
+                        </option>
+                        {checkoutStates.map((state) => (
+                          <option key={state} value={state}>
+                            {state}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <label className="login-whatsapp-check">
+                    <input
+                      id="profile-same-whatsapp"
+                      type="checkbox"
+                      defaultChecked
+                    />{" "}
+                    Use this mobile number for WhatsApp
+                  </label>
+                  <div id="profile-whatsapp-field" hidden>
+                    <label htmlFor="profile-whatsapp">
+                      WhatsApp mobile number
+                    </label>
+                    <input
+                      className="login-profile-input"
+                      id="profile-whatsapp"
+                      type="tel"
+                      autoComplete="off"
+                      placeholder="+91"
+                      maxLength={20}
+                    />
+                  </div>
+                  <p className="login-field-hint">
+                    Use a 10-digit Indian mobile number, or include the country
+                    code. These numbers are contact details and aren’t verified
+                    for sign-in.
+                  </p>
+                  <button className="login-submit submit-button" type="submit">
+                    <span>Create my account</span>
+                    <Arrow />
+                  </button>
+                </form>
+              </section>
+
+              <section
                 className="login-complete"
                 id="complete-step"
-                aria-label="Verification preview complete"
+                aria-label="Sign-in complete"
                 hidden
               >
                 <svg
@@ -289,7 +388,11 @@ export function LoginView() {
                   <circle cx="20" cy="20" r="18" pathLength="1" />
                   <path d="m12 20 5 5 11-11" pathLength="1" />
                 </svg>
-                <p className="login-success-message" role="status">
+                <p
+                  id="login-success-message"
+                  className="login-success-message"
+                  role="status"
+                >
                   Taking you to the home page…
                 </p>
                 <div className="login-success-progress" aria-hidden="true">
@@ -299,7 +402,7 @@ export function LoginView() {
                   Continue to home <Arrow />
                 </Link>
                 <p className="login-success-note">
-                  Preview only. You’re not signed in, and no account is created.
+                  You’re securely signed in to your account.
                 </p>
               </section>
 
@@ -310,11 +413,12 @@ export function LoginView() {
                 <button
                   className="login-google"
                   id="google-signin"
+                  disabled
                   type="button"
                   aria-describedby="google-status"
                 >
                   <GoogleMark />
-                  <span>Continue with Google</span>
+                  <span>Google sign-in · Coming later</span>
                 </button>
                 <p
                   id="google-status"
@@ -329,7 +433,7 @@ export function LoginView() {
                 <path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7Z" />
                 <path d="m8 12 3 3 5-6" />
               </svg>
-              <span>Email verification preview. No email is sent.</span>
+              <span>We’ll email a secure code. No password to remember.</span>
             </p>
           </section>
           <div className="login-caption">

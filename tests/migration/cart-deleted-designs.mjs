@@ -1,3 +1,4 @@
+import { product as fixtureProduct } from "../fixtures/imported-product.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { importedContent } from "../../src/features/personalization/imported-template.js";
@@ -16,7 +17,7 @@ const current = {
   basicLanguage: "ta",
   origin: "basic",
   updatedAt: 2,
-  basic: importedContent(),
+  basic: importedContent(fixtureProduct),
 };
 const old = {
   ...current,

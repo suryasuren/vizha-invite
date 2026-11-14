@@ -100,7 +100,6 @@ try {
     });
     await page.goto(`${base}/cart/`);
     await page.locator("[data-ready=true]").waitFor();
-    await page.locator(".cart-review").click();
     await page.locator("#cart-pay").click();
     await page.waitForFunction(() => window.checkoutOpened === 1);
     assert(await page.locator("#cart-pay").isDisabled());
@@ -145,7 +144,6 @@ try {
     // A failure in callback verification must never display false success.
     paymentStatus = "created";
     verifyFailure = true;
-    await page.locator(".cart-review").click();
     await page.locator("#cart-pay").click();
     await page.waitForFunction(() => window.checkoutOpened === 1);
     await page.evaluate(() =>
@@ -169,7 +167,6 @@ try {
     // A changed server price requires a new deliberate Pay click.
     paymentStatus = "created";
     amount = 30000;
-    await page.locator(".cart-review").click();
     await page.locator("#cart-pay").click();
     await page.waitForFunction(() =>
       document

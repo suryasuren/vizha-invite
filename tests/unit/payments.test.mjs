@@ -7,14 +7,25 @@ import { join } from "node:path";
 import { paymentConfig } from "../../src/server/payments/config.js";
 import { paymentStore } from "../../src/server/payments/store.js";
 import {
-  paymentService,
-  prepareOrder,
+  paymentService as createPaymentService,
+  prepareOrder as prepareProductOrder,
 } from "../../src/server/payments/service.js";
 import {
   validSignature,
   razorpayClient,
 } from "../../src/server/payments/razorpay.js";
 import { readBody, sameOrigin } from "../../src/server/payments/http.js";
+
+const fixtureProducts = [
+  { id: 1, name: "Silk & Temple", format: "digital", price: 249 },
+];
+const prepareOrder = (payload, products = fixtureProducts) =>
+  prepareProductOrder(payload, products);
+const paymentService = (options) =>
+  createPaymentService({
+    loadProducts: async () => fixtureProducts,
+    ...options,
+  });
 
 const config = {
   keyId: "rzp_test_fixture",
@@ -229,7 +240,7 @@ test("verification binds server order, signature, owner, amount and currency", a
   f.setPayment();
   await assert.rejects(
     () => f.service.verify(verification(), "other"),
-    /browser/,
+    /signed-in account/,
   );
   await assert.rejects(
     () =>

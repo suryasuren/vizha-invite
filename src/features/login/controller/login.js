@@ -1,259 +1,293 @@
+import { clearAccountCart } from "../../personalization/account-cart";
 import { notify, dismissNotification } from "@/lib/notifications";
-
 export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
-  const emailForm = $("#auth-form");
-  const email = $("#email");
-  const code = $("#verification-code");
-  let step = "email";
-  let creating = false;
-  let cooldown = 0;
-  let previewExpiresAt = 0;
-  let timer;
-  let redirectTimer;
-  let pendingAction;
-  let loadingTimer;
-  emailForm.querySelector('[type="submit"]').disabled = false;
-  function clearLoading() {
-    scope.clearTimeout(loadingTimer);
-    if (!pendingAction) return;
-    const { button, label, controls } = pendingAction;
-    button.removeAttribute("aria-busy");
-    button.querySelector("span").textContent = label;
-    controls.forEach(([control, property, previous]) => {
-      control[property] = previous;
-    });
-    $("#resend-code").disabled = cooldown > 0;
-    $("#login-loading-status").textContent = "";
-    pendingAction = null;
-  }
-  // Simulate network latency only while this flow remains a UI preview.
-  function runPreviewAction(button, message, action) {
-    if (pendingAction) return;
-    const controls = [
-      ...scope.querySelectorAll(
-        ".login-form-column button, .login-form-column input",
-      ),
-    ].map((control) => {
-      const property = control.tagName === "INPUT" ? "readOnly" : "disabled";
-      const previous = control[property];
-      control[property] = true;
-      return [control, property, previous];
-    });
-    pendingAction = {
-      button,
-      label: button.querySelector("span").textContent,
-      controls,
-    };
-    button.setAttribute("aria-busy", "true");
-    button.querySelector("span").textContent = message;
-    $("#login-loading-status").textContent = message;
-    loadingTimer = scope.setTimeout(() => {
-      clearLoading();
-      action();
-    }, 2500);
-  }
-  function clearError(input, error) {
-    dismissNotification("login");
-    input.removeAttribute("aria-invalid");
-    error.hidden = true;
-    error.textContent = "";
-  }
-  function showError(input, error, message) {
-    error.textContent = message;
-    error.hidden = false;
-    input.setAttribute("aria-invalid", "true");
-    input.focus();
+  const email = $("#email"),
+    code = $("#verification-code");
+  let step = "email",
+    busy = false,
+    cooldown = 0,
+    cooldownTimer,
+    redirectTimer,
+    attempt = 0;
+  const requestedNext = new URL(location.href).searchParams.get("next");
+  const destination = ["/cart/", "/account/"].includes(requestedNext)
+    ? requestedNext
+    : "/";
+  function error(message, input) {
+    $("#login-error").textContent = message;
+    $("#login-error").hidden = false;
+    if (input) {
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+    }
     notify(message, "error", "login");
   }
-  function clearCooldown() {
-    scope.clearInterval(timer);
-    cooldown = 0;
-    $("#resend-code").disabled = false;
-    $("#resend-code").textContent = "Reset preview code";
-    $("#resend-status").textContent = "";
+  function clearError() {
+    dismissNotification("login");
+    $("#login-error").hidden = true;
+    $("#login-error").textContent = "";
+    scope
+      .querySelectorAll("[aria-invalid]")
+      .forEach((e) => e.removeAttribute("aria-invalid"));
   }
-  function showStep(next, focus = true) {
-    clearLoading();
+  function resetCooldown() {
+    scope.clearInterval(cooldownTimer);
+    cooldown = 0;
+    $("#resend-code").textContent = "Resend code";
+    $("#resend-code").disabled = busy;
+  }
+  function startCooldown(seconds = 60) {
+    resetCooldown();
+    cooldown = seconds;
+    $("#resend-code").disabled = true;
+    $("#resend-code").textContent = `Resend in ${cooldown}s`;
+    cooldownTimer = scope.setInterval(() => {
+      cooldown--;
+      $("#resend-code").textContent = cooldown
+        ? `Resend in ${cooldown}s`
+        : "Resend code";
+      if (!cooldown) {
+        scope.clearInterval(cooldownTimer);
+        $("#resend-code").disabled = busy;
+      }
+    }, 1000);
+  }
+  function showStep(next) {
     scope.clearTimeout(redirectTimer);
     step = next;
-    emailForm.hidden = next !== "email";
-    $("#verification-step").hidden = next !== "code";
-    $("#complete-step").hidden = next !== "complete";
-    $("#preview-note").hidden = next === "complete";
-    $(".login-caption").hidden = next === "complete";
+    clearError();
+    for (const [id, value] of [
+      ["auth-form", "email"],
+      ["verification-step", "code"],
+      ["profile-step", "profile"],
+      ["complete-step", "complete"],
+    ])
+      $(`#${id}`).hidden = next !== value;
     $("#login-alternatives").hidden = next !== "email";
-    $("#google-status").hidden = true;
-    clearError(email, $("#email-error"));
-    clearError(code, $("#code-error"));
-    const content =
-      next === "code"
-        ? ["One little step.", "A simple code, and you’re on your way."]
-        : next === "complete"
-          ? ["A beautiful start.", "Your preview code is verified."]
-          : creating
-            ? [
-                "Create your account",
-                "Start with your email to try the signup preview",
-              ]
-            : [
-                "Welcome back",
-                "Sign in or create a new account to get started",
-              ];
-    ["#auth-title", "#auth-intro"].forEach(
-      (selector, i) => ($(selector).textContent = content[i]),
-    );
-    document.title = `${next === "code" ? "Verify code preview" : next === "complete" ? "Account preview ready" : creating ? "Create account" : "Log in or sign up"} — Vizha Invites`;
+    $(".login-caption").hidden = next !== "email";
+    $("#preview-note").hidden = next === "complete";
+    const labels = {
+      email: ["Welcome back", "Sign in or create an account with your email."],
+      code: ["Check your email", "Enter your six-digit sign-in code."],
+      profile: [
+        "Make yourself at home.",
+        "A few details to create your account.",
+      ],
+      complete: [
+        "A beautiful start.",
+        "You’re signed in. Your celebration starts here.",
+      ],
+    };
+    $("#auth-title").textContent = labels[next][0];
+    $("#auth-intro").textContent = labels[next][1];
+    document.title = `${next === "complete" ? "Signed in" : next === "profile" ? "Complete your account" : "Sign in"} — Vizha Invites`;
     scope.motion.enter($("#auth-panel"));
-    if (focus) $("#auth-title").focus();
+    $("#auth-title").focus();
   }
-  scope.listen($("#create-account"), "click", () => {
-    if (pendingAction) return;
-    creating = true;
-    clearCooldown();
-    code.value = "";
-    showStep("email", false);
-    email.focus();
-  });
-  scope.listen($("#google-signin"), "click", () => {
-    if (pendingAction) return;
-    $("#google-status").hidden = true;
-    runPreviewAction($("#google-signin"), "Connecting…", () => {
-      const status = $("#google-status");
-      status.textContent =
-        "Google sign-in isn’t connected yet. You can try the email preview instead.";
-      status.hidden = false;
+  async function request(path, body, method = "POST") {
+    const response = await scope.fetch(path, {
+      method: body ? method : "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(25000),
     });
-  });
-  scope.listen(email, "input", () => clearError(email, $("#email-error")));
-  scope.listen(emailForm, "submit", (event) => {
+    const data = await response.json();
+    if (!response.ok) {
+      const failure = new Error(data.error || "Please try again shortly.");
+      failure.retryAfter = Number(response.headers.get("retry-after"));
+      throw failure;
+    }
+    return data;
+  }
+  async function action(button, message, run) {
+    if (busy) return;
+    busy = true;
+    clearError();
+    attempt++;
+    const current = attempt;
+    const text = button.querySelector("span") || button;
+    const old = text.textContent;
+    button.setAttribute("aria-busy", "true");
+    text.textContent = message;
+    $("#login-loading-status").textContent = message;
+    scope
+      .querySelectorAll(".login-form-column button")
+      .forEach((e) => (e.disabled = true));
+    email.readOnly = true;
+    code.readOnly = true;
+    try {
+      await run();
+    } catch (failure) {
+      if (!scope.disposed && current === attempt) {
+        if (failure.retryAfter > 0) startCooldown(failure.retryAfter);
+        error(
+          failure.name === "TimeoutError"
+            ? "The request took too long. Check your email before requesting another code."
+            : failure.message,
+          step === "code" ? code : step === "email" ? email : null,
+        );
+      }
+    } finally {
+      if (!scope.disposed && current === attempt) {
+        busy = false;
+        button.removeAttribute("aria-busy");
+        text.textContent = old;
+        $("#login-loading-status").textContent = "";
+        scope
+          .querySelectorAll(".login-form-column button")
+          .forEach((e) => (e.disabled = false));
+        $("#google-signin").disabled = true;
+        $("#resend-code").disabled = cooldown > 0;
+        email.readOnly = false;
+        code.readOnly = false;
+      }
+    }
+  }
+  function complete() {
+    resetCooldown();
+    showStep("complete");
+    $("#complete-step a").href = destination;
+    $("#login-success-message").textContent =
+      destination === "/"
+        ? "Taking you to the home page…"
+        : "Taking you back to your account…";
+    redirectTimer = scope.setTimeout(
+      () => scope.navigate(destination, true),
+      2400,
+    );
+  }
+  function acceptSession(session) {
+    if (!session.user)
+      throw new Error(
+        "Your session could not be confirmed. Please sign in again.",
+      );
+    clearAccountCart();
+    if (session.needsOnboarding) {
+      $("#profile-email").value = session.user.email;
+      $("#profile-name").value = session.user.name || "";
+      showStep("profile");
+    } else complete();
+  }
+  $('#auth-form [type="submit"]').disabled = false;
+  scope.listen($("#auth-form"), "submit", (event) => {
     event.preventDefault();
-    if (step !== "email" || pendingAction) return;
+    if (busy) return;
     email.value = email.value.trim();
     if (!email.validity.valid) {
-      showError(
+      error(
+        email.value
+          ? "Enter a valid email address."
+          : "Enter your email address to continue.",
         email,
-        $("#email-error"),
-        email.validity.valueMissing
-          ? "Enter your email address to continue."
-          : "Enter a valid email address, such as you@example.com.",
       );
       return;
     }
-    clearError(email, $("#email-error"));
-    $("#google-status").hidden = true;
-    runPreviewAction(
-      emailForm.querySelector('[type="submit"]'),
-      "Preparing your code…",
-      () => {
-        $("#verification-email").textContent = email.value;
-        previewExpiresAt = Date.now() + 5 * 60 * 1000;
+    action($('#auth-form [type="submit"]'), "Sending your code…", async () => {
+      await request("/api/auth/email-otp/send-verification-otp/", {
+        email: email.value,
+      });
+      if (scope.disposed) return;
+      $("#verification-email").textContent = email.value;
+      code.value = "";
+      showStep("code");
+      startCooldown();
+    });
+  });
+  scope.listen($("#code-form"), "submit", (event) => {
+    event.preventDefault();
+    if (busy) return;
+    if (!/^\d{6}$/.test(code.value)) {
+      error("Enter all six digits from your email.", code);
+      return;
+    }
+    action(
+      $('#code-form [type="submit"]'),
+      "Verifying your code…",
+      async () => {
+        await request("/api/auth/sign-in/email-otp/", {
+          email: email.value,
+          otp: code.value,
+        });
         code.value = "";
-        showStep("code");
+        const session = await request("/api/session/");
+        if (!scope.disposed) acceptSession(session);
       },
     );
   });
   scope.listen(code, "input", () => {
     code.value = code.value.replace(/\D/g, "").slice(0, 6);
-    clearError(code, $("#code-error"));
+    clearError();
   });
-  scope.listen(code, "paste", (event) => {
-    if (pendingAction) {
-      event.preventDefault();
-      return;
-    }
-    const pasted = event.clipboardData?.getData("text");
-    if (pasted === undefined) return;
-    event.preventDefault();
-    code.value = pasted.replace(/\D/g, "").slice(0, 6);
-    clearError(code, $("#code-error"));
-  });
-  scope.listen($("#code-form"), "submit", (event) => {
-    event.preventDefault();
-    if (step !== "code" || pendingAction) return;
-    if (Date.now() >= previewExpiresAt) {
-      showError(
-        code,
-        $("#code-error"),
-        "This preview code has expired. Reset the preview code to try again.",
-      );
-    } else if (!code.validity.valid) {
-      showError(
-        code,
-        $("#code-error"),
-        "Enter all 6 digits of the preview code.",
-      );
-    } else {
-      clearError(code, $("#code-error"));
-      runPreviewAction(
-        $("#code-form").querySelector('[type="submit"]'),
-        "Verifying your code…",
-        () => {
-          if (Date.now() >= previewExpiresAt) {
-            showError(
-              code,
-              $("#code-error"),
-              "This preview code has expired. Reset the preview code to try again.",
-            );
-          } else if (code.value !== "123456") {
-            showError(
-              code,
-              $("#code-error"),
-              "That code doesn’t match. For this preview, use 123456.",
-            );
-          } else {
-            clearCooldown();
-            code.value = "";
-            showStep("complete");
-            redirectTimer = scope.setTimeout(
-              () => scope.navigate("/", true),
-              2400,
-            );
-          }
-        },
-      );
-    }
-  });
+  scope.listen(email, "input", clearError);
   scope.listen($("#change-email"), "click", () => {
-    if (pendingAction) return;
-    clearCooldown();
+    if (busy) return;
+    resetCooldown();
     code.value = "";
-    showStep("email", false);
+    showStep("email");
     email.focus();
   });
   scope.listen($("#resend-code"), "click", () => {
-    if (cooldown || pendingAction) return;
-    previewExpiresAt = Date.now() + 5 * 60 * 1000;
-    code.value = "";
-    clearError(code, $("#code-error"));
-    $("#resend-status").textContent =
-      "Preview reset. Use 123456 again. No email was sent.";
-    cooldown = 30;
-    const button = $("#resend-code");
-    button.disabled = true;
-    button.textContent = `Try again in ${cooldown}s`;
-    code.focus();
-    timer = scope.setInterval(() => {
-      cooldown -= 1;
-      button.textContent = cooldown
-        ? `Try again in ${cooldown}s`
-        : "Reset preview code";
-      if (!cooldown) {
-        scope.clearInterval(timer);
-        if (!pendingAction) button.disabled = false;
-      }
-    }, 1000);
+    if (busy || cooldown) return;
+    action($("#resend-code"), "Sending…", async () => {
+      await request("/api/auth/email-otp/send-verification-otp/", {
+        email: email.value,
+      });
+      if (scope.disposed) return;
+      code.value = "";
+      $("#resend-status").textContent =
+        "A new code has been sent. Use the most recent email.";
+      startCooldown();
+    });
+  });
+  scope.listen($("#create-account"), "click", () => {
+    if (busy) return;
+    showStep("email");
+    $("#auth-title").textContent = "Create your account";
+    email.focus();
+  });
+  scope.listen($("#profile-same-whatsapp"), "change", () => {
+    $("#profile-whatsapp-field").hidden = $("#profile-same-whatsapp").checked;
+    $("#profile-whatsapp").required = !$("#profile-same-whatsapp").checked;
+  });
+  scope.listen($("#profile-form"), "submit", (event) => {
+    event.preventDefault();
+    if (busy) return;
+    if (!$("#profile-form").reportValidity()) return;
+    const body = {
+      name: $("#profile-name").value,
+      mobile: $("#profile-mobile").value,
+      state: $("#profile-state").value,
+      whatsappMobile: $("#profile-same-whatsapp").checked
+        ? $("#profile-mobile").value
+        : $("#profile-whatsapp").value,
+    };
+    action(
+      $('#profile-form [type="submit"]'),
+      "Saving your account…",
+      async () => {
+        await request("/api/profile/", body);
+        if (!scope.disposed) complete();
+      },
+    );
   });
   scope.listen(window, "pagehide", () => {
-    clearLoading();
-    scope.clearInterval(timer);
+    scope.clearInterval(cooldownTimer);
     scope.clearTimeout(redirectTimer);
   });
-  scope.listen(window, "pageshow", () => {
-    clearCooldown();
-    if (step === "complete") {
-      email.value = "";
-      showStep("email", false);
-    }
-  });
+  // Confirm an existing session on reload; incomplete users resume onboarding.
+  const initialAttempt = attempt;
+  request("/api/session/")
+    .then((session) => {
+      if (
+        !scope.disposed &&
+        attempt === initialAttempt &&
+        !busy &&
+        session.user
+      )
+        acceptSession(session);
+    })
+    .catch(() => {});
 }

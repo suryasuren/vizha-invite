@@ -1,0 +1,16 @@
+-- PostgreSQL is accessed only by the trusted Next.js backend. No public Data API access.
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_verifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE request_limits ENABLE ROW LEVEL SECURITY;
+ALTER TABLE carts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cart_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE account_audit_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE deployment_identity ENABLE ROW LEVEL SECURITY;
+ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
+-- The migration runner grants a policy only to the configured server database role.

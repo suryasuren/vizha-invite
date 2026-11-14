@@ -1,3 +1,4 @@
+import { product as fixtureProduct } from "../fixtures/imported-product.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { importedContent } from "../../src/features/personalization/imported-template.js";
@@ -18,7 +19,7 @@ const item = {
   language: "ta",
   basicLanguage: "ta",
   origin: "basic",
-  basic: importedContent(),
+  basic: importedContent(fixtureProduct),
   updatedAt: 1,
 };
 item.basic.templateValues["p1-layer-14"] = "திருத்திய பெயர்";

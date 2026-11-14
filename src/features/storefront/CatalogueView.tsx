@@ -1,8 +1,10 @@
-import { catalogueCount } from "./cards";
+import { catalogueCount as countProducts, type Invitation } from "./cards";
 import { CatalogueGrid } from "./CatalogueGrid";
 import { SiteShell } from "@/components/site/SiteShell";
 
-export function CatalogueView() {
+export function CatalogueView({ products }: { products: Invitation[] }) {
+  const catalogueCount = (occasion = "all") =>
+    countProducts(products, occasion);
   return (
     <SiteShell
       active="/e-invitations/"
@@ -151,7 +153,7 @@ export function CatalogueView() {
               role="status"
               hidden={true}
             ></div>{" "}
-            <CatalogueGrid />{" "}
+            <CatalogueGrid products={products} />{" "}
             <aside
               className="ec-ending"
               aria-labelledby="collection-foot-title"
