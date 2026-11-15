@@ -10,7 +10,10 @@ import { getStore } from "@netlify/blobs";
 
 // Immutable encrypted records: atomic insert prevents competing requests from
 // creating duplicate orders. No process-memory or ephemeral serverless storage.
-export function paymentStore(config, directory = resolve(".payment-data")) {
+export function paymentStore(
+  config,
+  directory = resolve(/*turbopackIgnore: true*/ process.cwd(), ".payment-data"),
+) {
   const namespace = createHash("sha256")
     .update(config.keyId)
     .digest("hex")

@@ -14,6 +14,30 @@ const config: NextConfig = {
     process.env.VIZHA_BACKEND_TEST === "true" ? ".next-backend-test" : ".next",
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
+  // Keep the Netlify server function under its 250 MB limit: these folders are
+  // never read at runtime (public/ is served by the CDN, not the function).
+  outputFileTracingExcludes: {
+    "*": [
+      "design-assets/**",
+      "public/**",
+      "tests/**",
+      "docs/**",
+      "research/**",
+      "performance-results/**",
+      "ui-checks/**",
+      ".taste-skill/**",
+      ".payment-data/**",
+      ".next-backend-test/**",
+      ".git/**",
+      "node_modules/@img/sharp-libvips-darwin*/**",
+      "node_modules/playwright/**",
+      "node_modules/playwright-core/**",
+      "node_modules/lighthouse/**",
+      "node_modules/typescript/**",
+      "node_modules/eslint*/**",
+      "node_modules/@netlify/plugin-nextjs/**",
+    ],
+  },
   poweredByHeader: false,
   devIndicators: false,
   async redirects() {

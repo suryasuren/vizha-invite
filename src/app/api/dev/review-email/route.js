@@ -63,9 +63,14 @@ export async function POST(request) {
     const result = await new Promise((resolveResult, reject) => {
       const child = spawn(
         process.execPath,
-        [resolve(process.cwd(), "scripts/send-cart-review-test.mjs")],
+        [
+          resolve(
+            /*turbopackIgnore: true*/ process.cwd(),
+            "scripts/send-cart-review-test.mjs",
+          ),
+        ],
         {
-          cwd: process.cwd(),
+          cwd: /*turbopackIgnore: true*/ process.cwd(),
           env: process.env,
           stdio: ["pipe", "pipe", "pipe"],
         },
