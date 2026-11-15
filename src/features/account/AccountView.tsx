@@ -16,7 +16,7 @@ export function AccountView({
   environment: string;
 }) {
   return (
-    <>
+    <div className="account-page">
       <a className="skip-link" href="#page-title">
         Skip to account content
       </a>
@@ -73,126 +73,74 @@ export function AccountView({
           <path d="M3 12h18"></path>
         </symbol>
       </svg>
-      <header className="site-header">
-        <div className="header-inner">
-          <Link className="brand" href="/" aria-label="Vizha Invites home">
-            <span className="brand-mark">
-              <img src="/assets/vizha-mark.svg" alt="" width={64} height={64} />
-            </span>
-            <span>
-              Vizha <strong>Invites</strong>
-              <small>Your celebration. Beautifully invited.</small>
-            </span>
+      <header className="account-header">
+        <Link
+          className="account-brand"
+          href="/"
+          aria-label="Vizha Invites home"
+        >
+          <img
+            src="/assets/vizha-p7-emblem.png"
+            alt=""
+            width={32}
+            height={36}
+          />
+          <span>
+            Vizha <strong>Invites</strong>
+          </span>
+        </Link>
+        <nav className="account-header-links" aria-label="Main navigation">
+          <Link href="/e-invitations/">Explore invitations</Link>
+          <Link href="/cart/">
+            Your cart{" "}
+            <svg aria-hidden="true">
+              <use href="#bag" />
+            </svg>
           </Link>
-          <div className="header-actions">
-            <Link href="/#collection" className="browse-link">
-              Browse invitations{" "}
+        </nav>
+        <button className="account-signout" type="button" data-account-logout>
+          Sign out
+        </button>
+      </header>
+      <div className="account-layout">
+        <main id="main" className="account-main">
+          <header className="page-heading">
+            <div>
+              <h1 id="page-title" tabIndex={-1}>
+                My account
+              </h1>
+              <p id="page-eyebrow">
+                Your invitations, orders and personal details, together.
+              </p>
+            </div>
+            <Link className="account-browse" href="/e-invitations/">
+              Explore invitations{" "}
               <svg aria-hidden="true">
-                <use href="#arrow"></use>
+                <use href="#arrow" />
               </svg>
             </Link>
-            <button className="exit-link" type="button" data-account-logout>
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
-      <div className="preview-banner">
-        <span>
-          {environment === "staging" ? "STAGING ACCOUNT" : "YOUR ACCOUNT"}
-        </span>
-        <p>
-          {
-            "Your profile and purchase history are connected to your account. Your design shortlist remains saved in this browser."
-          }
-        </p>
-      </div>
-      <div className="account-layout">
-        <aside className="account-sidebar" aria-label="Account navigation">
-          <div className="account-identity">
-            <span className="identity-icon">
-              <svg aria-hidden="true">
-                <use href="#lotus"></use>
-              </svg>
-            </span>
-            <div>
-              <strong>{profile.name}</strong>
-              <small>{user.email}</small>
-            </div>
-          </div>
-          <nav aria-label="Your account">
+          </header>
+
+          <nav className="account-tabs" aria-label="Your account">
             <a href="#overview" data-view="overview" aria-current="page">
-              <svg aria-hidden="true">
-                <use href="#home"></use>
-              </svg>
               Overview
             </a>
             <a href="#saved" data-view="saved">
-              <svg aria-hidden="true">
-                <use href="#heart"></use>
-              </svg>
               Saved designs{" "}
               <span className="saved-badge" data-saved-count="">
                 0
               </span>
             </a>
             <a href="#invitations" data-view="invitations">
-              <svg aria-hidden="true">
-                <use href="#invite"></use>
-              </svg>
               My invitations
             </a>
             <a href="#orders" data-view="orders">
-              <svg aria-hidden="true">
-                <use href="#bag"></use>
-              </svg>
-              Orders &amp; proofs
+              Order history
             </a>
             <a href="#settings" data-view="settings">
-              <svg aria-hidden="true">
-                <use href="#user"></use>
-              </svg>
-              Account &amp; preferences
+              Profile &amp; preferences
             </a>
           </nav>
-          <div className="sidebar-help">
-            <span>CELEBRATING SOMETHING?</span>
-            <p>
-              Start with your occasion.
-              <br />
-              Find a design that feels like you.
-            </p>
-            <Link href="/#invite-finder">
-              Find my invitation{" "}
-              <svg aria-hidden="true">
-                <use href="#arrow"></use>
-              </svg>
-            </Link>
-          </div>
-          <Link className="login-link" href="/login/">
-            Manage your sign-in{" "}
-            <svg aria-hidden="true">
-              <use href="#arrow"></use>
-            </svg>
-          </Link>
-        </aside>
-
-        <main className="account-main">
-          <div className="page-heading">
-            <div>
-              <span className="eyebrow" id="page-eyebrow">
-                YOUR PEOPLE. YOUR MOMENTS.
-              </span>
-              <h1 id="page-title" tabIndex={-1}>
-                Your celebration, at a glance.
-              </h1>
-            </div>
-            <span className="local-label">
-              {environment === "staging"
-                ? "Staging · Test purchases"
-                : "Your account"}
-            </span>
-          </div>
 
           <section
             id="panel-overview"
@@ -201,82 +149,89 @@ export function AccountView({
           >
             <div className="welcome-card">
               <div>
-                <span className="eyebrow">
-                  MAKE ROOM FOR SOMETHING BEAUTIFUL
-                </span>
+                <p className="welcome-name">Welcome back, {profile.name}.</p>
                 <h2>
-                  A little space for
+                  Your celebrations,
                   <br />
-                  your <em>big moments.</em>
+                  all in one place.
                 </h2>
-                <p>
-                  Find your favourites. Choose together.
-                  <br />
-                  Let your celebration begin.
-                </p>
-                <Link className="button button-primary" href="/#collection">
-                  Explore invitations{" "}
+                <p>Pick up where you left off. Make something worth sharing.</p>
+                <Link className="button button-primary" href="/cart/">
+                  View your cart{" "}
                   <svg aria-hidden="true">
-                    <use href="#arrow"></use>
+                    <use href="#arrow" />
                   </svg>
                 </Link>
               </div>
               <img
-                src="/assets/vow-and-bloom/tamil-paper-keepsake.webp"
-                alt={
-                  "Tamil invitation artwork with jasmine and maroon stationery"
-                }
-                width={900}
-                height={1125}
+                src="/assets/catalogue-lotus.png"
+                alt=""
+                width={480}
+                height={320}
               />
             </div>
 
-            <div className="overview-shortcuts">
-              <a href="#saved">
-                <svg aria-hidden="true">
-                  <use href="#heart"></use>
-                </svg>
-                <div>
-                  <span className="shortcut-value" data-saved-count="">
-                    0
-                  </span>
-                  <strong>Saved designs</strong>
-                  <small>Your shortlist, on this device</small>
+            <div className="account-overview-grid">
+              <section
+                className="account-section"
+                aria-labelledby="recent-orders-title"
+              >
+                <div className="section-heading">
+                  <div>
+                    <h2 id="recent-orders-title">Recent orders</h2>
+                    <p>Your purchases and payment details.</p>
+                  </div>
+                  <a href="#orders">
+                    View all{" "}
+                    <svg aria-hidden="true">
+                      <use href="#arrow" />
+                    </svg>
+                  </a>
                 </div>
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </a>
-              <a href="#invitations">
-                <svg aria-hidden="true">
-                  <use href="#invite"></use>
-                </svg>
-                <div>
-                  <strong>My invitations</strong>
-                  <small>Explore the invitation area</small>
+                <div id="account-recent-orders" aria-live="polite">
+                  <p className="notice">Loading your orders…</p>
                 </div>
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </a>
-              <a href="#orders">
-                <svg aria-hidden="true">
-                  <use href="#bag"></use>
-                </svg>
-                <div>
-                  <strong>Orders &amp; proofs</strong>
-                  <small>Explore the order area</small>
+              </section>
+              <section
+                className="account-profile-summary"
+                aria-labelledby="profile-summary-title"
+              >
+                <div className="section-heading">
+                  <h2 id="profile-summary-title">Your details</h2>
+                  <a href="#settings">
+                    View profile{" "}
+                    <svg aria-hidden="true">
+                      <use href="#arrow" />
+                    </svg>
+                  </a>
                 </div>
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </a>
+                <dl>
+                  <div>
+                    <dt>Name</dt>
+                    <dd>{profile.name}</dd>
+                  </div>
+                  <div>
+                    <dt>Email address</dt>
+                    <dd>{user.email}</dd>
+                  </div>
+                  <div>
+                    <dt>Location</dt>
+                    <dd>{profile.state}, India</dd>
+                  </div>
+                </dl>
+                <p className="account-security-note">
+                  <svg aria-hidden="true">
+                    <use href="#user" />
+                  </svg>
+                  Signed in securely with email.
+                </p>
+              </section>
             </div>
 
             <div className="section-heading">
               <div>
-                <h2>A few favourites, all together.</h2>
-                <p>Saved here, ready to look at with your loved ones.</p>
+                <h2>Saved for your celebration.</h2>
+                <p>Your favourite designs, saved in this browser.</p>
               </div>
               <a href="#saved">
                 View all{" "}
@@ -288,55 +243,6 @@ export function AccountView({
             <div id="recent-designs" className="saved-grid" aria-live="polite">
               <p className="notice">Loading your saved designs…</p>
             </div>
-
-            <section className="format-section" aria-labelledby="format-title">
-              <div className="section-heading">
-                <div>
-                  <h2 id="format-title">Your joy. Your way to share it.</h2>
-                  <p>Five digital formats, one beautiful beginning.</p>
-                </div>
-              </div>
-              <nav
-                className="format-links"
-                aria-label="Browse invitation services"
-              >
-                <Link href="/#digital">
-                  <span>01</span>
-                  E-invitation cards{" "}
-                  <svg aria-hidden="true">
-                    <use href="#arrow"></use>
-                  </svg>
-                </Link>
-                <Link href="/#videos">
-                  <span>02</span>
-                  Video invites{" "}
-                  <svg aria-hidden="true">
-                    <use href="#arrow"></use>
-                  </svg>
-                </Link>
-                <Link href="/#web-invites">
-                  <span>03</span>
-                  Web invites{" "}
-                  <svg aria-hidden="true">
-                    <use href="#arrow"></use>
-                  </svg>
-                </Link>
-                <Link href="/#video-3d">
-                  <span>04</span>
-                  3D video invites{" "}
-                  <svg aria-hidden="true">
-                    <use href="#arrow"></use>
-                  </svg>
-                </Link>
-                <Link href="/#walk-in">
-                  <span>05</span>
-                  3D walk-in invitations{" "}
-                  <svg aria-hidden="true">
-                    <use href="#arrow"></use>
-                  </svg>
-                </Link>
-              </nav>
-            </section>
           </section>
 
           <section
@@ -352,7 +258,7 @@ export function AccountView({
             </p>
             <div className="saved-toolbar">
               <span id="saved-summary">Your shortlist</span>
-              <Link href="/#collection">
+              <Link href="/e-invitations/">
                 Add more designs{" "}
                 <svg aria-hidden="true">
                   <use href="#arrow"></use>
@@ -381,7 +287,7 @@ export function AccountView({
                   <use href="#invite"></use>
                 </svg>
               </span>
-              <span className="eyebrow">INVITATION AREA · PREVIEW</span>
+              <span className="eyebrow">Your invitation collection</span>
               <h2>
                 Your next chapter
                 <br />
@@ -392,7 +298,7 @@ export function AccountView({
                   "Published invitations will appear here when delivery is available. Your saved cart and purchase history are available in their respective sections."
                 }
               </p>
-              <Link className="button button-primary" href="/#invite-finder">
+              <Link className="button button-primary" href="/e-invitations/">
                 Find an invitation{" "}
                 <svg aria-hidden="true">
                   <use href="#arrow"></use>
@@ -406,7 +312,7 @@ export function AccountView({
               <strong>Already found something you love?</strong>
               <p>
                 {
-                  "Keep it in your saved designs while you explore your options. This preview doesn’t create or publish an invitation."
+                  "Your personalised designs stay in your cart until you’re ready. Completed purchases are recorded in your order history."
                 }
               </p>
             </div>
@@ -418,9 +324,6 @@ export function AccountView({
             aria-label="Orders and design proofs"
             hidden={true}
           >
-            <p className="section-intro">
-              A clear place to follow your order and review your invitation.
-            </p>
             <div id="account-orders" aria-live="polite">
               <p>Loading your purchase history…</p>
             </div>
@@ -433,11 +336,11 @@ export function AccountView({
               Load more orders
             </button>
             <div className="help-note">
-              <strong>Digital invitations only, for now.</strong>
+              <strong>About your purchases</strong>
               <p>
-                {
-                  "Discover e-invitation cards, video invites, web invites, 3D video invites, and 3D walk-in invitations. Printed cards are planned for later."
-                }
+                {environment === "staging"
+                  ? "Test payments are recorded here for checking the checkout experience. They do not charge real money or start delivery."
+                  : "Keep your order ID handy when contacting us about a purchase."}
               </p>
             </div>
           </section>
@@ -448,9 +351,6 @@ export function AccountView({
             aria-label="Account and browser preferences"
             hidden={true}
           >
-            <p className="section-intro">
-              Your browsing preferences, with a clear view of what’s stored.
-            </p>
             <div className="settings-card">
               <div className="settings-heading">
                 <span className="settings-icon">
@@ -489,12 +389,9 @@ export function AccountView({
                   <dd>{profile.whatsapp_mobile}</dd>
                 </div>
               </dl>
-              <Link className="button button-outline" href="/login/">
-                Return to sign-in{" "}
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </Link>
+              <p className="account-security-note">
+                Your email is verified. No password to remember.
+              </p>
             </div>
             <div className="settings-card">
               <div className="settings-heading">
@@ -529,7 +426,7 @@ export function AccountView({
                   <button type="submit" className="button button-primary">
                     Save preference
                   </button>
-                  <LiveLink id="browse-preference" href="/#collection">
+                  <LiveLink id="browse-preference" href="/e-invitations/">
                     Browse matching designs{" "}
                     <svg aria-hidden="true">
                       <use href="#arrow"></use>
@@ -550,7 +447,8 @@ export function AccountView({
           </section>
 
           <footer className="account-footer">
-            Rooted in tradition. <em>Made personal.</em>
+            <span>Rooted in tradition. Made personal.</span>
+            <Link href="/help/">Help centre</Link>
             <Link href="/">
               Back to Vizha Invites{" "}
               <svg aria-hidden="true">
@@ -575,6 +473,6 @@ export function AccountView({
           </svg>
         </button>
       </div>
-    </>
+    </div>
   );
 }

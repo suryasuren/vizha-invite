@@ -24,11 +24,7 @@ export default async function Page() {
   return (
     <PageSurface
       feature="account"
-      styles={[
-        "/assets/fonts.css",
-        "/account/account.css",
-        "/assets/storefront.css",
-      ]}
+      styles={["/assets/fonts.css", "/account/account.css"]}
     >
       <AccountView
         user={account.user}

@@ -22,11 +22,26 @@ export default function initialize(scope) {
   const preferenceKey = "vow-and-bloom-language-v1";
   const languages = ["all", "ta", "te", "kn", "ml", "hi", "en"];
   const views = {
-    overview: ["YOUR PEOPLE. YOUR MOMENTS.", "Your celebration, at a glance."],
-    saved: ["THE ONES THAT FEEL LIKE YOU", "Your saved designs."],
-    invitations: ["YOUR NEXT BEAUTIFUL BEGINNING", "My invitations."],
-    orders: ["A PLACE FOR EVERY DETAIL", "Orders & proofs."],
-    settings: ["A LITTLE MORE PERSONAL", "Account & preferences."],
+    overview: [
+      "Your invitations, orders and personal details, together.",
+      "My account",
+    ],
+    saved: [
+      "Keep your favourite designs close, ready for your next celebration.",
+      "Saved designs",
+    ],
+    invitations: [
+      "A home for the invitations you make your own.",
+      "My invitations",
+    ],
+    orders: [
+      "Your purchases and payment details, all in one place.",
+      "Order history",
+    ],
+    settings: [
+      "Your contact details and the little things that make it personal.",
+      "Profile & preferences",
+    ],
   };
   let saved = readSaved();
   let products = [];
@@ -68,6 +83,18 @@ export default function initialize(scope) {
       if (link.dataset.view === view) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
+    // Keep the selected section visible in the horizontal navigation on phones,
+    // including direct links and browser back/forward, without scrolling the page.
+    const tabs = $(".account-tabs");
+    const active = tabs.querySelector('[aria-current="page"]');
+    if (tabs.scrollWidth > tabs.clientWidth) {
+      const bounds = tabs.getBoundingClientRect();
+      const selected = active.getBoundingClientRect();
+      if (selected.left < bounds.left)
+        tabs.scrollLeft += selected.left - bounds.left - 4;
+      else if (selected.right > bounds.right)
+        tabs.scrollLeft += selected.right - bounds.right + 4;
+    }
     scope
       .querySelectorAll("[data-panel]")
       .forEach((panel) => (panel.hidden = panel.dataset.panel !== view));
