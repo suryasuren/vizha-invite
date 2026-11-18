@@ -516,7 +516,7 @@
         "Output schemas reject unexpected private fields, invalid types and oversized public lists while preserving supported v1 shapes.",
         "Clean Node 22 Linux CI passes 119 unit tests, 60 PostgreSQL tests, mobile/desktop authenticated journeys and all eight production HTTP contract scenarios."
       ],
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -540,11 +540,11 @@
         "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
         "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
         "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
-        "tests/backend/auth-commerce.test.ts": "03f8dbb3ccc6da8dc997d432d7304a7e344051e56b4092661d556cb574428cb8",
+        "tests/backend/auth-commerce.test.ts": "8a227404b043750b6b5bd9642e013c7865db95bcbcb921fed998571bdbccf1b6",
         "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb"
       },
-      "verifiedCommit": "f0b182323418c259fe1cbb3b5edfcf866a762954",
-      "verifiedAt": "2026-11-18T15:48:00Z",
+      "verifiedCommit": "27d6ae15a0446ca97eba862bc1cfd02144ba630f",
+      "verifiedAt": "2026-11-18T21:02:05.417118+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -562,6 +562,18 @@
           "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
           "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
           "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+        },
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+          "conclusion": "success",
+          "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+        },
+        {
+          "kind": "hosted-revalidation",
+          "path": "performance-results/b28/browser-edge-fixed.json",
+          "conclusion": "PASS",
+          "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
         }
       ],
       "priorAcceptance": [
@@ -624,8 +636,7 @@
             }
           ]
         }
-      ],
-      "revalidationReason": "B28 adds a rate-limit clock regression to a recorded backend test file; await clean CI."
+      ]
     },
     {
       "id": 390,
@@ -637,7 +648,7 @@
         "Invalid output fails safely with a registered code instead of exposing server/provider fields.",
         "Clean Node 22 Linux CI passes schema tests, authenticated journeys and all eight HTTP contract scenarios; frontend payment/cart/session-sync suites also pass."
       ],
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -661,11 +672,11 @@
         "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
         "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
         "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
-        "tests/backend/auth-commerce.test.ts": "03f8dbb3ccc6da8dc997d432d7304a7e344051e56b4092661d556cb574428cb8",
+        "tests/backend/auth-commerce.test.ts": "8a227404b043750b6b5bd9642e013c7865db95bcbcb921fed998571bdbccf1b6",
         "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb"
       },
-      "verifiedCommit": "f0b182323418c259fe1cbb3b5edfcf866a762954",
-      "verifiedAt": "2026-11-18T15:48:00Z",
+      "verifiedCommit": "27d6ae15a0446ca97eba862bc1cfd02144ba630f",
+      "verifiedAt": "2026-11-18T21:02:05.419137+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -683,6 +694,18 @@
           "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
           "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
           "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+        },
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+          "conclusion": "success",
+          "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+        },
+        {
+          "kind": "hosted-revalidation",
+          "path": "performance-results/b28/browser-edge-fixed.json",
+          "conclusion": "PASS",
+          "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
         }
       ],
       "priorAcceptance": [
@@ -745,8 +768,7 @@
             }
           ]
         }
-      ],
-      "revalidationReason": "B28 adds a rate-limit clock regression to a recorded backend test file; await clean CI."
+      ]
     },
     {
       "id": 392,
@@ -758,7 +780,7 @@
         "Error responses preserve private caching, support references and applicable Retry-After headers.",
         "Clean Node 22 Linux CI passes error/status-pair unit tests, all eight HTTP contract scenarios and all five dynamic HTTP security scenarios."
       ],
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -782,11 +804,11 @@
         "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
         "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
         "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
-        "tests/backend/auth-commerce.test.ts": "03f8dbb3ccc6da8dc997d432d7304a7e344051e56b4092661d556cb574428cb8",
+        "tests/backend/auth-commerce.test.ts": "8a227404b043750b6b5bd9642e013c7865db95bcbcb921fed998571bdbccf1b6",
         "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb"
       },
-      "verifiedCommit": "f0b182323418c259fe1cbb3b5edfcf866a762954",
-      "verifiedAt": "2026-11-18T15:48:00Z",
+      "verifiedCommit": "27d6ae15a0446ca97eba862bc1cfd02144ba630f",
+      "verifiedAt": "2026-11-18T21:02:05.419388+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -804,6 +826,18 @@
           "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
           "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
           "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+        },
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+          "conclusion": "success",
+          "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+        },
+        {
+          "kind": "hosted-revalidation",
+          "path": "performance-results/b28/browser-edge-fixed.json",
+          "conclusion": "PASS",
+          "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
         }
       ],
       "priorAcceptance": [
@@ -866,8 +900,7 @@
             }
           ]
         }
-      ],
-      "revalidationReason": "B28 adds a rate-limit clock regression to a recorded backend test file; await clean CI."
+      ]
     },
     {
       "id": 267,
@@ -1836,7 +1869,7 @@
     {
       "id": 380,
       "topic": "HTTP Methods and Semantics",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "scope": "HTTP method semantics of the supported first-party application routes through the protected staging deployment. Normal rate counters may update on reads. Real payment-provider execution, ingress deadlines, cookie attributes and release operations remain separate acceptance controls.",
       "criteria": [
         "GET/HEAD business reads, POST reconciliation/authentication/profile, and PUT/DELETE cart mutations match the documented route inventory; conditional cart writes retain conflict detection.",
@@ -1845,8 +1878,8 @@
         "Hosted invalid input preserves expected 400/404/405/413/415 statuses; real HTTPS fixture requests exercise POST/PUT/DELETE, 401/403/409, conditional writes and repeated logout.",
         "Hosted guest/private responses retain no-store policies; a second account cannot read or remove the owner cart, confirmed by database state and scoped fixture cleanup."
       ],
-      "verifiedCommit": "4a031704f395593aab3ef313a336d5ce777e65ad",
-      "verifiedAt": "2026-11-18T18:09:53.675305+00:00",
+      "verifiedCommit": "27d6ae15a0446ca97eba862bc1cfd02144ba630f",
+      "verifiedAt": "2026-11-18T21:02:05.419627+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -1877,13 +1910,25 @@
           "kind": "scoped-fixture-cleanup",
           "path": "performance-results/b24/hosted-fixture-cleanup.json",
           "conclusion": "PASS"
+        },
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+          "conclusion": "success",
+          "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+        },
+        {
+          "kind": "hosted-revalidation",
+          "path": "performance-results/b28/browser-edge-fixed.json",
+          "conclusion": "PASS",
+          "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
         }
       ],
       "sourceDigests": {
         "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
         "src/app/api/cart/items/[id]/route.ts": "bc6a324ea72f03f7b9e1fd8e2dc037616b9930bc89926ba5ea6dc31483958dad",
         "src/app/api/cart/route.ts": "35501595f3edfb0c27f79a10a2c4312446195b48e34d8c41fa0b889d3478dcb2",
-        "src/app/api/catalogue/route.ts": "b8babdc0302241a76c50ddc0e688d612d53693a2b5d09dd06a01d2d03b3a1b52",
+        "src/app/api/catalogue/route.ts": "a168ee1ff14133c13f29d05bf454f8d6b22dfa8e8a3977960876d695c0492cb4",
         "src/app/api/health/route.ts": "20ed6316b4dacc4d4ce7176b2cbad04e134607fd439614cd94cbd235b623d231",
         "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
         "src/app/api/profile/route.ts": "187929484c3b983be6fe21d0b6b0878074eba7a1f8d4d75284f2fd32613fe62c",
@@ -2001,22 +2046,21 @@
             780
           ]
         }
-      ],
-      "revalidationReason": "B28 catalogue cache-key correction changes a recorded route digest; await clean CI and the applicable hosted method checks."
+      ]
     },
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
-        "The actual package discovery command runs 135 unit tests on clean Ubuntu/Node 22 CI, with 135 passes, zero failures, zero skips and zero TODOs.",
+        "The actual package discovery command runs 138 unit tests on clean Ubuntu/Node 22 CI, with 138 passes, zero failures, zero skips and zero TODOs.",
         "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
         "Backend and frontend CI invoke the unit command as a required step without continue-on-error; a deliberately failing temporary discovered fixture makes that same command exit 1.",
         "Exact tests, their local source dependencies, API route inventory, package/lock files and CI workflow digests match the accepted revision."
       ],
-      "verifiedCommit": "99634bb7d567fe1fb790127d0b57198a6580fc5b",
-      "verifiedAt": "2026-11-18T19:59:25Z",
+      "verifiedCommit": "27d6ae15a0446ca97eba862bc1cfd02144ba630f",
+      "verifiedAt": "2026-11-18T21:02:05.421898+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -2037,6 +2081,18 @@
           "kind": "scope-map",
           "path": "docs/production-engineering/unit-testing.md",
           "conclusion": "Documented"
+        },
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+          "conclusion": "success",
+          "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+        },
+        {
+          "kind": "hosted-revalidation",
+          "path": "performance-results/b28/browser-edge-fixed.json",
+          "conclusion": "PASS",
+          "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
         }
       ],
       "sourceDigests": {
@@ -2053,7 +2109,7 @@
         "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
         "src/app/api/cart/items/[id]/route.ts": "bc6a324ea72f03f7b9e1fd8e2dc037616b9930bc89926ba5ea6dc31483958dad",
         "src/app/api/cart/route.ts": "35501595f3edfb0c27f79a10a2c4312446195b48e34d8c41fa0b889d3478dcb2",
-        "src/app/api/catalogue/route.ts": "b8babdc0302241a76c50ddc0e688d612d53693a2b5d09dd06a01d2d03b3a1b52",
+        "src/app/api/catalogue/route.ts": "a168ee1ff14133c13f29d05bf454f8d6b22dfa8e8a3977960876d695c0492cb4",
         "src/app/api/health/route.ts": "20ed6316b4dacc4d4ce7176b2cbad04e134607fd439614cd94cbd235b623d231",
         "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
         "src/app/api/profile/route.ts": "187929484c3b983be6fe21d0b6b0878074eba7a1f8d4d75284f2fd32613fe62c",
@@ -2081,7 +2137,7 @@
         "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
         "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
         "src/server/auth/authorization.ts": "d6dbd9e2195728f93f0a526a180fb55214436486345f55e285b60a47fb3a2897",
-        "src/server/auth/rate-limit.ts": "ffc2626f6a9b174f81b2efc2dfbf9c3309e6d8d154feb0654855ff27829f0ccc",
+        "src/server/auth/rate-limit.ts": "bbcc0a9d90f5ceefb091af1f5ad9b56d2acd9918029ebb7f9d1ca5d3d71f956a",
         "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
         "src/server/commerce/catalogue.ts": "be5a6f3ad25f313eb25f002dc9a36002729f50712030d82b25e627bc30a54b0c",
         "src/server/commerce/orders.ts": "1230ffcef51c8a9cb0ec794c4192dacdcdd7aafc68c8f4e40b13c493ec770108",
@@ -2135,7 +2191,9 @@
         "tests/unit/review-email-test.test.mjs": "b0d55bd5e029bf74953b2886d37bc9b662931d184e4896b3383ada53a2bccf18",
         "tests/unit/route-styles.test.mjs": "8990b5ec8efb8f4ef1bb1ab74b3921c71ed5122cbba4c5abfeca9e934526fe90",
         "tests/unit/security-fuzz.test.mjs": "96c67b18939bb2a7db88b7d285360ff3f7f0ca39b02e47283580e3e4540efd7c",
-        "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27"
+        "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27",
+        "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+        "tests/unit/hosted-catalogue-probes.test.mjs": "ede400a6768f9bc3bec41bb303a6edc80e6b029ab3e3b107521bc9b67d010cfd"
       },
       "sharedReleaseRequirementsRemainUnder": [
         749,
@@ -2292,8 +2350,7 @@
             780
           ]
         }
-      ],
-      "revalidationReason": "B28 catalogue cache-key correction changes a recorded route digest; await clean CI and the applicable hosted method checks."
+      ]
     }
   ]
 }
