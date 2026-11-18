@@ -80,6 +80,7 @@ const test = spawnSync(
     "tests/backend/auth-commerce.test.ts",
     "tests/backend/catalogue.test.ts",
     "tests/backend/template-revisions.test.ts",
+    "tests/backend/test-catalogue.test.ts",
     "tests/backend/delivery-jobs.test.ts",
     "tests/backend/maintenance.test.ts",
     "tests/backend/recovery.test.ts",
