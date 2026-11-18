@@ -52,8 +52,14 @@ async function scan(name, targets, configs, expectedFailure = false) {
     exitCode = error.code;
     result = error;
   }
-  if (!result.stdout)
+  if (!result.stdout) {
+    if (expectedFailure)
+      console.error("Scanner fixture startup failed", {
+        exitCode,
+        diagnostic: String(result.stderr || "").slice(0, 4000),
+      });
     throw Error(`Security scanner did not produce a report: ${name}`);
+  }
   const report = JSON.parse(result.stdout);
   const findings = (report.results || []).map((row) => ({
     rule: row.check_id.split(".").at(-1),
