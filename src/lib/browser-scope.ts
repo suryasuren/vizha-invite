@@ -142,13 +142,20 @@ export class BrowserScope {
       if (!this.disposed) callback();
     });
 
-  fetch = (input: RequestInfo | URL, init: RequestInit = {}) => {
+  fetch = async (input: RequestInfo | URL, init: RequestInit = {}) => {
     // Native signal composition avoids retaining one event listener per request
     // for the entire page lifetime, while also cancelling response-body reads.
     const signal = init.signal
       ? AbortSignal.any([this.controller.signal, init.signal])
       : this.controller.signal;
-    return window.fetch(input, { ...init, signal });
+    // Retain the composed signal until headers settle. Without this reference,
+    // WebKit can lose cancellation when JavaScript no longer retains this signal.
+    const response = await window.fetch(input, { ...init, signal });
+    if (signal.aborted) {
+      void response.body?.cancel().catch(() => {});
+      signal.throwIfAborted();
+    }
+    return response;
   };
 
   dispose() {

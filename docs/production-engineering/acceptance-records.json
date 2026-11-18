@@ -50,7 +50,7 @@
     {
       "id": 391,
       "topic": "Centralized Error Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Stable, immutable public error-code registry and runtime code/HTTP-status enforcement across handled first-party API responses. Framework method responses and disabled development endpoints remain documented exceptions.",
       "criteria": [
         "All 22 public codes and their 31 allowed status pairs are centralized and immutable.",
@@ -94,7 +94,8 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": "B22 follow-up changes a recorded source dependency. Prior verified commit/evidence remains historical; require clean CI for the shared authentication DTO and retained browser-signal fixes before counting the current implementation complete."
     },
     {
       "id": 387,
@@ -160,7 +161,7 @@
         "All 118 unit tests pass in clean Node 22 CI, including deterministic retry-window bounds and spread.",
         "Nine production-build browser fault cases pass in Chromium, Firefox and WebKit: minimum delay, no logout replay and cancellation on navigation."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "verifiedCommit": "bbe5492ee9ee92d1fb4f511134d469cd5d9ea7fe",
       "verifiedAt": "2026-11-18T14:51:00Z",
       "evidence": [
@@ -196,7 +197,8 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": "B22 follow-up changes a recorded source dependency. Prior verified commit/evidence remains historical; require clean CI for the shared authentication DTO and retained browser-signal fixes before counting the current implementation complete."
     },
     {
       "id": 278,
@@ -209,7 +211,7 @@
         "All 118 unit tests pass in clean Node 22 CI, including deterministic retry-window bounds and spread.",
         "Nine production-build browser fault cases pass in Chromium, Firefox and WebKit: minimum delay, no logout replay and cancellation on navigation."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "verifiedCommit": "bbe5492ee9ee92d1fb4f511134d469cd5d9ea7fe",
       "verifiedAt": "2026-11-18T14:51:00Z",
       "evidence": [
@@ -245,7 +247,8 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": "B22 follow-up changes a recorded source dependency. Prior verified commit/evidence remains historical; require clean CI for the shared authentication DTO and retained browser-signal fixes before counting the current implementation complete."
     }
   ]
 }

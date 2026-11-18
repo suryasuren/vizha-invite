@@ -4,6 +4,9 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: backend-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   backend:
     runs-on: ubuntu-24.04
@@ -29,14 +32,14 @@ jobs:
           echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
       - run: npm run backend:setup
       - run: npm run test:backend
-      - run: npx playwright install --with-deps chrome
+      - run: npx playwright install --with-deps chrome firefox webkit
       - run: npm run build
       - name: Test the production build on desktop and mobile
         run: npm run test:backend:browser
         env:
           VIZHA_BROWSER_PRODUCTION: "true"
       - name: Verify HTTP and API contracts against an isolated production build
-        run: npm run test:quality -- http api-contracts security load
+        run: npm run test:quality -- http api-contracts http-recovery http-deadlines security load
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -45,6 +48,8 @@ jobs:
             performance-results/backend/
             performance-results/http.json
             performance-results/api-contracts.json
+            performance-results/http-recovery.json
+            performance-results/http-deadlines.json
             performance-results/security-http.json
             performance-results/load.json
             performance-results/quality/

@@ -19,6 +19,45 @@ const source = (
 ).replace('"./view-motion"', JSON.stringify(motion));
 const { BrowserScope } = await import(compile(source));
 
+test("a response arriving after caller abort or page disposal is discarded and its body cancelled", async (t) => {
+  const previous = globalThis.window;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  });
+  for (const reason of ["caller", "page"]) {
+    const preference = new EventTarget();
+    preference.matches = false;
+    const caller = new AbortController();
+    let scope,
+      cancelled = 0;
+    globalThis.window = {
+      matchMedia: () => preference,
+      fetch: async () => {
+        if (reason === "caller") caller.abort();
+        else scope.dispose();
+        return new Response(
+          new ReadableStream({
+            cancel() {
+              cancelled++;
+            },
+          }),
+        );
+      },
+    };
+    scope = new BrowserScope({}, () => {});
+    try {
+      await assert.rejects(
+        scope.fetch("/api/orders/", { signal: caller.signal }),
+        { name: "AbortError" },
+      );
+      assert.equal(cancelled, 1);
+    } finally {
+      scope.dispose();
+    }
+  }
+});
+
 test("disposal releases every resource even when exit and cleanup callbacks fail", async (t) => {
   const previous = globalThis.window;
   const active = new Set();

@@ -194,6 +194,8 @@ try {
     await page.locator("#profile-step").waitFor();
     // Reloading a verified but incomplete account must resume onboarding.
     await page.reload();
+    await page.locator("[data-ready=true]").waitFor();
+    assert.equal(await page.locator("#profile-step").count(), 1);
     await page.locator("#profile-step").waitFor();
     assert.equal(await page.locator("#profile-email").inputValue(), email);
     assert.equal(
