@@ -138,14 +138,58 @@ test("Google/password endpoints and cross-origin OTP requests are rejected", asy
   );
   assert.equal(deliveries.length, 0);
 });
+test("invalid authentication DTOs fail before delivery, verification or rate-state writes", async () => {
+  const counts = () =>
+    pool.query(
+      "SELECT (SELECT count(*)::int FROM auth_verifications) AS verifications, (SELECT count(*)::int FROM request_limits) AS limits",
+    );
+  const before = (await counts()).rows;
+  for (const email of [
+    null,
+    [],
+    {},
+    1,
+    "invalid",
+    "a".repeat(255) + "@example.com",
+  ]) {
+    for (const path of [
+      "email-otp/send-verification-otp",
+      "sign-in/email-otp",
+    ]) {
+      const response = await call(path, { email, otp: "123456" });
+      assert.equal(response.status, 400);
+      assert.equal((await response.json()).code, "INVALID_EMAIL");
+    }
+  }
+  for (const otp of [
+    null,
+    [],
+    {},
+    123456,
+    "12345",
+    "1234567",
+    "１２３４５６",
+    " 123456",
+  ]) {
+    const response = await call("sign-in/email-otp", { email: testEmail, otp });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, "INVALID_OTP");
+  }
+  assert.deepEqual((await counts()).rows, before);
+  assert.equal(deliveries.length, 0);
+});
 test("OTP is six digits, hashed, expires in five minutes; resend is rate-limited", async () => {
   await clearRate();
   assert.equal(
-    (await call("email-otp/send-verification-otp", { email: testEmail }))
-      .status,
+    (
+      await call("email-otp/send-verification-otp", {
+        email: ` ${testEmail.toUpperCase()} `,
+      })
+    ).status,
     200,
   );
   assert.match(deliveries[0].otp, /^\d{6}$/);
+  assert.equal(deliveries[0].email, testEmail);
   const { rows } = await pool.query(
     'SELECT value,"expiresAt" FROM auth_verifications ORDER BY "createdAt" DESC LIMIT 1',
   );

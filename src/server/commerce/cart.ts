@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { freezeBasicDocuments } from "./template-snapshots";
 import type { Pool } from "pg";
 import { checkoutProducts, storefrontCatalogue } from "./catalogue";
@@ -9,6 +8,7 @@ import {
   cartItemSchema as itemSchema,
   cartWriteSchema as cartSchema,
   cartMutationSchema as mutationSchema,
+  requestSchemas,
 } from "../api/contracts.js";
 
 export async function checkoutCartItems(
@@ -16,16 +16,7 @@ export async function checkoutCartItems(
   userId: string,
   input: unknown,
 ) {
-  const selection = z
-    .array(
-      z.object({
-        id: itemSchema.shape.id,
-        updatedAt: z.number().safe().positive(),
-      }),
-    )
-    .min(1)
-    .max(5)
-    .safeParse(input);
+  const selection = requestSchemas.paymentOrder.shape.items.safeParse(input);
   if (
     !selection.success ||
     new Set(selection.data.map((item) => item.id)).size !==

@@ -1,10 +1,9 @@
-import { z } from "zod";
 import type { readyBackend } from "../runtime";
 import { BackendError } from "../environment";
 import { apiError, readJSON, requireOrigin } from "../http";
 import { consumeRate, rateKey } from "./rate-limit";
 import { trustedClientAddress } from "../request-limits";
-import { contractJSON } from "../api/contracts.js";
+import { contractJSON, requestSchemas } from "../api/contracts.js";
 import { authErrorCode } from "../api/errors.js";
 type Runtime = Awaited<ReturnType<typeof readyBackend>>;
 const allowed = new Set([
@@ -12,12 +11,9 @@ const allowed = new Set([
   "/sign-in/email-otp",
   "/sign-out",
 ]);
-const emailSchema = z
-  .string()
-  .trim()
-  .email()
-  .max(254)
-  .transform((v) => v.toLowerCase());
+const emailSchema = requestSchemas.otp.shape.email.transform((v: string) =>
+  v.toLowerCase(),
+);
 export async function handleAuth(
   request: Request,
   getRuntime: () => Promise<Runtime>,
@@ -81,7 +77,7 @@ export async function handleAuth(
             );
         }
       } else {
-        if (typeof input.otp !== "string" || !/^\d{6}$/.test(input.otp))
+        if (!requestSchemas.signIn.shape.otp.safeParse(input.otp).success)
           throw new BackendError(
             "Enter the six-digit code from your email.",
             400,
