@@ -39,21 +39,22 @@ Run backend and quality suites sequentially: both use the isolated `vizha_stagin
 
 Install the scanner with `python -m pip install -r scripts/security/requirements.txt` in an isolated Python environment. The requirements include the compatible `setuptools` runtime needed by this Semgrep release's instrumentation. Semgrep must be available on PATH, in `.local/security-tools/bin/`, or through `SEMGREP_BINARY`. Only local rules run; metrics/version checks and the cloud token are disabled. The scanner validates its positive fixtures and rejects incomplete source coverage. Reports contain rule IDs, file paths and line numbers rather than matching credential text. Credential signatures do not detect every possible secret format.
 
-## Prepared Netlify package
+## Protected staging deployment and hosted checks
 
-The isolated review checkout packages successfully with `netlify-cli@27.20.0 build --offline --context deploy-preview` and the locked Next.js adapter 5.16.6. The server archive contains 1,568 files, approximately 6.85 MB compressed / 23.87 MB uncompressed; inspection finds no private environment files, `.local` data, Git metadata, test results or native database dumps. This is a local macOS/Node 26 packaging check, not hosted Linux execution or release approval. Nothing was uploaded or published. Evidence is under `performance-results/b22/netlify-package.json`.
+The reviewed B24 application revision `4a031704f395593aab3ef313a336d5ce777e65ad` is deployed at `https://acceptance-b24--vizhainvite.netlify.app` (Netlify deploy `6afdddebcf02165b5a76b3d5`). Staging database identity and test-only provider configuration were verified before hosted testing. The original live deploy remains unchanged. Later B25/B26 source changes have clean CI evidence but are not yet installed on this preview.
 
-The repository has no deployment records or Netlify deployment check, and the workspace has no configured Netlify account/project link. No Netlify connector is available in the plugin directory. The next hosted step requires either linking the existing project locally or deploying the reviewed PR branch to an isolated staging preview and supplying its HTTPS URL. Keep credentials in the hosting provider's environment configuration, never in chat or the PR. Confirm the correct staging database identity and application origin before exercising authentication or provider test flows.
-
-## Hosted acceptance still required
-
-`https://vizhainvite.netlify.app` appears in `.env.example`. Read-only probes validate HTTPS and current public response shapes, but all three API responses lack this release's request-correlation header. Its environment and deployed release identity remain unconfirmed.
+Anonymous probes stop at Netlify team-login protection. Signed-in Chrome checks passed 21 HTTP contracts, 15 malformed-method/input rejections and 49 login/session/cart ownership assertions. Four database checks passed and both generated test accounts were cleaned up. See `implementation.md` and `performance-results/b24/` for exact scopes. No provider checkout or real inbox delivery is established by those checks.
 
 ```sh
-npm run backend:hosted:check -- https://vizhainvite.netlify.app
+npm run backend:hosted:check -- https://acceptance-b24--vizhainvite.netlify.app
+node scripts/backend/tls-check.mjs https://acceptance-b24--vizhainvite.netlify.app https://api.razorpay.com https://api.resend.com https://iazmkcioiqbksdnuwukq.supabase.co
 ```
 
-This command performs only anonymous health, session and payment-configuration reads. It cannot approve promotion or establish hosted login/payment behavior. It currently fails the release-parity check.
+The first command verifies anonymous JSON contracts and deliberately fails if the hosting login gate answers. Use the shared browser probe inside an authorized signed-in staging browser for protected application acceptance; do not extract its cookies. The TLS command needs no login and performs certificate-verified TLS 1.2/1.3 handshakes only, with no HTTP payloads. It accepts credential-free HTTPS origins on port 443, bounds each connection to 15 seconds, writes `performance-results/hosted/tls.json` and exits nonzero on invalid input or a failed handshake. It does not prove internal service encryption, provider actions, certificate renewal or release approval.
+
+The B26 application-to-pooler socket verifies TLS 1.3. The database-side `pg_stat_ssl` observation reports `ssl=false` on the separate pooled backend connection. Provider-side enforcement and internal-hop assurance remain open. Never infer end-to-end encryption from only the client socket, or plaintext client traffic from only the pooled backend observation.
+
+## Hosted acceptance still required
 
 Before accepting the first 90 topics:
 
