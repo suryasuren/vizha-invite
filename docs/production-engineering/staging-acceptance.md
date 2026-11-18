@@ -58,7 +58,7 @@ This command performs only anonymous health, session and payment-configuration r
 Before accepting the first 90 topics:
 
 - Run the reviewed source on clean Node 22 Linux CI and enforce required checks. A fresh local install/build pass is recorded separately.
-- Resolve the full dependency audit and Lighthouse performance failures; do not suppress them or lower budgets.
+- The full dependency audit passes after upstream withdrawal of GHSA-fc5q-39xc-vjpf; retain fresh audit and inventory evidence. Resolve the remaining Lighthouse performance failures without lowering budgets.
 - Identify the staging deployment and release, install the reviewed artifact and verify HTTPS cookies, proxy trust, request deadlines, caching and correlation headers.
 - Verify hosting IAM, WAF/rate limits, DDoS protections, DNS and protocol/fallback configuration through the actual hosting account. Application rate limiting does not establish those edge controls.
 - Exercise provider test-account callbacks, delivery and uncertainty recovery against durable hosted storage and multiple instances.

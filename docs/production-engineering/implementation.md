@@ -2,7 +2,7 @@
 
 Target: all **767 applicable topics**, preserving the current visual design. Updated 18 November 2026. Work is incremental; this document does **not** certify the whole product as production ready or equivalent to another company's products.
 
-Current verified implementation completion: **15 / 767**; **752 remain open**. The first three batches stand at **5/30, 1/30 and 9/30**. `npm run production:status` verifies the ledger and recorded source hashes. Whole-product release approval remains false.
+Current verified implementation completion: **14 / 767**; **753 remain open**, including SAST revalidation after the security workflow inventory change. The first three batches stand at **5/30, 0/30 and 9/30**. `npm run production:status` verifies the ledger and recorded source hashes. Whole-product release approval remains false.
 
 ## Tracking and completion rules
 
@@ -332,14 +332,24 @@ Local Lighthouse after cleanup remains below mobile budgets: **80/77/75**, LCP *
 
 The final B22 full frontend run on `e97edbf` completed **20 of 21 suites successfully**: all 21 navigation and 132 responsive cases pass; only Lighthouse fails. Its mobile scores are **81/76/74**, with LCP **5.09/5.89/9.65 seconds**, and desktop scores **99/98/90**. This confirms the fifteen recorded implementation controls without approving the overall product release.
 
+## B24 — Hosted staging preview and reusable edge checks
+
+Reviewed application revision `4a031704f395593aab3ef313a336d5ce777e65ad` is deployed to [the protected staging preview](https://acceptance-b24--vizhainvite.netlify.app), Netlify deploy `6afdddebcf02165b5a76b3d5`. The original live deploy `6af9568010afab1e34f21c1e` remains published. The preview uses the verified staging database identity, test payment settings and the staging email allowlist. Origin overrides apply only to this deploy. No application UI files changed in this checkpoint.
+
+The linked Netlify build and pinned public/source security scans pass. The server package is 6,514,300 bytes with 1,567 entries; checks found no private environment/backup files or exact configured credential matches. Private configuration inspection was explicitly approved; values are not in source, reports or Git. Redacted provenance is retained in `performance-results/b24/deployment.json`, with package and scan evidence alongside it.
+
+Unauthenticated hosted probes receive Netlify's team-login page (HTTP 401 HTML), before reaching application handlers. This is an access gate, not successful application acceptance. The read-only checker now shares its implementation between Node and a signed-in browser: seven GET contracts plus fourteen HEAD/OPTIONS checks. It verifies guest rejection, no-store policies, request IDs, security headers and method bodies. Login HTML is rejected without recording its content. Four focused checker tests pass; all 129 unit tests and lint pass. Browser access is pending; cookie/authentication/edge/provider acceptance remains open.
+
+The latest clean backend CI on `4a03170` passes [run 44355616703](https://github.com/suryasuren/vizha-invite/actions/runs/44355616703). The independent [security and dependency run](https://github.com/suryasuren/vizha-invite/actions/runs/44355616683) also passes. Its full npm audit reports zero findings across the resolved inventory. [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) was withdrawn upstream at `2026-11-18T15:38:56Z`; no package update, suppression or patched-version claim explains this result. The previous failing evidence remains historical. A lockfile-derived CycloneDX 1.5 inventory records 633 components under `performance-results/b24/dependencies.cdx.json`. The security workflow now retains the inventory alongside the audit, with review ownership/cadence in [dependency review](dependency-review.md). Clean CI of that workflow change is pending under topic 764, and topic 762 is temporarily reopened because its recorded workflow source changed.
+
 ## Remaining work and limits
 
 - F01's reproduced malformed Studio checkout path is fixed; wider contract/security coverage remains. F02's earlier empty-cart timeout did not reproduce in fresh runs; its root cause is not claimed fixed. F03's reproduced unavailable-design resize crash is fixed. F06/F07/F09 are advanced, not fully closed.
 - Clean GitHub checks now run on PR #1 with Node 22 and Ubuntu. The SAST job passes; independent backend/frontend and dependency outcomes are tracked per item.
 - B05 ports the older browser suites to authenticated fixtures and verifies them across their stated browser/viewport coverage. CI clean-runner and hosted verification remain separate requirements.
 - B03 repairs the isolated frontend fixtures and establishes scoped cross-browser/accessibility evidence. The Lighthouse performance gate remains open; bounded local load now passes, while long hosted soak, manual accessibility and hosted/field evidence remain outstanding.
-- The complete dependency audit remains blocked by GHSA-fc5q-39xc-vjpf. The former IPv6 database blocker is resolved through the supplied pooler; hosted application release parity is still failing.
-- Production payment-to-delivery integration, private exports, scheduled reconciliation/cleanup, observability, hosted application secrets/configuration, production recovery operations and release rollback remain incomplete. The actual staging database backup/restore drill now passes. No live provider configuration, real payment, real email or deployment was performed.
+- The full dependency audit now passes after upstream advisory withdrawal; dependency lifecycle evidence remains open. The pooler database blocker is resolved. The reviewed staging application is deployed, but its Netlify team-login gate currently prevents automated hosted acceptance.
+- Production payment-to-delivery integration, private exports, scheduled reconciliation/cleanup, observability, hosted application secrets/configuration, production recovery operations and release rollback remain incomplete. The actual staging database backup/restore drill now passes. No live provider configuration, real payment, real email or production deployment was performed. B24 creates a protected staging preview only.
 - B01/B02 preserved visual source. B03 includes the four user-approved contrast adjustments, invisible accessibility associations, image delivery and catalogue data reuse. Full visual coverage remains an R0/R4 task.
 - Cleanup is evidence-based: remove only code/assets/dependencies proven unused, retain useful invariant/security comments, and run affected tests. Broad deletion or cosmetic rewrites are not substitutes for correctness.
 

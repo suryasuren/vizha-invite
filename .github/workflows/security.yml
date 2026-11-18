@@ -15,6 +15,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Record the complete locked dependency inventory
+        run: |
+          mkdir -p performance-results/security
+          npm sbom --package-lock-only --sbom-format cyclonedx --sbom-type application > performance-results/security/dependencies.cdx.json
       - name: Require dependency audit without suppressing vulnerabilities
         run: |
           mkdir -p performance-results/security
@@ -23,7 +27,10 @@ jobs:
         if: always()
         with:
           name: dependency-evidence
-          path: performance-results/security/dependencies.json
+          if-no-files-found: error
+          path: |
+            performance-results/security/dependencies.json
+            performance-results/security/dependencies.cdx.json
   static:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

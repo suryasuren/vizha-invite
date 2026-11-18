@@ -6,7 +6,7 @@
     {
       "id": 762,
       "topic": "Static Application Security Testing (SAST)",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Automated focused SAST and public credential-signature scanning for this repository. This does not certify freedom from all vulnerabilities or replace penetration testing.",
       "criteria": [
         "Pinned scanner/runtime installs on clean Node 22/Python 3.12 Ubuntu CI.",
