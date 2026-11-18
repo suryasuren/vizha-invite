@@ -446,7 +446,11 @@ export default function initialize(scope, services) {
           content = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${l.w} ${l.h}" width="100%" height="100%" overflow="visible" style="display:block;width:100%;height:100%;fill:none;stroke:none"><defs><path id="${id}" d="${path}"/></defs><text fill="${l.color}" style="${textStyle(l, doc)}font-size:${l.size}px;letter-spacing:${l.tracking}px;fill:${l.color};stroke:none"><textPath href="#${id}" startOffset="${l.align === "left" ? "0%" : l.align === "right" ? "100%" : "50%"}" text-anchor="${l.align === "left" ? "start" : l.align === "right" ? "end" : "middle"}">${escapeHTML(visibleText(l.text.replace(/\n/g, " ")))}</textPath></text></svg>`;
         }
       }
-      return `<div class="studio-object${l.locked ? " is-locked" : ""}" data-layer="${escapeHTML(l.id)}" style="${style}"${editable ? ` tabindex="0" role="button" aria-label="${escapeHTML(l.label)}${l.locked ? ", locked" : ""}"` : ""}>${content}</div>`;
+      const accessibleLabel =
+        l.type === "text" && l.text.trim()
+          ? `${l.text.replace(/\s+/g, " ").trim()} — ${l.label}`
+          : l.label;
+      return `<div class="studio-object${l.locked ? " is-locked" : ""}" data-layer="${escapeHTML(l.id)}" style="${style}"${editable ? ` tabindex="0" role="button" aria-label="${escapeHTML(accessibleLabel)}${l.locked ? ", locked" : ""}"` : ""}>${content}</div>`;
     }
     function customFonts(doc) {
       return (doc.fonts || [])
