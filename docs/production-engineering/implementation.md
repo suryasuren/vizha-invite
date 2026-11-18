@@ -2,6 +2,8 @@
 
 Target: all **767 applicable topics**, preserving the current visual design. Updated 18 November 2026. Work is incremental; this document does **not** certify the whole product as production ready or equivalent to another company's products.
 
+Current verified implementation completion: **15 / 767**; **752 remain open**. The first three batches stand at **5/30, 1/30 and 9/30**. `npm run production:status` verifies the ledger and recorded source hashes. Whole-product release approval remains false.
+
 ## Tracking and completion rules
 
 - [Implementation tracker](implementation-tracker.csv): one row for each of the 767 applicable topic IDs, its primary phase, baseline assessment, current work and remaining scope.
@@ -296,7 +298,7 @@ Backend CI now includes both browser transport suites and retains their reports.
 
 Revision `f0b182323418c259fe1cbb3b5edfcf866a762954` passes clean Ubuntu/Node 22 backend CI: **119 unit tests, 60 PostgreSQL tests, authenticated journeys at 390/1440px, and all six HTTP/contracts/recovery/deadlines/security/load suites**. Both frontend and backend evidence independently pass all nine real-network deadline cases and nine recovery cases across Chromium, Firefox and WebKit. The first backend attempt was interrupted during slow Ubuntu package downloads; the second attempt passed without a source change. The interrupted attempt is retained as infrastructure evidence, not a test pass.
 
-The current ledger records **6 production implementation complete, 2 pending revalidation, 173 in progress, 49 baseline verified and 537 queued**, totaling 767. Newly accepted controls are **389 Request and Response DTOs, 390 Consistent API Response Structure and 392 Error Response Standardization**; **391 Centralized Error Codes** is revalidated. Each acceptance records the exact verified revision, criteria, shared operational requirements and current source digests. `npm run production:status` checks all 767 IDs, batch membership, evidence records and source hashes so changed implementation cannot silently retain a counted completion.
+At the API checkpoint, the ledger recorded **6 production implementation complete, 2 pending revalidation, 173 in progress, 49 baseline verified and 537 queued**, totaling 767. Newly accepted controls are **389 Request and Response DTOs, 390 Consistent API Response Structure and 392 Error Response Standardization**; **391 Centralized Error Codes** is revalidated. Each acceptance records the exact verified revision, criteria, shared operational requirements and current source digests. `npm run production:status` checks all 767 IDs, batch membership, evidence records and source hashes so changed implementation cannot silently retain a counted completion.
 
 Latest frontend CI passes **19 of 21 suites**. One of 132 responsive cases fails on WebKit desktop catalogue with same-origin speculative RSC request access-control errors; its cause remains under investigation. A fresh local production run passes all 132 cases without suppressing errors or changing the responsive test; this does not establish a root-cause fix. Lighthouse also fails: mobile scores **79/76/67** with LCP **5.10/5.92/9.97 seconds**; desktop scores **98/98/89**. Neither gate is waived. The SAST and offline OpenAPI jobs pass; the dependency audit still fails.
 
@@ -311,6 +313,14 @@ Revision `c14cc5c12dce395a2f582587d4dcc4c4bdeabd4a` subsequently passes clean ba
 Review found the test-environment helper returned early when only the application URL was local, leaving a possibly hosted migration URL unchecked. A synthetic no-network probe reproduces that acceptance in the old helper and confirms rejection by the fix. Both URLs must now identify the isolated loopback cluster, database and expected roles, with nonempty credentials and no query/fragment overrides. Saved configuration must be complete and valid before any environment field changes; local role/TLS settings are normalized even for already-local input. Four regression tests cover mixed targets, host/port/database/protocol/role/query substitutions, malformed files and missing identity/secret. **124 local unit tests, 60 PostgreSQL tests, backend types, production HTTP/API contracts and authenticated journeys at 390/1440px pass**; the guard follow-up still needs clean CI.
 
 GitHub's branch-protection endpoint returns **403: this private repository's current account plan does not support branch protection**. No visibility or billing change was made. Enforced required checks remain blocked until the repository is on a supporting private-repository plan; passing workflow runs alone do not establish that gate.
+
+### B22 verified transport acceptance
+
+Revision `e97edbfc64af35c13adeff4aca84c4d6bff9ee3b` passes [clean backend CI](https://github.com/suryasuren/vizha-invite/actions/runs/44343670546/job/134940158635): **125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys, eight API contract scenarios, five HTTP security scenarios, 18 three-engine recovery cases, nine real-network deadline cases and the bounded load gate**. The stricter test-database guard is included. Nine transport controls now meet their own recorded implementation acceptance: **267, 272, 273, 274, 275, 276, 277, 278 and 279**. Prior backoff/jitter acceptance evidence is retained in their history. All completion source digests match the exact verified revision.
+
+The current total is **15 complete, 166 in progress, 49 baseline verified awaiting acceptance and 537 queued**, with no pending revalidation at this checkpoint. All 767 IDs and all 26 batch memberships remain intact. This closes implementation controls only; the first 90 items still have 75 open items, including hosted and operational verification.
+
+The same revision builds as a Netlify deploy-preview package offline: a **6,854,046-byte** server archive, **23,867,496 bytes** uncompressed, 1,568 files, no private environment/backup entries, and a public scan covering **456 files with zero configured-signature findings/errors**. This remains local macOS/Node 26 packaging with no upload or hosted acceptance. Required private-repository branch protection remains blocked by the account-plan API response. The wider frontend/performance and dependency gates remain separately enforced and open.
 
 ## Remaining work and limits
 
