@@ -322,6 +322,16 @@ The current total is **15 complete, 166 in progress, 49 baseline verified awaiti
 
 The same revision builds as a Netlify deploy-preview package offline: a **6,854,046-byte** server archive, **23,867,496 bytes** uncompressed, 1,568 files, no private environment/backup entries, and a public scan covering **456 files with zero configured-signature findings/errors**. This remains local macOS/Node 26 packaging with no upload or hosted acceptance. Required private-repository branch protection remains blocked by the account-plan API response. The wider frontend/performance and dependency gates remain separately enforced and open.
 
+### B23 — Remove unused Studio browser code
+
+The public Studio exposes cart actions and QR creation, but no customer export or guest-copy dialog entry point. Caller inventory confirms the legacy export dialog was never invoked, and the guest-copy handler had no rendered trigger. Those unreachable functions, their PDF/blob helpers and the eager browser `jsQR` dependency are removed. The canvas renderer used by the invitation colour sampler remains. The independent decoder remains in delivery rendering and its tests, with its original license. UI markup, styles, artwork, fonts and visible controls are unchanged.
+
+Before cleanup, the Studio chunk containing the decoder was **298,781 bytes raw / 102,696 bytes gzip**. The new production client chunks contain no decoder implementation; this is a bundle inventory observation, not a claimed equivalent reduction in transferred bytes. **125 unit tests and 59 Studio domain checks pass**. All 21 navigation cases pass in a fresh three-engine diagnostic run, including QR creation and undo. An earlier run reproduced the existing WebKit speculative-RSC access-control console failure; this intermittent issue is retained as open, not claimed fixed by rerunning. Navigation failure reports now include request failure type and public prefetch/RSC flags without request bodies or credentials.
+
+Local Lighthouse after cleanup remains below mobile budgets: **80/77/75**, LCP **5.19/5.94/8.94 seconds** for home/catalogue/Studio. Desktop scores are **99/98/92**, with Studio LCP 1.83 seconds; loading-shift checks pass. These local timings are not directly comparable with a different CI runner. No performance threshold is relaxed and topic 774 remains open. The cleanup still needs its own clean CI and visual/interaction release verification.
+
+The final B22 full frontend run on `e97edbf` completed **20 of 21 suites successfully**: all 21 navigation and 132 responsive cases pass; only Lighthouse fails. Its mobile scores are **81/76/74**, with LCP **5.09/5.89/9.65 seconds**, and desktop scores **99/98/90**. This confirms the fifteen recorded implementation controls without approving the overall product release.
+
 ## Remaining work and limits
 
 - F01's reproduced malformed Studio checkout path is fixed; wider contract/security coverage remains. F02's earlier empty-cart timeout did not reproduce in fresh runs; its root cause is not claimed fixed. F03's reproduced unavailable-design resize crash is fixed. F06/F07/F09 are advanced, not fully closed.

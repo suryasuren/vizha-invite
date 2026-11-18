@@ -2370,81 +2370,10 @@ export default function initialize(scope, services) {
         $("#language-copy-preview").innerHTML = "";
       };
     }
-    function guestCopies() {
-      const d = api.getDoc(),
-        texts = d.layers.filter((l) => l.type === "text" && !l.locked);
-      dialog(
-        "Personalise copies for your guests",
-        `<p>Choose the text layer that contains your guest greeting. Each name replaces that layer in a separate watermarked PDF page. Your invitation stays unchanged.</p>${select(
-          "guest-layer",
-          "Replace this text layer",
-          texts.map((l) => [l.id, esc(l.label)]),
-          texts.find((l) => /guest/i.test(l.label))?.id || texts[0]?.id,
-        )}<label class="tool-field">Guest names · one per line<textarea id="guest-names" rows="5" maxlength="3000"></textarea></label><label class="ratio-control"><input type="checkbox" id="guest-confirm"> I have checked the selected layer and guest names.</label>${button("generate-guests", "Create guest proof PDF", 'class="primary"')}<p id="guest-progress" role="status"></p>`,
-      );
-      $('[data-tool="generate-guests"]').onclick = async () => {
-        const status = $("#guest-progress"),
-          names = $("#guest-names")
-            .value.split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        if (
-          !names.length ||
-          names.length > 20 ||
-          names.some((n) => n.length > 100) ||
-          !$("#guest-confirm").checked
-        ) {
-          status.textContent =
-            "Enter 1–20 names (up to 100 characters each) and confirm your review.";
-          return;
-        }
-        const b = $('[data-tool="generate-guests"]');
-        b.disabled = true;
-        try {
-          const canvases = [];
-          for (const [i, name] of names.entries()) {
-            if (!$("#guest-progress")) return;
-            status.textContent = `Preparing ${i + 1} of ${names.length}…`;
-            const page = copy(d),
-              layer = page.layers.find((l) => l.id === $("#guest-layer").value);
-            layer.text = name;
-            layer.runs = null;
-            const result = await services.VizhaStudioExport.canvas(page, 1);
-            if (
-              result.warnings.some((w) =>
-                w.startsWith(layer.label + ": wording"),
-              )
-            )
-              throw Error(
-                `“${name}” does not fit. Enlarge the guest text box before creating copies.`,
-              );
-            const qr = await services.VizhaStudioExport.verifyQR(
-              result.canvas,
-              page,
-            );
-            if (qr.some((q) => !q.ok))
-              throw Error(
-                "A QR code could not be read. Fix it in the invitation before creating copies.",
-              );
-            canvases.push(result.canvas);
-          }
-          const pdf = await services.VizhaStudioExport.pdf(canvases);
-          download(pdf, "Vizha-guest-proofs.pdf");
-          status.textContent =
-            "Guest proofs downloaded. Review each page before sharing.";
-        } catch (err) {
-          status.textContent = err.message;
-          notify(err.message);
-        } finally {
-          b.disabled = false;
-        }
-      };
-    }
     scope.listen($("body"), "click", (e) => {
       const b = e.target.closest("[data-tool]");
       if (!b || !api.getDoc()) return;
       if (b.dataset.tool === "bilingual") bilingual();
-      if (b.dataset.tool === "guest-copies") guestCopies();
     });
     scope.listen($("#workspace"), "click", (e) => {
       const b = e.target.closest("[data-decoration]");

@@ -21,10 +21,24 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const errors = [];
+  const failedRequests = [];
+  page.on("requestfailed", (request) => {
+    const headers = request.headers();
+    failedRequests.push({
+      url: request.url(),
+      error: request.failure()?.errorText,
+      type: request.resourceType(),
+      document: page.url(),
+      navigation: request.isNavigationRequest(),
+      prefetch: headers["next-router-prefetch"] || null,
+      rsc: headers.rsc || null,
+    });
+  });
   const flushErrors = watchBrowserErrors(page, base, errors);
   const ready = () => page.locator('[data-ready="true"]').waitFor();
   async function check(title, run) {
     errors.length = 0;
+    failedRequests.length = 0;
     try {
       await run();
       await flushErrors();
@@ -38,6 +52,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         status: "FAIL",
         error: error.stack,
         errors: [...errors],
+        failedRequests: [...failedRequests],
       });
     }
     console.log(

@@ -15,10 +15,9 @@ import initializeText from "@/features/studio/controller/studio-text.js";
 import initializeAdvanced from "@/features/studio/controller/studio-advanced.js";
 import mountStudio from "@/features/studio/controller/studio.js";
 import qrcode from "./vendor/qrcode-generator.cjs";
-import jsQR from "./vendor/jsQR.cjs";
 
 export async function initialize(scope) {
-  const services = { qrcode, jsQR };
+  const services = { qrcode };
   initializeNetwork(scope, services);
   initializeTypography(scope, services);
   initializePreview(scope, services);
