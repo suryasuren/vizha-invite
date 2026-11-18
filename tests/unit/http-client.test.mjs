@@ -58,6 +58,54 @@ test("safe reads recover once with credentials, cancellation and redirect guards
   assert.equal(calls, 2);
 });
 
+test("full jitter spreads retries within exponentially capped windows and GET attempts stay bounded", async () => {
+  for (const [attempt, cap] of [
+    [0, 250],
+    [1, 500],
+    [2, 1000],
+    [3, 2000],
+    [20, 2000],
+  ]) {
+    const delays = Array.from({ length: 100 }, (_, index) =>
+      retryDelay(attempt, 1500, () => index / 100),
+    );
+    assert(
+      delays.every(
+        (delay) =>
+          Number.isInteger(delay) && delay >= 1500 && delay <= 1500 + cap,
+      ),
+    );
+    assert.equal(
+      new Set(delays).size,
+      100,
+      "Clients must not collapse onto one retry time",
+    );
+    assert.equal(
+      retryDelay(attempt, 1500, () => 1),
+      1500 + cap,
+    );
+  }
+  let calls = 0;
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async () => {
+          calls++;
+          return Response.json(
+            { error: "Unavailable", code: "UNAVAILABLE" },
+            { status: 503 },
+          );
+        },
+      },
+      "/api/orders/",
+      {},
+      { retries: 2 },
+    ),
+    { status: 503 },
+  );
+  assert.equal(calls, 3, "Two retries must mean at most three total attempts");
+});
+
 test("writes, auth failures, conflicts and malformed success bodies are never replayed", async () => {
   for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
     let calls = 0;

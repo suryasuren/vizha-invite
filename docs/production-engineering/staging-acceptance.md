@@ -1,6 +1,6 @@
 # First 90 topics: staging acceptance
 
-The first three batches have fixed membership in `batches.json`. Their CSV ledgers list evidence and unfinished acceptance per item. No item is production-complete until its original acceptance and production verification pass.
+The first three batches have fixed membership in `batches.json`. Their CSV ledgers list evidence and unfinished acceptance per item. Code controls close against their implementation and clean production-build/CI checks; deployed operational controls require hosted evidence. Shared release requirements remain open under their owning topics. `acceptance-records.json` records each accepted scope and its evidence; item completion does not approve product promotion.
 
 ## Verified database recovery
 

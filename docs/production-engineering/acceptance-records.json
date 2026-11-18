@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "definition": "Production implementation completion is item-specific: code controls require verified implementation and clean CI; deployed operational controls require hosted evidence. Product release approval is recorded separately.",
+  "productReleaseApproved": false,
+  "items": [
+    {
+      "id": 762,
+      "topic": "Static Application Security Testing (SAST)",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "Automated focused SAST and public credential-signature scanning for this repository. This does not certify freedom from all vulnerabilities or replace penetration testing.",
+      "criteria": [
+        "Pinned scanner/runtime installs on clean Node 22/Python 3.12 Ubuntu CI.",
+        "All seven configured rules detect their positive fixture; scanner errors and missing coverage fail the job.",
+        "All 215 owned source files are scanned with no findings or scan errors; bundled vendor code is explicitly excluded.",
+        "456 built/public files are scanned for configured credential signatures without findings or scan errors.",
+        "Failed scanner startup blocks the job; fixed job passes and retains redacted evidence without uploading source to Semgrep."
+      ],
+      "verifiedCommit": "48a09f9e0b81c19d4256196e8296c1e12dbf3c83",
+      "verifiedAt": "2026-11-18T14:36:04Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44325660940/job/134876114384",
+          "conclusion": "success"
+        },
+        {
+          "kind": "redacted-artifacts",
+          "path": "performance-results/b22/ci/static/",
+          "conclusion": "PASS"
+        }
+      ],
+      "sourceDigests": {
+        ".github/workflows/security.yml": "dc262940a2f11006fe465dbea481ea540dc62d713873c02ab1a119373944d90f",
+        ".semgrep/security.yml": "d9334073213d389a2f888fe205e5fad9ab377e2d8d193c507869ca64d43a1a48",
+        ".semgrep/secrets.yml": "e730d63ae7ca8695c52ec5f85cc97677ec94a4e5615a46e8f0a19d2ec7fae060",
+        ".semgrep/security.js": "615a76abbd3e326f23db087f56115b2042845f946fb89e1354149d575de9c6cc",
+        ".semgrep/security.txt": "a4764633f6f24bc16c408da44b50074f61c26b15753a167ee86f2d2c7323c7a2",
+        "scripts/security/check.mjs": "e0f7712900ebf693a3d4f487262d52cba6804b2267b1e38866fb8cb1dbe3c6c6",
+        "scripts/security/requirements.txt": "d9ce2906674f5604a63fd04d52eeef8e953b78ce241a6efaac07ead9f027f2a5"
+      },
+      "sharedReleaseRequirementsRemainUnder": [
+        761,
+        764,
+        776,
+        778,
+        779,
+        780
+      ]
+    },
+    {
+      "id": 391,
+      "topic": "Centralized Error Codes",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "Stable, immutable public error-code registry and runtime code/HTTP-status enforcement across handled first-party API responses. Framework method responses and disabled development endpoints remain documented exceptions.",
+      "criteria": [
+        "All 22 public codes and their 31 allowed status pairs are centralized and immutable.",
+        "Every allowed pair serializes successfully; incompatible pairs are rejected at the response boundary.",
+        "Unknown provider authentication codes are sanitized; OTP aliases cannot force an incompatible status.",
+        "Invalid internal output becomes a safe correlated 503 without provider diagnostics or private content.",
+        "Clean Node 22 Linux unit, PostgreSQL, production-build browser and HTTP contract checks pass."
+      ],
+      "verifiedCommit": "48a09f9e0b81c19d4256196e8296c1e12dbf3c83",
+      "verifiedAt": "2026-11-18T14:39:50Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44325661153/job/134876114869",
+          "conclusion": "success"
+        },
+        {
+          "kind": "production-http-contracts",
+          "path": "performance-results/b22/ci/backend/api-contracts.json",
+          "conclusion": "PASS"
+        }
+      ],
+      "sourceDigests": {
+        "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+        "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+        "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
+        "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+        "src/server/payments/config.js": "ed3becd2021521549190c86aae85b63ca1f6e5ce9c073f3436a253eea342c8fa",
+        "src/server/payments/http.js": "985bf31a492cf2c79a8148e79f76aeb4c3c1c27ad05dc14ab21e6ca2a3d9ce12",
+        "src/server/auth/handler.ts": "48b3c277333eef77ce3d9d68e7ca3b3440f93b64a47276c58b0d93dbde1cda50",
+        "src/server/observability.js": "2dcbb59001a2564f8e4a2d70f5cf36dee9ba26a9a440de2a6f215f8dd463f413",
+        "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2"
+      },
+      "sharedReleaseRequirementsRemainUnder": [
+        386,
+        403,
+        407,
+        408,
+        409,
+        410,
+        778,
+        779,
+        780
+      ]
+    }
+  ]
+}
