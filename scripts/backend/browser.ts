@@ -282,20 +282,23 @@ try {
     assert(
       JSON.stringify(storedCart.items[0].basic).includes(personalizedText),
     );
+    const staleCheckoutPayload = {
+      items: [{ ...storedCart.items[0], updatedAt: 1 }],
+      details: { phone: "+919876543210", country: "IN", state: "Tamil Nadu" },
+      coupon: null,
+    };
     const staleCheckout = await page.request.post(
       `${base.origin}/api/payments/orders/`,
       {
         headers: { Origin: base.origin },
-        data: {
-          items: [{ ...storedCart.items[0], updatedAt: 1 }],
-        },
+        data: staleCheckoutPayload,
       },
     );
     assert.equal(staleCheckout.status(), 409);
     assert.equal((await staleCheckout.json()).code, "CART_CONFLICT");
     const throttledCheckout = await page.request.post(
       `${base.origin}/api/payments/orders/`,
-      { headers: { Origin: base.origin }, data: { items: [] } },
+      { headers: { Origin: base.origin }, data: staleCheckoutPayload },
     );
     assert.equal(throttledCheckout.status(), 429);
     assert(Number(throttledCheckout.headers()["retry-after"]) > 0);

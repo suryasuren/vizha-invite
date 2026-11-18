@@ -1,0 +1,138 @@
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { chromium, firefox, webkit } from "playwright";
+import { authenticateTestContext } from "../helpers/test-auth.ts";
+
+const origin = process.env.AUDIT_URL;
+assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
+assert.equal(new URL(origin).hostname, "127.0.0.1");
+const results = [];
+await mkdir("performance-results", { recursive: true });
+const report = "performance-results/http-recovery.json";
+await writeFile(report, JSON.stringify({ status: "INCOMPLETE", results }));
+for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
+  const browser = await engine.launch(
+    name === "chromium" ? { channel: "chrome" } : {},
+  );
+  try {
+    const context = await browser.newContext();
+    await authenticateTestContext(context, origin);
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    let requests = [],
+      cancelling = false;
+    await page.route(/\/api\/orders\/(?:\?|$)/, async (route) => {
+      requests.push(performance.now());
+      if (cancelling || requests.length === 1)
+        await route.fulfill({
+          status: 429,
+          contentType: "application/json",
+          headers: { "Retry-After": cancelling ? "2" : "1" },
+          body: JSON.stringify({ error: "Please wait.", code: "RATE_LIMITED" }),
+        });
+      else await route.continue();
+    });
+    await page.goto(`${origin}/account/`);
+    await page.locator("[data-ready=true]").waitFor();
+    await page
+      .locator("#account-orders .empty-panel")
+      .waitFor({ state: "attached" });
+    assert.equal(requests.length, 2);
+    const retryMs = requests[1] - requests[0];
+    assert(retryMs >= 1000, "Retry occurred before Retry-After");
+    assert(retryMs < 15000, "Retry exceeded the shared deadline");
+    results.push({
+      browser: name,
+      scenario: "GET recovers after the server minimum",
+      retryMs: Math.round(retryMs),
+      status: "PASS",
+    });
+
+    let writes = 0;
+    await page.route("**/api/auth/sign-out/", async (route) => {
+      writes++;
+      await route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({
+          error: "Recovery probe: sign-out unavailable",
+          code: "UNAVAILABLE",
+        }),
+      });
+    });
+    await page.locator("[data-account-logout]").click();
+    await page
+      .locator(".app-notification-message")
+      .filter({ hasText: "Recovery probe: sign-out unavailable" })
+      .waitFor();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    assert.equal(writes, 1, "An uncertain mutation was replayed");
+    assert(
+      (await (await context.request.get(`${origin}/api/session/`)).json()).user,
+    );
+    results.push({
+      browser: name,
+      scenario: "failed logout is not automatically replayed",
+      status: "PASS",
+    });
+
+    cancelling = true;
+    requests = [];
+    const limited = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/api/orders/" &&
+        response.status() === 429,
+    );
+    await page.reload();
+    await limited;
+    await page.locator("[data-ready=true]").waitFor();
+    await page.evaluate(() =>
+      document.querySelector('a[href="/help/"]').click(),
+    );
+    await page.waitForURL(`${origin}/help/`);
+    await page.locator("[data-ready=true]").waitFor();
+    await new Promise((resolve) => setTimeout(resolve, 2400));
+    assert.equal(
+      requests.length,
+      1,
+      "A disposed account page retried its private read",
+    );
+    assert.deepEqual(errors, []);
+    results.push({
+      browser: name,
+      scenario: "route disposal cancels pending read backoff",
+      status: "PASS",
+    });
+    await context.close();
+  } catch (error) {
+    results.push({ browser: name, status: "FAIL", error: error.message });
+  } finally {
+    await browser.close();
+    await writeFile(
+      report,
+      JSON.stringify(
+        {
+          status:
+            results.length < 9
+              ? "INCOMPLETE"
+              : results.every((row) => row.status === "PASS")
+                ? "PASS"
+                : "FAIL",
+          results,
+        },
+        null,
+        2,
+      ),
+    );
+  }
+}
+const passed =
+  results.length === 9 && results.every((row) => row.status === "PASS");
+await writeFile(
+  report,
+  JSON.stringify({ status: passed ? "PASS" : "FAIL", results }, null, 2),
+);
+console.log(results);
+if (!passed) process.exitCode = 1;

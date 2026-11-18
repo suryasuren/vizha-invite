@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci
-      - run: python -m pip install semgrep==1.136.0
+      - run: python -m pip install -r scripts/security/requirements.txt
       - name: Verify every rule against a positive fixture and scan owned source
         run: npm run security:static
       - run: npm run build

@@ -37,7 +37,7 @@ VIZHA_SECURITY_BUILD_DIRECTORY=.next-quality-test npm run security:public
 
 Run backend and quality suites sequentially: both use the isolated `vizha_staging_test` database. The runners load the private local test configuration and reject hosted targets. Browser authentication captures OTP delivery locally; payment/browser cases use test fixtures without contacting real providers. The load suite is bounded, closed-loop and local only. Its two-minute default soak is a short regression check, not a hosted capacity or long-soak certification.
 
-Semgrep 1.136.0 must be available on PATH, in `.local/security-tools/bin/`, or through `SEMGREP_BINARY`. Only local rules run; metrics/version checks and the cloud token are disabled. The scanner validates its positive fixtures and rejects incomplete source coverage. Reports contain rule IDs, file paths and line numbers rather than matching credential text. Credential signatures do not detect every possible secret format.
+Install the scanner with `python -m pip install -r scripts/security/requirements.txt` in an isolated Python environment. The requirements include the compatible `setuptools` runtime needed by this Semgrep release's instrumentation. Semgrep must be available on PATH, in `.local/security-tools/bin/`, or through `SEMGREP_BINARY`. Only local rules run; metrics/version checks and the cloud token are disabled. The scanner validates its positive fixtures and rejects incomplete source coverage. Reports contain rule IDs, file paths and line numbers rather than matching credential text. Credential signatures do not detect every possible secret format.
 
 ## Hosted acceptance still required
 
