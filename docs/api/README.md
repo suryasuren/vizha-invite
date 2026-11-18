@@ -52,6 +52,16 @@ can shift page boundaries. Consumers should deduplicate IDs if accumulating page
 Visible storefront sorting remains client-side; the API does not accept an
 arbitrary SQL sort expression.
 
+The shared browser JSON client retries only GET network failures or 429/502/503/504,
+with at most two retries and one deadline for headers, body reads and backoff.
+It never automatically replays a mutation. Retry-After accepts bounded integer
+seconds and all three HTTP-date formats required by
+[RFC 9110 section 5.6.7](https://www.rfc-editor.org/rfc/rfc9110.html#section-5.6.7).
+Dates are parsed as UTC with calendar validation and the specified obsolete-year
+rule. A valid response Date provides the clock reference; otherwise the device
+clock is used. Jitter is added after the minimum delay, and a delay beyond the
+remaining request budget is returned to the caller without retrying early.
+
 Cart edits use persisted revisions/timestamps. A stale edit returns 409; refetch
 before reconciling local changes. Removing an already-absent item is repeatable.
 Profile writes upsert the profile and intentionally record each successful save.

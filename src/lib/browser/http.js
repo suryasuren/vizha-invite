@@ -1,21 +1,61 @@
 const retryable = new Set([429, 502, 503, 504]);
 
+// RFC 9110 requires recipients to accept all three HTTP-date formats in UTC.
+function httpDate(value, now) {
+  if (typeof value !== "string") return null;
+  let parts =
+    /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{2}) ([A-Z][a-z]{2}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$/.exec(
+      value.trim(),
+    );
+  let shortYear = false;
+  if (!parts) {
+    parts =
+      /^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (\d{2})-([A-Z][a-z]{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$/.exec(
+        value.trim(),
+      );
+    shortYear = Boolean(parts);
+  }
+  if (!parts) {
+    const legacy =
+      /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$/.exec(
+        value.trim(),
+      );
+    if (!legacy) return null;
+    parts = [legacy[0], legacy[2], legacy[1], legacy[6], ...legacy.slice(3, 6)];
+  }
+  const [, day, month, year, hour, minute, second] = parts;
+  const monthIndex = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"
+    .split(" ")
+    .indexOf(month);
+  if (monthIndex < 0 || +hour > 23 || +minute > 59 || +second > 60) return null;
+  const date = new Date(0);
+  date.setUTCFullYear(
+    +year +
+      (shortYear ? Math.floor(new Date(now).getUTCFullYear() / 100) * 100 : 0),
+    monthIndex,
+    +day,
+  );
+  date.setUTCHours(+hour, +minute, Math.min(+second, 59), 0);
+  if (shortYear) {
+    const limit = new Date(now);
+    limit.setUTCFullYear(limit.getUTCFullYear() + 50);
+    if (date > limit) date.setUTCFullYear(date.getUTCFullYear() - 100);
+  }
+  if (date.getUTCMonth() !== monthIndex || date.getUTCDate() !== +day)
+    return null;
+  return date.getTime() + (+second === 60 ? 1000 : 0);
+}
+
 export function retryAfterMilliseconds(value, now = Date.now(), serverDate) {
   if (typeof value !== "string" || !value.trim()) return null;
   if (/^\d+$/.test(value.trim())) {
     const milliseconds = Number(value.trim()) * 1000;
     return Number.isSafeInteger(milliseconds) ? milliseconds : null;
   }
-  // HTTP dates contain a weekday/month; do not interpret malformed numbers as dates.
-  if (!/^[A-Za-z]{3}, /.test(value)) return null;
-  const time = Date.parse(value);
-  const serverTime =
-    typeof serverDate === "string" && /^[A-Za-z]{3}, /.test(serverDate)
-      ? Date.parse(serverDate)
-      : NaN;
   // Use the response clock so a fast device clock cannot shorten the minimum.
-  const reference = Number.isFinite(serverTime) ? serverTime : now;
-  return Number.isFinite(time) ? Math.max(0, time - reference) : null;
+  const reference = httpDate(serverDate, now) ?? now;
+  const time = httpDate(value, reference);
+  return time === null ? null : Math.max(0, time - reference);
 }
 
 export function retryDelay(attempt, retryAfter, random = Math.random) {

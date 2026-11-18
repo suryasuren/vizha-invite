@@ -33,7 +33,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           headers: dated
             ? {
                 Date: "Thu, 01 Jan 2026 00:00:00 GMT",
-                "Retry-After": "Thu, 01 Jan 2026 00:00:01 GMT",
+                "Retry-After": dated,
               }
             : { "Retry-After": cancelling ? "2" : "1" },
           body: JSON.stringify({ error: "Please wait.", code: "RATE_LIMITED" }),
@@ -56,23 +56,30 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       status: "PASS",
     });
 
-    dated = true;
-    requests = [];
-    await page.reload();
-    await page.locator("[data-ready=true]").waitFor();
-    await page
-      .locator("#account-orders .empty-panel")
-      .waitFor({ state: "attached" });
-    assert.equal(requests.length, 2);
-    const datedRetryMs = requests[1] - requests[0];
-    assert(datedRetryMs >= 1000, "Device clock shortened the server minimum");
-    assert(datedRetryMs < 15000, "Dated retry exceeded the shared deadline");
-    results.push({
-      browser: name,
-      scenario: "dated server minimum survives a different device clock",
-      retryMs: Math.round(datedRetryMs),
-      status: "PASS",
-    });
+    for (const date of [
+      "Thu, 01 Jan 2026 00:00:01 GMT",
+      "Thursday, 01-Jan-26 00:00:01 GMT",
+      "Thu Jan  1 00:00:01 2026",
+    ]) {
+      dated = date;
+      requests = [];
+      await page.reload();
+      await page.locator("[data-ready=true]").waitFor();
+      await page
+        .locator("#account-orders .empty-panel")
+        .waitFor({ state: "attached" });
+      assert.equal(requests.length, 2);
+      const datedRetryMs = requests[1] - requests[0];
+      assert(datedRetryMs >= 1000, "Device clock shortened the server minimum");
+      assert(datedRetryMs < 15000, "Dated retry exceeded the shared deadline");
+      results.push({
+        browser: name,
+        scenario: "dated server minimum survives a different device clock",
+        date,
+        retryMs: Math.round(datedRetryMs),
+        status: "PASS",
+      });
+    }
     dated = false;
 
     let writes = 0;
@@ -140,7 +147,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       JSON.stringify(
         {
           status:
-            results.length < 12
+            results.length < 18
               ? "INCOMPLETE"
               : results.every((row) => row.status === "PASS")
                 ? "PASS"
@@ -154,7 +161,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   }
 }
 const passed =
-  results.length === 12 && results.every((row) => row.status === "PASS");
+  results.length === 18 && results.every((row) => row.status === "PASS");
 await writeFile(
   report,
   JSON.stringify({ status: passed ? "PASS" : "FAIL", results }, null, 2),

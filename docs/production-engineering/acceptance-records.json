@@ -204,7 +204,7 @@
         779,
         780
       ],
-      "pendingRevalidation": "The retained browser-signal fix passes clean CI at f0b1823. A subsequent Retry-After clock-skew fix changes the shared transport; current-source unit and three-engine production browser checks must pass in clean CI before these records are counted complete."
+      "pendingRevalidation": "Retained cancellation and server-clock delay fixes pass clean CI through c14cc5c. Current HTTP-date compatibility/calendar validation changes the shared transport again; require clean CI for the 125-unit/18-recovery-case revision before counting current acceptance complete."
     },
     {
       "id": 278,
@@ -254,7 +254,7 @@
         779,
         780
       ],
-      "pendingRevalidation": "The retained browser-signal fix passes clean CI at f0b1823. A subsequent Retry-After clock-skew fix changes the shared transport; current-source unit and three-engine production browser checks must pass in clean CI before these records are counted complete."
+      "pendingRevalidation": "Retained cancellation and server-clock delay fixes pass clean CI through c14cc5c. Current HTTP-date compatibility/calendar validation changes the shared transport again; require clean CI for the 125-unit/18-recovery-case revision before counting current acceptance complete."
     },
     {
       "id": 389,

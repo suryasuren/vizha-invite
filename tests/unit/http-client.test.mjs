@@ -58,6 +58,52 @@ test("safe reads recover once with credentials, cancellation and redirect guards
   assert.equal(calls, 2);
 });
 
+test("HTTP dates accept all required UTC formats and reject normalized invalid dates", () => {
+  const now = Date.UTC(2026, 0, 1);
+  for (const date of [
+    "Thu, 01 Jan 2026 00:00:05 GMT",
+    "Thursday, 01-Jan-26 00:00:05 GMT",
+    "Thu Jan  1 00:00:05 2026",
+  ]) {
+    assert.equal(retryAfterMilliseconds(date, now), 5000);
+    for (const reference of [
+      "Thu, 01 Jan 2026 00:00:00 GMT",
+      "Thursday, 01-Jan-26 00:00:00 GMT",
+      "Thu Jan  1 00:00:00 2026",
+    ]) {
+      assert.equal(
+        retryAfterMilliseconds(date, now + 86400000, reference),
+        5000,
+      );
+    }
+  }
+  assert.equal(
+    retryAfterMilliseconds("Sunday, 06-Nov-94 08:49:37 GMT", now),
+    0,
+  );
+  const fiftyYears = Date.UTC(2076, 0, 1) - now;
+  assert.equal(
+    retryAfterMilliseconds("Wednesday, 01-Jan-76 00:00:00 GMT", now),
+    fiftyYears,
+  );
+  assert.equal(
+    retryAfterMilliseconds("Wednesday, 01-Jan-76 00:00:01 GMT", now),
+    0,
+  );
+  for (const date of [
+    "Thu, 32 Jan 2026 00:00:05 GMT",
+    "Thu, 31 Feb 2026 00:00:05 GMT",
+    "Thu, 01 Bad 2026 00:00:05 GMT",
+    "Thu, 01 Jan 2026 24:00:05 GMT",
+    "Thu, 01 Jan 2026 00:60:05 GMT",
+    "Thu, 01 Jan 2026 00:00:61 GMT",
+    "Thu, 01 Jan 2026 00:00:05 PST",
+    "2026-01-01T00:00:05Z",
+  ])
+    assert.equal(retryAfterMilliseconds(date, now), null, date);
+  assert.equal(retryAfterMilliseconds("Wed, 31 Dec 2025 23:59:60 GMT", now), 0);
+});
+
 test("full jitter spreads retries within exponentially capped windows and GET attempts stay bounded", async () => {
   for (const [attempt, cap] of [
     [0, 250],
