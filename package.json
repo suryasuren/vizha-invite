@@ -4,6 +4,7 @@
   "private": true,
   "description": "Vizha Invites \u2014 original invitations for beautiful beginnings.",
   "scripts": {
+    "production:status": "python3 scripts/production/status.py",
     "email:preview": "node scripts/preview-invitation-delivery.mjs",
     "email:check": "node scripts/check-email-config.mjs",
     "email:test": "node scripts/send-test-invitation.mjs",

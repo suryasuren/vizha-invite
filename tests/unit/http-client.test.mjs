@@ -185,6 +185,51 @@ test("large Retry-After surfaces the delay instead of retrying early", async () 
   assert.equal(calls, 1);
 });
 
+test("dated Retry-After uses the server clock and does not retry before its minimum", async () => {
+  const serverNow = Date.UTC(2026, 0, 1);
+  const serverDate = new Date(serverNow).toUTCString();
+  const retryDate = new Date(serverNow + 60000).toUTCString();
+  for (const skew of [-86400000, 0, 86400000]) {
+    assert.equal(
+      retryAfterMilliseconds(retryDate, serverNow + skew, serverDate),
+      60000,
+    );
+    assert.equal(
+      retryAfterMilliseconds("60", serverNow + skew, serverDate),
+      60000,
+    );
+  }
+  for (const date of [undefined, null, "", "1", "invalid", "Thu, invalid"]) {
+    assert.equal(
+      retryAfterMilliseconds(retryDate, serverNow + 10000, date),
+      50000,
+    );
+  }
+  assert.equal(retryAfterMilliseconds(serverDate, serverNow, retryDate), 0);
+  let calls = 0;
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async () => {
+          calls++;
+          return Response.json(
+            { error: "Wait", code: "RATE_LIMITED" },
+            {
+              status: 429,
+              headers: { "Retry-After": retryDate, Date: serverDate },
+            },
+          );
+        },
+      },
+      "/api/session/",
+      {},
+      { timeoutMs: 100 },
+    ),
+    { status: 429, retryAfter: 60 },
+  );
+  assert.equal(calls, 1);
+});
+
 test("the single deadline covers stalled headers and body; cancellation and size bounds close streams", async () => {
   await assert.rejects(
     requestJSON(

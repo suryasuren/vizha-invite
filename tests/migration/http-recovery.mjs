@@ -22,14 +22,20 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     let requests = [],
-      cancelling = false;
+      cancelling = false,
+      dated = false;
     await page.route(/\/api\/orders\/(?:\?|$)/, async (route) => {
       requests.push(performance.now());
       if (cancelling || requests.length === 1)
         await route.fulfill({
           status: 429,
           contentType: "application/json",
-          headers: { "Retry-After": cancelling ? "2" : "1" },
+          headers: dated
+            ? {
+                Date: "Thu, 01 Jan 2026 00:00:00 GMT",
+                "Retry-After": "Thu, 01 Jan 2026 00:00:01 GMT",
+              }
+            : { "Retry-After": cancelling ? "2" : "1" },
           body: JSON.stringify({ error: "Please wait.", code: "RATE_LIMITED" }),
         });
       else await route.continue();
@@ -49,6 +55,25 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       retryMs: Math.round(retryMs),
       status: "PASS",
     });
+
+    dated = true;
+    requests = [];
+    await page.reload();
+    await page.locator("[data-ready=true]").waitFor();
+    await page
+      .locator("#account-orders .empty-panel")
+      .waitFor({ state: "attached" });
+    assert.equal(requests.length, 2);
+    const datedRetryMs = requests[1] - requests[0];
+    assert(datedRetryMs >= 1000, "Device clock shortened the server minimum");
+    assert(datedRetryMs < 15000, "Dated retry exceeded the shared deadline");
+    results.push({
+      browser: name,
+      scenario: "dated server minimum survives a different device clock",
+      retryMs: Math.round(datedRetryMs),
+      status: "PASS",
+    });
+    dated = false;
 
     let writes = 0;
     await page.route("**/api/auth/sign-out/", async (route) => {
@@ -115,7 +140,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       JSON.stringify(
         {
           status:
-            results.length < 9
+            results.length < 12
               ? "INCOMPLETE"
               : results.every((row) => row.status === "PASS")
                 ? "PASS"
@@ -129,7 +154,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   }
 }
 const passed =
-  results.length === 9 && results.every((row) => row.status === "PASS");
+  results.length === 12 && results.every((row) => row.status === "PASS");
 await writeFile(
   report,
   JSON.stringify({ status: passed ? "PASS" : "FAIL", results }, null, 2),

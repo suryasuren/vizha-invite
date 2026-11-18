@@ -1,6 +1,6 @@
 const retryable = new Set([429, 502, 503, 504]);
 
-export function retryAfterMilliseconds(value, now = Date.now()) {
+export function retryAfterMilliseconds(value, now = Date.now(), serverDate) {
   if (typeof value !== "string" || !value.trim()) return null;
   if (/^\d+$/.test(value.trim())) {
     const milliseconds = Number(value.trim()) * 1000;
@@ -9,7 +9,13 @@ export function retryAfterMilliseconds(value, now = Date.now()) {
   // HTTP dates contain a weekday/month; do not interpret malformed numbers as dates.
   if (!/^[A-Za-z]{3}, /.test(value)) return null;
   const time = Date.parse(value);
-  return Number.isFinite(time) ? Math.max(0, time - now) : null;
+  const serverTime =
+    typeof serverDate === "string" && /^[A-Za-z]{3}, /.test(serverDate)
+      ? Date.parse(serverDate)
+      : NaN;
+  // Use the response clock so a fast device clock cannot shorten the minimum.
+  const reference = Number.isFinite(serverTime) ? serverTime : now;
+  return Number.isFinite(time) ? Math.max(0, time - reference) : null;
 }
 
 export function retryDelay(attempt, retryAfter, random = Math.random) {
@@ -130,6 +136,8 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
       }
       const retryAfter = retryAfterMilliseconds(
         response.headers.get("retry-after"),
+        Date.now(),
+        response.headers.get("date"),
       );
       if (retryable.has(response.status) && attempt < maximumRetries) {
         const delay = retryDelay(attempt, retryAfter);

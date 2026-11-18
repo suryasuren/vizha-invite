@@ -50,7 +50,7 @@
     {
       "id": 391,
       "topic": "Centralized Error Codes",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "scope": "Stable, immutable public error-code registry and runtime code/HTTP-status enforcement across handled first-party API responses. Framework method responses and disabled development endpoints remain documented exceptions.",
       "criteria": [
         "All 22 public codes and their 31 allowed status pairs are centralized and immutable.",
@@ -59,18 +59,25 @@
         "Invalid internal output becomes a safe correlated 503 without provider diagnostics or private content.",
         "Clean Node 22 Linux unit, PostgreSQL, production-build browser and HTTP contract checks pass."
       ],
-      "verifiedCommit": "48a09f9e0b81c19d4256196e8296c1e12dbf3c83",
-      "verifiedAt": "2026-11-18T14:39:50Z",
+      "verifiedCommit": "f0b182323418c259fe1cbb3b5edfcf866a762954",
+      "verifiedAt": "2026-11-18T15:48:00Z",
       "evidence": [
         {
           "kind": "clean-ci-job",
-          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44325661153/job/134876114869",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
           "conclusion": "success"
         },
         {
           "kind": "production-http-contracts",
-          "path": "performance-results/b22/ci/backend/api-contracts.json",
+          "path": "performance-results/b22/ci/final-backend/api-contracts.json",
           "conclusion": "PASS"
+        },
+        {
+          "kind": "clean-ci-frontend-suites",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+          "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+          "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+          "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
         }
       ],
       "sourceDigests": {
@@ -80,7 +87,7 @@
         "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
         "src/server/payments/config.js": "ed3becd2021521549190c86aae85b63ca1f6e5ce9c073f3436a253eea342c8fa",
         "src/server/payments/http.js": "985bf31a492cf2c79a8148e79f76aeb4c3c1c27ad05dc14ab21e6ca2a3d9ce12",
-        "src/server/auth/handler.ts": "48b3c277333eef77ce3d9d68e7ca3b3440f93b64a47276c58b0d93dbde1cda50",
+        "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
         "src/server/observability.js": "2dcbb59001a2564f8e4a2d70f5cf36dee9ba26a9a440de2a6f215f8dd463f413",
         "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2"
       },
@@ -94,8 +101,7 @@
         778,
         779,
         780
-      ],
-      "pendingRevalidation": "B22 follow-up changes a recorded source dependency. Prior verified commit/evidence remains historical; require clean CI for the shared authentication DTO and retained browser-signal fixes before counting the current implementation complete."
+      ]
     },
     {
       "id": 387,
@@ -198,7 +204,7 @@
         779,
         780
       ],
-      "pendingRevalidation": "B22 follow-up changes a recorded source dependency. Prior verified commit/evidence remains historical; require clean CI for the shared authentication DTO and retained browser-signal fixes before counting the current implementation complete."
+      "pendingRevalidation": "The retained browser-signal fix passes clean CI at f0b1823. A subsequent Retry-After clock-skew fix changes the shared transport; current-source unit and three-engine production browser checks must pass in clean CI before these records are counted complete."
     },
     {
       "id": 278,
@@ -248,7 +254,184 @@
         779,
         780
       ],
-      "pendingRevalidation": "B22 follow-up changes a recorded source dependency. Prior verified commit/evidence remains historical; require clean CI for the shared authentication DTO and retained browser-signal fixes before counting the current implementation complete."
+      "pendingRevalidation": "The retained browser-signal fix passes clean CI at f0b1823. A subsequent Retry-After clock-skew fix changes the shared transport; current-source unit and three-engine production browser checks must pass in clean CI before these records are counted complete."
+    },
+    {
+      "id": 389,
+      "topic": "Request and Response DTOs",
+      "scope": "Shared runtime input/output DTOs for the 18 supported first-party operations, with bounded domain validation for invitation graphs. Live provider and deployed stored-data compatibility remain separate operational controls.",
+      "criteria": [
+        "Shared authentication email/OTP, profile, cart, checkout selection, payment and webhook schemas are used by their handlers.",
+        "Signed malformed webhook payloads and malformed replays fail before event state changes; authentication rejects malformed input before delivery, verification or rate-state writes.",
+        "Output schemas reject unexpected private fields, invalid types and oversized public lists while preserving supported v1 shapes.",
+        "Clean Node 22 Linux CI passes 119 unit tests, 60 PostgreSQL tests, mobile/desktop authenticated journeys and all eight production HTTP contract scenarios."
+      ],
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "sharedReleaseRequirementsRemainUnder": [
+        386,
+        403,
+        406,
+        407,
+        408,
+        409,
+        410,
+        776,
+        778,
+        779,
+        780
+      ],
+      "sourceDigests": {
+        "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+        "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+        "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+        "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+        "src/server/payments/service.js": "2a075455500927798f8738a95b9f7afc674e6937d88b06c27b7c7f221bd2ea6a",
+        "src/server/payments/http.js": "985bf31a492cf2c79a8148e79f76aeb4c3c1c27ad05dc14ab21e6ca2a3d9ce12",
+        "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+        "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+        "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+        "tests/backend/auth-commerce.test.ts": "03f8dbb3ccc6da8dc997d432d7304a7e344051e56b4092661d556cb574428cb8",
+        "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb"
+      },
+      "verifiedCommit": "f0b182323418c259fe1cbb3b5edfcf866a762954",
+      "verifiedAt": "2026-11-18T15:48:00Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
+          "conclusion": "success"
+        },
+        {
+          "kind": "production-http-contracts",
+          "path": "performance-results/b22/ci/final-backend/api-contracts.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "clean-ci-frontend-suites",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+          "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+          "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+          "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+        }
+      ]
+    },
+    {
+      "id": 390,
+      "topic": "Consistent API Response Structure",
+      "scope": "Stable route-specific v1 success DTOs and a common safe error envelope for handled first-party responses. Framework-generated method responses and disabled development routes have documented exceptions.",
+      "criteria": [
+        "All supported success responses are validated at serialization against route-specific shared schemas.",
+        "Anonymous and authenticated session shapes, cart revisions, profile timestamps and multiple Set-Cookie headers remain compatible.",
+        "Invalid output fails safely with a registered code instead of exposing server/provider fields.",
+        "Clean Node 22 Linux CI passes schema tests, authenticated journeys and all eight HTTP contract scenarios; frontend payment/cart/session-sync suites also pass."
+      ],
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "sharedReleaseRequirementsRemainUnder": [
+        386,
+        403,
+        406,
+        407,
+        408,
+        409,
+        410,
+        776,
+        778,
+        779,
+        780
+      ],
+      "sourceDigests": {
+        "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+        "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+        "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+        "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+        "src/server/payments/service.js": "2a075455500927798f8738a95b9f7afc674e6937d88b06c27b7c7f221bd2ea6a",
+        "src/server/payments/http.js": "985bf31a492cf2c79a8148e79f76aeb4c3c1c27ad05dc14ab21e6ca2a3d9ce12",
+        "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+        "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+        "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+        "tests/backend/auth-commerce.test.ts": "03f8dbb3ccc6da8dc997d432d7304a7e344051e56b4092661d556cb574428cb8",
+        "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb"
+      },
+      "verifiedCommit": "f0b182323418c259fe1cbb3b5edfcf866a762954",
+      "verifiedAt": "2026-11-18T15:48:00Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
+          "conclusion": "success"
+        },
+        {
+          "kind": "production-http-contracts",
+          "path": "performance-results/b22/ci/final-backend/api-contracts.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "clean-ci-frontend-suites",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+          "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+          "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+          "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+        }
+      ]
+    },
+    {
+      "id": 392,
+      "topic": "Error Response Standardization",
+      "scope": "Common error text/code/reference format and private caching for handled first-party errors. Platform-generated CDN/proxy errors remain deployed operational verification.",
+      "criteria": [
+        "Handled errors use the strict shared envelope and a code compatible with their HTTP status.",
+        "Unexpected output and internal failures produce a safe correlated 503 without private diagnostics; invalid provider authentication codes are sanitized.",
+        "Error responses preserve private caching, support references and applicable Retry-After headers.",
+        "Clean Node 22 Linux CI passes error/status-pair unit tests, all eight HTTP contract scenarios and all five dynamic HTTP security scenarios."
+      ],
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "sharedReleaseRequirementsRemainUnder": [
+        386,
+        403,
+        406,
+        407,
+        408,
+        409,
+        410,
+        776,
+        778,
+        779,
+        780
+      ],
+      "sourceDigests": {
+        "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+        "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+        "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+        "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+        "src/server/payments/service.js": "2a075455500927798f8738a95b9f7afc674e6937d88b06c27b7c7f221bd2ea6a",
+        "src/server/payments/http.js": "985bf31a492cf2c79a8148e79f76aeb4c3c1c27ad05dc14ab21e6ca2a3d9ce12",
+        "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+        "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+        "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+        "tests/backend/auth-commerce.test.ts": "03f8dbb3ccc6da8dc997d432d7304a7e344051e56b4092661d556cb574428cb8",
+        "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb"
+      },
+      "verifiedCommit": "f0b182323418c259fe1cbb3b5edfcf866a762954",
+      "verifiedAt": "2026-11-18T15:48:00Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
+          "conclusion": "success"
+        },
+        {
+          "kind": "production-http-contracts",
+          "path": "performance-results/b22/ci/final-backend/api-contracts.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "clean-ci-frontend-suites",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+          "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+          "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+          "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+        }
+      ]
     }
   ]
 }

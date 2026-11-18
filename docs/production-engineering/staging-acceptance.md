@@ -1,6 +1,6 @@
 # First 90 topics: staging acceptance
 
-The first three batches have fixed membership in `batches.json`. Their CSV ledgers list evidence and unfinished acceptance per item. Code controls close against their implementation and clean production-build/CI checks; deployed operational controls require hosted evidence. Shared release requirements remain open under their owning topics. `acceptance-records.json` records each accepted scope and its evidence; item completion does not approve product promotion.
+The first three batches have fixed membership in `batches.json`. Their CSV ledgers list evidence and unfinished acceptance per item. Code controls close against their implementation and clean production-build/CI checks; deployed operational controls require hosted evidence. Shared release requirements remain open under their owning topics. `acceptance-records.json` records each accepted scope and its evidence; item completion does not approve product promotion. Run `npm run production:status` to validate all 767 unique IDs and batch memberships, reconcile recorded completion states and verify accepted source hashes. Changed or missing evidence cannot silently count as current completion; the command does not rerun tests or certify deployment.
 
 ## Verified database recovery
 
@@ -39,6 +39,12 @@ Run backend and quality suites sequentially: both use the isolated `vizha_stagin
 
 Install the scanner with `python -m pip install -r scripts/security/requirements.txt` in an isolated Python environment. The requirements include the compatible `setuptools` runtime needed by this Semgrep release's instrumentation. Semgrep must be available on PATH, in `.local/security-tools/bin/`, or through `SEMGREP_BINARY`. Only local rules run; metrics/version checks and the cloud token are disabled. The scanner validates its positive fixtures and rejects incomplete source coverage. Reports contain rule IDs, file paths and line numbers rather than matching credential text. Credential signatures do not detect every possible secret format.
 
+## Prepared Netlify package
+
+The isolated review checkout packages successfully with `netlify-cli@27.20.0 build --offline --context deploy-preview` and the locked Next.js adapter 5.16.6. The server archive contains 1,568 files, approximately 6.85 MB compressed / 23.87 MB uncompressed; inspection finds no private environment files, `.local` data, Git metadata, test results or native database dumps. This is a local macOS/Node 26 packaging check, not hosted Linux execution or release approval. Nothing was uploaded or published. Evidence is under `performance-results/b22/netlify-package.json`.
+
+The repository has no deployment records or Netlify deployment check, and the workspace has no configured Netlify account/project link. No Netlify connector is available in the plugin directory. The next hosted step requires either linking the existing project locally or deploying the reviewed PR branch to an isolated staging preview and supplying its HTTPS URL. Keep credentials in the hosting provider's environment configuration, never in chat or the PR. Confirm the correct staging database identity and application origin before exercising authentication or provider test flows.
+
 ## Hosted acceptance still required
 
 `https://vizhainvite.netlify.app` appears in `.env.example`. Read-only probes validate HTTPS and current public response shapes, but all three API responses lack this release's request-correlation header. Its environment and deployed release identity remain unconfirmed.
@@ -59,3 +65,5 @@ Before accepting the first 90 topics:
 - Record prior-artifact rollback, backup operations, long soak and failover results with realistic hosted resources.
 
 No live payment, real email, hosting deployment, branch protection change or provider-account configuration was performed during B21. Each open requirement remains attached to its topic in the batch ledgers.
+
+Checklist evidence consistency also runs as an independent PR workflow. A changed source dependency must reopen its acceptance record until relevant verification passes. A disposable negative probe confirms stale source hashes fail the check.
