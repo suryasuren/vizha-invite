@@ -182,29 +182,6 @@ export default function initialize(scope, services) {
         preventScroll: true,
       });
     }
-    $(".studio-header").insertAdjacentHTML(
-      "beforeend",
-      button(
-        "add-to-cart",
-        "Add to cart",
-        'id="add-to-cart-button" class="primary" disabled',
-      ) + button("help", "Help", 'class="studio-help-button"'),
-    );
-    $("#preview-button").classList.remove("primary");
-    $(".canvas-toolbar").innerHTML =
-      '<span id="canvas-label">Your invitation</span><div class="canvas-tools">' +
-      button("select-mode", "Select", 'aria-pressed="true"') +
-      button("pan-mode", "Pan", 'aria-pressed="false"') +
-      button("guides", "Guides", 'aria-pressed="false"') +
-      '</div><span id="canvas-hint">Select an element to edit</span>';
-    $(".zoom-controls").insertAdjacentHTML(
-      "beforeend",
-      button("zoom-100", "100%", 'aria-label="View at 100 percent"'),
-    );
-    $(".canvas-footer").insertAdjacentHTML(
-      "beforebegin",
-      '<div id="page-strip" class="page-strip" aria-label="Invitation pages"></div>',
-    );
     $("body").insertAdjacentHTML(
       "beforeend",
       '<nav class="studio-mobile-nav" aria-label="Studio areas"><button data-mobile="canvas" aria-pressed="true">Canvas</button><button data-mobile="tools" aria-pressed="false">Tools</button><button data-mobile="properties" aria-pressed="false">Properties</button></nav><dialog id="studio-dialog" aria-labelledby="studio-dialog-heading"><header><h2 id="studio-dialog-heading"></h2><button id="dialog-close" type="button" aria-label="Close dialog">×</button></header><div id="studio-dialog-body"></div></dialog><input type="file" id="svg-import" accept=".svg,image/svg+xml" hidden><p id="selection-status" class="visually-hidden" role="status"></p>',
@@ -511,7 +488,7 @@ export default function initialize(scope, services) {
         pages
           .map(
             (p, i) =>
-              `<div class="page-tab${p.pageId === d.pageId ? " is-current" : ""}">${button("page", `<span class="page-mini" aria-hidden="true">${core.markup(p)}</span><span>${esc(p.pageName || "Page " + (i + 1))}${p.pageId === d.pageId ? " · Editing" : ""}</span>`, `data-index="${p.pageId === d.pageId ? 0 : d.pages.findIndex((other) => other.pageId === p.pageId) + 1}" aria-pressed="${p.pageId === d.pageId}"`)}${button("delete-page", '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>', `class="page-close" data-page-id="${esc(p.pageId)}" aria-label="Delete page ${i + 1}: ${esc(p.pageName || "Invitation")}" title="${pages.length === 1 ? "Keep at least one page" : "Delete page"}"${pages.length === 1 ? " disabled" : ""}`)}</div>`,
+              `<div class="page-tab${p.pageId === d.pageId ? " is-current" : ""}">${button("page", `<span class="page-mini" aria-hidden="true">${core.markup(p, false, { thumbnail: true })}</span><span>${esc(p.pageName || "Page " + (i + 1))}${p.pageId === d.pageId ? " · Editing" : ""}</span>`, `data-index="${p.pageId === d.pageId ? 0 : d.pages.findIndex((other) => other.pageId === p.pageId) + 1}" aria-pressed="${p.pageId === d.pageId}"`)}${button("delete-page", '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>', `class="page-close" data-page-id="${esc(p.pageId)}" aria-label="Delete page ${i + 1}: ${esc(p.pageName || "Invitation")}" title="${pages.length === 1 ? "Keep at least one page" : "Delete page"}"${pages.length === 1 ? " disabled" : ""}`)}</div>`,
           )
           .join("") + button("new-page", "+", 'aria-label="Add a blank page"');
     }

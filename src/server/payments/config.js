@@ -1,7 +1,9 @@
+import { statusErrorCode } from "../api/errors.js";
 export class PaymentError extends Error {
-  constructor(message, status = 400) {
+  constructor(message, status = 400, code = statusErrorCode(status)) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 

@@ -1,22 +1,24 @@
+import { contractJSON } from "@/server/api/contracts";
+import { observed } from "@/server/observability";
 import { readyBackend } from "@/server/runtime";
 import { publicCatalogue } from "@/server/commerce/catalogue";
-import { BackendError } from "@/server/environment";
+import { pageParameter, categoryParameter } from "@/server/query";
 import { apiError } from "@/server/http";
+import { limitOperation, trustedClientAddress } from "@/server/request-limits";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export async function GET(request: Request) {
+export const GET = observed("catalogue.read", async (request: Request) => {
   try {
     const params = new URL(request.url).searchParams;
-    const page = Number(params.get("page") || 1);
-    const category = params.get("category") || undefined;
-    if (
-      !Number.isSafeInteger(page) ||
-      page < 1 ||
-      page > 10000 ||
-      (category && !/^[a-z][a-z0-9-]{1,79}$/.test(category))
-    )
-      throw new BackendError("Invalid catalogue filter.", 400);
-    const { pool } = await readyBackend();
+    const page = pageParameter(params);
+    const category = categoryParameter(params);
+    const { pool, config } = await readyBackend();
+    await limitOperation(
+      pool,
+      config,
+      "catalogue:read",
+      trustedClientAddress(request, config.local),
+    );
     const [catalogue, types, categories] = await Promise.all([
       publicCatalogue(pool, page, category),
       pool.query(
@@ -26,16 +28,13 @@ export async function GET(request: Request) {
         "SELECT id,slug,name,description FROM product_categories WHERE status='active' ORDER BY sort_order,slug",
       ),
     ]);
-    return Response.json(
+    return contractJSON(
+      "catalogue",
       { ...catalogue, productTypes: types.rows, categories: categories.rows },
-      {
-        headers: {
-          "Cache-Control": "public, max-age=30",
-          "X-Content-Type-Options": "nosniff",
-        },
-      },
+      200,
+      { "Cache-Control": "public, max-age=30" },
     );
   } catch (error) {
     return apiError(error);
   }
-}
+});

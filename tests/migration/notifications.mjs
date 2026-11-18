@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
+import { installAxe } from "../helpers/accessibility.mjs";
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
@@ -46,7 +45,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         .evaluate((el) => getComputedStyle(el).animationName),
       "none",
     );
-    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    await installAxe(page);
     assert.deepEqual(
       await page.evaluate(async () =>
         (

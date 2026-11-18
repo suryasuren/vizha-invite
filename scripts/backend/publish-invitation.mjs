@@ -1,3 +1,4 @@
+import { matchesSupabaseProject } from "../../src/server/database/project-url.js";
 // Staging operator command. Upload/verify immutable objects before atomically
 // switching the catalogue. Customer records and previous revisions are retained.
 import nextEnv from "@next/env";
@@ -19,7 +20,7 @@ if (
   !/^[a-z]{20}$/.test(ref) ||
   !key.startsWith("sb_secret_") ||
   ref === process.env.PRODUCTION_SUPABASE_PROJECT_REF ||
-  new URL(config.directURL).hostname !== `db.${ref}.supabase.co`
+  !matchesSupabaseProject(config.directURL, ref)
 )
   throw Error(
     "Matching Staging database and server Storage credentials required.",

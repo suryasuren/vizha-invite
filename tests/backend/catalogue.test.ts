@@ -17,9 +17,11 @@ import {
   getCart,
   saveCart,
   mutateCartItem,
+  checkoutCartItems,
 } from "../../src/server/commerce/cart";
 import { readFile } from "node:fs/promises";
 import { prepareOrder } from "../../src/server/payments/service.js";
+import { contractJSON } from "../../src/server/api/contracts.js";
 
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
@@ -211,6 +213,12 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
           expectedUpdatedAt: null,
         });
         assert.deepEqual(initial.items[0].basic, item.basic);
+        const wire = await contractJSON("cart", initial).json();
+        assert.equal(wire.products[0].template, null);
+        await assert.rejects(
+          checkoutCartItems(pool, customer, initial.items),
+          /complete layout/,
+        );
         assert(initial.items[0].updatedAt > 0);
         assert.deepEqual((await getCart(pool, other)).items, []);
         await mutateCartItem(pool, other, id, "DELETE", {
@@ -256,6 +264,26 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
           ),
         );
         assert.equal(saved.items[0].document.pages.length, 1);
+        const purchased = await checkoutCartItems(pool, customer, [
+          { ...saved.items[0], design: designB, document: { invalid: true } },
+        ]);
+        assert.deepEqual(
+          JSON.parse(JSON.stringify(purchased[0].document)),
+          saved.items[0].document,
+        );
+        assert.equal(purchased[0].design, designA);
+        for (const selection of [
+          [],
+          [saved.items[0], saved.items[0]],
+          [{ id, updatedAt: "invalid" }],
+          [{ id: "missing", updatedAt: saved.items[0].updatedAt }],
+          [{ id, updatedAt: initial.items[0].updatedAt }],
+        ])
+          await assert.rejects(checkoutCartItems(pool, customer, selection));
+        await assert.rejects(
+          checkoutCartItems(pool, other, saved.items),
+          /cart changed/,
+        );
         await assert.rejects(
           mutateCartItem(pool, customer, id, "PUT", {
             item: {
@@ -282,6 +310,10 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
         });
         assert(Number(bulk.items[0].updatedAt) > saved.items[0].updatedAt);
         await assert.rejects(
+          checkoutCartItems(pool, customer, saved.items),
+          /cart changed/,
+        );
+        await assert.rejects(
           mutateCartItem(pool, customer, id, "DELETE", {
             expectedUpdatedAt: saved.items[0].updatedAt,
           }),
@@ -296,6 +328,10 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
           }),
         );
         assert.deepEqual((await getCart(pool, customer)).items, []);
+        await assert.rejects(
+          checkoutCartItems(pool, customer, bulk.items),
+          /cart changed/,
+        );
       },
     );
     const itemA = cartItem("first"),

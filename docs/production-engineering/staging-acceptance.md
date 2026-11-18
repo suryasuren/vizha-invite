@@ -1,0 +1,61 @@
+# First 90 topics: staging acceptance
+
+The first three batches have fixed membership in `batches.json`. Their CSV ledgers list evidence and unfinished acceptance per item. No item is production-complete until its original acceptance and production verification pass.
+
+## Verified database recovery
+
+The supplied Supabase pooler works with the existing restricted roles. Application traffic uses transaction pooling on 6543; migration and native backup work use session pooling on 5432. The public schema now includes migrations 007 and 008. Neither the application role nor its password was replaced with the administrator account.
+
+The user-approved native backup remains in ignored `.local/backups/`, with directory mode 0700 and file mode 0600. It includes potentially sensitive customer/authentication records. Do not attach it to a PR, test artifact or support message. The archive is not itself encrypted. The manifest contains row counts/hashes and schema/grant metadata; it contains no copied row values.
+
+Commands require the existing private staging environment. No password belongs on a command line:
+
+```sh
+npm run backend:check
+npm run backend:backup:check
+PG_DUMP_BINARY=/opt/homebrew/opt/postgresql@17/bin/pg_dump npm run backend:backup
+PG_BIN_DIRECTORY=/opt/homebrew/opt/postgresql@17/bin npm run backend:restore:rehearse
+```
+
+Use the appropriate PostgreSQL 17 binary path on another machine. Backup and restore commands require explicit modes, verify the database identity and restrict the archive location. The rehearsal creates its own password-protected local PostgreSQL cluster, verifies the archive digest, compares data/schema/grants, rotates only the clone identity and exercises forward migrations on the clone. It stops its own cluster and removes a successful clone. Failed diagnostics remain private. It never restores over hosted staging or production.
+
+The successful rehearsal proves this archive is restorable. It does not establish production backup retention, encryption/key custody, point-in-time recovery or an end-to-end recovery-time objective.
+
+## Repeatable local gates
+
+```sh
+npm run test:unit
+npm run test:studio:data
+npm run test:backend
+npm run test:quality -- http api-contracts security load cart personalization payments session-sync content-security
+npm run lint
+npm run typecheck
+npm run format:check
+npm run security:static
+VIZHA_SECURITY_BUILD_DIRECTORY=.next-quality-test npm run security:public
+```
+
+Run backend and quality suites sequentially: both use the isolated `vizha_staging_test` database. The runners load the private local test configuration and reject hosted targets. Browser authentication captures OTP delivery locally; payment/browser cases use test fixtures without contacting real providers. The load suite is bounded, closed-loop and local only. Its two-minute default soak is a short regression check, not a hosted capacity or long-soak certification.
+
+Semgrep 1.136.0 must be available on PATH, in `.local/security-tools/bin/`, or through `SEMGREP_BINARY`. Only local rules run; metrics/version checks and the cloud token are disabled. The scanner validates its positive fixtures and rejects incomplete source coverage. Reports contain rule IDs, file paths and line numbers rather than matching credential text. Credential signatures do not detect every possible secret format.
+
+## Hosted acceptance still required
+
+`https://vizhainvite.netlify.app` appears in `.env.example`. Read-only probes validate HTTPS and current public response shapes, but all three API responses lack this release's request-correlation header. Its environment and deployed release identity remain unconfirmed.
+
+```sh
+npm run backend:hosted:check -- https://vizhainvite.netlify.app
+```
+
+This command performs only anonymous health, session and payment-configuration reads. It cannot approve promotion or establish hosted login/payment behavior. It currently fails the release-parity check.
+
+Before accepting the first 90 topics:
+
+- Run the reviewed source on clean Node 22 Linux CI and enforce required checks. A fresh local install/build pass is recorded separately.
+- Resolve the full dependency audit and Lighthouse performance failures; do not suppress them or lower budgets.
+- Identify the staging deployment and release, install the reviewed artifact and verify HTTPS cookies, proxy trust, request deadlines, caching and correlation headers.
+- Verify hosting IAM, WAF/rate limits, DDoS protections, DNS and protocol/fallback configuration through the actual hosting account. Application rate limiting does not establish those edge controls.
+- Exercise provider test-account callbacks, delivery and uncertainty recovery against durable hosted storage and multiple instances.
+- Record prior-artifact rollback, backup operations, long soak and failover results with realistic hosted resources.
+
+No live payment, real email, hosting deployment, branch protection change or provider-account configuration was performed during B21. Each open requirement remains attached to its topic in the batch ledgers.

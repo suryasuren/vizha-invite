@@ -1,0 +1,675 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { randomUUID } from "node:crypto";
+import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { processDeliveryJob as processJob } from "../../src/server/delivery/worker";
+import { deliveryPayloadStore } from "../../src/server/delivery/payload-store.js";
+import { backendConfig } from "../../src/server/environment";
+import {
+  createPool,
+  transaction,
+  assertDatabaseIdentity,
+} from "../../src/server/database/pool";
+import { commerceHooks } from "../../src/server/commerce/orders";
+import {
+  syncDeliveryJobs,
+  claimDeliveryJob,
+  beginDeliverySend,
+  acceptDeliverySend,
+  failDeliveryPreparation,
+  recoverExpiredDeliveries,
+  deliveryQueueStatus,
+} from "../../src/server/delivery/jobs";
+
+test("transactional delivery outbox, lease fencing and ambiguous-send recovery", async (t) => {
+  const config = backendConfig();
+  const database = new URL(config.databaseURL);
+  assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
+  assert.equal(database.pathname, "/vizha_staging_test");
+  const pool = createPool(config);
+  const payloadDirectory = await mkdtemp(join(tmpdir(), "vizha-delivery-"));
+  const payloads = deliveryPayloadStore(
+    { environment: "staging", storage: "local", dataKey: "a".repeat(64) },
+    payloadDirectory,
+  );
+  const processDeliveryJob = (
+    database: Parameters<typeof processJob>[0],
+    dependencies: Omit<Parameters<typeof processJob>[1], "payloads"> & {
+      payloads?: Parameters<typeof processJob>[1]["payloads"];
+    },
+    signal?: AbortSignal,
+  ) => processJob(database, { payloads, ...dependencies }, signal);
+  const hooks = commerceHooks(pool);
+  const userId = randomUUID();
+  const digest = "a".repeat(64);
+  const document = JSON.parse(
+    await readFile("tests/fixtures/invitation-legacy/template.json", "utf8"),
+  );
+  async function clearQueue() {
+    await pool.query(
+      "UPDATE delivery_jobs SET state='cancelled',lease_token=NULL,lease_until=NULL WHERE state IN ('queued','leased','sending')",
+    );
+  }
+  async function order(mode = "live", items = 1) {
+    const suffix = randomUUID();
+    const record = {
+      userId,
+      orderId: `order_${suffix}`,
+      receipt: `receipt_${suffix}`,
+      mode,
+      currency: "INR",
+      totals: {
+        subtotal: 24900 * items,
+        discount: 0,
+        tax: 0,
+        total: 24900 * items,
+      },
+      details: { name: "Delivery Customer", email: `${userId}@example.com` },
+      items: Array.from({ length: items }, () => ({
+        id: randomUUID(),
+        design: 1,
+        name: "Delivery fixture",
+        language: "ta",
+        origin: "studio",
+        document: structuredClone(document),
+      })),
+    };
+    await hooks.onOrder(record);
+    const payment = {
+      id: `pay_${suffix}`,
+      amount: record.totals.total,
+      currency: "INR",
+      status: "captured",
+    };
+    return {
+      record,
+      payment,
+      capture: () => hooks.onReconciled(record, { status: "paid", payment }),
+      refund: () =>
+        hooks.onReconciled(record, {
+          status: "refunded",
+          payment: {
+            ...payment,
+            status: "refunded",
+            amount_refunded: payment.amount,
+          },
+        }),
+    };
+  }
+  async function state(id: string) {
+    return (await pool.query("SELECT * FROM delivery_jobs WHERE id=$1", [id]))
+      .rows[0];
+  }
+  try {
+    await assertDatabaseIdentity(pool, config);
+    await pool.query(
+      'INSERT INTO users(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',
+      [userId, "Delivery Test", `${userId}@example.com`],
+    );
+    await clearQueue();
+    await t.test(
+      "only live captured purchases enqueue once per item; rollback leaves no intent",
+      async () => {
+        const testOrder = await order("test");
+        await testOrder.capture();
+        assert.equal(await claimDeliveryJob(pool), null);
+        const live = await order("live", 2);
+        assert.equal(await claimDeliveryJob(pool), null);
+        await assert.rejects(
+          transaction(pool, async (client) => {
+            const { rows } = await client.query(
+              "UPDATE orders SET status='paid' WHERE provider_order_id=$1 RETURNING id",
+              [live.record.orderId],
+            );
+            await syncDeliveryJobs(client, rows[0].id);
+            throw Error("injected rollback");
+          }),
+          /injected rollback/,
+        );
+        assert.equal(await claimDeliveryJob(pool), null);
+        await Promise.all([live.capture(), live.capture(), live.capture()]);
+        const claims = (
+          await Promise.all(
+            Array.from({ length: 12 }, () => claimDeliveryJob(pool)),
+          )
+        ).filter((x) => x !== null);
+        assert.equal(claims.length, 2);
+        assert.equal(new Set(claims.map((x) => x.itemId)).size, 2);
+        assert(claims.every((x) => x.attempts === 1));
+        await clearQueue();
+      },
+    );
+    await t.test(
+      "expired preparation can retry with a new token; stale workers cannot send or acknowledge",
+      async () => {
+        const live = await order();
+        await live.capture();
+        const first = (await claimDeliveryJob(pool))!;
+        assert(first);
+        await pool.query(
+          "UPDATE delivery_jobs SET lease_until=now()-interval '1 second' WHERE id=$1",
+          [first.id],
+        );
+        assert.equal(await beginDeliverySend(pool, first, digest), false);
+        assert.equal(await recoverExpiredDeliveries(pool), 1);
+        assert.equal(
+          await claimDeliveryJob(pool),
+          null,
+          "backoff applies after crashes",
+        );
+        await pool.query(
+          "UPDATE delivery_jobs SET available_at=now() WHERE id=$1",
+          [first.id],
+        );
+        const second = (await claimDeliveryJob(pool))!;
+        assert.notEqual(first.token, second.token);
+        assert.equal(second.attempts, 2);
+        assert.equal(await beginDeliverySend(pool, first, digest), false);
+        assert.equal(await beginDeliverySend(pool, second, digest), true);
+        assert.equal(
+          await acceptDeliverySend(pool, first, "provider-id"),
+          false,
+        );
+        assert.equal(
+          await acceptDeliverySend(pool, second, "provider-id"),
+          true,
+        );
+        assert.equal(
+          await acceptDeliverySend(pool, second, "duplicate"),
+          false,
+        );
+        assert.equal(
+          (await state(second.id)).provider_message_id,
+          "provider-id",
+        );
+      },
+    );
+    await t.test(
+      "lost send outcomes become uncertain and never automatically resend",
+      async () => {
+        const live = await order();
+        await live.capture();
+        const lease = (await claimDeliveryJob(pool))!;
+        assert.equal(await beginDeliverySend(pool, lease, digest), true);
+        assert.equal(await failDeliveryPreparation(pool, lease), false);
+        await pool.query(
+          "UPDATE delivery_jobs SET lease_until=now()-interval '1 second' WHERE id=$1",
+          [lease.id],
+        );
+        await recoverExpiredDeliveries(pool);
+        assert.equal((await state(lease.id)).state, "uncertain");
+        assert.equal(await claimDeliveryJob(pool), null);
+        assert.equal(
+          await acceptDeliverySend(pool, lease, "late-response"),
+          false,
+        );
+        await live.capture();
+        assert.equal(await claimDeliveryJob(pool), null);
+      },
+    );
+    await t.test(
+      "preparation retries are delayed and bounded; failures store no provider/customer error text",
+      async () => {
+        const live = await order();
+        await live.capture();
+        let id = "";
+        for (let attempt = 1; attempt <= 5; attempt++) {
+          const lease = (await claimDeliveryJob(pool))!;
+          assert(lease);
+          id = lease.id;
+          assert.equal(lease.attempts, attempt);
+          assert.equal(await failDeliveryPreparation(pool, lease), true);
+          assert.equal(await claimDeliveryJob(pool), null);
+          await pool.query(
+            "UPDATE delivery_jobs SET available_at=now() WHERE id=$1",
+            [id],
+          );
+        }
+        assert.equal((await state(id)).state, "dead");
+        assert.equal((await state(id)).failure_code, "PREPARATION_FAILED");
+        assert.equal(await claimDeliveryJob(pool), null);
+      },
+    );
+    await t.test(
+      "refund fences unsent work and holds in-flight work for reconciliation",
+      async () => {
+        for (const sending of [false, true]) {
+          const live = await order();
+          await live.capture();
+          const lease = (await claimDeliveryJob(pool))!;
+          if (sending)
+            assert.equal(await beginDeliverySend(pool, lease, digest), true);
+          await live.refund();
+          assert.equal(
+            (await state(lease.id)).state,
+            sending ? "uncertain" : "cancelled",
+          );
+          assert.equal(await beginDeliverySend(pool, lease, digest), false);
+          await live.capture();
+          assert.equal(await claimDeliveryJob(pool), null);
+        }
+      },
+    );
+    await t.test(
+      "worker uses immutable recipient/content and concurrent runs send at most once",
+      async () => {
+        const live = await order();
+        await live.capture();
+        let sends = 0;
+        const dependencies = {
+          prepare: async (
+            task: Parameters<
+              Parameters<typeof processDeliveryJob>[1]["prepare"]
+            >[0],
+          ) => {
+            const saved = task.item.document as typeof document;
+            const contents = (value: typeof document) =>
+              [value, ...(value.pages || [])].map((page) => ({
+                pageId: page.pageId,
+                width: page.width,
+                height: page.height,
+                layers: page.layers.map(
+                  (layer: { id: string; text?: string }) => [
+                    layer.id,
+                    layer.text ?? "",
+                  ],
+                ),
+              }));
+            assert.deepEqual(contents(saved), contents(document));
+            assert.equal(task.order.customer.email, `${userId}@example.com`);
+            assert.equal(task.product.name, "Delivery fixture");
+            return {
+              itemId: task.item.id,
+              message: {
+                to: task.order.customer.email,
+                subject: "Invitation",
+                html: "<p>Invitation</p>",
+                text: "Invitation",
+                attachments: [],
+              },
+            };
+          },
+          send: async (_message: unknown, key: string) => {
+            assert.match(key, /^invitation-job\/[0-9a-f-]{36}$/);
+            sends++;
+            return { id: "captured-provider-id" };
+          },
+        };
+        const results = await Promise.all(
+          Array.from({ length: 8 }, () =>
+            processDeliveryJob(pool, dependencies),
+          ),
+        );
+        assert.equal(
+          results.filter((result) => result.status === "accepted").length,
+          1,
+        );
+        assert.equal(sends, 1);
+        assert.equal(
+          (await processDeliveryJob(pool, dependencies)).status,
+          "idle",
+        );
+      },
+    );
+    await t.test(
+      "a lost storage acknowledgement retries the exact durable message without rendering again",
+      async () => {
+        const live = await order();
+        await live.capture();
+        let preparations = 0,
+          sends = 0;
+        const dependencies = {
+          prepare: async (
+            task: Parameters<
+              Parameters<typeof processDeliveryJob>[1]["prepare"]
+            >[0],
+          ) => {
+            preparations++;
+            return {
+              itemId: task.item.id,
+              message: {
+                to: task.order.customer.email,
+                subject: "Invitation",
+                html: "<p>Original rendered wording</p>",
+                text: "Original rendered wording",
+                attachments: [],
+              },
+            };
+          },
+          send: async (message: { text: string }) => {
+            sends++;
+            assert.equal(message.text, "Original rendered wording");
+            return { id: "accepted-after-storage-recovery" };
+          },
+        };
+        const first = await processDeliveryJob(pool, {
+          ...dependencies,
+          payloads: {
+            get: payloads.get,
+            insert: async (id, value) => {
+              await payloads.insert(id, value);
+              throw Error("Lost storage acknowledgement");
+            },
+          },
+        });
+        assert.equal(first.status, "preparation-failed");
+        assert.equal(sends, 0);
+        assert(await payloads.get(first.jobId!));
+        await pool.query(
+          "UPDATE delivery_jobs SET available_at=now() WHERE id=$1",
+          [first.jobId],
+        );
+        assert.equal(
+          (await processDeliveryJob(pool, dependencies)).status,
+          "accepted",
+        );
+        assert.equal(preparations, 1);
+        assert.equal(sends, 1);
+      },
+    );
+    await t.test(
+      "unreadable prepared storage cannot cross the provider boundary",
+      async () => {
+        const live = await order();
+        await live.capture();
+        let sends = 0;
+        const result = await processDeliveryJob(pool, {
+          payloads: {
+            get: async () => {
+              throw Error("Storage unavailable");
+            },
+            insert: async () => false,
+          },
+          prepare: async () => {
+            throw Error("Must not render without checking the durable payload");
+          },
+          send: async () => {
+            sends++;
+            return { id: "unexpected" };
+          },
+        });
+        assert.equal(result.status, "preparation-failed");
+        assert.equal(sends, 0);
+        assert.equal((await state(result.jobId!)).payload_sha256, null);
+        await clearQueue();
+      },
+    );
+    await t.test(
+      "worker rejects recipient substitution and never resends an ambiguous provider call",
+      async () => {
+        const prepare: Parameters<
+          typeof processDeliveryJob
+        >[1]["prepare"] = async (task) => ({
+          itemId: task.item.id,
+          message: {
+            to: task.order.customer.email,
+            subject: "Invitation",
+            html: "<p>Invitation</p>",
+            text: "Invitation",
+            attachments: [],
+          },
+        });
+        const wrong = await order();
+        await wrong.capture();
+        let sends = 0;
+        const rejected = await processDeliveryJob(pool, {
+          prepare: async (task, signal) => {
+            const delivery = await prepare(task, signal);
+            delivery.message.to = "wrong@example.com";
+            return delivery;
+          },
+          send: async () => {
+            sends++;
+            return { id: "unexpected" };
+          },
+        });
+        assert.equal(rejected.status, "preparation-failed");
+        assert.equal(sends, 0);
+        await clearQueue();
+        const live = await order();
+        await live.capture();
+        const result = await processDeliveryJob(pool, {
+          prepare,
+          send: async () => {
+            sends++;
+            throw Error(
+              "Ambiguous network failure with private provider details",
+            );
+          },
+        });
+        assert.equal(result.status, "needs-reconciliation");
+        assert.equal(sends, 1);
+        const saved = await state(result.jobId!);
+        assert.equal(saved.state, "uncertain");
+        assert.equal(saved.failure_code, "SEND_OUTCOME_UNKNOWN");
+        assert(!JSON.stringify(saved).includes("private provider"));
+        assert.equal(
+          (
+            await processDeliveryJob(pool, {
+              prepare,
+              send: async () => {
+                sends++;
+                return { id: "duplicate" };
+              },
+            })
+          ).status,
+          "idle",
+        );
+        assert.equal(sends, 1);
+      },
+    );
+    await t.test(
+      "a refund during rendering prevents the provider call",
+      async () => {
+        const live = await order();
+        await live.capture();
+        let sends = 0;
+        const result = await processDeliveryJob(pool, {
+          prepare: async (task) => {
+            await live.refund();
+            return {
+              itemId: task.item.id,
+              message: {
+                to: task.order.customer.email,
+                subject: "Invitation",
+                html: "",
+                text: "Invitation",
+                attachments: [],
+              },
+            };
+          },
+          send: async () => {
+            sends++;
+            return { id: "unexpected" };
+          },
+        });
+        assert.equal(result.status, "lease-lost");
+        assert.equal(sends, 0);
+      },
+    );
+    await t.test(
+      "worker deadlines abort stuck preparation and hold timed-out sends",
+      async (context) => {
+        for (const phase of ["prepare", "send"] as const) {
+          const live = await order();
+          await live.capture();
+          let entered!: () => void;
+          const started = new Promise<void>((resolve) => {
+            entered = resolve;
+          });
+          let aborted = false;
+          let sends = 0;
+          context.mock.timers.enable({ apis: ["setTimeout"] });
+          try {
+            const work = processDeliveryJob(pool, {
+              prepare: async (task, signal) => {
+                if (phase === "prepare") {
+                  signal.addEventListener("abort", () => {
+                    aborted = true;
+                  });
+                  entered();
+                  return new Promise(() => {});
+                }
+                return {
+                  itemId: task.item.id,
+                  message: {
+                    to: task.order.customer.email,
+                    subject: "Invitation",
+                    html: "",
+                    text: "Invitation",
+                    attachments: [],
+                  },
+                };
+              },
+              send: async (_message, _key, signal) => {
+                sends++;
+                signal.addEventListener("abort", () => {
+                  aborted = true;
+                });
+                entered();
+                return new Promise(() => {});
+              },
+            });
+            await started;
+            context.mock.timers.tick(phase === "prepare" ? 90001 : 30001);
+            const result = await work;
+            assert.equal(aborted, true);
+            assert.equal(
+              result.status,
+              phase === "prepare"
+                ? "preparation-failed"
+                : "needs-reconciliation",
+            );
+            assert.equal(sends, phase === "prepare" ? 0 : 1);
+            assert.equal(
+              (await state(result.jobId!)).state,
+              phase === "prepare" ? "queued" : "uncertain",
+            );
+          } finally {
+            context.mock.timers.reset();
+            await clearQueue();
+          }
+        }
+      },
+    );
+    await t.test(
+      "worker shutdown preserves unsent work and holds an interrupted provider call",
+      async () => {
+        for (const phase of ["before-claim", "prepare", "send"] as const) {
+          await clearQueue();
+          const live = await order();
+          await live.capture();
+          const controller = new AbortController();
+          if (phase === "before-claim") controller.abort();
+          let entered!: () => void;
+          const started = new Promise<void>((resolve) => {
+            entered = resolve;
+          });
+          let sends = 0;
+          let receivedSignal: AbortSignal | undefined;
+          const work = processDeliveryJob(
+            pool,
+            {
+              prepare: async (task, signal) => {
+                receivedSignal = signal;
+                if (phase === "prepare") {
+                  entered();
+                  return new Promise(() => {});
+                }
+                return {
+                  itemId: task.item.id,
+                  message: {
+                    to: task.order.customer.email,
+                    subject: "Invitation",
+                    html: "",
+                    text: "Invitation",
+                    attachments: [],
+                  },
+                };
+              },
+              send: async (_message, _key, signal) => {
+                sends++;
+                receivedSignal = signal;
+                entered();
+                return new Promise(() => {});
+              },
+            },
+            controller.signal,
+          );
+          if (phase !== "before-claim") {
+            await started;
+            controller.abort();
+          }
+          const result = await work;
+          assert.equal(
+            result.status,
+            phase === "before-claim"
+              ? "stopped"
+              : phase === "prepare"
+                ? "preparation-failed"
+                : "needs-reconciliation",
+          );
+          assert.equal(sends, phase === "send" ? 1 : 0);
+          if (phase === "before-claim") {
+            const queued = await claimDeliveryJob(pool);
+            assert.equal(
+              queued?.attempts,
+              1,
+              "stopping must not consume a claim",
+            );
+          } else {
+            assert.equal(receivedSignal?.aborted, true);
+            assert.equal(
+              (await state(result.jobId!)).state,
+              phase === "prepare" ? "queued" : "uncertain",
+            );
+          }
+        }
+        await clearQueue();
+      },
+    );
+    await t.test(
+      "recovery batches are bounded and queue status excludes customer payloads",
+      async () => {
+        await assert.rejects(recoverExpiredDeliveries(pool, 0), /batch/);
+        await assert.rejects(recoverExpiredDeliveries(pool, 1001), /batch/);
+        const live = await order("live", 2);
+        await live.capture();
+        const leases = await Promise.all([
+          claimDeliveryJob(pool),
+          claimDeliveryJob(pool),
+        ]);
+        assert(leases.every(Boolean));
+        await pool.query(
+          "UPDATE delivery_jobs SET lease_until=now()-interval '1 second' WHERE id=ANY($1::uuid[])",
+          [leases.map((lease) => lease!.id)],
+        );
+        assert.deepEqual(
+          await Promise.all([
+            recoverExpiredDeliveries(pool, 1),
+            recoverExpiredDeliveries(pool, 1),
+          ]),
+          [1, 1],
+        );
+        const report = await deliveryQueueStatus(pool);
+        assert.equal(report.find((row) => row.state === "queued").count, "2");
+        assert.equal(report.find((row) => row.state === "queued").ready, "0");
+        for (const row of report)
+          assert.deepEqual(Object.keys(row).sort(), [
+            "count",
+            "expired",
+            "oldestAgeSeconds",
+            "ready",
+            "state",
+          ]);
+        assert(!JSON.stringify(report).includes(userId));
+      },
+    );
+  } finally {
+    await clearQueue();
+    await pool.end();
+    await rm(payloadDirectory, { recursive: true, force: true });
+  }
+});

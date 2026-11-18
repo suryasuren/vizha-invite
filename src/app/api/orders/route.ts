@@ -1,16 +1,18 @@
+import { contractJSON } from "@/server/api/contracts";
+import { observed } from "@/server/observability";
 import { requireUser } from "@/server/auth/authorization";
 import { purchaseHistory } from "@/server/commerce/orders";
-import { privateJSON, apiError } from "@/server/http";
-import { BackendError } from "@/server/environment";
+import { apiError } from "@/server/http";
+import { pageParameter } from "@/server/query";
+import { limitOperation } from "@/server/request-limits";
 export const runtime = "nodejs";
-export async function GET(request: Request) {
+export const GET = observed("orders.read", async (request: Request) => {
   try {
-    const page = Number(new URL(request.url).searchParams.get("page") || 1);
-    if (!Number.isSafeInteger(page) || page < 1 || page > 10000)
-      throw new BackendError("Invalid page.", 400);
-    const { pool, user } = await requireUser(request.headers, true);
-    return privateJSON(await purchaseHistory(pool, user.id, page));
+    const page = pageParameter(new URL(request.url).searchParams);
+    const { pool, user, config } = await requireUser(request.headers, true);
+    await limitOperation(pool, config, "orders:read", user.id);
+    return contractJSON("orders", await purchaseHistory(pool, user.id, page));
   } catch (error) {
     return apiError(error);
   }
-}
+});

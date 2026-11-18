@@ -316,7 +316,7 @@ body[data-page] .ip-faq-group .ip-faq-head h2 {font:700 12px/1 var(--text);lette
 .fq-topic {display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:start;padding:44px 0;border-top:1px solid var(--line)}
 .fq-topic:first-child {padding-top:8px;border-top:0}
 .fq-side {position:sticky;top:28px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:14px}
-.fq-num {grid-column:1 / -1;margin-bottom:10px;font:800 56px/1 var(--heading);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.2px rgba(104,31,53,.28)}
+.fq-num {grid-column:1 / -1;margin-bottom:10px;font:800 56px/1 var(--heading);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.2px rgba(104,31,53,.6)}
 .fq-badge {display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--maroon);color:var(--cream);grid-row:2 / span 2}
 .fq-badge svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body[data-page] .ip-body .fq-side h2 {margin:0;font:800 21px/1.2 var(--heading);letter-spacing:-.02em;color:var(--ink)}

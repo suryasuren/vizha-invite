@@ -1,6 +1,7 @@
 import lighthouse from "lighthouse";
 import { launch } from "chrome-launcher";
 import { mkdir, writeFile } from "node:fs/promises";
+import { lighthouseRoutes, lighthouseProfiles } from "./checks.mjs";
 const phase = process.env.AUDIT_PHASE || "optimized",
   base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
 if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname))
@@ -8,14 +9,16 @@ if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname))
 const dir = `performance-results/${phase}/lighthouse`;
 await mkdir(dir, { recursive: true });
 const summary = [];
-for (const formFactor of (process.env.AUDIT_PROFILES || "mobile,desktop").split(
-  ",",
-))
-  for (const route of [
-    "/",
-    "/e-invitations/",
-    "/studio/?design=1101&language=ta",
-  ]) {
+const staging = process.env.APP_ENV === "staging";
+const robots = staging
+  ? await fetch(new URL("/robots.txt", base)).then((r) => r.text())
+  : "";
+await writeFile(`${dir}/summary.json`, "[]\n");
+const profiles = process.env.AUDIT_PROFILES?.split(",") || lighthouseProfiles;
+if (!profiles.length || profiles.some((p) => !lighthouseProfiles.includes(p)))
+  throw Error("Unknown Lighthouse profile.");
+for (const formFactor of profiles)
+  for (const route of lighthouseRoutes) {
     const chrome = await launch({
       chromeFlags: ["--headless=new", "--no-first-run"],
       chromePath: process.env.CHROME_PATH,
@@ -25,7 +28,15 @@ for (const formFactor of (process.env.AUDIT_PROFILES || "mobile,desktop").split(
         port: chrome.port,
         output: "json",
         logLevel: "error",
-        onlyCategories: ["performance"],
+        onlyCategories: [
+          "performance",
+          "accessibility",
+          "best-practices",
+          "seo",
+        ],
+        // Staging must stay unindexed. Check that policy separately; retain every
+        // other SEO audit. These scores do not certify production crawlability.
+        skipAudits: staging ? ["is-crawlable"] : [],
         formFactor,
         throttling:
           formFactor === "desktop"
@@ -52,12 +63,40 @@ for (const formFactor of (process.env.AUDIT_PROFILES || "mobile,desktop").split(
       const name =
         (route.split("?")[0].replaceAll("/", "_") || "home") + "-" + formFactor;
       await writeFile(`${dir}/${name}.json`, report);
+      const headers = staging
+        ? (await fetch(base + route, { method: "HEAD" })).headers
+        : null;
       summary.push({
         route,
         formFactor,
         version: lhr.lighthouseVersion,
+        environment: staging ? "staging" : "production",
+        seoScope: staging
+          ? "technical SEO; staging intentionally noindex"
+          : "production",
+        indexingPolicyValid: staging
+          ? /\bnoindex\b/i.test(headers.get("x-robots-tag") || "") &&
+            /^Disallow:\s*\/\s*$/im.test(robots)
+          : undefined,
         config: lhr.configSettings,
         score: lhr.categories.performance.score,
+        scores: Object.fromEntries(
+          Object.entries(lhr.categories).map(([key, value]) => [
+            key,
+            value.score,
+          ]),
+        ),
+        contentValid:
+          lhr.audits["http-status-code"]?.score === 1 &&
+          lhr.audits["errors-in-console"]?.score === 1 &&
+          !lhr.audits["network-requests"]?.details?.items?.some(
+            (item) =>
+              item.statusCode >= 400 &&
+              !(
+                item.statusCode === 401 &&
+                new URL(item.url).pathname === "/api/cart/"
+              ),
+          ),
         metrics: Object.fromEntries(
           [
             "first-contentful-paint",

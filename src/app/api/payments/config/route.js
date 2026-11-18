@@ -1,5 +1,6 @@
+import { observed } from "@/server/observability";
 import { handlePayment } from "@/server/payments/http";
 export const runtime = "nodejs";
-export function GET(request) {
+export const GET = observed("payments.config", (request) => {
   return handlePayment(request, "config");
-}
+});

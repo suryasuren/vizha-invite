@@ -14,6 +14,11 @@ export class BrowserScope {
   private frames = new Set<number>();
   private objectURLs = new Set<string>();
   private controller = new AbortController();
+  private disposing = false;
+
+  get signal() {
+    return this.controller.signal;
+  }
 
   constructor(
     private root: HTMLElement,
@@ -21,7 +26,8 @@ export class BrowserScope {
   ) {}
 
   onDispose(cleanup: () => void) {
-    this.cleanups.push(cleanup);
+    if (this.disposed) cleanup();
+    else this.cleanups.push(cleanup);
   }
 
   canNavigate() {
@@ -47,8 +53,12 @@ export class BrowserScope {
   }
 
   expose(name: string, value: unknown) {
+    if (this.disposed) return;
     Object.defineProperty(window, name, { value, configurable: true });
-    this.onDispose(() => Reflect.deleteProperty(window, name));
+    this.onDispose(() => {
+      if (Reflect.get(window, name) === value)
+        Reflect.deleteProperty(window, name);
+    });
   }
 
   querySelector = (selector: string) =>
@@ -58,12 +68,12 @@ export class BrowserScope {
     this.root.querySelector(`#${CSS.escape(id)}`);
 
   listen(
-    target: EventTarget,
+    target: EventTarget | null | undefined,
     type: string,
     listener: EventListener,
     options?: boolean | AddEventListenerOptions,
   ) {
-    if (this.disposed) return;
+    if (this.disposed || !target) return;
     target.addEventListener(type, listener, options);
     // React can replay effects while retaining DOM nodes. Remove listeners from
     // retained controls as well as global targets before a controller remounts.
@@ -81,7 +91,7 @@ export class BrowserScope {
     ...args: never[]
   ): T {
     const observer = new Constructor(...args);
-    this.cleanups.push(() => observer.disconnect());
+    this.onDispose(() => observer.disconnect());
     return observer;
   }
 
@@ -142,19 +152,33 @@ export class BrowserScope {
   };
 
   dispose() {
-    if (this.disposed) return;
-    this.exits.forEach((exit) => exit());
+    if (this.disposed || this.disposing) return;
+    this.disposing = true;
+    let failures = 0;
+    const release = (cleanup: () => void) => {
+      try {
+        cleanup();
+      } catch {
+        failures++;
+      }
+    };
+    // Flush drafts while still active, but a failing exit must not retain the page.
+    this.exits.forEach(release);
     this.disposed = true;
-    this.motion.dispose();
-    this.controller.abort();
-    this.cleanups.reverse().forEach((cleanup) => cleanup());
-    this.timers.forEach((id) => window.clearTimeout(id));
-    this.intervals.forEach((id) => window.clearInterval(id));
-    this.frames.forEach((id) => window.cancelAnimationFrame(id));
-    this.objectURLs.forEach((url) => URL.revokeObjectURL(url));
+    release(() => this.motion.dispose());
+    release(() => this.controller.abort());
+    this.cleanups.reverse().forEach(release);
+    this.timers.forEach((id) => release(() => window.clearTimeout(id)));
+    this.intervals.forEach((id) => release(() => window.clearInterval(id)));
+    this.frames.forEach((id) => release(() => window.cancelAnimationFrame(id)));
+    this.objectURLs.forEach((url) => release(() => URL.revokeObjectURL(url)));
+    this.timers.clear();
+    this.intervals.clear();
+    this.frames.clear();
     this.objectURLs.clear();
     this.cleanups = [];
     this.exits = [];
     this.navigationChecks = [];
+    if (failures) console.error("Page cleanup failed", { callbacks: failures });
   }
 }

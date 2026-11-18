@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir } from "node:fs/promises";
+import { authenticateTestContext } from "../helpers/test-auth.ts";
 
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
@@ -14,13 +15,14 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       viewport: { width: 1440, height: 900 },
     });
     const errors = [];
+    await authenticateTestContext(page.context(), base);
     page.on("pageerror", (error) => errors.push(error.message));
     await page.addInitScript(() =>
       sessionStorage.setItem("vizha-nav-location-asked", "1"),
     );
     await page.goto(`${base}/e-invitations/`);
     await page.locator("[data-ready=true]").waitFor();
-    await page.locator('[data-preview="1216"]').first().click();
+    await page.locator('[data-preview="1"]').first().click();
     await page.locator("[data-personalize]").first().click();
     await page.locator("[data-quick-add]").click();
     await page.locator('[data-cart-state="saved"]').waitFor();
@@ -47,7 +49,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     // Keep the previous screen painted while the new route's CSS is stalled.
     await page.waitForTimeout(500);
     assert(
-      await page.locator('[data-preview="1216"]').first().isVisible(),
+      await page.locator('[data-preview="1"]').first().isVisible(),
       "Outgoing catalogue disappeared while cart styles were loading",
     );
     assert.equal(

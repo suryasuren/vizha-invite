@@ -28,9 +28,6 @@ export function initializeQuickEditor(
   const sample = (p, language) =>
     services.InvitationPreview.content(p, language);
   const find = (id) => products.find((p) => p.id === Number(id));
-  function savedWording() {
-    return null;
-  }
   function error(message) {
     const target = $("#personalization-status") || $("#cart-status");
     if (target) target.textContent = message;
@@ -58,10 +55,7 @@ export function initializeQuickEditor(
     const item = dialog.dataset.invitationEditId
       ? store.working(dialog.dataset.invitationEditId)
       : null;
-    content = wording(
-      initial,
-      item?.basic || savedWording(product.id, language),
-    );
+    content = wording(initial, item?.basic);
     dialog
       .querySelectorAll("[data-wording]")
       .forEach((input) => updateWording(input.dataset.wording, input.value));
@@ -102,7 +96,6 @@ export function initializeQuickEditor(
     // Keep keyboard focus on the confirmation; repeated submissions are ignored.
     button.setAttribute("aria-disabled", "true");
     button.innerHTML = `<span class="quick-cart-confirmation"><svg class="quick-cart-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10 3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${updating ? "Cart updated" : "Added to cart"}</span></span>`;
-    button.focus({ preventScroll: true });
     error("");
     window.dispatchEvent(
       new CustomEvent("vizha:cart-change", {
@@ -165,8 +158,7 @@ export function initializeQuickEditor(
     item ||= remembered;
     previewItem = null;
     product = p;
-    const draft = savedWording(p.id, language);
-    content = wording(sample(p, language), item?.basic || draft);
+    content = wording(sample(p, language), item?.basic);
     active = item || createInvitation(p.id, language, textSnapshot(content));
     dialog.dataset.invitationEditId = active.id;
     drafts.set(`${p.id}:${language}`, active);
@@ -268,6 +260,7 @@ export function initializeQuickEditor(
       if (!scope.disposed) {
         button.disabled = false;
         button.setAttribute("aria-busy", "false");
+        if (cartConfirmed) button.focus({ preventScroll: true });
       }
     }
   });
@@ -346,7 +339,7 @@ export function initializeQuickEditor(
       const remembered = drafts.get(`${id}:${language}`);
       if (previewItem?.design === id)
         return remembered?.id === previewItem.id ? remembered.basic : null;
-      return remembered?.basic || savedWording(id, language);
+      return remembered?.basic || null;
     },
     restore(params) {
       if (params.get("cart") === "1") {

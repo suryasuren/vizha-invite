@@ -105,3 +105,30 @@ test("changing a Maps link generates a new scannable QR while preserving its pos
   assert.equal(qr.y, 1559);
   assert.equal(qr.blend, "multiply");
 });
+
+test("responsive previews preserve original artwork sources for full-resolution exports", () => {
+  const doc = core.validate(importedDocument({}, product));
+  const before = structuredClone(doc);
+  const preview = core.markup(doc);
+  const thumbnail = core.markup(doc, false, { thumbnail: true });
+  const exported = core.markup(doc);
+  assert.doesNotMatch(preview, /srcset=|\/_next\/image/);
+  assert.match(thumbnail, /sizes="22px"/);
+  assert.match(thumbnail, /loading="lazy" fetchpriority="low"/);
+  const thin = structuredClone(doc);
+  thin.layers = [
+    {
+      ...thin.layers.find((layer) => layer.type === "image"),
+      w: 1,
+      h: 420,
+      src: "/assets/thin-rule.webp",
+    },
+  ];
+  const rule = core.markup(thin, false, { thumbnail: true });
+  assert.match(rule, /src="\/assets\/thin-rule.webp"/);
+  assert(!rule.includes("/_next/image"));
+  assert.doesNotMatch(exported, /srcset=|\/_next\/image/);
+  for (const layer of doc.layers.filter((layer) => layer.type === "image"))
+    assert(exported.includes(`src="${layer.src}"`));
+  assert.deepEqual(doc, before);
+});

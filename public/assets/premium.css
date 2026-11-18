@@ -870,7 +870,7 @@ body[data-page] .vz-occasions .vz-section-head h2 {font-size:clamp(25px,2.3vw,30
 .vz-occ-banners .vz-occasion-art {
  display:block;position:absolute;z-index:1;right:10px;bottom:auto;top:50%;
  width:39%;max-width:132px;height:auto;aspect-ratio:3/4;
- padding:0;border-radius:0;background:transparent url('occasion-ink-artwork.webp') 0 0 / 400% 200% no-repeat;
+ padding:0;border-radius:0;background:transparent image-set(url('/_next/image?url=%2Fassets%2Foccasion-ink-artwork.webp&w=640&q=75') 1x,url('/_next/image?url=%2Fassets%2Foccasion-ink-artwork.webp&w=1080&q=75') 2x) 0 0 / 400% 200% no-repeat;
  /* Ink transitions are painted into the artwork, preserving complete subjects. */
  overflow:hidden;transform:translateY(-50%);transform-origin:50% 50%;
  transition:transform 350ms cubic-bezier(.2,.7,.2,1);

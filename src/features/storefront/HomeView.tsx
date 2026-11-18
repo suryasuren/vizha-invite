@@ -576,7 +576,6 @@ export function HomeView({ products }: { products: Invitation[] }) {
                 <Link
                   className="vz-format-tile vz-format-live vz-format-tile--digital"
                   href="/e-invitations/"
-                  aria-labelledby="format-digital-title"
                 >
                   <div className="vz-format-soon-top">
                     <span className="vz-format-status">Available now</span>

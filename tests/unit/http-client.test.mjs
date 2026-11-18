@@ -1,0 +1,225 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  requestJSON,
+  retryAfterMilliseconds,
+  retryDelay,
+} from "../../src/lib/browser/http.js";
+
+test("Retry-After accepts delay seconds or HTTP dates without numeric date coercion", () => {
+  const now = Date.UTC(2026, 0, 1);
+  assert.equal(retryAfterMilliseconds("3", now), 3000);
+  assert.equal(
+    retryAfterMilliseconds(new Date(now + 5000).toUTCString(), now),
+    5000,
+  );
+  assert.equal(
+    retryAfterMilliseconds(new Date(now - 5000).toUTCString(), now),
+    0,
+  );
+  for (const value of [
+    null,
+    "",
+    "-1",
+    "1.5",
+    "Infinity",
+    "1e3",
+    "9".repeat(100),
+  ])
+    assert.equal(retryAfterMilliseconds(value, now), null);
+  assert.equal(
+    retryDelay(0, 1000, () => 0),
+    1000,
+  );
+  assert.equal(
+    retryDelay(2, 1000, () => 0.5),
+    1500,
+  );
+  assert.equal(
+    retryDelay(10, null, () => 1),
+    2000,
+  );
+});
+
+test("safe reads recover once with credentials, cancellation and redirect guards", async () => {
+  let calls = 0;
+  const scope = {
+    fetch: async (path, options) => {
+      assert.equal(path, "/api/session/");
+      assert.equal(options.credentials, "same-origin");
+      assert.equal(options.redirect, "error");
+      assert(options.signal instanceof AbortSignal);
+      return ++calls === 1
+        ? Response.json({ error: "Retry" }, { status: 503 })
+        : Response.json({ user: null });
+    },
+  };
+  assert.deepEqual(await requestJSON(scope, "/api/session/"), { user: null });
+  assert.equal(calls, 2);
+});
+
+test("writes, auth failures, conflicts and malformed success bodies are never replayed", async () => {
+  for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+    let calls = 0;
+    await assert.rejects(
+      requestJSON(
+        {
+          fetch: async () => {
+            calls++;
+            return Response.json(
+              { error: "Uncertain", code: "UNAVAILABLE" },
+              { status: 503 },
+            );
+          },
+        },
+        "/api/cart/",
+        { method },
+      ),
+      { status: 503 },
+    );
+    assert.equal(calls, 1, method);
+  }
+  for (const status of [400, 401, 403, 409]) {
+    let calls = 0;
+    await assert.rejects(
+      requestJSON(
+        {
+          fetch: async () => {
+            calls++;
+            return Response.json({ error: "Denied" }, { status });
+          },
+        },
+        "/api/cart/",
+      ),
+      { status },
+    );
+    assert.equal(calls, 1);
+  }
+  for (const response of [
+    new Response("<html>proxy secret</html>"),
+    Response.json(null),
+    Response.json([]),
+    new Response(Buffer.from([0xff]), {
+      headers: { "Content-Type": "application/json" },
+    }),
+  ]) {
+    await assert.rejects(
+      requestJSON(
+        { fetch: async () => response },
+        "/api/session/",
+        {},
+        { message: "Safe failure" },
+      ),
+      { message: "Safe failure", code: "INVALID_RESPONSE" },
+    );
+  }
+});
+
+test("large Retry-After surfaces the delay instead of retrying early", async () => {
+  let calls = 0;
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async () => {
+          calls++;
+          return Response.json(
+            { error: "Wait", code: "RATE_LIMITED" },
+            { status: 429, headers: { "Retry-After": "60" } },
+          );
+        },
+      },
+      "/api/session/",
+      {},
+      { timeoutMs: 100 },
+    ),
+    { status: 429, retryAfter: 60 },
+  );
+  assert.equal(calls, 1);
+});
+
+test("the single deadline covers stalled headers and body; cancellation and size bounds close streams", async () => {
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async (_, { signal }) =>
+          new Promise((_, reject) =>
+            signal.addEventListener("abort", () => reject(signal.reason), {
+              once: true,
+            }),
+          ),
+      },
+      "/api/session/",
+      {},
+      { timeoutMs: 20 },
+    ),
+    { name: "TimeoutError" },
+  );
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(c) {
+      c.enqueue(new TextEncoder().encode('{"partial":'));
+    },
+    cancel() {
+      cancelled = true;
+      return new Promise(() => {});
+    },
+  });
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async () =>
+          new Response(stream, {
+            headers: { "Content-Type": "application/json" },
+          }),
+      },
+      "/api/session/",
+      {},
+      { timeoutMs: 20 },
+    ),
+    { name: "TimeoutError" },
+  );
+  assert(cancelled);
+  await assert.rejects(
+    requestJSON(
+      { fetch: async () => Response.json({ value: "x".repeat(1000) }) },
+      "/api/session/",
+      {},
+      { maxBytes: 20 },
+    ),
+    { code: "INVALID_RESPONSE" },
+  );
+  const controller = new AbortController();
+  let calls = 0;
+  const promise = requestJSON(
+    {
+      signal: controller.signal,
+      fetch: async () => {
+        calls++;
+        return Response.json(
+          { error: "Wait" },
+          { status: 429, headers: { "Retry-After": "5" } },
+        );
+      },
+    },
+    "/api/session/",
+  );
+  setTimeout(() => controller.abort(), 10);
+  await assert.rejects(promise, { name: "AbortError" });
+  assert.equal(calls, 1);
+});
+
+test("arbitrary destinations cannot receive first-party credentials", async () => {
+  for (const path of [
+    "https://other.invalid/api/",
+    "//other.invalid/api/",
+    "/api/\\other.invalid",
+  ]) {
+    await assert.rejects(
+      requestJSON(
+        { fetch: () => assert.fail("Network must not be contacted") },
+        path,
+      ),
+      TypeError,
+    );
+  }
+});

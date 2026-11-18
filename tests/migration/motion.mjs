@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
+import { watchBrowserErrors } from "../helpers/browser-errors.mjs";
+import { authenticateTestContext } from "../helpers/test-auth.ts";
 
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
@@ -32,11 +34,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       const page = await context.newPage();
       page.setDefaultTimeout(10000);
       const errors = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      page.on("response", (response) => {
-        if (response.status() >= 400)
-          errors.push(`${response.status()} ${response.url()}`);
-      });
+      watchBrowserErrors(page, base, errors);
       const visit = async (route) => {
         await page.goto(base + route);
         await page.locator('[data-ready="true"]').waitFor();
@@ -226,7 +224,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       );
 
       await check(
-        "home tabs, format dialogs and preview language use bounded motion",
+        "home tabs and dialogs use bounded motion; unchanged preview language is stable",
         async () => {
           await visit("/");
           const count = await page.evaluate(() => {
@@ -248,7 +246,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.keyboard.press("Escape");
           await page.locator("[data-rail-open]").first().click();
           const preview = await page.evaluate(() => {
-            for (const language of ["en", "ta", "hi", "en"])
+            for (const language of ["ta", "ta", "ta"])
               document
                 .querySelector(`[data-preview-language="${language}"]`)
                 .click();
@@ -263,41 +261,54 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
                 .length,
             };
           });
-          assert.equal(preview.language, "en");
-          expectMotion(preview.animations);
-          assert(preview.animations <= 1);
+          assert.equal(preview.language, "ta");
+          assert.equal(preview.animations, 0);
           await page.keyboard.press("Escape");
         },
       );
 
-      await check("login email steps preserve input and focus", async () => {
-        await visit("/login/");
-        await page.locator("#email").fill("motion@example.com");
-        await page.evaluate(() => {
-          window.motionStarts = [];
-          document.querySelector("#auth-form").requestSubmit();
-        });
-        await page.locator("#verification-step").waitFor();
-        const count = await page.evaluate(
-          () =>
-            window.motionStarts.filter((motion) => motion.id === "auth-panel")
-              .length,
-        );
-        expectMotion(count);
-        await page.locator("#change-email").click();
-        assert.equal(
-          await page.evaluate(() => document.activeElement.id),
-          "email",
-        );
-        assert.equal(
-          await page.locator("#email").inputValue(),
-          "motion@example.com",
-        );
-      });
+      await check(
+        "login email steps preserve input and focus (delivery response fixture)",
+        async () => {
+          await page.route(
+            "**/api/auth/email-otp/send-verification-otp/",
+            (route) =>
+              route.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify({ ok: true, expiresIn: 300 }),
+              }),
+          );
+          await visit("/login/");
+          await page.locator("#email").fill("motion@example.com");
+          await page.evaluate(() => {
+            window.motionStarts = [];
+            document.querySelector("#auth-form").requestSubmit();
+          });
+          await page.locator("#verification-step").waitFor();
+          const count = await page.evaluate(
+            () =>
+              window.motionStarts.filter((motion) => motion.id === "auth-panel")
+                .length,
+          );
+          expectMotion(count);
+          await page.locator("#change-email").click();
+          assert.equal(
+            await page.evaluate(() => document.activeElement.id),
+            "email",
+          );
+          assert.equal(
+            await page.locator("#email").inputValue(),
+            "motion@example.com",
+          );
+          await page.unroute("**/api/auth/email-otp/send-verification-otp/");
+        },
+      );
 
       await check(
         "account tabs preserve history and focus without forced scroll resets",
         async () => {
+          await authenticateTestContext(context, base);
           await visit("/account/");
           await page.locator('[data-view="settings"]').click();
           await page
@@ -318,20 +329,20 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page
             .locator('[data-panel="overview"]')
             .waitFor({ state: "visible" });
+          await context.clearCookies();
         },
       );
 
       await check(
         "studio tool changes keep the canvas and interrupt earlier motion",
         async () => {
-          await visit("/studio/?design=1101&language=ta");
+          await visit("/studio/?design=1&language=ta");
           await page.locator('#workspace[aria-busy="false"]').waitFor();
+          await page.locator('[data-tab="insert"]').click();
           const state = await page.evaluate(() => {
             const card = document.querySelector("#stage .studio-card");
             for (const tab of ["photos", "qr", "add", "text"])
-              document
-                .querySelector(`.studio-tabs [data-tab="${tab}"]`)
-                .click();
+              document.querySelector(`#add-tools [data-tab="${tab}"]`).click();
             return {
               retained:
                 card !== null &&

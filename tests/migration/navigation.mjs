@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
+import { watchBrowserErrors } from "../helpers/browser-errors.mjs";
 
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
@@ -19,30 +20,24 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   );
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
-  let errors = [];
-  page.on("response", (response) => {
-    if (response.status() >= 400)
-      errors.push(response.status() + " " + response.url());
-  });
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error")
-      errors.push(message.text() + " " + JSON.stringify(message.location()));
-  });
+  const errors = [];
+  const flushErrors = watchBrowserErrors(page, base, errors);
   const ready = () => page.locator('[data-ready="true"]').waitFor();
   async function check(title, run) {
-    errors = [];
+    errors.length = 0;
     try {
       await run();
+      await flushErrors();
       assert.deepEqual(errors, []);
       results.push({ browser: name, title, status: "PASS" });
     } catch (error) {
+      await flushErrors();
       results.push({
         browser: name,
         title,
         status: "FAIL",
         error: error.stack,
-        errors,
+        errors: [...errors],
       });
     }
     console.log(
@@ -57,6 +52,81 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     );
   }
   try {
+    await check(
+      "browser data clearing respects cancellation and removes only Vizha storage",
+      async () => {
+        await page.goto(base + "/privacy/");
+        await ready();
+        await page.evaluate(() => {
+          localStorage.setItem("vizha-cleanup-fixture", "private fixture");
+          localStorage.setItem("vow-and-bloom-fixture", "legacy fixture");
+          localStorage.setItem("unrelated-fixture", "retain");
+          sessionStorage.setItem("vizha-cleanup-fixture", "private fixture");
+          sessionStorage.setItem("unrelated-fixture", "retain");
+        });
+        page.once("dialog", (dialog) => dialog.dismiss());
+        await page.locator("[data-clear-local]").click();
+        assert.equal(
+          await page.evaluate(() =>
+            localStorage.getItem("vizha-cleanup-fixture"),
+          ),
+          "private fixture",
+        );
+        const block = await context.newPage();
+        try {
+          await block.goto(base + "/help/");
+          await block.locator('[data-ready="true"]').waitFor();
+          await block.evaluate(
+            () =>
+              new Promise((resolve, reject) => {
+                const request = indexedDB.open("vizha-studio-library", 1);
+                request.onsuccess = () => {
+                  window.cleanupFixtureDatabase = request.result;
+                  resolve();
+                };
+                request.onerror = () => reject(request.error);
+              }),
+          );
+          page.once("dialog", (dialog) => dialog.accept());
+          await page.locator("[data-clear-local]").click();
+          await page.waitForFunction(() =>
+            document
+              .querySelector(".ip-clear-status")
+              ?.textContent.includes("Close other Vizha tabs"),
+          );
+          assert(await page.locator("[data-clear-local]").isDisabled());
+          await block.evaluate(() => window.cleanupFixtureDatabase.close());
+          await page.waitForFunction(() =>
+            document
+              .querySelector(".ip-clear-status")
+              ?.textContent.startsWith("Done."),
+          );
+          assert(!(await page.locator("[data-clear-local]").isDisabled()));
+          assert.deepEqual(
+            await page.evaluate(() => ({
+              local: localStorage.getItem("vizha-cleanup-fixture"),
+              legacy: localStorage.getItem("vow-and-bloom-fixture"),
+              session: sessionStorage.getItem("vizha-cleanup-fixture"),
+              otherLocal: localStorage.getItem("unrelated-fixture"),
+              otherSession: sessionStorage.getItem("unrelated-fixture"),
+            })),
+            {
+              local: null,
+              legacy: null,
+              session: null,
+              otherLocal: "retain",
+              otherSession: "retain",
+            },
+          );
+        } finally {
+          await block.close();
+        }
+        await page.locator('.vz-footer a[href="/help/"]').click();
+        await page.waitForURL(base + "/help/");
+        await ready();
+        assert((await page.locator(".ip-q").count()) > 0);
+      },
+    );
     await check(
       "navigation, repeated previews, CSS isolation and browser history preserve one document",
       async () => {
@@ -90,7 +160,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await ready();
         }
         await page.locator(".account-action").click();
-        await page.waitForURL("**/login/");
+        await page.waitForURL((url) => url.pathname === "/login/");
         await ready();
         assert.equal(new URL(page.url()).pathname, "/login/");
         assert.deepEqual(
@@ -129,7 +199,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await ready();
         await page.locator("[data-filter=engagement]").click();
         const count = await page.locator(".ec-card").count();
-        assert.equal(count, 3);
+        assert.equal(count, 0);
+        assert.equal(
+          await page.locator("#product-grid .empty-state").isVisible(),
+          true,
+        );
         await page.reload();
         await ready();
         assert.equal(await page.locator(".ec-card").count(), count);
@@ -155,14 +229,15 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await check(
       "studio autosave flushes before client navigation and restores on re-entry",
       async () => {
-        await page.goto(base + "/studio/?design=1101&language=ta");
+        await page.goto(base + "/studio/?design=1&language=ta");
         await ready();
+        await page.locator("[data-tab=layers]").first().click();
         const marker = await page.evaluate(
           () => (window.navigationMarker = Math.random()),
         );
         await page
           .locator("[data-select]")
-          .filter({ hasText: "Name 1" })
+          .filter({ hasText: "Groom’s name" })
           .click();
         const wording = page.locator("[data-prop=text]");
         await wording.fill("Migration draft");
@@ -200,11 +275,18 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await check(
       "studio tools add editable text and QR layers, and undo remains usable",
       async () => {
-        await page.goto(base + "/studio/?design=1101&language=en");
+        await page.goto(base + "/studio/?design=1&language=en");
         await ready();
-        await page.locator("[data-tab=add]").first().click();
+        await page.locator("[data-tab=insert]").first().click();
+        await page.locator("[data-tab=text]").first().click();
         const before = await page.locator("#canvas-wrap [data-layer]").count();
-        await page.locator("#add-text").click();
+        await page.locator('[data-text-quick="heading"]').click();
+        await page.waitForFunction(
+          (count) =>
+            document.querySelectorAll("#canvas-wrap [data-layer]").length ===
+            count,
+          before + 1,
+        );
         assert.equal(
           await page.locator("#canvas-wrap [data-layer]").count(),
           before + 1,
@@ -231,7 +313,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await check(
       "failed storage saves block accidental navigation and survive route re-entry",
       async () => {
-        await page.goto(base + "/studio/?design=1101&language=ta");
+        await page.goto(base + "/studio/?design=1&language=ta");
         await ready();
         await page.evaluate(() => {
           window.originalStorageWrite = Storage.prototype.setItem;
@@ -242,9 +324,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           };
         });
         try {
+          await page.locator("[data-tab=layers]").first().click();
           await page
             .locator("[data-select]")
-            .filter({ hasText: "Name 1" })
+            .filter({ hasText: "Groom’s name" })
             .click();
           await page.locator("[data-prop=text]").fill("Unsaved route recovery");
           page.once("dialog", (dialog) => dialog.dismiss());
@@ -279,9 +362,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.goto(base);
         await ready();
         for (const href of [
-          "/studio/?design=1105&language=en",
+          "/studio/?design=1&language=en",
           "/help/",
-          "/account/",
+          "/login/",
           "/e-invitations/",
           "/",
         ]) {

@@ -1,17 +1,28 @@
+import { requestJSON } from "../../lib/browser/http.js";
 export async function loadCatalogue(scope) {
   const products = [];
   let page = 1,
     more = true;
+  const snapshot = scope.querySelector("[data-catalogue-snapshot]");
+  let initial = snapshot ? JSON.parse(snapshot.textContent) : null;
   while (more) {
-    const response = await scope.fetch(
-      `/api/storefront/catalogue/?page=${page}`,
-      {
-        cache: "no-store",
-        signal: AbortSignal.timeout(15000),
-      },
-    );
-    const data = await response.json();
-    if (!response.ok || !Array.isArray(data.products))
+    const data =
+      initial ||
+      (await requestJSON(
+        scope,
+        `/api/storefront/catalogue/?page=${page}`,
+        {},
+        {
+          message:
+            "The invitation collection is temporarily unavailable. Please try again.",
+        },
+      ));
+    initial = null;
+    if (
+      !Array.isArray(data.products) ||
+      data.page !== page ||
+      (data.hasMore && !data.products.length)
+    )
       throw new Error(
         "The invitation collection is temporarily unavailable. Please try again.",
       );

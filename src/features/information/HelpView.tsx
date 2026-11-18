@@ -193,17 +193,6 @@ export function HelpView() {
                 </div>
               </section>
             </div>{" "}
-            <div className="ip-faq-empty" hidden={true}>
-              <h2>{"No matching questions"}</h2>
-              <p>{"Try a different word."}</p>
-              <button
-                type="button"
-                className="ip-btn ip-btn-ghost"
-                data-faq-reset=""
-              >
-                {"Show all questions"}
-              </button>
-            </div>{" "}
           </div>{" "}
         </section>{" "}
       </main>

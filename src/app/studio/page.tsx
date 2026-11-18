@@ -1,12 +1,44 @@
 import type { Metadata, Viewport } from "next";
 import { PageSurface } from "@/components/PageSurface";
 import { StudioView } from "@/features/studio/StudioView";
+import { CatalogueSnapshot } from "@/features/storefront/CatalogueSnapshot";
+import { storefrontCatalogue } from "@/server/commerce/catalogue";
+import { readyBackend } from "@/server/runtime";
+import { reportFailure } from "@/server/observability";
 export const metadata: Metadata = {
   title: "Invitation studio — Vizha Invites",
-  description: "",
+  description:
+    "Personalise your invitation wording, layout and pages in the Vizha Invites studio.",
   robots: { index: false, follow: false },
 };
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const design = Number(
+    Array.isArray(params.design) ? params.design[0] : params.design || "1101",
+  );
+  let catalogue: Awaited<ReturnType<typeof storefrontCatalogue>> | undefined;
+  try {
+    if (Number.isSafeInteger(design) && design > 0) {
+      const { pool } = await readyBackend();
+      catalogue = await storefrontCatalogue(pool, 1, [design]);
+    }
+  } catch (error) {
+    reportFailure(error);
+  }
+  const layers = catalogue?.products[0]?.templateDocument?.layers;
+  const firstArtwork =
+    !params.edit && Array.isArray(layers)
+      ? layers.find(
+          (layer) =>
+            layer.type === "image" &&
+            typeof layer.src === "string" &&
+            /^\/assets\/[a-zA-Z0-9/_.-]+\.(webp|png|jpe?g)$/.test(layer.src),
+        )?.src
+      : undefined;
   return (
     <PageSurface
       feature="studio"
@@ -20,6 +52,15 @@ export default function Page() {
       ]}
     >
       <StudioView />
+      {firstArtwork && (
+        <link
+          rel="preload"
+          as="image"
+          href={firstArtwork}
+          fetchPriority="high"
+        />
+      )}
+      {catalogue && <CatalogueSnapshot data={catalogue} />}
     </PageSurface>
   );
 }

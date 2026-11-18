@@ -69,7 +69,7 @@ export type StorefrontProduct = {
   language: string;
   languageLabel: string;
   languages: string[];
-  template: string;
+  template: string | null;
   templateDocument: Record<string, unknown> | null;
   templateRevision: string | null;
   pageCount: number;

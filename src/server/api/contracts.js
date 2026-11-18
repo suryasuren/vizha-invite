@@ -1,0 +1,278 @@
+import { z } from "zod";
+import { errorCodes, isErrorCodeForStatus } from "./errors.js";
+import { checkoutStates } from "../../features/cart/checkout-options.js";
+
+const phone = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[\s()-]/g, ""))
+  .transform((v) => (/^[6-9]\d{9}$/.test(v) ? `+91${v}` : v))
+  .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/));
+export const profileInputSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2)
+      .max(100)
+      .refine((v) => !/[\x00-\x1f<>]/.test(v)),
+    mobile: phone,
+    state: z.enum(checkoutStates),
+    whatsappMobile: phone,
+  })
+  .strict();
+
+const object = z.strictObject;
+const text = z.string();
+const id = text.min(1);
+const money = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const page = z.number().int().min(1).max(10000);
+const timestamp = z.iso.datetime({ offset: true });
+const jsonObject = z.record(z.string(), z.unknown());
+const category = object({ slug: id, name: text });
+export const cartItemSchema = z.looseObject({
+  version: z.literal(1),
+  id: text.regex(/^[a-zA-Z0-9-]{1,80}$/),
+  design: z.number().int().positive(),
+  language: z.enum(["ta", "te", "kn", "ml", "hi", "en"]),
+  origin: z.enum(["basic", "studio"]),
+  // Invitation graphs have their own bounded domain validator. Do not traverse
+  // an untrusted graph here before that validator can reject its size/depth.
+  basic: z.unknown().optional(),
+  document: z.unknown().optional(),
+  updatedAt: z.number().nonnegative(),
+});
+export const cartWriteSchema = object({
+  revision: money,
+  items: z.array(cartItemSchema).max(5),
+});
+export const cartMutationSchema = object({
+  expectedUpdatedAt: money.nullable(),
+  item: cartItemSchema.optional(),
+});
+export const requestSchemas = {
+  profile: profileInputSchema,
+  cart: cartWriteSchema,
+  cartItem: cartMutationSchema,
+  otp: z.looseObject({ email: z.string().trim().email().max(254) }),
+  signIn: z.looseObject({
+    email: z.string().trim().email().max(254),
+    otp: text.regex(/^\d{6}$/),
+  }),
+  signOut: z.json(),
+  paymentStatus: z.looseObject({ orderId: text.regex(/^order_[A-Za-z0-9]+$/) }),
+  paymentVerify: z.looseObject({
+    orderId: text.regex(/^order_[A-Za-z0-9]+$/),
+    razorpay_order_id: text.regex(/^order_[A-Za-z0-9]+$/),
+    razorpay_payment_id: text.regex(/^pay_[A-Za-z0-9]+$/),
+    razorpay_signature: text.regex(/^[a-f0-9]{64}$/i),
+  }),
+  paymentOrder: z.looseObject({
+    items: z
+      .array(
+        z.looseObject({
+          id: cartItemSchema.shape.id,
+          updatedAt: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+        }),
+      )
+      .min(1)
+      .max(5),
+    details: z.looseObject({
+      phone: text,
+      country: text,
+      state: text.optional(),
+      region: text.optional(),
+    }),
+    coupon: text.nullable().optional(),
+  }),
+  webhook: z.looseObject({
+    event: text.min(1).max(100),
+    payload: jsonObject.optional(),
+  }),
+};
+const storefrontProduct = object({
+  id: z.number().int().positive(),
+  catalogProductId: z.uuid(),
+  code: id,
+  name: text,
+  description: text,
+  image: text,
+  categories: z.array(id),
+  price: z.number().nonnegative(),
+  unitAmount: money,
+  format: id,
+  language: id,
+  languageLabel: id,
+  languages: z.array(id),
+  template: text.nullable(),
+  templateDocument: jsonObject.nullable(),
+  templateRevision: text.nullable(),
+  pageCount: z.number().int().positive(),
+  collection: text,
+  searchTerms: text,
+  status: id,
+  available: z.boolean(),
+  url: text,
+});
+const profile = object({
+  name: text,
+  mobile: text,
+  state: text,
+  whatsappMobile: text,
+});
+const paymentState = {
+  status: z.enum(["created", "pending", "paid", "failed", "refunded"]),
+  orderId: id,
+  mode: z.literal("test"),
+  paymentId: id.optional(),
+  amount: money.optional(),
+};
+const cart = { revision: money, items: z.array(cartItemSchema).max(5) };
+export const responseSchemas = {
+  error: object({
+    error: id,
+    code: z.enum(Object.keys(errorCodes)),
+    requestId: z.uuid().optional(),
+  }),
+  health: object({ status: z.enum(["ready", "unavailable"]) }),
+  auth: object({ ok: z.literal(true), expiresIn: z.literal(300).optional() }),
+  session: z.union([
+    object({ user: z.null() }),
+    object({
+      user: object({ id, email: z.email(), name: text }),
+      profile: object({
+        name: text,
+        mobile: text,
+        state: text,
+        whatsapp_mobile: text,
+        onboarding_completed_at: timestamp,
+      }).nullable(),
+      needsOnboarding: z.boolean(),
+      environment: z.enum(["staging", "production"]),
+    }),
+  ]),
+  profile: object({ profile }),
+  cart: object({ ...cart, userId: id, products: z.array(storefrontProduct) }),
+  cartWrite: object(cart),
+  catalogue: object({
+    page,
+    hasMore: z.boolean(),
+    products: z
+      .array(
+        object({
+          id: z.uuid(),
+          designId: z.number().int().positive().nullable(),
+          code: id,
+          slug: id,
+          name: text,
+          description: text,
+          previewImage: text.nullable(),
+          productType: id,
+          variantId: z.uuid(),
+          sku: id,
+          unitAmount: money,
+          currency: id,
+          categories: z.array(category),
+        }),
+      )
+      .max(50),
+    productTypes: z.array(
+      object({
+        id: z.uuid(),
+        code: id,
+        name: text,
+        description: text,
+        status: id,
+      }),
+    ),
+    categories: z.array(
+      object({ id: z.uuid(), slug: id, name: text, description: text }),
+    ),
+  }),
+  storefront: object({
+    products: z.array(storefrontProduct).max(50),
+    page,
+    hasMore: z.boolean(),
+    featuredIds: z.array(z.number().int().positive()).max(50),
+    homeFeaturedIds: z.array(z.number().int().positive()).max(50),
+  }),
+  orders: object({
+    page,
+    hasMore: z.boolean(),
+    orders: z
+      .array(
+        object({
+          id: z.uuid(),
+          orderId: id,
+          mode: z.enum(["test", "live"]),
+          status: id,
+          currency: id,
+          amount: money,
+          subtotal: money,
+          discount: money,
+          tax: money,
+          createdAt: timestamp,
+          paidAt: timestamp.nullable(),
+          payments: z.array(
+            object({
+              paymentId: id,
+              method: text.nullable(),
+              amount: money,
+              status: id,
+              refundedAmount: money,
+              verifiedAt: timestamp,
+            }),
+          ),
+          items: z.array(
+            object({ name: text, productId: z.number().int().positive() }),
+          ),
+        }),
+      )
+      .max(20),
+  }),
+  paymentConfig: object({
+    enabled: z.literal(true),
+    mode: z.literal("test"),
+    pendingOrderId: id.nullable(),
+  }),
+  paymentStatus: object(paymentState),
+  paymentOrder: object({
+    ...paymentState,
+    keyId: id,
+    amount: money,
+    currency: z.literal("INR"),
+    totals: object({
+      subtotal: money,
+      discount: money,
+      tax: money,
+      total: money,
+    }),
+    prefill: object({ name: text, email: z.email(), contact: text }),
+  }),
+  webhook: object({ received: z.literal(true) }),
+};
+
+/** Validate the wire representation, including serialized PostgreSQL dates. */
+export function contractJSON(name, value, status = 200, extra = {}) {
+  const body = JSON.stringify(value);
+  const schema = responseSchemas[name];
+  const wire = JSON.parse(body);
+  if (
+    !schema ||
+    !schema.safeParse(wire).success ||
+    (name === "error" && !isErrorCodeForStatus(wire.code, status))
+  )
+    throw new Error("API response contract violation.");
+  const headers = new Headers(extra);
+  headers.set("Content-Type", "application/json");
+  headers.set("X-Content-Type-Options", "nosniff");
+  if (!headers.has("Cache-Control"))
+    headers.set("Cache-Control", "no-store, private");
+  if (
+    !headers.has("Vary") &&
+    !headers.get("Cache-Control").startsWith("public,")
+  )
+    headers.set("Vary", "Cookie");
+  headers.delete("Content-Length");
+  return new Response(body, { status, headers });
+}

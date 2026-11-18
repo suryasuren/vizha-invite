@@ -1,5 +1,7 @@
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
+import { allPassed } from "./checks.mjs";
+import { watchBrowserErrors } from "../helpers/browser-errors.mjs";
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175",
   results = [];
 if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname))
@@ -9,7 +11,7 @@ const routes = [
   "/e-invitations/",
   "/login/",
   "/account/",
-  "/studio/?design=1101&language=ta",
+  "/studio/?design=1&language=ta",
   "/help/",
   "/about/",
   "/printing/",
@@ -60,7 +62,7 @@ for (const [name, engine] of [
       );
       const page = await context.newPage();
       const errors = [];
-      page.on("pageerror", (e) => errors.push(e.message));
+      const flushErrors = watchBrowserErrors(page, base, errors);
       for (const route of routes) {
         let row = {
           browser: name,
@@ -77,6 +79,7 @@ for (const [name, engine] of [
             await page.waitForURL("**/shipping/");
             await page.waitForLoadState("load");
           }
+          await page.locator('[data-ready="true"]').waitFor();
           if (route.startsWith("/studio"))
             await page.waitForFunction(
               () =>
@@ -93,6 +96,7 @@ for (const [name, engine] of [
               .filter((i) => i.complete && !i.naturalWidth && !i.hidden)
               .map((i) => i.getAttribute("src")),
           }));
+          await flushErrors();
           row.errors = [...errors];
           row.status =
             row.layout.scrollWidth > width ||
@@ -101,8 +105,10 @@ for (const [name, engine] of [
               ? "FAIL"
               : "PASS";
         } catch (e) {
+          await flushErrors();
           row.status = "FAIL";
           row.error = e.message;
+          row.errors = [...errors];
         }
         results.push(row);
         await writeFile(
@@ -117,4 +123,8 @@ for (const [name, engine] of [
     await browser.close();
   }
 }
-if (results.some((r) => r.status === "FAIL")) process.exitCode = 1;
+await writeFile(
+  "performance-results/responsive.json",
+  JSON.stringify(results, null, 2),
+);
+if (!allPassed(results)) process.exitCode = 1;

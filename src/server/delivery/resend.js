@@ -1,12 +1,16 @@
 // Server/worker only. Never import into a client component.
 import { attachmentBudget, deliverySettings, mailbox } from "./config.js";
+import { readRequestBody } from "../request-body.js";
 
 export function createResendSender(env = process.env, request = fetch) {
   const config = deliverySettings(env);
   if (config.errors.length) throw new Error(config.errors.join(" "));
   const { mode, from, testEmail, apiKey, replyTo } = config;
-  return async function send(message, idempotencyKey) {
-    if (!idempotencyKey || idempotencyKey.length > 256)
+  return async function send(message, idempotencyKey, signal) {
+    if (
+      typeof idempotencyKey !== "string" ||
+      !/^[a-zA-Z0-9_/-]{1,256}$/.test(idempotencyKey)
+    )
       throw new Error("A stable delivery idempotency key is required.");
     const recipient = mailbox(message.to);
     if (!recipient) throw new Error("A valid delivery recipient is required.");
@@ -23,6 +27,11 @@ export function createResendSender(env = process.env, request = fetch) {
       throw new Error(
         "Email attachments exceed the configured delivery size budget.",
       );
+    const deadline = AbortSignal.timeout(30000);
+    const cancellation = signal
+      ? AbortSignal.any([signal, deadline])
+      : deadline;
+    cancellation.throwIfAborted();
     const response = await request("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -39,9 +48,10 @@ export function createResendSender(env = process.env, request = fetch) {
         attachments: message.attachments,
         ...(replyTo ? { reply_to: replyTo } : {}),
       }),
-      signal: AbortSignal.timeout(30000),
+      signal: cancellation,
     });
     if (!response.ok) {
+      void response.body?.cancel().catch(() => {});
       const error = new Error(
         `Email provider rejected the request (HTTP ${response.status}).`,
       );
@@ -50,8 +60,24 @@ export function createResendSender(env = process.env, request = fetch) {
       // Do not log recipient, attachment data, secrets or raw provider response.
       throw error;
     }
-    const result = await response.json();
-    if (typeof result.id !== "string" || !result.id)
+    let result;
+    try {
+      const body = await readRequestBody(
+        {
+          headers: response.headers,
+          body: response.body,
+          signal: cancellation,
+        },
+        64 * 1024,
+      );
+      result = JSON.parse(body.toString("utf8"));
+    } catch {
+      throw new Error("Email provider acknowledgement could not be verified.");
+    }
+    if (
+      typeof result?.id !== "string" ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(result.id)
+    )
       throw new Error("Email provider did not return a message ID.");
     return { id: result.id, status: "accepted" }; // Accepted is not delivered.
   };

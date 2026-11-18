@@ -12,6 +12,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BrowserScope } from "@/lib/browser-scope";
 import { notify, dismissNotification } from "@/lib/notifications";
 import { pendingRouteStyles } from "@/lib/route-styles";
+import { observeSessionChanges } from "@/lib/browser/session-sync";
 
 const features = {
   storefront: () => import("@/features/storefront/initialize"),
@@ -40,6 +41,14 @@ function Surface({ feature, styles, children }: Props) {
       if (!scope.canNavigate()) return;
       if (replace) router.replace(href);
       else router.push(href);
+    });
+    observeSessionChanges(scope, () => {
+      if (scope.disposed) return;
+      // Remove old private UI immediately and release pending writes/leave guards.
+      // A new document also discards the router cache and all in-memory drafts.
+      if (root.current) root.current.style.display = "none";
+      scope.dispose();
+      window.location.reload();
     });
     const warmed = new Set<string>();
     const warmDestination = (event: Event) => {

@@ -63,7 +63,7 @@ const migrate = spawnSync(
   ],
   { env, stdio: "inherit" },
 );
-if (migrate.status) process.exit(migrate.status);
+if (migrate.error || migrate.status !== 0) process.exit(migrate.status || 1);
 Object.assign(process.env, env);
 await seedTestCatalogue();
 const test = spawnSync(
@@ -72,10 +72,18 @@ const test = spawnSync(
     "node_modules/tsx/dist/cli.mjs",
     "--test",
     "--test-concurrency=1",
+    "tests/backend/transaction.test.ts",
+    "tests/backend/failure-recovery.test.ts",
+    "tests/backend/schema.test.ts",
+    "tests/backend/http-contracts.test.ts",
+    "tests/backend/pagination.test.ts",
     "tests/backend/auth-commerce.test.ts",
     "tests/backend/catalogue.test.ts",
     "tests/backend/template-revisions.test.ts",
+    "tests/backend/delivery-jobs.test.ts",
+    "tests/backend/maintenance.test.ts",
+    "tests/backend/recovery.test.ts",
   ],
   { env, stdio: "inherit" },
 );
-process.exit(test.status || 0);
+process.exit(test.error || test.status === null ? 1 : test.status);

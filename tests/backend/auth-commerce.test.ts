@@ -9,6 +9,12 @@ import {
 import { createAuthentication } from "../../src/server/auth/factory";
 import { otpSender } from "../../src/server/auth/email";
 import { handleAuth } from "../../src/server/auth/handler";
+import { consumeRate, rateKey } from "../../src/server/auth/rate-limit";
+import {
+  limitOperation,
+  requestPolicies,
+  trustedClientAddress,
+} from "../../src/server/request-limits";
 import { getCart, saveCart } from "../../src/server/commerce/cart";
 import {
   commerceHooks,
@@ -18,6 +24,8 @@ import {
 import { GET as cartGet, PUT as cartPut } from "../../src/app/api/cart/route";
 import { GET as ordersGet } from "../../src/app/api/orders/route";
 import { POST as profilePost } from "../../src/app/api/profile/route";
+import { GET as sessionGet } from "../../src/app/api/session/route";
+import { responseSchemas } from "../../src/server/api/contracts.js";
 import { backend } from "../../src/server/runtime";
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
@@ -79,6 +87,29 @@ test("environment guard rejects production in development and cross-environment 
       PRODUCTION_DATABASE_ID: config.databaseId,
     }),
   );
+});
+test("shared payment limits serialize concurrent attempts and reuse expired records", async () => {
+  const key = rateKey(config.secret, `payment:${randomUUID()}:orders`);
+  const attempts = await Promise.all(
+    Array.from({ length: 8 }, () => consumeRate(pool, key, 3, 1)),
+  );
+  assert.equal(attempts.filter((result) => result.allowed).length, 1);
+  assert(
+    attempts
+      .filter((result) => !result.allowed)
+      .every((result) => result.retryAfter! >= 1 && result.retryAfter! <= 3),
+  );
+  await pool.query(
+    "UPDATE request_limits SET expires_at=now()-interval '1 second' WHERE key=$1",
+    [key],
+  );
+  assert.equal((await consumeRate(pool, key, 3, 1)).allowed, true);
+  const records = await pool.query(
+    "SELECT count FROM request_limits WHERE key=$1",
+    [key],
+  );
+  assert.equal(records.rowCount, 1);
+  assert.equal(records.rows[0].count, 1);
 });
 test("Google/password endpoints and cross-origin OTP requests are rejected", async () => {
   assert.equal(
@@ -325,7 +356,71 @@ test("application role cannot change schema, migration history, or environment i
   );
   assert.equal(rows[0].relrowsecurity, true);
 });
+test("request limits ignore forged proxy headers and reject writes before mutation", async () => {
+  const forged = new Request(config.origin, {
+    headers: {
+      "x-forwarded-for": "203.0.113.1",
+      "x-real-ip": "203.0.113.2",
+      "x-nf-client-connection-ip": "203.0.113.3",
+    },
+  });
+  assert.equal(trustedClientAddress(forged, false, false), "unknown");
+  assert.equal(trustedClientAddress(forged, true, true), "127.0.0.1");
+  assert.equal(trustedClientAddress(forged, false, true), "203.0.113.3");
+  for (const address of ["", "spoofed", "203.0.113.1, 203.0.113.2"])
+    assert.equal(
+      trustedClientAddress(
+        new Request(config.origin, {
+          headers: { "x-nf-client-connection-ip": address },
+        }),
+        false,
+        true,
+      ),
+      "unknown",
+    );
+  await clearRate();
+  const key = rateKey(
+    config.secret,
+    `${config.environment}:cart:write:${userId}`,
+  );
+  await pool.query(
+    "INSERT INTO request_limits(key,count,expires_at) VALUES($1,$2,now()+interval '60 seconds')",
+    [key, requestPolicies["cart:write"].maximum],
+  );
+  const before = await getCart(pool, userId);
+  const response = await cartPut(
+    new Request(`${config.origin}/api/cart/`, {
+      method: "PUT",
+      headers: { ...headers, Cookie: cookie },
+      body: "malformed body",
+    }),
+  );
+  assert.equal(response.status, 429);
+  assert.equal((await response.json()).code, "RATE_LIMITED");
+  assert(Number(response.headers.get("retry-after")) > 0);
+  assert.match(response.headers.get("cache-control")!, /no-store/);
+  assert.deepEqual(await getCart(pool, userId), before);
+  await limitOperation(pool, config, "cart:read", userId);
+  await limitOperation(pool, config, "cart:write", "another-account");
+  await pool.query(
+    "UPDATE request_limits SET expires_at=now()-interval '1 second' WHERE key=$1",
+    [key],
+  );
+  await limitOperation(pool, config, "cart:write", userId);
+  await clearRate();
+});
 test("logout revokes session and makes protected resources unavailable", async () => {
+  const sessionResponse = await sessionGet(
+    new Request(`${config.origin}/api/session/`, {
+      headers: { Cookie: cookie },
+    }),
+  );
+  assert.equal(sessionResponse.status, 200);
+  const sessionBody = await sessionResponse.json();
+  assert(responseSchemas.session.safeParse(sessionBody).success);
+  assert.equal(sessionBody.user.id, userId);
+  assert.equal(sessionBody.needsOnboarding, false);
+  assert(!JSON.stringify(sessionBody).includes('"token"'));
   assert.equal((await call("sign-out", {}, cookie)).status, 200);
   assert.equal(
     await auth.api.getSession({ headers: new Headers({ cookie }) }),
@@ -341,6 +436,54 @@ test("logout revokes session and makes protected resources unavailable", async (
     ).status,
     401,
   );
+  assert.deepEqual(
+    await (
+      await sessionGet(
+        new Request(`${config.origin}/api/session/`, {
+          headers: { Cookie: cookie },
+        }),
+      )
+    ).json(),
+    { user: null },
+  );
+  assert.equal((await call("sign-out", {}, cookie)).status, 200);
+});
+test("expired database sessions are rejected on protected routes without cached-cookie access", async () => {
+  await clearRate();
+  assert.equal(
+    (await call("email-otp/send-verification-otp", { email: testEmail }))
+      .status,
+    200,
+  );
+  const response = await call("sign-in/email-otp", {
+    email: testEmail,
+    otp: deliveries.at(-1)!.otp,
+  });
+  assert.equal(response.status, 200);
+  const expiredCookie = response.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const before = await auth.api.getSession({
+    headers: new Headers({ Cookie: expiredCookie }),
+    query: { disableCookieCache: true },
+  });
+  assert(before);
+  const remaining = new Date(before.session.expiresAt).getTime() - Date.now();
+  assert(remaining > 6.9 * 86400000 && remaining <= 7 * 86400000);
+  await pool.query(
+    "UPDATE auth_sessions SET \"expiresAt\"=now()-interval '1 second' WHERE id=$1",
+    [before.session.id],
+  );
+  const request = (path: string) =>
+    new Request(`${config.origin}/api/${path}/`, {
+      headers: { Cookie: expiredCookie },
+    });
+  assert.equal((await cartGet(request("cart"))).status, 401);
+  assert.equal((await ordersGet(request("orders"))).status, 401);
+  assert.deepEqual(await (await sessionGet(request("session"))).json(), {
+    user: null,
+  });
 });
 test("mail configuration reload refreshes the allowlist without creating another database pool", () => {
   const original = process.env.STAGING_EMAIL_ALLOWLIST;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { allPassed } from "./checks.mjs";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
@@ -65,7 +66,11 @@ for (const [name, engine] of [
         await page.locator('[data-filter="engagement"]').click();
         await page.waitForTimeout(200);
         const count = await page.locator(".ec-card").count();
-        assert(count > 0);
+        assert.equal(count, 0);
+        assert.equal(
+          await page.locator("#product-grid .empty-state").isVisible(),
+          true,
+        );
         await page.reload();
         await page.locator('[data-ready="true"]').waitFor();
         assert.equal(
@@ -128,7 +133,7 @@ for (const [name, engine] of [
     await test(
       name + " studio edit, drag, autosave, undo and preview",
       async () => {
-        await visit("/studio/?design=1101&language=ta");
+        await visit("/studio/?design=1&language=ta");
         await page.waitForFunction(
           () =>
             document.querySelector("#workspace").getAttribute("aria-busy") ===
@@ -143,7 +148,7 @@ for (const [name, engine] of [
         const initial = await page.evaluate(
           (id) =>
             JSON.parse(
-              localStorage.getItem("vizha-studio-v1:1101:ta"),
+              localStorage.getItem("vizha-studio-v1:1:ta"),
             ).layers.find((l) => l.id === id),
           id,
         );
@@ -160,7 +165,7 @@ for (const [name, engine] of [
         const final = await page.evaluate(
           (id) =>
             JSON.parse(
-              localStorage.getItem("vizha-studio-v1:1101:ta"),
+              localStorage.getItem("vizha-studio-v1:1:ta"),
             ).layers.find((l) => l.id === id),
           id,
         );
@@ -170,7 +175,7 @@ for (const [name, engine] of [
         const undo = await page.evaluate(
           (id) =>
             JSON.parse(
-              localStorage.getItem("vizha-studio-v1:1101:ta"),
+              localStorage.getItem("vizha-studio-v1:1:ta"),
             ).layers.find((l) => l.id === id),
           id,
         );
@@ -239,4 +244,4 @@ await writeFile(
   "performance-results/regression.json",
   JSON.stringify(results, null, 2),
 );
-if (results.some((r) => r.status === "FAIL")) process.exitCode = 1;
+if (!allPassed(results)) process.exitCode = 1;

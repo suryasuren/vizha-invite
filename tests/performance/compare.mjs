@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
+import { allPassed } from "./checks.mjs";
 const baseline = process.env.BASELINE_PHASE || "baseline",
   migrated = process.env.AUDIT_PHASE || "optimized";
 const root = "performance-results",
@@ -61,4 +62,4 @@ console.log(
     2,
   ),
 );
-if (results.some((r) => r.status !== "PASS")) process.exitCode = 1;
+if (!allPassed(results)) process.exitCode = 1;

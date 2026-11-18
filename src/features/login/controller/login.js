@@ -1,4 +1,6 @@
+import { requestJSON } from "../../../lib/browser/http.js";
 import { clearAccountCart } from "../../personalization/account-cart";
+import { publishSessionChange } from "@/lib/browser/session-sync";
 import { notify, dismissNotification } from "@/lib/notifications";
 export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
@@ -19,6 +21,13 @@ export default function initialize(scope) {
     $("#login-error").hidden = false;
     if (input) {
       input.setAttribute("aria-invalid", "true");
+      const descriptions = new Set(
+        (input.getAttribute("aria-describedby") || "")
+          .split(/\s+/)
+          .filter(Boolean),
+      );
+      descriptions.add("login-error");
+      input.setAttribute("aria-describedby", [...descriptions].join(" "));
       input.focus();
     }
     notify(message, "error", "login");
@@ -27,9 +36,15 @@ export default function initialize(scope) {
     dismissNotification("login");
     $("#login-error").hidden = true;
     $("#login-error").textContent = "";
-    scope
-      .querySelectorAll("[aria-invalid]")
-      .forEach((e) => e.removeAttribute("aria-invalid"));
+    scope.querySelectorAll("[aria-invalid]").forEach((e) => {
+      e.removeAttribute("aria-invalid");
+      const descriptions = (e.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter((id) => id && id !== "login-error");
+      if (descriptions.length)
+        e.setAttribute("aria-describedby", descriptions.join(" "));
+      else e.removeAttribute("aria-describedby");
+    });
   }
   function resetCooldown() {
     scope.clearInterval(cooldownTimer);
@@ -86,22 +101,22 @@ export default function initialize(scope) {
     $("#auth-title").focus();
   }
   async function request(path, body, method = "POST") {
-    const response = await scope.fetch(path, {
-      method: body ? method : "GET",
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(25000),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      const failure = new Error(data.error || "Please try again shortly.");
-      failure.retryAfter = Number(response.headers.get("retry-after"));
-      throw failure;
-    }
-    return data;
+    return requestJSON(
+      scope,
+      path,
+      {
+        method: body ? method : "GET",
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      },
+      {
+        timeoutMs: 25000,
+        maxBytes: 65536,
+        message: "Please try again shortly.",
+      },
+    );
   }
+
   async function action(button, message, run) {
     if (busy) return;
     busy = true;
@@ -213,7 +228,10 @@ export default function initialize(scope) {
         });
         code.value = "";
         const session = await request("/api/session/");
-        if (!scope.disposed) acceptSession(session);
+        if (!scope.disposed) {
+          acceptSession(session);
+          publishSessionChange();
+        }
       },
     );
   });

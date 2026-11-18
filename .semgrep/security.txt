@@ -1,0 +1,5 @@
+# ruleid: no-private-key-material
+-----BEGIN PRIVATE KEY-----
+This is a deliberately incomplete scanner fixture, not key material.
+# ruleid: no-live-service-secrets
+AKIA0000000000000000

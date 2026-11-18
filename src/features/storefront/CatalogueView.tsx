@@ -1,6 +1,7 @@
 import { catalogueCount as countProducts, type Invitation } from "./cards";
 import { CatalogueGrid } from "./CatalogueGrid";
 import { SiteShell } from "@/components/site/SiteShell";
+import Image from "next/image";
 
 export function CatalogueView({ products }: { products: Invitation[] }) {
   const catalogueCount = (occasion = "all") =>
@@ -50,12 +51,14 @@ export function CatalogueView({ products }: { products: Invitation[] }) {
             </svg>{" "}
             <div className="ec-hero-inner">
               {" "}
-              <img
+              <Image
                 className="ec-hero-lotus"
                 src="/assets/catalogue-lotus.png"
                 alt=""
                 width={1536}
                 height={1024}
+                sizes="(max-width: 560px) 165px, (max-width: 999px) 240px, 320px"
+                loading="eager"
                 fetchPriority="high"
               />{" "}
               <div className="ec-intro">

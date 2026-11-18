@@ -1,0 +1,282 @@
+# Production engineering implementation
+
+Target: all **767 applicable topics**, preserving the current visual design. Updated 18 November 2026. Work is incremental; this document does **not** certify the whole product as production ready or equivalent to another company's products.
+
+## Tracking and completion rules
+
+- [Implementation tracker](implementation-tracker.csv): one row for each of the 767 applicable topic IDs, its primary phase, baseline assessment, current work and remaining scope.
+- [Original checklist](checklist-20-1024.csv): all 1,005 source topics, including the 238 exclusions, dependencies, acceptance criteria and production verification requirements.
+- [Baseline audit](audit-2026-11-17.md): architecture, findings F01–F23, budgets and release requirements. This remains historical evidence; subsequent fixes are recorded here.
+
+A topic is complete only after its applicable acceptance criteria and required verification pass. A shared fix may advance several topics; it does not automatically complete them. The baseline's 81 scoped verified topics still require regression coverage. Local tests do not substitute for hosted provider verification, recovery drills, manual accessibility testing or real-user measurements.
+
+## Implementation sequence
+
+Primary assignment counts sum to 767; cross-phase dependencies do not create duplicate topic rows. R8 is the final acceptance of all preceding work.
+
+| Phase | Topics | Concrete work | Exit evidence |
+|---|---:|---|---|
+| R0 — Reliable checks | 33 | Repair fixtures/selectors; require complete reports; isolated backend/browser CI; contract, security and regression coverage. | Deliberate failures fail CI; valid fixtures; complete browser/profile coverage; required checks pass on a clean runner. |
+| R1 — Security and contracts | 179 | Shared validation/errors; ownership; request deadlines and abuse limits; secret/dependency controls; focused module cleanup. | Malformed, foreign, stale and abusive requests rejected before effects; safe errors; endpoint contract and security tests. |
+| R2 — Cart and data integrity | 76 | Authoritative saved versions; immutable purchases; transaction boundaries; schema/query review; concurrency and recovery. | Concurrent operations preserve exact saved/purchased content; no lost updates; query plans and migration tests. |
+| R3 — Payment and delivery reliability | 138 | Durable reconciliation/outbox; worker leases/retries; private exports; idempotent delivery; refunds and storage lifecycle. | Crash/replay/reorder tests converge correctly; every purchased page delivered; uncertain work reconciles without duplicates. |
+| R4 — Interface reliability | 75 | Existing error/loading states; editor lifecycle; navigation/focus/keyboard semantics; accessibility fixes that preserve the design. | Core journeys and failure recovery pass; manual accessibility evidence; visual comparison against approved references. |
+| R5 — Performance | 101 | Reuse server-rendered data; bound catalogue/API payloads; measured image/font/JS improvements; cache/query tuning. | Valid-content cold/warm mobile/desktop reports meet audit budgets; no visual regressions; field measurements tracked separately. |
+| R6 — Observability | 65 | Redacted structured logs; correlation; API/provider/job metrics; privacy-aware product events; SLOs and alerts. | Injected failures create actionable alerts; request-to-job investigation works; monitoring failure cannot break commerce. |
+| R7 — Operations and maintenance | 100 | Environment separation; backups and restore; deployment rollback; cleanup schedules; data governance; dependency and code ownership. | Hosted configuration evidence; timed database/asset restore and rollback; retention/cleanup verified; no unresolved critical blockers. |
+| R8 — Release | All above | Review the release artifact and migration compatibility; deployed smoke and operational watch. | All applicable gates pass with retained evidence. Live commerce remains disabled until the complete workflow is verified. |
+
+Within each phase, implement one coherent change, exercise its failure cases, run relevant regression checks, review the diff, then update its topic evidence. Do not add an alternative technology merely because it appears in the source checklist.
+
+## B01 — Checkout protection and trustworthy checks
+
+Implemented:
+
+1. Checkout loads the authenticated owner's committed cart under a row lock. Submitted IDs and saved versions must exactly match it. Client-submitted document/design content is replaced with the saved snapshot; missing, stale, duplicate, foreign or removed selections are rejected before payment creation.
+2. Cart and payment preparation share invitation validation. Invalid layouts, identity/language mismatches, dropped pages/layers, nested page trees, excessive complexity and temporary image URLs are rejected. Normalization does not mutate caller data. Legacy basic invitations without a complete preserved layout must be reopened and saved before checkout.
+3. Shared request-body reading enforces byte limits and a 15-second total deadline, handles disconnects/stalled cancellation, releases the reader and preserves the exact bytes used to verify webhook signatures. JSON media types are checked exactly.
+4. Payment throttling now uses existing atomic PostgreSQL limits, with one expiring row per account/action instead of permanent per-time-bucket Blob records. Rejections include `Retry-After`. Existing expired-row cleanup can remove these records; scheduling that cleanup remains operations work. Historical Blob throttle records were not deleted.
+5. Browser, visual and performance checks reject missing/blocked/empty evidence. Lighthouse budgets require all six route/profile combinations, finite metrics, valid content and category thresholds. General audits fail on accessibility findings in every phase. CI no longer ignores responsive/Lighthouse failures, and includes a high/critical dependency audit.
+6. A separate CI job provisions an isolated local PostgreSQL cluster with separate application/migration roles, runs backend integration tests and the production-build desktop/mobile journey. Browser tests use fake payment configuration and intercepted provider flows. Child-process failures/signals cannot be reported as successful backend tests.
+7. Duplicate request-reading and personalization-validation code was consolidated. The two baseline formatting failures were corrected. No dependencies, customer records or applied migrations were removed or rewritten.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| ESLint, TypeScript, full configured Prettier check | Pass |
+| `npm run test:unit` | 62 passed |
+| `npm run test:studio:data` | 59 passed |
+| `npm run test:backend` | 28 passed against isolated local PostgreSQL |
+| Standard production build | Pass |
+| Isolated production build and browser journey | Pass at 1440px and 390px |
+| Malformed checkout content | Rejected before provider calls and before durable claims in unit tests |
+| Saved checkout selection | Authoritative content, stale versions, duplicates, removal and foreign ownership covered by PostgreSQL tests |
+| Shared payment throttle | Eight concurrent attempts admit exactly one; expired row reused; real browser requests return 409 for stale checkout and 429 with Retry-After for immediate retry |
+| Request-body failure cases | Byte limits, forged Content-Length, exact UTF-8 bytes, stalled streams, never-settling cancellation, aborts and stream errors pass |
+| Gate negative cases | Empty/missing/duplicate profiles, blocked results, missing/nonfinite/invalid metrics, runtime/content errors and low scores are rejected |
+
+The browser suite exercises OTP, onboarding, persisted multi-page wording, save failure/retry, fresh-device restoration, removal, logout/login, purchase history, preview focus, payment UI duplicate-click prevention and reconciliation. Payment-provider responses are mocked; this is not a real payment or fulfilment certification. Browser evidence is written to ignored `performance-results/backend/`.
+
+## B02 — Unavailable Studio design recovery
+
+The production-build browser test reproduced `Cannot read properties of undefined (reading 'layers')` after an unavailable design was opened and the window resized. Selection helpers now return no current/selected layers until a document exists. The existing error screen, recovery link, disabled purchase controls, styles and markup are preserved.
+
+The same test passes for unavailable numeric and malformed design IDs at 1440px and 390px. It verifies the existing error message, disabled preview/purchase buttons, resize safety and navigation back to invitations, then runs the complete commerce journey. No unhandled page errors were observed in that suite.
+
+## B03 — Isolated quality checks, accessibility, lifecycle and request limits
+
+Implemented and locally exercised:
+
+- Approved contrast changes: home captions `#847478 → #807074` and `#7e6769 → #7a6365`, catalogue ending `#726d6b → #6f6a68`, and help number outlines `.28 → .6` opacity. User explicitly approved these changes. Login errors are now associated with the invalid field; accessible names include their visible labels.
+- Quality runner builds into `.next-quality-test`, allocates its own port, seeds the isolated local database, temporarily installs fixture assets without overwriting existing assets, and cleans up owned processes/files. CI provisions the database and requires all suites. Production credentials are replaced with fixtures; email delivery is captured or explicitly mocked.
+- Real account sessions are used for motion checks. Stale design IDs/selectors and unsupported fixture language assumptions were repaired. Asynchronous text insertion is awaited. The single-language fixture tests unchanged-language stability, not multi-language switching.
+- Search modal handlers are delegated once to their stable container, fixing retained DOM after repeated opens. BrowserScope releases every resource even when an exit/cleanup callback throws and cannot delete another controller's newer exposed service.
+- PostgreSQL rate limits cover catalogue reads, cart reads/writes, profile writes and order history. Limits use authenticated identity or a trusted deployment-supplied IP, ignore spoofed forwarding headers, return `Retry-After`, and reject writes before mutation.
+- Guest cart initialization checks the public session endpoint before requesting protected cart data. Sign-in refresh and sign-out clearing are tested. Storefront pages reuse their exact server catalogue snapshot and fetch only later pages; repeated/empty continuation responses fail explicitly.
+- Header emblem and catalogue lotus use Next image optimization at their displayed sizes. Original artwork and CSS dimensions are preserved. No source image was replaced.
+- Lighthouse retains performance/category thresholds. Staging deliberately skips only production crawlability scoring and separately requires both noindex headers and robots exclusion; all other technical SEO audits remain. These reports do not certify production indexing.
+
+Verification on the final B03 browser build:
+
+| Check | Result |
+|---|---|
+| HTTP/security/cache/route checks | 3 passed |
+| Desktop/mobile route accessibility audit | 24 passed |
+| Chrome/Firefox/WebKit navigation | 18 passed |
+| Three-browser motion and reduced-motion checks | 48 report rows passed (42 scenarios plus 6 timing measurements) |
+| Behavior, retained DOM/heap and monitoring regression | 14 passed |
+| Responsive route/browser/viewport combinations | 132 passed |
+| Mobile notification accessibility/dismissal/cleanup | Passed in Chrome, Firefox and WebKit |
+| Delayed cart CSS navigation and compact cart | Passed in all three browsers at 320, 390, 430, 540 and 768px |
+| PostgreSQL backend integration | 29 passed |
+| Production-build authenticated commerce journey | Passed at 1440px and 390px; providers captured/mocked |
+| Lint, TypeScript, formatting, Studio domain | Passed; Studio domain 59 checks |
+| Image-delivery visual comparison | Home/catalogue at 1440px/390px retain identical screenshot dimensions; 19–67 pixels differ per image at pixelmatch threshold 0.1 (under 0.004%). This is a scoped comparison, not a whole-product visual certification. |
+
+The accessibility audit retains raw axe findings. For two small mobile Studio artwork targets it verifies the actual corresponding native Layers button is at least 24×24px, enabled, named, and selects the same artwork object before recording WCAG 2.5.8's Equivalent exception. Other target-size failures remain failures. Manual assistive-technology testing remains outstanding.
+
+**The complete quality gate still fails performance.** The latest six Lighthouse profiles have valid content and pass accessibility, best-practices and applicable technical SEO checks. Performance scores: home mobile 80/desktop 99, catalogue mobile 77/desktop 97, Studio mobile 65/desktop 70. Mobile LCP and Studio layout shifts remain above budget. These failures are retained, not waived. Earlier responsive timeouts did not recur in the latest complete 132-case run; no separate root-cause fix is claimed.
+
+Evidence is under ignored `performance-results/` (quality suites, optimized reports, navigation, motion, regression, responsive, budgets and image comparison). No GitHub clean-runner, deployed provider, field-metric or production readiness pass is claimed.
+
+## B04 — Transactional delivery intent and bounded worker
+
+Forward migration `007_delivery_jobs.sql` adds one durable job per immutable order item, backend-only RLS/grants and indexes for ready/expired jobs. It was applied **only to the isolated local test database**. Existing migrations and purchase snapshots were not rewritten. Apply the forward migration before deploying code that reconciles payments.
+
+Live captured payments enqueue their jobs in the same PostgreSQL transaction that records payment state and removes matching purchased cart copies. Duplicate/reordered confirmations cannot create additional jobs. Test payments do not enqueue delivery. Refunds cancel queued/leased work; work already crossing the provider boundary becomes uncertain.
+
+Workers claim with `FOR UPDATE SKIP LOCKED` and a unique lease token. Token, lease expiry and current paid/live order state fence the transition to sending. Preparation has a 90-second deadline and sending a 30-second deadline within a 180-second lease. Preparation failures back off and stop after five attempts. Sending is committed with a message SHA-256 before calling the provider. Provider acceptance is recorded separately from actual delivery; lost/expired acknowledgements remain uncertain and are never automatically resent.
+
+`processDeliveryJob` reads the recipient and complete document from the immutable purchase, validates every page/layer, rejects recipient/item substitution, and uses a stable job-based provider key. The renderer/sender adapters remain injectable. Current tests capture both; there is **no deployed live delivery worker or scheduler**. At the B04 checkpoint the job stored a payload digest, not a durable rendered payload (B08 adds a private prepared-message store); private exports, persisted prepared packages, reconciliation commands/events, provider verification, restart-process drills and worker hosting remain required before live fulfilment.
+
+`npm run backend:delivery:status` is read-only by default and reports aggregate counts, readiness, expired leases and age without customer identifiers or payloads. The explicit `--recover-expired` option recovers at most 100 expired jobs per invocation; concurrent recovery skips locked rows. It never resends uncertain jobs. Do not interpret an empty queue as proof of a healthy scheduler.
+
+Local database tests cover rollback, live/test separation, duplicate capture, concurrent claiming, lease expiry/token replacement, stale send/acknowledgement rejection, retry exhaustion, ambiguous provider outcomes, refunds during rendering/sending, exact purchased wording/page retention, recipient substitution, abortable deadlines and bounded recovery. No real provider request was made. The complete PostgreSQL suite now passes 40 tests, including ten outbox/worker scenarios. The final production-build authenticated browser journey passes at both 1440px and 390px after migration 007. The unit suite passes 68 tests, Studio domain 59, and lint/type/format checks pass. A TypeScript unused-local/parameter scan also passed.
+
+## B05 — Authenticated browser coverage and recovery fixes
+
+The retired personalization/cart/payment migration fixtures now exercise the real captured-OTP login and isolated PostgreSQL cart APIs. The current imported two-page Tamil design replaces the retired demo design. Unsupported requested languages are verified to fall back to Tamil; this does **not** claim six-language template coverage. Tests assert server snapshots and versions, independent copies, reload/history, contact/invoice state, error/retry paths, duplicate submits, Studio handoff, keyboard focus and accessibility. Browser groups stop at their first dependent failure and retain the diagnostic report.
+
+Two reproduced product defects were fixed without restyling: failed focus refreshes now notify the cart page so it shows its existing retry state; successful quick saves restore focus only after re-enabling the confirmation button. The obsolete wording-storage stub was removed. Public test commands now use the isolated production-build runner rather than an assumed external preview server.
+
+Verified: 27 personalization scenarios and 21 cart scenarios across Chromium/Firefox/WebKit; payment cancellation/failure/retry/verified success/reload/outage/price-change checks at 390px and 1440px. The combined 11-suite run also passed HTTP, navigation, cart navigation, notifications, accessibility, regression, motion and responsive checks. Unit coverage includes failure/recovery/disposal of the cart focus refresh. Tests use captured OTP delivery and fake payment responses; no live provider certification is implied.
+
+## B06 — API correlation, safe logs and transaction cleanup
+
+Production API handlers now generate their own UUID reference and return `X-Request-ID`. Async-local context keeps concurrent requests separate. One structured completion event records the fixed operation, response status, duration, outcome and optional bounded failure category. No request URL/query, headers, cookies, body, user identity, provider payload, arbitrary exception text, stack or SQL is serialized. Unknown failures return a safe message and matching support reference. Handled failures share the same reference. Logging failures cannot turn a completed response into an error or retry.
+
+The wrapper preserves response bodies, status, cache policy, retry headers and separate authentication cookies. Unit tests cover concurrent correlation, spoofed inbound IDs, sensitive error contents, handled/unhandled failures, invalid responses and a throwing logger. Production-build HTTP tests verify generated references across eight successful/rejected API cases, while authenticated browser journeys verify cookie behavior. This is a request-correlation foundation, not distributed tracing or a configured monitoring/alerting service.
+
+Transaction cleanup now discards a pooled connection if rollback fails, preserving the original operation error. Five focused tests cover success, action failure, failed rollback, ambiguous commit without automatic replay and failed BEGIN. The complete backend suite passes **45 tests** against the isolated test setup. At this checkpoint the unit suite passed **74 tests**, Studio domain **59**, and lint/type/format checks passed. Further image experiments are tracked separately.
+
+## B07 — Stable Studio loading and measured image delivery
+
+Studio now server-renders its final toolbar controls and page-strip container, reuses a server catalogue snapshot for the requested public design, and preloads the first artwork only for a new invitation. The empty canvas no longer paints a shadow before it has dimensions. The focused loading check fell from 0.124/0.259 mobile/desktop CLS to 0.001/0.037. Original invitation canvas, preview and export sources remain full resolution. Small page-strip thumbnails use responsive delivery; thin rules remain original because re-encoding a 1×420px rule produced a browser decode failure. The corrected build passed all 132 responsive cases, 24 accessibility cases and both loading profiles.
+
+The home occasion sprite uses responsive image delivery at its existing dimensions. Studio's empty metadata description was filled in. No layout, typography, spacing or artwork source was redesigned. Exact pixel comparison against `before-b07` currently passes 27 of 38 screenshots; the other 11 retain dimensions but differ in optimized sprite/thumbnails and small rendering details. This is **not** an all-page pixel-identical pass. A shared CSS bundling experiment was removed because it provided no meaningful performance gain.
+
+Before the thin-rule correction, Lighthouse scores were home 81/99, catalogue 77/98, Studio 75/91 (mobile/desktop). All six CLS measurements were below 0.1, but mobile LCP remained approximately 5.1s/6.0s/9.2s. The performance gate remains red. The 18 November full regression run passed HTTP, loading, accessibility, payments, cart, personalization, navigation, delayed cart navigation, notifications, regression and motion. Responsive checks caught the thin-rule decoding defect; it is not waived.
+
+## B08 — Durable encrypted prepared messages and cancellation
+
+The delivery worker now requires a private payload store. It reads a previously prepared message before rendering, validates its purchased item and recipient, atomically inserts a new message, and reads it back before crossing the send boundary. A lost storage acknowledgement can retry the exact stored message without rendering again. Storage failure prevents sending. Unknown provider outcomes remain held for reconciliation and cannot be automatically resent.
+
+The store uses AES-256-GCM with random IVs and authenticated environment/job/key identifiers, immutable insert semantics, separate staging/production namespaces, bounded messages and attachments, and versioned key IDs. Explicit retained keys allow reading old records after a key switch; unknown/altered key IDs, swapped job ciphertext, corruption and wrong keys fail closed. Netlify Blob storage is the hosted adapter; local encrypted files are an explicit isolated-test adapter. No hosted bucket or live worker was provisioned or exercised. Key management, retention/deletion, object backups and recovery still require deployed evidence.
+
+Worker cancellation now reaches the email request and its bounded acknowledgement read. Malformed, oversized and stalled provider responses cannot be reported as accepted. Rendering cancellation closes its Chromium context and aborts artwork fetches; initialization failures also release the context. An offline render produced both original-resolution PNG pages and verified their QR codes without sending email.
+
+Local verification: 84 unit tests and 59 Studio domain checks passed after the cancellation changes. The backend suite passed 47 tests with the durable store, including storage acknowledgement loss and unreadable-storage fencing; the versioned-key format is also covered by focused unit tests. The final backend suite, lint, TypeScript, formatting and standard production build passed; the authenticated production-build journey also passed at 390px and 1440px. See [delivery recovery contract](delivery-recovery.md) for the boundary and remaining release work.
+
+## B09 — Bounded expired-record cleanup
+
+Expired authentication sessions, OTP records and request-limit rows are deleted in bounded batches (default 1,000; maximum 10,000 per table) using ordered `FOR UPDATE SKIP LOCKED` candidates. Concurrent cleanup skips locked rows, and an active renewal is preserved rather than deleted from a stale snapshot. The existing cleanup CLI now shares this tested implementation and emits only aggregate counts or a safe failure reference.
+
+The isolated PostgreSQL suite passes 48 tests, including concurrent cleanup, lock/renewal safety, repeat execution, valid-record retention and invalid batch sizes. The standard build, lint, TypeScript and formatting passed. The authenticated production-build browser journey passed at 390px and 1440px. No hosted cleanup schedule was enabled; customer/export retention policy and hosted operational evidence remain outstanding.
+
+## B10 — Cross-tab authentication invalidation
+
+Sign-in and sign-out publish an opaque random invalidation token through BroadcastChannel and local storage. Other tabs immediately hide the old page, dispose pending requests and leave guards, and reload to obtain the current server-authorized state. A token cannot grant authentication or carry private data. Storage events provide a fallback; focus and back/forward restoration detect missed signals. The publishing tab ignores its own message, preventing competing reload/navigation paths.
+
+A previously authenticated cart also invalidates its page on session expiry, rejected writes or an account-owner change. Guest initialization does not reload. Disposed mutation queues cannot issue a later write. No layout, typography, spacing or artwork changed.
+
+Local unit coverage verifies transport deduplication, self-notification, unavailable browser capabilities, restored pages, cleanup, owner changes, revoked writes and queued-write disposal. All six sign-out cases (Chromium, Firefox, WebKit; messaging and storage fallback) pass against real isolated sessions, clearing both saved-cart UI and unsaved private Studio wording without a leave dialog. All 21 cart and 27 personalization scenarios passed across the three browsers. Navigation passed 18 scenarios on rerun; an earlier WebKit run logged intermittent prefetch access-control errors during reload/history navigation, retained as an unresolved intermittent finding. This does not certify hosted session policy or remote-device revocation.
+
+## B11 — Canonical query and UTF-8 request contracts
+
+Catalogue and order-history pagination now share a strict decimal-page contract. Duplicate parameters, empty values, numeric coercions (hexadecimal/exponent notation), malformed category slugs and values outside 1–10,000 return 400 `INVALID_QUERY`. They are rejected before database work. Error responses retain no-store and server-generated correlation headers.
+
+General JSON requests, payment requests and signed payment events share fatal UTF-8 decoding; corrupt bytes cannot silently become replacement characters in saved customer content. Valid multilingual text and intentional replacement characters are preserved. Webhook authentication continues to use the original raw bytes before parsing; a correctly signed corrupt event is rejected without a durable processed-event claim.
+
+Verified: 50 backend tests at the B11 checkpoint, 15 production HTTP rejection cases, unit webhook byte/signature/deduplication checks, lint and TypeScript. This is scoped contract coverage; it does not certify every API request/response schema.
+
+## B12 — Trusted one-job worker and shutdown handling
+
+A trusted CLI now composes the PostgreSQL job processor, Chromium original-resolution renderer, immutable encrypted payload store and Resend sender. Its default invocation performs no work. `--check` validates explicit environment-prefixed configuration and database identity/schema without sending or writing payloads; it does not verify hosted provider/storage access. `--process` requires an explicit enabled worker and handles at most one paid/live job. The production backend release gate remains required, and application live checkout remains disabled.
+
+Staging always uses the sender's test mode and an allowlisted recipient. Production and staging require separate sender credentials, Blob sites/tokens and payload keys. Retained keys are bounded and cannot reuse authentication/payment/current keys. External workers can supply explicit Netlify Blob site/token credentials. None were configured or exercised against hosted services.
+
+SIGTERM/SIGINT propagate cancellation through rendering and provider work. Cancellation before claiming consumes no attempt; preparation interruption preserves retryable work; a provider-boundary interruption stays uncertain for reconciliation. Browser/database resources are released. Default-command safety and isolated PostgreSQL shutdown cases pass. The integrated rehearsal passed: three different purchased invitations rendered six original-resolution PNGs (including QR verification), reopened three encrypted payloads, and reached the captured sender once each. A further worker invocation was idle. No email was sent. The full backend suite passes 51 tests; current unit coverage is 89 after removing two superseded in-memory-ledger tests. Studio domain coverage remains 59; lint, formatting, production builds and targeted strict TypeScript checks pass.
+
+The unused generic `deliverOrder`/in-memory-ledger path and its superseded test-only helper were removed. Production processing has one durable PostgreSQL authority. Multi-item delivery and uncertain-outcome behavior are verified through that authority instead.
+
+## B13 — Native database backup and restore rehearsal
+
+The backend gate now exports a consistent read-only PostgreSQL snapshot, creates a native custom-format backup, and restores it transactionally into a uniquely named temporary database on the isolated local test cluster. It compares every public table's row count and ordered SHA-256 content fingerprint, columns/defaults, constraints, indexes, effective ACLs and row-security policies. PostgreSQL's equivalent implicit/explicit owner grants are normalized before comparing permissions.
+
+The test rotates the restored database identity and verifies that the old expected identity is rejected, the new identity is accepted, application reads still work, and forbidden catalogue writes remain forbidden. Temporary database and backup files are removed. The command uses private temporary storage and passes credentials through the child environment, never command-line arguments or diagnostic output. Evidence is initialized as incomplete so a failed run cannot retain a stale pass.
+
+Verified locally: all **23 tables** matched; the latest fixture archive was approximately **1.37 MB**, restored in **537 ms** (total measured work **1,405 ms**). All **52 backend tests** pass. These are tiny local fixture measurements, **not production RPO/RTO estimates**. Hosted snapshots/PITR, encrypted off-site backups, object-store recovery, secret custody, retention and a representative production-scale restore/rollback drill remain required. No hosted database was read or changed.
+
+## B14 — Per-request script nonces
+
+HTML responses now receive a cryptographically random per-request script nonce through Next Proxy. Incoming nonce/CSP headers are overwritten. Next server rendering applies the matching nonce to its scripts; HTML is dynamically rendered and private/no-store so nonces cannot be reused from a shared static cache. The script policy removes `unsafe-inline`, uses `strict-dynamic`, and permits development evaluation only in development. Existing dynamic artwork styles retain their separate inline-style permission. API/asset responses use a non-executable fallback policy.
+
+Parser-inserted untrusted scripts and inline click handlers are blocked in Chromium, Firefox and WebKit, while a correctly nonced script executes. The probe verifies nonce rotation, spoofed-header rejection and normal navigation. Automation evaluation is deliberately excluded as an injection mechanism because DevTools can bypass CSP checks. Accessibility helpers use the current page's nonce; browser contexts do not globally bypass CSP.
+
+The initial focused production run passed HTTP, checkout, notifications, navigation and cross-tab state checks. Corrected HTML-injection probes pass in all three engines. The full run passed HTTP, 24 accessibility cases, navigation, cart navigation, notifications, payments, cart, personalization, cross-tab sessions, integrated delivery, motion, regression and loading checks. Its old security-probe harness failure and one Firefox shipping initialization error are retained in `performance-results/b14/full-regression/`. The corrected security probes and all 132 responsive cases pass on rerun; the intermittent initialization failure did not recur and its cause is not claimed fixed. Error capture now retains Firefox Error details, and responsive checks require page initialization before reporting a pass. Lighthouse remains red: mobile scores are 82/77/75 for home/catalogue/Studio, with LCP about 4.9s/5.9s/9.3s; desktop scores are 98/98/92. No layout, typography, spacing or artwork was changed. Hosted Next/Netlify nonce propagation and real provider checkout remain release verification requirements.
+
+## B15 — Backend command and fixture type checks
+
+The standard `typecheck` command now also runs the strict inherited TypeScript configuration over backend commands and all TypeScript tests/helpers. Previously the app configuration excluded those entry points. The standalone backend CI job also requires that check before database setup. Renderer/storage boundary types were made explicit where the new worker composition exposed inference gaps.
+
+Both app and backend type checks pass locally. The gate supplements runtime tests and does not constitute SAST or a GitHub clean-runner pass.
+
+## B16 — Bounded payment responses and reconciliation contracts
+
+Payment-provider reads now have a single 12-second deadline across response headers and body, a 1 MiB byte bound independent of Content-Length, fatal UTF-8 decoding and an object-envelope requirement. Unread rejection bodies are cancelled without waiting on a broken cancellation promise. Failures return one safe 502 message and never automatically repeat an order-creation POST.
+
+Reconciliation validates payment collections and entries before paid-record writes or status callbacks. Foreign order/currency/amount entries, duplicate payment IDs, invalid captured/refund fields and unknown order/payment states fail closed. The regression first reproduced an accepted malformed collection, then passed after the fix. Coercible array identifiers are rejected before provider calls. Signed webhook envelopes reject null, scalar, array and malformed event types with 400 and no processed-event claim; valid unsupported event types remain acknowledged without effects.
+
+The field contract was checked against [Razorpay's order-payment API](https://razorpay.com/docs/api/payments/fetch-payments-orders) and [refund webhook examples](https://github.com/razorpay/markdown-docs/blob/master/webhooks/refunds.md). Focused verification passes 21 payment tests, covering body size/encoding, header/body stalls, never-settling cancellation, no POST replay, malformed collections, foreign/duplicate entries, identifier types and webhook envelopes. The isolated backend suite passes 52 tests. The isolated production build passes HTTP and payment journeys at 390px and 1440px; lint, formatting and both TypeScript checks pass. No UI, live provider setting or hosted data changed; real-provider operational verification remains outstanding.
+
+## B17 — Inactive controllers and scoped page cleanup
+
+Removed the retired FAQ-search, legal-table-of-contents and About-language-animation branches after checking the rendered views and source references. Their selectors no longer exist in the current UI. The hidden, unreachable FAQ empty-state markup and conditional audit steps for the retired controls were also removed. Initial new test attempts targeted these absent controls; those harness failures are retained and are not described as product defects.
+
+Active storefront rail, catalogue search/sort/filter, finder and theme-picker listeners now use the existing BrowserScope cleanup. Optional targets remain safe, and disposed controllers cannot leave listeners on retained nodes. The actual privacy-page data-clear control prevents concurrent clears while another tab blocks IndexedDB deletion and avoids stale notifications after route disposal. Existing confirmation, wording, geometry, typography and artwork are preserved.
+
+Verification: 21 navigation cases across Chromium/Firefox/WebKit, including cancellation, blocked-database recovery and preservation of unrelated browser storage; all 24 accessibility, 132 responsive, motion and regression cases passed. The regression includes 100 search-modal cycles. Exact screenshot comparison to B14 passes 36 of 38 captures; all dimensions match, with 69 pixels differing in the desktop login error capture and 60 in a mobile preview. All information-page captures are identical. Unit coverage is 99 passing checks; Studio domain coverage is 59. Lint, formatting and both TypeScript checks passed at this checkpoint.
+
+## B18 — Dependency and configured-service evidence
+
+On 18 November 2026, `npm audit --audit-level=high` reported 14 high-severity affected dependency entries arising from [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), the picomatch repeated-extglob denial-of-service advisory. The installed tree contains picomatch 2.3.2 and 4.0.7 through lint tooling. The registry's latest published version was 4.0.7; the reviewed advisory lists no patched release. The complete dependency gate remains failing, with no allowlist, forced framework downgrade or claimed remediation. `npm audit --omit=dev` reported zero known vulnerabilities in the production dependency inventory; that is not a proof of runtime exploitability or bundled-code safety.
+
+The configured Razorpay Test Mode credentials passed a read-only order-list request; the local encrypted payment store is readable, and a webhook secret is present. No order/payment/email was created, and webhook registration, real callbacks and hosted durable storage remain unverified. The configured hosted staging database initially failed with `ENOTFOUND` before authentication. Follow-up DNS checks found no IPv4 record (`ENODATA`) but a valid IPv6 record; a direct IPv6 TCP check failed with `EHOSTUNREACH`. This identifies an unreachable IPv6-only endpoint from this machine, not evidence that the project is missing. The staging session-pooler host/port is needed for the next read-only check, consistent with [Supabase connection guidance](https://supabase.com/docs/guides/database/connecting-to-postgres). No hosted database data, schema or role permissions changed. Isolated local integration results remain separate from this failed hosted check.
+
+## B19 — Release-schema readiness
+
+Readiness now compares every required migration's SHA-256 identifier with the release manifest, rejecting missing or changed migrations while accepting later forward additions. The public health response remains only ready/unavailable, private/no-store, with no schema or credential details. The backend diagnostic and delivery worker run the same check before reporting readiness or claiming work.
+
+Migration 008 adds a read-only `release_schema` view exposing only migration names and checksums. The application still cannot read or modify the underlying migration ledger, and cannot write through the view. Existing applied migrations were not edited. The isolated migration runner grants this limited view access; **008 has not been applied to hosted staging or production**. Apply the reviewed forward migration before releasing code that depends on this readiness contract.
+
+The checked-in manifest is included in the application build. `npm run backend:schema:check` rejects stale source/manifest pairs before a standard production build. After reviewing a new forward migration, regenerate it with `node scripts/backend/schema-manifest.mjs --write`; review both files together. Backend tests cover manifest completeness, real application-role permissions, missing/altered/forward migration records and unavailable database health responses. The restore rehearsal now also compares view definitions/grants and verifies schema readiness through the restored application role. Verified: all 55 backend tests pass; native restore matches 23 tables and the metadata view, including grants. Standard production build, HTTP/security probes, lint, formatting and app/backend TypeScript checks pass. The migration is tested locally only; hosted schema, release and rollback acceptance remain open.
+
+## B20 / Batch 01 — API contracts, retries and session acceptance (30 topics)
+
+Work is now partitioned into **25 batches of 30 and one batch of 17**, covering all 767 applicable IDs exactly once. [batches.json](batches.json) fixes membership; [batch-01.csv](batch-01.csv) gives each of the first 30 topics its own acceptance condition, concrete local evidence and remaining production verification. Batch 01 is active. Local passes do not mark any topic or the batch production-complete, and original checklist gates remain in force.
+
+The first batch covers API design/contracts, pagination, error handling, idempotency, webhooks and sessions. Shared Zod DTOs now validate the wire representation of all 18 supported production operations, including serialized database dates and strict response envelopes. Profile/cart schemas are shared with their existing domain handlers; payment request envelopes reject malformed identifiers and shapes before provider work. Existing session, cart and checkout success fields are preserved, including a null coupon from the current browser client. Contract failures return safe private 503 responses with correlation IDs; diagnostic input is not exposed. Separate Set-Cookie headers remain intact.
+
+Public error codes now have one registry. Backend default codes reflect their status, payment errors include additive codes, rate errors retain Retry-After, and unknown provider authentication codes cannot become arbitrary public values. Redundant JSON response helpers were removed. A compatibility test caught an overly narrow email-error allowlist during development; the existing EMAIL_TEST_RECIPIENT response was restored and the regression passes.
+
+[The generated OpenAPI document](../api/openapi.json) contains 18 operations and 24 schemas with auth, request/response, body bound, cache, timeout, pagination and retry policies. Standard builds reject source/spec drift. Unit checks cover all route files or explicit exclusions and resolve local references. The current URL surface is documented as compatibility version 1; framework HEAD/OPTIONS/405, disabled auth paths and the development-only email route have explicit behavior. A local additional check against the official OpenAPI structure schema passed with its meta extension statically bound to JSON Schema 2020-12; that check does not assert format annotations and is separate from the committed build/reference checks.
+
+New real PostgreSQL tests cover 52 catalogue results and 21 orders across page boundaries, deterministic ties, lookahead, empty high pages, archived/unknown categories and separate owners. Fixtures roll back. Session tests verify the seven-day lifetime and expired-cookie rejection through protected routes. Webhook tests prove that reconciliation failure does not create a processed-event marker and concurrent retries retain one immutable event record; existing SQL tests cover unique business effects. Reconciliation may run more than once during races; no exactly-once network claim is made.
+
+Verification: **106 unit tests, 57 backend tests and 59 Studio domain checks pass**. The isolated production build passes HTTP checks and eight API contract scenarios, 21 cart and 27 personalization cases across three engines, mobile/desktop checkout at 390px/1440px, and all six Chromium/Firefox/WebKit cross-tab logout cases. The normal production build, lint, formatting and app/backend type checks pass. The backend GitHub workflow now includes the specification, unit and production HTTP/API gates, but has not been executed on a clean GitHub runner. Evidence is archived under `performance-results/b20/`. No UI source, styling, artwork or visual behavior was changed in this batch.
+
+Hosted acceptance remains open: staging currently uses an unreachable IPv6-only database endpoint; a trusted session-pooler endpoint is still needed. Actual HTTPS cookies, trusted proxy/edge budgets, deployment deadlines, hosted stored-data compatibility, real provider callbacks and recovery, durable multi-instance storage, rolling deployment/rollback and CI evidence remain topic-specific gates. Production checkout stays disabled. B20 does not certify those controls from local fixtures.
+
+## B21 / Batches 01–03 — hosted database recovery, security gates and shared HTTP
+
+The active scope is the first **90 fixed topics** in [batches.json](batches.json). [Batch 01](batch-01.csv), [Batch 02](batch-02.csv) and [Batch 03](batch-03.csv) retain topic-specific evidence and remaining acceptance. No production-complete count is inferred from passing local tests. Current tracker: **0 production-complete, 181 in progress, 49 baseline verified awaiting final acceptance, 537 queued**; total 767.
+
+The supplied Supabase pooler now works with the existing restricted application role on port 6543 and the migration role through the session pooler on 5432. Passwords were preserved in the ignored private local environment. Hosted database identity, role and schema checks pass. Following explicit user approval, a consistent native PostgreSQL 17 public-schema backup was saved under private `.local/backups/` with restricted permissions and no upload. Migrations 007 and 008 were then applied to hosted staging without rewriting earlier migration checksums.
+
+The actual pre-migration staging archive restores into a disposable password-protected PostgreSQL 17 cluster. All **22 table counts/data hashes, columns, constraints, indexes, policies, views and grants match**; the clone rejects the old deployment identity, accepts its rotated identity, preserves application-role restrictions and forward-migrates through 007/008. The comparison normalizes timestamp rendering to UTC and restores the caller's timezone. Local regression explicitly tests a different restore timezone. Native archive restore timing does not establish a production RTO. Backup retention, encryption/key management and operational recovery remain open; the native local dump is not itself encrypted.
+
+`src/lib/browser/http.js` now centralizes first-party JSON transport for login, cart, catalogue, orders and checkout. One bounded deadline covers headers/body/backoff; responses have byte and UTF-8 limits; caller abort and route disposal cancel work. Only safe GET reads retry transient network errors or 429/502/503/504, with exponential full jitter and Retry-After as a minimum. Mutations never replay automatically. Existing UI markup, typography, spacing and artwork were not changed in this batch.
+
+Renderer assets now require the exact project storage origin and public artwork bucket, validated metadata, MIME, byte limit and checksum. The publisher's project guard understands verified Supabase pooler URLs. Deterministic adversarial tests cover 2,000 altered HMAC inputs, 2,000 invalid payment envelopes and hostile renderer destinations. PostgreSQL fault injection kills only the test client's connection and proves rollback plus pool recovery. Five new dynamic HTTP scenarios test two-user ownership, missing/foreign/cross-site origins, stored markup/corrupt input, private file exposure and SQL-shaped pagination.
+
+The focused Semgrep gate checks seven local rules against positive fixtures, scans every owned source file, rejects scanner errors/omissions and scans built public assets for credential signatures. Metrics and cloud upload are disabled, and evidence retains only rule/file/line metadata. This is scoped SAST and signature scanning, not a comprehensive penetration test or proof that all secrets are absent. GitHub workflows pin action commits; dependency auditing is now an independent failing job so it cannot prevent unrelated tests from running. Backend CI includes HTTP contracts, dynamic security and bounded load. Clean GitHub execution and branch-required checks remain unverified.
+
+Verification: **116 unit tests, 59 PostgreSQL tests and 59 Studio domain checks pass**. Nine selected production-build suites pass: HTTP, API contracts, dynamic security, six load phases, cart, personalization, payments, cross-tab sessions and CSP. Cart (21 cases) and personalization (27 cases) run in Chromium, Firefox and WebKit; checkout runs at 390/1440px; session invalidation passes six transport/engine combinations. A fresh source copy without private environment files passes lockfile installation, production build, 116 unit tests, lint and both TypeScript checks. This local clean-copy test used Node 26.7 and does not substitute for Node 22 Linux CI.
+
+The project example configuration identifies `https://vizhainvite.netlify.app`. Unauthenticated read-only checks confirm valid HTTPS, HTTP/2, HSTS, safe cache policies and current public response shapes, but health/session/payment-config responses all lack the current request-correlation header. The hosted parity gate therefore **fails**. Its environment/release identity is not established; no hosted login, payment, email or deployment was attempted. The URL's availability is not evidence that the current changes are deployed.
+
+Evidence is retained under `performance-results/b21/`, with current restore/security/hosted reports also under their named directories. The full dependency audit still reports **14 high** tooling dependency entries from GHSA-fc5q-39xc-vjpf; the refreshed runtime-only inventory reports zero known vulnerabilities. Fresh Lighthouse results remain failing: mobile home/catalogue/Studio scores **81/77/75**, with LCP **4.97/5.94/9.16 seconds**; desktop scores are **99/97/92**. The final six-phase local load gate passes **1,800 requests**, including a two-minute short soak; application connections remain bounded at four including the observer. No exception, forced framework downgrade or relaxed performance threshold is used to mark acceptance complete. See [staging acceptance commands and remaining gates](staging-acceptance.md).
+
+## Remaining work and limits
+
+- F01's reproduced malformed Studio checkout path is fixed; wider contract/security coverage remains. F02's earlier empty-cart timeout did not reproduce in fresh runs; its root cause is not claimed fixed. F03's reproduced unavailable-design resize crash is fixed. F06/F07/F09 are advanced, not fully closed.
+- The new GitHub backend job has not yet run on GitHub. Local execution used Node 26.7; CI uses Node 22. A clean-runner pass remains required.
+- B05 ports the older browser suites to authenticated fixtures and verifies them across their stated browser/viewport coverage. CI clean-runner and hosted verification remain separate requirements.
+- B03 repairs the isolated frontend fixtures and establishes scoped cross-browser/accessibility evidence. The Lighthouse performance gate remains open; bounded local load now passes, while long hosted soak, manual accessibility and hosted/field evidence remain outstanding.
+- The complete dependency audit remains blocked by GHSA-fc5q-39xc-vjpf. The former IPv6 database blocker is resolved through the supplied pooler; hosted application release parity is still failing.
+- Production payment-to-delivery integration, private exports, scheduled reconciliation/cleanup, observability, hosted application secrets/configuration, production recovery operations and release rollback remain incomplete. The actual staging database backup/restore drill now passes. No live provider configuration, real payment, real email or deployment was performed.
+- B01/B02 preserved visual source. B03 includes the four user-approved contrast adjustments, invisible accessibility associations, image delivery and catalogue data reuse. Full visual coverage remains an R0/R4 task.
+- Cleanup is evidence-based: remove only code/assets/dependencies proven unused, retain useful invariant/security comments, and run affected tests. Broad deletion or cosmetic rewrites are not substitutes for correctness.
+
+Next work: finish the first three batches against a confirmed staging deployment and clean CI runner, close the item-specific ingress/deadline/provider/storage/rollout gaps, resolve the dependency and performance gates, and retain every failed or blocked item explicitly. Performance, private export/storage, reconciliation and worker operations remain required in their assigned batches; preserve artwork and UI geometry throughout.

@@ -1,3 +1,4 @@
+import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import {
   isImportedTemplate,
   importedDocument,
@@ -369,7 +370,7 @@ export default function initialize(scope, services) {
       return `font-family:${escapeHTML(l.font)},'Noto Sans Tamil','Noto Sans Telugu','Noto Sans Kannada','Noto Sans Malayalam','Noto Sans Devanagari',sans-serif;font-size:${(l.size / doc.width) * 100}cqw;font-weight:${l.weight};font-style:${l.italic ? "italic" : "normal"};text-transform:${l.textCase || "none"};text-decoration:${[l.underline ? "underline" : "", l.strike ? "line-through" : ""].filter(Boolean).join(" ") || "none"};color:${l.color};text-align:${l.align};line-height:${l.leading};letter-spacing:${(l.tracking / doc.width) * 100}cqw;${l.shadow ? "text-shadow:0 2px 3px #00000040;" : ""}${l.outline ? "-webkit-text-stroke:" + l.outline + "px " + l.outlineColor + ";paint-order:stroke fill;" : ""}`;
     }
     let textPathSequence = 0;
-    function layerMarkup(l, doc, editable = false) {
+    function layerMarkup(l, doc, editable = false, options = {}) {
       const style = `left:${(l.x / doc.width) * 100}%;top:${(l.y / doc.height) * 100}%;width:${(l.w / doc.width) * 100}%;height:${(l.h / doc.height) * 100}%;transform:rotate(${l.rotation}deg) scale(${l.flipX ? -1 : 1},${l.flipY ? -1 : 1});opacity:${l.opacity};mix-blend-mode:${l.blend || "normal"};${l.hidden ? "display:none;" : ""}`;
       let content;
       if (l.type === "image") {
@@ -377,7 +378,7 @@ export default function initialize(scope, services) {
           !l.qr && (l.photo || l.imageEditing)
             ? `object-fit:${l.photo ? (l.photoFit === "contain" ? "contain" : "cover") : l.imageFit || "fill"};object-position:${l.cropX ?? 50}% ${l.cropY ?? 50}%;transform:scale(${l.cropZoom || 1});transform-origin:${l.cropX ?? 50}% ${l.cropY ?? 50}%;filter:brightness(${l.brightness ?? 100}%) contrast(${l.contrast ?? 100}%) saturate(${l.saturation ?? 100}%) sepia(${l.warmth || 0}%) hue-rotate(${l.hue || 0}deg);`
             : "";
-        content = `<div class="studio-image-frame" style="width:100%;height:100%;overflow:hidden;border-radius:${l.photoFrame === "circle" ? "50%" : l.photoFrame === "rounded" ? "12%" : "0"}"><img src="${escapeHTML(l.src)}" alt="${l.qr ? escapeHTML(l.label) : ""}" draggable="false" style="display:block;width:100%;height:100%;max-height:none;pointer-events:none;${photoStyle}"></div>`;
+        content = `<div class="studio-image-frame" style="width:100%;height:100%;overflow:hidden;border-radius:${l.photoFrame === "circle" ? "50%" : l.photoFrame === "rounded" ? "12%" : "0"}"><img ${options.thumbnail ? responsiveImageAttributes(l.src, l.w, l.h, "22px") : `src="${escapeHTML(l.src)}"`} ${options.thumbnail ? 'loading="lazy" fetchpriority="low"' : 'decoding="async"'} alt="${l.qr ? escapeHTML(l.label) : ""}" draggable="false" style="display:block;width:100%;height:100%;max-height:none;pointer-events:none;${photoStyle}"></div>`;
       } else {
         const visibleText = (text) =>
           l.textCase === "capitalize" ? text.toLocaleLowerCase("en") : text;
@@ -455,8 +456,8 @@ export default function initialize(scope, services) {
         )
         .join("");
     }
-    function markup(doc, editable = false) {
-      return `<div class="studio-card${doc.dark ? " live-invitation-dark" : ""}" lang="${doc.language}" style="aspect-ratio:${doc.width}/${doc.height};background:${background(doc)}">${doc.fonts?.length ? `<style>${customFonts(doc)}</style>` : ""}${doc.layers.map((l) => layerMarkup(l, doc, editable)).join("")}<span class="invitation-watermark" aria-hidden="true"></span></div>`;
+    function markup(doc, editable = false, options = {}) {
+      return `<div class="studio-card${doc.dark ? " live-invitation-dark" : ""}" lang="${doc.language}" style="aspect-ratio:${doc.width}/${doc.height};background:${background(doc)}">${doc.fonts?.length ? `<style>${customFonts(doc)}</style>` : ""}${doc.layers.map((l) => layerMarkup(l, doc, editable, options)).join("")}<span class="invitation-watermark" aria-hidden="true"></span></div>`;
     }
     services.VizhaStudio = {
       template,

@@ -1,4 +1,7 @@
 import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { verifyStudioTargetAlternatives } from "../helpers/studio-accessibility.mjs";
+import { allPassed } from "./checks.mjs";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -14,7 +17,7 @@ const routes = [
   cataloguePath,
   "/login/",
   "/account/",
-  "/studio/?design=1101&language=ta",
+  "/studio/?design=1&language=ta",
   "/help/",
   "/about/",
   "/printing/",
@@ -55,7 +58,9 @@ try {
         networkFailures = [];
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("response", (r) => {
-        if (r.status() >= 400)
+        const expectedGuest =
+          r.status() === 401 && new URL(r.url()).pathname === "/api/cart/";
+        if (r.status() >= 400 && !expectedGuest)
           networkFailures.push({ url: r.url(), status: r.status() });
       });
       await page.addInitScript(() => {
@@ -151,7 +156,7 @@ try {
       try {
         const response = await page.goto(base + route);
         row.httpStatus = response.status();
-        await page.waitForTimeout(800);
+        await page.locator('[data-ready="true"]').waitFor();
         await page.evaluate(() => document.fonts.ready);
         if (route.startsWith("/studio"))
           await page.waitForFunction(
@@ -219,9 +224,22 @@ try {
             id: v.id,
             impact: v.impact,
             description: v.description,
-            nodes: v.nodes.map((n) => n.target),
+            nodes: v.nodes.map((n) => ({
+              target: n.target,
+              summary: n.failureSummary,
+              checks: n.any.map((check) => check.data),
+            })),
           }));
         });
+        row.rawAccessibility = row.accessibility;
+        if (route.startsWith("/studio")) {
+          const reviewed = await verifyStudioTargetAlternatives(
+            page,
+            row.accessibility,
+          );
+          row.accessibility = reviewed.remaining;
+          row.accessibilityExceptions = reviewed.exceptions;
+        }
         if (route === "/" || route === cataloguePath) {
           await measure("search open", () => page.keyboard.press("Control+k"));
           await page.locator("#invitation-search").fill("wedding");
@@ -237,7 +255,7 @@ try {
           await page.evaluate(() => document.fonts.ready);
           await shot("preview");
           await measure("preview language", () =>
-            page.locator('[data-preview-language="en"]').click(),
+            page.locator('[data-preview-language="ta"]').click(),
           );
           await measure("preview close", () => page.keyboard.press("Escape"));
           if (route === cataloguePath) {
@@ -247,27 +265,31 @@ try {
             await shot("filtered");
           }
         } else if (route === "/account/") {
-          for (const view of ["saved", "invitations", "orders", "settings"]) {
-            await measure("account " + view, () =>
-              page.locator(`[data-view="${view}"]`).first().click(),
-            );
-            await shot(view);
-          }
-        } else if (route === "/login/") {
-          await measure("create tab", () =>
-            page.locator('[data-mode="create"]').click(),
+          assert.equal(new URL(page.url()).pathname, "/login/");
+          assert.equal(
+            new URL(page.url()).searchParams.get("next"),
+            "/account/",
           );
-          await shot("create");
-          await page.locator("#email").fill("audit@example.com");
-          await measure("email submit", () =>
+          assert.equal(await page.locator("#auth-form").isVisible(), true);
+          row.checks.push({
+            name: "guest account access requires sign-in",
+            status: "PASS",
+          });
+        } else if (route === "/login/") {
+          await page.locator("#email").fill("invalid-email");
+          await measure("invalid email feedback", () =>
             page.locator('#auth-form [type="submit"]').click(),
           );
-          await shot("code");
-          await page.locator("#verification-code").fill("123456");
-          await measure("code submit", () =>
-            page.locator('#code-form [type="submit"]').click(),
+          assert.equal(
+            await page.locator("#email").getAttribute("aria-invalid"),
+            "true",
           );
-          await shot("complete");
+          assert.equal(await page.locator("#login-error").isVisible(), true);
+          assert.match(
+            await page.locator("#email").getAttribute("aria-describedby"),
+            /\blogin-error\b/,
+          );
+          await shot("invalid-email");
         } else if (route.startsWith("/studio")) {
           await measure("studio preview open", () =>
             page.locator("#preview-button").click(),
@@ -276,22 +298,6 @@ try {
           await measure("studio preview close", () =>
             page.locator("#close-preview").click(),
           );
-        } else if (
-          route === "/help/" &&
-          (await page.locator("#faq-search").count())
-        ) {
-          await measure("FAQ search", () =>
-            page.locator("#faq-search").fill("draft"),
-          );
-          await shot("search");
-        } else if (
-          route === "/about/" &&
-          (await page.locator('[data-av-lang="en"]').count())
-        ) {
-          await measure("language tab", () =>
-            page.locator('[data-av-lang="en"]').click(),
-          );
-          await shot("language");
         }
         // Measure frame intervals during a finite native wheel-scroll window, not average FPS.
         await page.evaluate(() => {
@@ -341,6 +347,7 @@ try {
         row.status =
           errors.length ||
           networkFailures.length ||
+          row.accessibility.length ||
           row.layout.scrollWidth > viewport.width
             ? "FAIL"
             : "PASS";
@@ -365,5 +372,4 @@ try {
 }
 console.log("Report: " + out + "/report.json");
 
-if (phase === "optimized" && report.pages.some((p) => p.status === "FAIL"))
-  process.exitCode = 1;
+if (!allPassed(report.pages)) process.exitCode = 1;

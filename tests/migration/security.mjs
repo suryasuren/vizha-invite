@@ -1,0 +1,172 @@
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { chromium } from "playwright";
+import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";
+
+const origin = process.env.AUDIT_URL;
+assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
+assert.equal(new URL(origin).hostname, "127.0.0.1");
+assert.equal(
+  new URL(process.env.STAGING_DATABASE_URL).pathname,
+  "/vizha_staging_test",
+);
+const browser = await chromium.launch({ channel: "chrome" });
+const owner = await browser.newContext();
+const other = await browser.newContext();
+const results = [];
+await mkdir("performance-results", { recursive: true });
+await writeFile(
+  "performance-results/security-http.json",
+  JSON.stringify({ status: "INCOMPLETE" }),
+);
+async function check(name, action) {
+  try {
+    await action();
+    results.push({ name, status: "PASS" });
+  } catch (error) {
+    results.push({ name, status: "FAIL", error: error.message });
+  }
+}
+const headers = { Origin: origin };
+const cart = async (context) => {
+  const response = await context.request.get(`${origin}/api/cart/`);
+  assert.equal(response.status(), 200);
+  return response.json();
+};
+try {
+  await authenticateTestContext(owner, origin);
+  await authenticateTestContext(other, origin);
+  const item = await seedTestCart(owner, origin);
+  await check(
+    "a second authenticated account cannot read or delete the owner's cart item",
+    async () => {
+      assert.deepEqual((await cart(other)).items, []);
+      const before = await cart(owner);
+      const response = await other.request.delete(
+        `${origin}/api/cart/items/${item.id}/`,
+        { headers, data: { expectedUpdatedAt: item.updatedAt } },
+      );
+      assert.equal(response.status(), 200);
+      assert.deepEqual((await response.json()).items, []);
+      assert.deepEqual(await cart(owner), before);
+    },
+  );
+  await check(
+    "missing, foreign and cross-site origins cannot mutate an authenticated cart",
+    async () => {
+      const before = await cart(owner);
+      for (const forged of [
+        {},
+        { Origin: "https://untrusted.invalid" },
+        { Origin: origin, "Sec-Fetch-Site": "cross-site" },
+      ]) {
+        const response = await owner.request.delete(
+          `${origin}/api/cart/items/${item.id}/`,
+          { headers: forged, data: { expectedUpdatedAt: item.updatedAt } },
+        );
+        assert.equal(response.status(), 403);
+        assert.match(response.headers()["cache-control"], /no-store/);
+        assert.equal(
+          response.headers()["access-control-allow-origin"],
+          undefined,
+        );
+      }
+      assert.deepEqual(await cart(owner), before);
+    },
+  );
+  await check(
+    "stored HTML and malformed bytes are rejected without changing the profile",
+    async () => {
+      const before = await (
+        await owner.request.get(`${origin}/api/session/`)
+      ).json();
+      const profile = {
+        name: '<img src=x onerror="alert(1)">',
+        mobile: "9876543210",
+        whatsappMobile: "9876543210",
+        state: "Tamil Nadu",
+      };
+      for (const data of [
+        JSON.stringify(profile),
+        Buffer.from([0x7b, 0x22, 0xff, 0x22, 0x7d]),
+        '{"name":',
+      ]) {
+        const response = await owner.request.post(`${origin}/api/profile/`, {
+          headers: { ...headers, "Content-Type": "application/json" },
+          data,
+        });
+        assert.equal(response.status(), 400);
+        assert(
+          !/at .*\.(ts|js):\d|postgresql:\/\//.test(await response.text()),
+        );
+      }
+      assert.deepEqual(
+        await (await owner.request.get(`${origin}/api/session/`)).json(),
+        before,
+      );
+    },
+  );
+  await check(
+    "private files and source directories are unavailable through HTTP",
+    async () => {
+      for (const path of [
+        "/.env.local",
+        "/.git/config",
+        "/.local/staging/local-test-environment.json",
+        "/src/server/environment.ts",
+        "/package.json",
+      ]) {
+        const response = await owner.request.get(origin + path);
+        assert.equal(response.status(), 404, path);
+        assert(
+          !/STAGING_DATABASE_URL=|BEGIN PRIVATE KEY|\[remote "origin"\]/.test(
+            await response.text(),
+          ),
+        );
+      }
+    },
+  );
+  await check(
+    "SQL-shaped and duplicate pagination queries fail safely while health remains ready",
+    async () => {
+      for (const path of [
+        "/api/catalogue/?page=1%27%20OR%201=1--",
+        "/api/catalogue/?page=1&page=2",
+        "/api/orders/?page=-1",
+      ]) {
+        const response = await owner.request.get(origin + path);
+        assert.equal(response.status(), 400);
+        assert.equal(response.headers()["x-content-type-options"], "nosniff");
+        assert.match(response.headers()["x-request-id"], /^[a-f0-9-]{36}$/);
+      }
+      assert.equal(
+        (await owner.request.get(`${origin}/api/health/`)).status(),
+        200,
+      );
+      assert.equal((await cart(owner)).items[0].id, item.id);
+    },
+  );
+} finally {
+  await owner.close();
+  await other.close();
+  await browser.close();
+  await writeFile(
+    "performance-results/security-http.json",
+    JSON.stringify(
+      {
+        scope:
+          "targeted dynamic security probes against the isolated production build",
+        status:
+          results.length === 5 && results.every((row) => row.status === "PASS")
+            ? "PASS"
+            : "FAIL",
+        results,
+      },
+      null,
+      2,
+    ),
+  );
+}
+console.log(results);
+if (results.length !== 5 || results.some((row) => row.status !== "PASS"))
+  process.exitCode = 1;

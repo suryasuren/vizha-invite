@@ -7,7 +7,6 @@ import {
   prepareInvitationDelivery,
   resolveDeliveryDocument,
   orderedPages,
-  deliverOrder,
 } from "../../src/server/delivery/prepare.js";
 import { importedContent } from "../../src/features/personalization/imported-template.js";
 
@@ -169,76 +168,6 @@ test("email escapes customer content and rejects unsafe download links", () => {
   );
 });
 
-function ledger() {
-  const jobs = new Map();
-  return {
-    jobs,
-    async claim(orderId, itemId) {
-      const key = `${orderId}/${itemId}`;
-      if (jobs.has(key)) return null;
-      jobs.set(key, { status: "claimed" });
-      return key;
-    },
-    async prepared(key, payload) {
-      jobs.set(key, { status: "prepared", payload });
-    },
-    async accepted(key, id) {
-      jobs.set(key, { status: "accepted", id });
-    },
-    async failed(key, status) {
-      jobs.set(key, { status });
-    },
-  };
-}
-
-test("three cart invitations send three distinct emails; repeated fulfillment does not re-send", async () => {
-  const paid = order();
-  paid.items = [1, 2, 3].map((n) => ({ ...item(), id: `cart-${n}` }));
-  const store = ledger(),
-    messages = [];
-  const deps = {
-    orders: { getPaidOrder: async () => paid },
-    ledger: store,
-    prepare,
-    send: async (message, key) => {
-      messages.push({ message, key });
-      return { id: `email-${messages.length}` };
-    },
-  };
-  const result = await deliverOrder(paid.id, deps);
-  assert.equal(result.filter((r) => r.status === "accepted").length, 3);
-  assert.equal(new Set(messages.map((m) => m.key)).size, 3);
-  assert(messages.every((m) => m.message.attachments.length === 2));
-  await deliverOrder(paid.id, deps);
-  assert.equal(messages.length, 3);
-  paid.paymentStatus = "pending";
-  await assert.rejects(deliverOrder(paid.id, deps), /verified paid order/);
-});
-
-test("an uncertain send is held for reconciliation and does not block other invitations", async () => {
-  const paid = order();
-  paid.items.push({ ...item(), id: "cart-two" });
-  const store = ledger();
-  let calls = 0;
-  const result = await deliverOrder(paid.id, {
-    orders: { getPaidOrder: async () => paid },
-    ledger: store,
-    prepare,
-    send: async () => {
-      if (++calls === 1) throw Error("timeout");
-      return { id: "email-two" };
-    },
-  });
-  assert.deepEqual(
-    result.map((r) => r.status),
-    ["needs-reconciliation", "accepted"],
-  );
-  assert.equal(
-    store.jobs.get("order-one/cart-one").status,
-    "needs-reconciliation",
-  );
-});
-
 test("Resend defaults to test-only sending and keeps keys on the server", async () => {
   let calls = 0;
   const env = {
@@ -273,4 +202,88 @@ test("Resend defaults to test-only sending and keeps keys on the server", async 
     rejected(message, "test-key"),
     (e) => e.retryable && !e.message.includes("private provider details"),
   );
+});
+
+test("delivery cancellation reaches the provider request and stops stalled acknowledgements", async () => {
+  const env = {
+    RESEND_API_KEY: "test-secret",
+    RESEND_TEST_EMAIL: "owner@example.com",
+  };
+  const message = (await prepare(order(), item())).message;
+  const cancelled = AbortSignal.abort();
+  let calls = 0;
+  const send = createResendSender(env, async () => {
+    calls++;
+    throw Error("Unexpected request");
+  });
+  await assert.rejects(send(message, "job/one", cancelled));
+  assert.equal(calls, 0);
+  for (const phase of ["request", "body"]) {
+    const controller = new AbortController();
+    let entered;
+    const started = new Promise((resolve) => {
+      entered = resolve;
+    });
+    let observedSignal;
+    let streamCancelled = false;
+    const sender = createResendSender(env, async (_url, init) => {
+      observedSignal = init.signal;
+      if (phase === "request")
+        return new Promise((_resolve, reject) => {
+          init.signal.addEventListener(
+            "abort",
+            () => reject(Error("Aborted")),
+            { once: true },
+          );
+          entered();
+        });
+      return new Response(
+        new ReadableStream({
+          pull() {
+            entered();
+            return new Promise(() => {});
+          },
+          cancel() {
+            streamCancelled = true;
+          },
+        }),
+      );
+    });
+    const pending = sender(message, "job/one", controller.signal);
+    const rejection = assert.rejects(pending);
+    await started;
+    controller.abort();
+    await rejection;
+    assert.equal(observedSignal.aborted, true);
+    if (phase === "body") assert.equal(streamCancelled, true);
+  }
+});
+
+test("delivery acknowledgements are bounded and invalid provider data stays private", async () => {
+  const env = {
+    RESEND_API_KEY: "test-secret",
+    RESEND_TEST_EMAIL: "owner@example.com",
+  };
+  const message = (await prepare(order(), item())).message;
+  for (const body of [
+    "private customer details",
+    '"private customer details"',
+    "null",
+    JSON.stringify({ id: "private\ncustomer details" }),
+    JSON.stringify({ id: "x".repeat(129) }),
+    JSON.stringify({ id: "valid", extra: "x".repeat(65536) }),
+  ]) {
+    const sender = createResendSender(env, async () => new Response(body));
+    await assert.rejects(sender(message, "job/one"), (error) => {
+      assert(!error.message.includes("private customer"));
+      return /Email provider/.test(error.message);
+    });
+  }
+  let calls = 0;
+  const sender = createResendSender(env, async () => {
+    calls++;
+    return Response.json({ id: "valid" });
+  });
+  await assert.rejects(sender(message, "invalid\r\nkey"));
+  assert.equal(calls, 0);
 });

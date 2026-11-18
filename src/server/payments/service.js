@@ -7,11 +7,53 @@ import {
 } from "../../features/cart/checkout.js";
 import { PaymentError } from "./config.js";
 import { validSignature } from "./razorpay.js";
+import { validatePersonalization } from "../../lib/invitation-document.js";
+import { decodeJSONBody } from "../request-body.js";
 
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
 const idPattern = /^order_[A-Za-z0-9]+$/;
 const paymentPattern = /^pay_[A-Za-z0-9]+$/;
+const recordObject = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+const minorUnits = (value) => Number.isSafeInteger(value) && value >= 0;
+
+function providerItems(value) {
+  if (!recordObject(value) || !Array.isArray(value.items))
+    throw new PaymentError("The payment response could not be verified.", 502);
+  return value.items;
+}
+
+function validatePayments(payments, record, paymentId) {
+  const seen = new Set();
+  for (const payment of payments) {
+    if (
+      !recordObject(payment) ||
+      typeof payment.id !== "string" ||
+      !paymentPattern.test(payment.id) ||
+      seen.has(payment.id) ||
+      !minorUnits(payment.amount) ||
+      !minorUnits(payment.amount_refunded) ||
+      payment.amount_refunded > payment.amount ||
+      typeof payment.captured !== "boolean" ||
+      !["created", "authorized", "captured", "refunded", "failed"].includes(
+        payment.status,
+      )
+    )
+      throw new PaymentError(
+        "The payment response could not be verified.",
+        502,
+      );
+    if (
+      (paymentId && payment.id !== paymentId) ||
+      payment.order_id !== record.orderId ||
+      payment.amount !== record.totals.total ||
+      payment.currency !== record.currency
+    )
+      throw new PaymentError("The payment does not match this order.", 409);
+    seen.add(payment.id);
+  }
+}
 
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
@@ -41,8 +83,7 @@ export function prepareOrder(payload, products = []) {
       if (
         !item ||
         typeof item.id !== "string" ||
-        item.id.length > 150 ||
-        !item.id ||
+        !/^[a-zA-Z0-9-]{1,80}$/.test(item.id) ||
         ids.has(item.id)
       )
         throw new PaymentError(
@@ -59,6 +100,13 @@ export function prepareOrder(payload, products = []) {
         !["ta", "te", "kn", "ml", "hi", "en"].includes(item.language)
       )
         throw new PaymentError("Please review your invitation before paying.");
+      try {
+        item = validatePersonalization(item);
+      } catch {
+        throw new PaymentError(
+          "This invitation’s saved content is invalid. Reopen it from your cart before paying.",
+        );
+      }
       prices.push(product.price);
       // Preserve the purchased draft; editable client prices are never trusted.
       return {
@@ -131,7 +179,7 @@ export function paymentService({
   },
 }) {
   async function owned(orderId, owner) {
-    if (!idPattern.test(orderId || ""))
+    if (typeof orderId !== "string" || !idPattern.test(orderId))
       throw new PaymentError("Invalid order reference.");
     const record = await store.get(orderId);
     if (!record || record.owner !== digest(owner))
@@ -160,6 +208,16 @@ export function paymentService({
     await onOrder(record);
     const order = await api(`orders/${record.orderId}`);
     if (
+      !recordObject(order) ||
+      !["created", "attempted", "paid"].includes(order.status) ||
+      !minorUnits(order.amount_paid) ||
+      !minorUnits(order.amount_due)
+    )
+      throw new PaymentError(
+        "The payment response could not be verified.",
+        502,
+      );
+    if (
       order.id !== record.orderId ||
       order.amount !== record.totals.total ||
       order.currency !== record.currency ||
@@ -172,18 +230,8 @@ export function paymentService({
     let payments;
     if (paymentId) payments = [await api(`payments/${paymentId}`)];
     else
-      payments = (await api(`orders/${record.orderId}/payments`)).items || [];
-    if (
-      paymentId &&
-      !payments.some(
-        (p) =>
-          p.id === paymentId &&
-          p.order_id === record.orderId &&
-          p.amount === record.totals.total &&
-          p.currency === record.currency,
-      )
-    )
-      throw new PaymentError("The payment does not match this order.", 409);
+      payments = providerItems(await api(`orders/${record.orderId}/payments`));
+    validatePayments(payments, record, paymentId);
     const paid = payments.find(
       (p) =>
         paymentPattern.test(p.id) &&
@@ -267,8 +315,8 @@ export function paymentService({
         const existing = await api(
           `orders?receipt=${encodeURIComponent(receipt)}&count=100`,
         );
-        const matches = (existing.items || []).filter(
-          (entry) => entry.receipt === receipt,
+        const matches = providerItems(existing).filter(
+          (entry) => recordObject(entry) && entry.receipt === receipt,
         );
         if (matches.length !== 1)
           throw new PaymentError(
@@ -285,6 +333,8 @@ export function paymentService({
           notes: { integration: "vizha-test", reference: receipt },
         });
       if (
+        !recordObject(order) ||
+        typeof order.id !== "string" ||
         !idPattern.test(order.id) ||
         order.amount !== prepared.totals.total ||
         order.currency !== prepared.currency ||
@@ -315,7 +365,8 @@ export function paymentService({
       const record = await owned(payload.orderId, owner);
       if (
         payload.razorpay_order_id !== record.orderId ||
-        !paymentPattern.test(payload.razorpay_payment_id || "") ||
+        typeof payload.razorpay_payment_id !== "string" ||
+        !paymentPattern.test(payload.razorpay_payment_id) ||
         !validSignature(
           `${record.orderId}|${payload.razorpay_payment_id}`,
           payload.razorpay_signature,
@@ -337,16 +388,28 @@ export function paymentService({
         )
       )
         throw new PaymentError("Invalid webhook signature.", 400);
-      if (!/^[A-Za-z0-9_-]{1,100}$/.test(eventId || ""))
+      if (
+        typeof eventId !== "string" ||
+        !/^[A-Za-z0-9_-]{1,100}$/.test(eventId)
+      )
         throw new PaymentError("Missing webhook event ID.");
       const eventKey = `event-${eventId}`;
       if (await store.get(eventKey)) return { received: true };
       let event;
       try {
-        event = JSON.parse(raw.toString("utf8"));
+        event = decodeJSONBody(raw);
       } catch {
         throw new PaymentError("Invalid event.");
       }
+      if (
+        !event ||
+        typeof event !== "object" ||
+        Array.isArray(event) ||
+        typeof event.event !== "string" ||
+        !event.event.length ||
+        event.event.length > 100
+      )
+        throw new PaymentError("Invalid event.");
       if (
         ![
           "payment.captured",
@@ -359,7 +422,8 @@ export function paymentService({
       const orderId =
         event.payload?.payment?.entity?.order_id ||
         event.payload?.order?.entity?.id;
-      if (!idPattern.test(orderId || "")) return { received: true };
+      if (typeof orderId !== "string" || !idPattern.test(orderId))
+        return { received: true };
       const record = await store.get(orderId);
       if (!record) {
         if (

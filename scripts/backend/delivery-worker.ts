@@ -1,0 +1,101 @@
+import nextEnv from "@next/env";
+import { chromium } from "playwright";
+import { backendConfig } from "../../src/server/environment";
+import { assertDatabaseSchema } from "../../src/server/database/schema";
+import {
+  createPool,
+  assertDatabaseIdentity,
+} from "../../src/server/database/pool";
+import { processDeliveryJob } from "../../src/server/delivery/worker";
+import { deliveryWorkerConfig } from "../../src/server/delivery/worker-config.js";
+import { deliveryPayloadStore } from "../../src/server/delivery/payload-store.js";
+import { prepareInvitationDelivery } from "../../src/server/delivery/prepare.js";
+import { createResendSender } from "../../src/server/delivery/resend.js";
+import { renderDelivery } from "../lib/render-delivery.mjs";
+import { reportFailure } from "../../src/server/observability.js";
+
+const args = process.argv.slice(2);
+if (!args.length) {
+  console.log(
+    "No delivery processed. Use --check to validate worker configuration or --process to handle one paid/live job. Hosted scheduling is separate.",
+  );
+} else if (args.length !== 1 || !["--check", "--process"].includes(args[0])) {
+  console.error(
+    "Usage: npm run backend:delivery:worker -- [--check|--process]",
+  );
+  process.exitCode = 1;
+} else {
+  let pool: ReturnType<typeof createPool> | undefined;
+  let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  process.once("SIGTERM", stop);
+  process.once("SIGINT", stop);
+  try {
+    nextEnv.loadEnvConfig(process.cwd(), true);
+    const backend = backendConfig();
+    const settings = deliveryWorkerConfig(backend);
+    const payloads = deliveryPayloadStore(settings.payloads);
+    const send = createResendSender(settings.sender);
+    pool = createPool(backend);
+    await assertDatabaseIdentity(pool, backend);
+    await assertDatabaseSchema(pool);
+    await pool.query("SELECT id FROM delivery_jobs LIMIT 0");
+    if (args[0] === "--check") {
+      console.log(
+        JSON.stringify({
+          environment: backend.environment,
+          configuration: "valid",
+          database: "verified",
+          providerAndStorageAccess: "not-tested",
+        }),
+      );
+    } else {
+      browser = await chromium.launch({ timeout: 10000 });
+      const activeBrowser = browser;
+      const result = await processDeliveryJob(
+        pool,
+        {
+          payloads,
+          prepare: async (task, signal) => {
+            signal.throwIfAborted();
+            const prepared = await prepareInvitationDelivery({
+              ...task,
+              siteURL: settings.siteURL,
+              downloadURL: undefined,
+              render: (
+                document: Parameters<typeof renderDelivery>[1],
+                options: object,
+              ) =>
+                renderDelivery(activeBrowser, document, { ...options, signal }),
+            });
+            return { itemId: prepared.itemId, message: prepared.message };
+          },
+          send,
+        },
+        controller.signal,
+      );
+      console.log(
+        JSON.stringify({
+          environment: backend.environment,
+          status: result.status,
+        }),
+      );
+      if (!["idle", "accepted"].includes(result.status)) process.exitCode = 1;
+    }
+  } catch (error) {
+    reportFailure(error);
+    console.error(
+      "Delivery worker stopped. Verify configuration and the delivery recovery runbook.",
+    );
+    process.exitCode = 1;
+  } finally {
+    controller.abort();
+    await browser?.close().catch(() => {
+      process.exitCode = 1;
+    });
+    await pool?.end();
+    process.removeListener("SIGTERM", stop);
+    process.removeListener("SIGINT", stop);
+  }
+}

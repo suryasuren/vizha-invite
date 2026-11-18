@@ -1,5 +1,6 @@
 import nextEnv from "@next/env";
 import { backendConfig } from "../../src/server/environment";
+import { assertDatabaseSchema } from "../../src/server/database/schema";
 import {
   createPool,
   assertDatabaseIdentity,
@@ -10,6 +11,7 @@ try {
   const pool = createPool(config);
   try {
     await assertDatabaseIdentity(pool, config);
+    await assertDatabaseSchema(pool);
     await pool.query("SELECT 1 FROM users LIMIT 1");
     await pool.query("SELECT 1 FROM orders LIMIT 1");
     console.log(

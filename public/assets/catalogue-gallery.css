@@ -81,7 +81,7 @@ html body[data-page=collection] #product-grid .product-card.ec-card:nth-child(5n
 .ec-art .image-fallback {display:grid;place-items:center;aspect-ratio:2/3;padding:16px;color:var(--ec-muted);font:500 12px/1.5 var(--ec-text)}
 body[data-page=collection] .ec-ending {display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px;padding:32px;background:#f5ece5;border-radius:16px}
 body[data-page=collection] .ec-ending h2 {font:600 28px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--ec-wine)}
-.ec-ending p {margin-top:8px;font:500 13px/1.6 var(--ec-text);color:var(--ec-muted)}
+.ec-ending p {margin-top:8px;font:500 13px/1.6 var(--ec-text);color:#6f6a68}
 .ec-ending>button {display:flex;align-items:center;gap:10px;flex:none;min-height:44px;padding:0 20px;background:var(--ec-wine);color:white;border:0;border-radius:999px;font:700 12px/1.4 var(--ec-text);cursor:pointer}
 .ec-ending svg {width:16px;height:16px}
 body[data-page=collection] #product-grid>.empty-state {grid-column:1/-1;padding:64px 24px;background:#f6eee8;border:0;border-radius:16px;text-align:center}

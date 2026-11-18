@@ -1,27 +1,7 @@
-import { z } from "zod";
 import type { Pool } from "pg";
-import { checkoutStates } from "../../features/cart/checkout-options.js";
+import { profileInputSchema as schema } from "../api/contracts.js";
 import { BackendError } from "../environment";
 import { transaction } from "../database/pool";
-const phone = z
-  .string()
-  .trim()
-  .transform((v) => v.replace(/[\s()-]/g, ""))
-  .transform((v) => (/^[6-9]\d{9}$/.test(v) ? `+91${v}` : v))
-  .pipe(z.string().regex(/^\+[1-9]\d{7,14}$/));
-const schema = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(2)
-      .max(100)
-      .refine((v) => !/[\x00-\x1f<>]/.test(v)),
-    mobile: phone,
-    state: z.enum(checkoutStates as [string, ...string[]]),
-    whatsappMobile: phone,
-  })
-  .strict();
 export async function saveProfile(pool: Pool, userId: string, input: unknown) {
   const parsed = schema.safeParse(input);
   if (!parsed.success)

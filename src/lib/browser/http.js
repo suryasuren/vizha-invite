@@ -1,0 +1,187 @@
+const retryable = new Set([429, 502, 503, 504]);
+
+export function retryAfterMilliseconds(value, now = Date.now()) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  if (/^\d+$/.test(value.trim())) {
+    const milliseconds = Number(value.trim()) * 1000;
+    return Number.isSafeInteger(milliseconds) ? milliseconds : null;
+  }
+  // HTTP dates contain a weekday/month; do not interpret malformed numbers as dates.
+  if (!/^[A-Za-z]{3}, /.test(value)) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? Math.max(0, time - now) : null;
+}
+
+export function retryDelay(attempt, retryAfter, random = Math.random) {
+  const jitter = Math.floor(
+    Math.max(0, Math.min(1, random())) * Math.min(2000, 250 * 2 ** attempt),
+  );
+  return Math.max(0, retryAfter || 0) + jitter;
+}
+
+function wait(milliseconds, signal) {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const cancel = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    }, milliseconds);
+    signal.addEventListener("abort", cancel, { once: true });
+  });
+}
+
+async function boundedJSON(response, maxBytes, signal) {
+  const reader = response.body?.getReader();
+  if (!reader) throw Error("Invalid response.");
+  const chunks = [];
+  let size = 0;
+  const abort = () => {
+    void reader.cancel().catch(() => {});
+  };
+  signal.addEventListener("abort", abort, { once: true });
+  try {
+    signal.throwIfAborted();
+    while (true) {
+      const { done, value } = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) throw Error("Response exceeds its limit.");
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } finally {
+    signal.removeEventListener("abort", abort);
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+/** First-party JSON transport. Mutation attempts are never replayed automatically. */
+export async function requestJSON(scope, path, init = {}, policy = {}) {
+  if (
+    typeof path !== "string" ||
+    !path.startsWith("/api/") ||
+    path.includes("\\")
+  )
+    throw new TypeError("Expected a first-party API path.");
+  const {
+    timeoutMs = 15000,
+    maxBytes = 8 * 1024 * 1024,
+    retries = 1,
+    message = "Please try again shortly.",
+  } = policy;
+  if (
+    !Number.isSafeInteger(timeoutMs) ||
+    timeoutMs < 1 ||
+    timeoutMs > 30000 ||
+    !Number.isSafeInteger(maxBytes) ||
+    maxBytes < 1 ||
+    maxBytes > 32 * 1024 * 1024 ||
+    !Number.isSafeInteger(retries) ||
+    retries < 0 ||
+    retries > 2
+  )
+    throw new TypeError("Invalid HTTP request policy.");
+  const method = (init.method || "GET").toUpperCase();
+  const maximumRetries = method === "GET" ? retries : 0;
+  const controller = new AbortController();
+  const signal = AbortSignal.any(
+    [controller.signal, init.signal, scope.signal].filter(Boolean),
+  );
+  const deadline = performance.now() + timeoutMs;
+  const timer = setTimeout(
+    () =>
+      controller.abort(new DOMException("Request timed out", "TimeoutError")),
+    timeoutMs,
+  );
+  try {
+    for (let attempt = 0; ; attempt++) {
+      signal.throwIfAborted();
+      if (scope.disposed) throw new DOMException("Page closed", "AbortError");
+      let response;
+      try {
+        response = await scope.fetch(path, {
+          ...init,
+          method,
+          cache: "no-store",
+          credentials: "same-origin",
+          redirect: "error",
+          signal,
+        });
+      } catch (error) {
+        signal.throwIfAborted();
+        if (attempt >= maximumRetries || !(error instanceof TypeError))
+          throw error;
+        const delay = retryDelay(attempt, null);
+        if (delay >= deadline - performance.now()) throw error;
+        await wait(delay, signal);
+        continue;
+      }
+      const retryAfter = retryAfterMilliseconds(
+        response.headers.get("retry-after"),
+      );
+      if (retryable.has(response.status) && attempt < maximumRetries) {
+        const delay = retryDelay(attempt, retryAfter);
+        if (delay < deadline - performance.now()) {
+          void response.body?.cancel().catch(() => {});
+          await wait(delay, signal);
+          continue;
+        }
+      }
+      let data;
+      try {
+        if (
+          response.headers
+            .get("content-type")
+            ?.split(";")[0]
+            .trim()
+            .toLowerCase() !== "application/json"
+        )
+          throw Error("Invalid response media type.");
+        data = await boundedJSON(response, maxBytes, signal);
+        if (!data || typeof data !== "object" || Array.isArray(data))
+          throw Error("Invalid response envelope.");
+      } catch {
+        signal.throwIfAborted();
+        void response.body?.cancel().catch(() => {});
+        const failure = new Error(message);
+        failure.status = response.status;
+        failure.code = "INVALID_RESPONSE";
+        failure.retryAfter =
+          retryAfter === null ? undefined : Math.ceil(retryAfter / 1000);
+        throw failure;
+      }
+      if (!response.ok) {
+        const failure = new Error(
+          typeof data.error === "string" && data.error.length <= 1000
+            ? data.error
+            : message,
+        );
+        failure.status = response.status;
+        failure.code =
+          typeof data.code === "string" && /^[A-Z_]{1,64}$/.test(data.code)
+            ? data.code
+            : "HTTP_ERROR";
+        failure.retryAfter =
+          retryAfter === null ? undefined : Math.ceil(retryAfter / 1000);
+        const id = response.headers.get("x-request-id");
+        if (id && /^[a-f0-9-]{36}$/i.test(id)) failure.requestId = id;
+        throw failure;
+      }
+      return data;
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}

@@ -79,7 +79,7 @@ export default function initialize(scope, services) {
     let studioTools, enhanced, inspector;
     let selectedIds = new Set();
     const selectedLayers = () =>
-      doc.layers.filter((l) => selectedIds.has(l.id));
+      doc?.layers.filter((l) => selectedIds.has(l.id)) || [];
     const historyAssets = new Map(),
       assetKeys = new Map();
     let assetSequence = 0;
@@ -107,7 +107,7 @@ export default function initialize(scope, services) {
           ? historyAssets.get(v.historyAsset)
           : v,
       );
-    const current = () => doc.layers.find((l) => l.id === selected);
+    const current = () => doc?.layers.find((l) => l.id === selected);
     const uid = () =>
       `layer-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     const message = (text, tone = "info") => notify(text, tone, "studio");
@@ -211,7 +211,7 @@ export default function initialize(scope, services) {
           .reverse()
           .map(
             (l) =>
-              `<div draggable="true" data-row="${l.id}" class="layer-row${selectedIds.has(l.id) ? " is-selected" : ""}"><button type="button" data-select="${l.id}" aria-pressed="${selectedIds.has(l.id)}">${l.type === "text" ? icon("text") : `<img src="${esc(l.src)}" alt="">`}<span>${esc(l.label)}</span>${l.locked ? icon("lock") : ""}</button><button type="button" data-visibility="${l.id}" aria-label="${l.hidden ? "Show" : "Hide"} ${esc(l.label)}">${icon(l.hidden ? "hidden" : "eye")}</button></div>`,
+              `<div draggable="true" data-row="${l.id}" class="layer-row${selectedIds.has(l.id) ? " is-selected" : ""}"><button type="button" data-select="${l.id}" aria-pressed="${selectedIds.has(l.id)}">${l.type === "text" ? icon("text") : `<img src="${esc(l.src)}" alt="" loading="lazy" decoding="async">`}<span>${esc(l.label)}</span>${l.locked ? icon("lock") : ""}</button><button type="button" data-visibility="${l.id}" aria-label="${l.hidden ? "Show" : "Hide"} ${esc(l.label)}">${icon(l.hidden ? "hidden" : "eye")}</button></div>`,
           )
           .join(""),
       );

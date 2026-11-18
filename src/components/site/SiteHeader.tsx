@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 export function SiteHeader({ active }: { active: string }) {
   return (
     <>
@@ -11,7 +12,8 @@ export function SiteHeader({ active }: { active: string }) {
             aria-current={active === "/" ? "page" : undefined}
           >
             <span className="brand-emblem">
-              <img
+              <Image
+                loading="eager"
                 fetchPriority="low"
                 src="/assets/vizha-p7-emblem.png"
                 alt=""

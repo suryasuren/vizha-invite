@@ -1,8 +1,6 @@
 {
   "brand": "Vizha Invites",
-  "featuredIds": [
-    1
-  ],
+  "featuredIds": [1],
   "products": [
     {
       "id": 1,
@@ -11,13 +9,8 @@
       "image": "assets/vow-and-bloom/silk-and-temple.webp",
       "language": "ta",
       "languageLabel": "Tamil",
-      "languages": [
-        "ta"
-      ],
-      "categories": [
-        "wedding",
-        "reception"
-      ],
+      "languages": ["ta"],
+      "categories": ["wedding", "reception"],
       "format": "digital",
       "status": "concept",
       "price": 249,
@@ -28,7 +21,5 @@
       "searchTerms": "Tamil wedding silk temple marriage reception Erode"
     }
   ],
-  "homeFeaturedIds": [
-    1
-  ]
+  "homeFeaturedIds": [1]
 }

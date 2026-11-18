@@ -2,7 +2,7 @@ import { seedTestCatalogue } from "./seed-test-catalogue";
 import nextEnv from "@next/env";
 import { readFile, mkdir, open } from "node:fs/promises";
 import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { backendConfig } from "../../src/server/environment";
@@ -29,6 +29,14 @@ process.env.STAGING_DATABASE_ID = (
 process.env.STAGING_APP_ORIGIN = "http://127.0.0.1:5176";
 process.env.VIZHA_BACKEND_TEST = "true";
 process.env.APP_ENV = "staging";
+// Provider calls are intercepted below; browser tests never inherit payment credentials.
+Object.assign(process.env, {
+  RAZORPAY_MODE: "test",
+  RAZORPAY_KEY_ID: "rzp_test_browserfixture",
+  RAZORPAY_KEY_SECRET: "browser-fixture-no-provider-access",
+  PAYMENT_DATA_KEY: randomBytes(32).toString("hex"),
+  PAYMENT_STORE: "local",
+});
 await seedTestCatalogue();
 async function fixtureAssets(context: import("playwright").BrowserContext) {
   await context.route(
@@ -104,6 +112,32 @@ try {
       errors.push(e.message);
       console.error("Browser runtime error:", e.message);
     });
+    for (const design of ["1101", "invalid"]) {
+      await page.goto(`${base.origin}/studio/?design=${design}&language=ta`);
+      await page
+        .getByRole("heading", { name: "We couldn’t open this design" })
+        .waitFor();
+      await page.evaluate(async () => {
+        window.dispatchEvent(new Event("resize"));
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+      });
+      assert.deepEqual(errors, []);
+      assert.equal(
+        await page.locator("#save-status").innerText(),
+        "Design unavailable",
+      );
+      assert.equal(await page.locator("#preview-button").isDisabled(), true);
+      assert.equal(
+        await page.locator("#add-to-cart-button").isDisabled(),
+        true,
+      );
+    }
+    await page
+      .getByRole("link", { name: "Back to invitations", exact: true })
+      .click();
+    await page.waitForURL(`${base.origin}/e-invitations/`);
     await page.route(
       "**/api/auth/email-otp/send-verification-otp/",
       async (route) => {
@@ -248,6 +282,23 @@ try {
     assert(
       JSON.stringify(storedCart.items[0].basic).includes(personalizedText),
     );
+    const staleCheckout = await page.request.post(
+      `${base.origin}/api/payments/orders/`,
+      {
+        headers: { Origin: base.origin },
+        data: {
+          items: [{ ...storedCart.items[0], updatedAt: 1 }],
+        },
+      },
+    );
+    assert.equal(staleCheckout.status(), 409);
+    assert.equal((await staleCheckout.json()).code, "CART_CONFLICT");
+    const throttledCheckout = await page.request.post(
+      `${base.origin}/api/payments/orders/`,
+      { headers: { Origin: base.origin }, data: { items: [] } },
+    );
+    assert.equal(throttledCheckout.status(), 429);
+    assert(Number(throttledCheckout.headers()["retry-after"]) > 0);
     const previewTrigger = page.locator(
       `[data-cart-preview="${storedCart.items[0].id}"]`,
     );
