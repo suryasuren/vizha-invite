@@ -205,7 +205,7 @@
     {
       "id": 277,
       "topic": "Exponential Backoff",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Exponential scheduling for bounded first-party browser JSON read retries. Provider recovery, hosted timing and operational incident response remain separate controls.",
       "criteria": [
         "Retry windows grow through 250/500/1000ms to a 2000ms cap; GET retry count stays bounded to two.",
@@ -351,13 +351,73 @@
             779,
             780
           ]
+        },
+        {
+          "id": 277,
+          "topic": "Exponential Backoff",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Exponential scheduling for bounded first-party browser JSON read retries. Provider recovery, hosted timing and operational incident response remain separate controls.",
+          "criteria": [
+            "Retry windows grow through 250/500/1000ms to a 2000ms cap; GET retry count stays bounded to two.",
+            "Parsed Retry-After is a minimum before jitter; the single request deadline bounds retry waits.",
+            "Deterministic window tests and three-engine browser recovery tests reject early retries and verify cancellation.",
+            "Mutations and non-transient failures do not use the automatic backoff loop.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:36.661395+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 278,
       "topic": "Jitter",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Full-jitter scheduling for bounded first-party browser JSON read retries, without reducing the server minimum.",
       "criteria": [
         "One hundred deterministic samples span each exponential retry window, including the capped window, without collapsing to a common delay.",
@@ -503,8 +563,68 @@
             779,
             780
           ]
+        },
+        {
+          "id": 278,
+          "topic": "Jitter",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Full-jitter scheduling for bounded first-party browser JSON read retries, without reducing the server minimum.",
+          "criteria": [
+            "One hundred deterministic samples span each exponential retry window, including the capped window, without collapsing to a common delay.",
+            "Jitter remains nonnegative and bounded and is added after the parsed Retry-After minimum.",
+            "Real browser retry measurements respect the minimum in Chromium, Firefox and WebKit.",
+            "Page disposal interrupts the backoff and no uncertain mutation is automatically replayed.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:36.851808+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 389,
@@ -905,7 +1025,7 @@
     {
       "id": 267,
       "topic": "Axios or Centralized HTTP Client",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Central first-party browser JSON transport shared by login, account, catalogue, saved-cart and checkout consumers. Static-asset fetching and provider SDKs have separate transports; deployed provider recovery remains an operational control.",
       "criteria": [
         "All five first-party consumer modules use the shared requestJSON policy without changing v1 endpoints or response shapes.",
@@ -1035,13 +1155,78 @@
             779,
             780
           ]
+        },
+        {
+          "id": 267,
+          "topic": "Axios or Centralized HTTP Client",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Central first-party browser JSON transport shared by login, account, catalogue, saved-cart and checkout consumers. Static-asset fetching and provider SDKs have separate transports; deployed provider recovery remains an operational control.",
+          "criteria": [
+            "All five first-party consumer modules use the shared requestJSON policy without changing v1 endpoints or response shapes.",
+            "Credentials, cache, redirects, method, deadlines, byte limits, cancellation and safe read retries are applied consistently.",
+            "Malformed media/UTF-8/JSON/envelopes and oversized bodies fail safely; errors retain validated status/code/reference and Retry-After metadata.",
+            "Production browser acceptance covers recovery, real header/body stalls, route disposal, explicit retry and uncertain-write non-replay.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:37.030248+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4",
+            "src/features/login/controller/login.js": "35ed92ee85a23cc9b796aa23b67dc07913ca9a28034e502cbd4bdf58d0ecdec8",
+            "src/features/account/authenticated.js": "13c502bc6073e849e4d129714e1ebcc70edda54a9ee5fcb7a6210f57cc6f08db",
+            "src/features/personalization/account-cart.js": "db904d78ce9b33e08f7912b9c7f71483d1f4f50dd2ea3b79ab3f41422bd04eca",
+            "src/features/cart/razorpay-checkout.js": "0596b486139ca077b4ea19b3b807eb19c56eea4653cf021d9f90766add15f4d7",
+            "src/features/storefront/catalogue-client.js": "a4fe45cc92d7c37153f3803d9541c577f81833cbeff2ed8af520f598548da0d2"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 272,
       "topic": "Request Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared request-side policy for first-party browser JSON operations, applied before each attempt. This does not claim hosted cookie, proxy or provider configuration acceptance.",
       "criteria": [
         "Only first-party /api/ paths are accepted, with same-origin credentials, no-store caching and redirect rejection.",
@@ -1171,13 +1356,78 @@
             779,
             780
           ]
+        },
+        {
+          "id": 272,
+          "topic": "Request Interceptors",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Shared request-side policy for first-party browser JSON operations, applied before each attempt. This does not claim hosted cookie, proxy or provider configuration acceptance.",
+          "criteria": [
+            "Only first-party /api/ paths are accepted, with same-origin credentials, no-store caching and redirect rejection.",
+            "Explicit method and caller/page/deadline cancellation signals reach each fetch; invalid policy bounds fail before network work.",
+            "Mutation requests are dispatched once; only eligible GET reads can use the bounded retry policy.",
+            "Consumer journeys and three-engine production network fault cases verify the configured request policy.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:37.325868+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4",
+            "src/features/login/controller/login.js": "35ed92ee85a23cc9b796aa23b67dc07913ca9a28034e502cbd4bdf58d0ecdec8",
+            "src/features/account/authenticated.js": "13c502bc6073e849e4d129714e1ebcc70edda54a9ee5fcb7a6210f57cc6f08db",
+            "src/features/personalization/account-cart.js": "db904d78ce9b33e08f7912b9c7f71483d1f4f50dd2ea3b79ab3f41422bd04eca",
+            "src/features/cart/razorpay-checkout.js": "0596b486139ca077b4ea19b3b807eb19c56eea4653cf021d9f90766add15f4d7",
+            "src/features/storefront/catalogue-client.js": "a4fe45cc92d7c37153f3803d9541c577f81833cbeff2ed8af520f598548da0d2"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 273,
       "topic": "Response Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared response-side parsing and error policy for first-party browser JSON operations. Deployed edge-generated responses and provider contracts remain operational gates.",
       "criteria": [
         "JSON media type, byte count, UTF-8 decoding and object envelope are checked before returning data.",
@@ -1307,13 +1557,78 @@
             779,
             780
           ]
+        },
+        {
+          "id": 273,
+          "topic": "Response Interceptors",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Shared response-side parsing and error policy for first-party browser JSON operations. Deployed edge-generated responses and provider contracts remain operational gates.",
+          "criteria": [
+            "JSON media type, byte count, UTF-8 decoding and object envelope are checked before returning data.",
+            "Invalid or oversized responses fail with a safe INVALID_RESPONSE error and unread streams are cancelled.",
+            "Handled errors preserve HTTP status, bounded public message/code, validated request reference and parsed Retry-After metadata.",
+            "Unit and production browser cases cover malformed responses, server rejection, recovery, timeouts and disposal.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:37.615524+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4",
+            "src/features/login/controller/login.js": "35ed92ee85a23cc9b796aa23b67dc07913ca9a28034e502cbd4bdf58d0ecdec8",
+            "src/features/account/authenticated.js": "13c502bc6073e849e4d129714e1ebcc70edda54a9ee5fcb7a6210f57cc6f08db",
+            "src/features/personalization/account-cart.js": "db904d78ce9b33e08f7912b9c7f71483d1f4f50dd2ea3b79ab3f41422bd04eca",
+            "src/features/cart/razorpay-checkout.js": "0596b486139ca077b4ea19b3b807eb19c56eea4653cf021d9f90766add15f4d7",
+            "src/features/storefront/catalogue-client.js": "a4fe45cc92d7c37153f3803d9541c577f81833cbeff2ed8af520f598548da0d2"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 274,
       "topic": "Request Timeouts",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Deadline enforcement for shared first-party browser JSON requests while the page executes. Server/provider infrastructure deadlines and field latency remain separate controls.",
       "criteria": [
         "One 15-second default budget covers response headers, body reads and retry backoff; explicit policy is bounded to 30 seconds.",
@@ -1433,13 +1748,73 @@
             779,
             780
           ]
+        },
+        {
+          "id": 274,
+          "topic": "Request Timeouts",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Deadline enforcement for shared first-party browser JSON requests while the page executes. Server/provider infrastructure deadlines and field latency remain separate controls.",
+          "criteria": [
+            "One 15-second default budget covers response headers, body reads and retry backoff; explicit policy is bounded to 30 seconds.",
+            "A delay outside the remaining budget is surfaced without an early retry; timed-out operations do not replay.",
+            "Real loopback HTTP proxy stalls headers and partial bodies; Chromium, Firefox and WebKit cancel their network connections around the configured deadline.",
+            "The existing history error/retry behavior recovers after an explicit retry; no layout or artwork changes are required.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:37.889074+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 275,
       "topic": "AbortController",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Caller and page-lifecycle cancellation for shared first-party browser JSON requests, including native fetch retention and bounded body reads.",
       "criteria": [
         "Caller, route-scope and deadline signals combine; native fetch retains the composed signal until headers settle.",
@@ -1559,13 +1934,73 @@
             779,
             780
           ]
+        },
+        {
+          "id": 275,
+          "topic": "AbortController",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Caller and page-lifecycle cancellation for shared first-party browser JSON requests, including native fetch retention and bounded body reads.",
+          "criteria": [
+            "Caller, route-scope and deadline signals combine; native fetch retains the composed signal until headers settle.",
+            "Late responses after cancellation are discarded and their bodies cancelled; pending backoff listeners/timers are released.",
+            "Real network reads close on navigation in Chromium, Firefox and WebKit without a late notification.",
+            "Stalled-body and caller/page abort unit tests plus real production-browser cancellation cases pass.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:38.083238+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 276,
       "topic": "Retry Policies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded automatic retries for first-party browser JSON reads. Provider mutation reconciliation and hosted uncertainty drills remain separate operational controls.",
       "criteria": [
         "Only GET network TypeErrors or 429/502/503/504 responses retry; retries are bounded to at most two.",
@@ -1685,13 +2120,73 @@
             779,
             780
           ]
+        },
+        {
+          "id": 276,
+          "topic": "Retry Policies",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Bounded automatic retries for first-party browser JSON reads. Provider mutation reconciliation and hosted uncertainty drills remain separate operational controls.",
+          "criteria": [
+            "Only GET network TypeErrors or 429/502/503/504 responses retry; retries are bounded to at most two.",
+            "POST/PUT/PATCH/DELETE, authentication/conflict failures, malformed success bodies and deadline aborts are not automatically replayed.",
+            "Exponential full jitter is added after a parsed server minimum and stays inside the single request deadline.",
+            "Production browser tests prove read recovery, no repeated logout mutation and cancellation of pending retries.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:38.250934+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 279,
       "topic": "Retry-After Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Validated Retry-After handling for first-party browser JSON responses: bounded integer seconds and HTTP dates, with server-clock compensation. Hosted edge preservation and distributed rate enforcement remain separate controls.",
       "criteria": [
         "Integer seconds and IMF-fixdate, RFC 850 and asctime dates parse in UTC; invalid calendar dates and malformed numeric forms are rejected.",
@@ -1811,8 +2306,68 @@
             779,
             780
           ]
+        },
+        {
+          "id": 279,
+          "topic": "Retry-After Handling",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Validated Retry-After handling for first-party browser JSON responses: bounded integer seconds and HTTP dates, with server-clock compensation. Hosted edge preservation and distributed rate enforcement remain separate controls.",
+          "criteria": [
+            "Integer seconds and IMF-fixdate, RFC 850 and asctime dates parse in UTC; invalid calendar dates and malformed numeric forms are rejected.",
+            "Obsolete two-digit years follow the 50-year future rule; valid response Date supplies the clock reference with device-clock fallback.",
+            "The delay remains a minimum before jitter; delays beyond the remaining deadline are returned without early retry.",
+            "All three date forms respect their one-second server minimum in Chromium, Firefox and WebKit, alongside unit clock-skew, invalid-input and century-boundary cases.",
+            "Clean Node 22 Linux backend CI passes 125 unit tests, 60 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
+          ],
+          "verifiedCommit": "601cf53764cfa5367ee7699875e94a2678bfc24d",
+          "verifiedAt": "2026-11-18T19:52:38.427056+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44382717190/job/135079015818",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts-recovery-deadlines",
+              "path": "performance-results/b26/ci/backend/backend-browser-evidence/",
+              "conclusion": "PASS",
+              "note": "135 unit tests, 60 PostgreSQL tests, 18 recovery cases, nine real-network deadline cases, eight API contract cases and five HTTP security cases pass. Frontend/performance release requirements remain separate."
+            }
+          ],
+          "sourceDigests": {
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/migration/http-recovery.mjs": "a88baedb449fb4ca21cf8f025839fbab20cdc6aafeb05ac8ffc532a91b8454e6",
+            "tests/migration/http-deadlines.mjs": "59d642e3f3cebbcff6eed1a7bec3543919a228574ee330e8ae09d641647980c6",
+            "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            266,
+            268,
+            271,
+            280,
+            281,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            760,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     },
     {
       "id": 764,
@@ -2051,7 +2606,7 @@
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
         "The actual package discovery command runs 138 unit tests on clean Ubuntu/Node 22 CI, with 138 passes, zero failures, zero skips and zero TODOs.",
@@ -2349,8 +2904,167 @@
             779,
             780
           ]
+        },
+        {
+          "id": 748,
+          "topic": "Unit Testing",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "criteria": [
+            "The actual package discovery command runs 138 unit tests on clean Ubuntu/Node 22 CI, with 138 passes, zero failures, zero skips and zero TODOs.",
+            "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
+            "Backend and frontend CI invoke the unit command as a required step without continue-on-error; a deliberately failing temporary discovered fixture makes that same command exit 1.",
+            "Exact tests, their local source dependencies, API route inventory, package/lock files and CI workflow digests match the accepted revision."
+          ],
+          "verifiedCommit": "27d6ae15a0446ca97eba862bc1cfd02144ba630f",
+          "verifiedAt": "2026-11-18T21:02:05.421898+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44384409359/job/135085144835",
+              "conclusion": "success"
+            },
+            {
+              "kind": "redacted-artifacts",
+              "path": "performance-results/b26/ci-final-backend-job.json",
+              "conclusion": "success"
+            },
+            {
+              "kind": "local-failure-injection",
+              "path": "performance-results/b26/unit-failure-probe.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "scope-map",
+              "path": "docs/production-engineering/unit-testing.md",
+              "conclusion": "Documented"
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+              "conclusion": "success",
+              "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "performance-results/b28/browser-edge-fixed.json",
+              "conclusion": "PASS",
+              "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
+            }
+          ],
+          "sourceDigests": {
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4",
+            ".github/workflows/performance.yml": "55ecf6cc57e4e614b162934ef2763f907229b75a59ef678b65982b85ccd04415",
+            "docs/api/openapi.json": "9d25847d709659b3fc65b2b395eb549d34819ec4c552027cdd38641092567a2e",
+            "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7",
+            "package.json": "5cb52d4605c33993a1b0cbd6a4436ceeeff1800e55efd60597be4d1a614ec00b",
+            "scripts/backend/hosted-edge-probes.mjs": "c178a7357aebf084e38323018d96341fb3a32e6f2585627d161c636077b84a03",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            "scripts/lib/database-catalogue.mjs": "6e9046f39189831bda9a588dda20c64865d8a39f0c0c31926584e80863806535",
+            "scripts/lib/render-delivery.mjs": "2a9aafc99af127b96d4227136e8077a5b22607692ac18fa01b6e071792396341",
+            "scripts/lib/send-preview-once.mjs": "621b5eb8020eada549565c12c142943eb96275dc666a78802bb83e2d8302f7b2",
+            "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
+            "src/app/api/cart/items/[id]/route.ts": "bc6a324ea72f03f7b9e1fd8e2dc037616b9930bc89926ba5ea6dc31483958dad",
+            "src/app/api/cart/route.ts": "35501595f3edfb0c27f79a10a2c4312446195b48e34d8c41fa0b889d3478dcb2",
+            "src/app/api/catalogue/route.ts": "a168ee1ff14133c13f29d05bf454f8d6b22dfa8e8a3977960876d695c0492cb4",
+            "src/app/api/health/route.ts": "20ed6316b4dacc4d4ce7176b2cbad04e134607fd439614cd94cbd235b623d231",
+            "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
+            "src/app/api/profile/route.ts": "187929484c3b983be6fe21d0b6b0878074eba7a1f8d4d75284f2fd32613fe62c",
+            "src/app/api/session/route.ts": "418f15ee22cda884af35bd0482c7387957c5c89458636e79fc959ac702e5a2f4",
+            "src/app/api/storefront/catalogue/route.ts": "b262a0957ce1e6faf35f3e09120bcd4c2b7d5f1161c926defa99595a00f86a68",
+            "src/features/cart/checkout-options.js": "4d97fe243a3070b286903fc961b3a0655dd847f368b3d3714a3b89dfae21262b",
+            "src/features/cart/checkout.js": "090b907694f7b5981a87f3db4d88f9a080ffaaf987306e06ec6d59e2bab8a3b5",
+            "src/features/personalization/account-cart.js": "db904d78ce9b33e08f7912b9c7f71483d1f4f50dd2ea3b79ab3f41422bd04eca",
+            "src/features/personalization/imported-template.js": "355bcb9ceba610b0ed5740d52317e5cfb63779e46d5d603208e2c1880ebbd667",
+            "src/features/personalization/storage.js": "a1f23fe6b7e865844f8cf7e405696907cd9cfb3fbb1a0369f990f7ec8a1ca31d",
+            "src/features/storefront/catalogue-client.js": "a4fe45cc92d7c37153f3803d9541c577f81833cbeff2ed8af520f598548da0d2",
+            "src/features/studio/controller/studio-document.js": "fe9edbbbc5e08d31215dce795b50b1abed0410187ce71b2d3bf44f281117ffd6",
+            "src/features/studio/controller/studio-qr.js": "631262debde74fe35384ae2cc22091c059942a9547e8a2ad790f42fa6cbd8009",
+            "src/features/studio/vendor/jsQR.cjs": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+            "src/features/studio/vendor/qrcode-generator.cjs": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+            "src/lib/browser/http.js": "2add7277835eeb595c1af6480a8addd1a38eb84681f5069dd772bbb63fbabf08",
+            "src/lib/browser/network.js": "8ed6490799db464463dc47ded0fc0f7876e2f7f467f7d925fc9e284a104a89f7",
+            "src/lib/browser/session-sync.js": "2d2f9479f5c848b1f6d6d7e2f82762e8bbfa4a31a973d9cf3b0dcaf250db42bd",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "src/lib/invitation-document.js": "78a416c4269bcca36905aa5f6ab933edc61d500a08d0d2668a3bced4ba81748b",
+            "src/lib/page-initialization.ts": "7ed24048287b1cbf5eeb0f6b0f1a9025fe8fa1891b77973ab4f92dbf29bd291f",
+            "src/lib/responsive-image.js": "647733c16beea35a25292ebf79a73c8a94d02a30e36aea515809a4859a27d7b7",
+            "src/lib/route-styles.ts": "cd24c4c586bb04af810b79b8f92b4462f94ca89947ff499c46710a01e327756a",
+            "src/lib/view-motion.ts": "fc2d578f9fa9146d23f79700411b86a2bf4433c1450302b2a82a9bca28860c24",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/auth/authorization.ts": "d6dbd9e2195728f93f0a526a180fb55214436486345f55e285b60a47fb3a2897",
+            "src/server/auth/rate-limit.ts": "bbcc0a9d90f5ceefb091af1f5ad9b56d2acd9918029ebb7f9d1ca5d3d71f956a",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "src/server/commerce/catalogue.ts": "be5a6f3ad25f313eb25f002dc9a36002729f50712030d82b25e627bc30a54b0c",
+            "src/server/commerce/orders.ts": "1230ffcef51c8a9cb0ec794c4192dacdcdd7aafc68c8f4e40b13c493ec770108",
+            "src/server/content-security.js": "e0f36d9355bb306ed0542ba48d582a8eea6de04c04d2dec6309ddbdbefbf69d8",
+            "src/server/database/pool.ts": "d0dea61ebf3b72dc25222f87c5ed19cb3a21d83b3d9b145c420a20d33adc8b8b",
+            "src/server/database/project-url.js": "21e38b822c23df66dfaec9faaf24e06bf0c7e45990124921fe475f543d1e3700",
+            "src/server/delivery/config.js": "4094ae08c1183c465a319fa90126ba5a14de03d097268f947bfc16e100b955d4",
+            "src/server/delivery/email.js": "facd7117958f2961e75b9051667a8fb85f6653398beebb32d0fbd9a169589112",
+            "src/server/delivery/payload-store.js": "d30e936c21520e58e64d07b868593abbc8c0bb3eea153d4bc22e0b091f07e475",
+            "src/server/delivery/prepare.js": "15e987eaccd77e4f340c61c2ad090193cd844ef2ca33b91a016aaf5f2277e73f",
+            "src/server/delivery/render-assets.js": "f3ddc598ada5ede36edee490271a3346c9b8a0cd36a13d5966e022eac4735c79",
+            "src/server/delivery/resend.js": "14921708acc95bc0179e2c81e7a87587aa5da7773a9b81eab6e054af200a9929",
+            "src/server/delivery/review-test.js": "b7fbc590682a1609c5ab6e3bd49d9f52e35b9b16d532850dfe546ebeb5cea4be",
+            "src/server/delivery/worker-config.js": "07fa47ef19846afc8b6c5cc69ab52b83245fb04e7cde5aed72f7c9fcd9378560",
+            "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
+            "src/server/observability.js": "2dcbb59001a2564f8e4a2d70f5cf36dee9ba26a9a440de2a6f215f8dd463f413",
+            "src/server/payments/config.js": "ed3becd2021521549190c86aae85b63ca1f6e5ce9c073f3436a253eea342c8fa",
+            "src/server/payments/http.js": "985bf31a492cf2c79a8148e79f76aeb4c3c1c27ad05dc14ab21e6ca2a3d9ce12",
+            "src/server/payments/razorpay.js": "d727c81d66f9d63296bfd2e0ba50186f64075eaeaf22f8949edd3b2ef8e66c77",
+            "src/server/payments/service.js": "2a075455500927798f8738a95b9f7afc674e6937d88b06c27b7c7f221bd2ea6a",
+            "src/server/payments/store.js": "fc66e082d39ef0a0bded410db51c4ae07c4dc624b2665aca37e0ac2840c4e5fe",
+            "src/server/request-body.js": "9896f700460b17f87c1f4a509874275f46415b0d725c62f8ba397e32094eb66f",
+            "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+            "tests/fixtures/imported-product.mjs": "9747d7b064d02b20d2cd4605007c8a6fc0724cfba7b4a64adb7a7b4159642bb2",
+            "tests/fixtures/invitation-legacy/template.json": "d7ae2959a60de2710fc2d41f98b5c8648445e431a89c659485f3ce64a4417d5c",
+            "tests/performance/checks.mjs": "1fbdfc36f2ce272185eae3272a2e0c87f76b5b5722a69ce451928889d39b93e4",
+            "tests/unit/account-cart-count.test.mjs": "b58130d21c343f876a112c4019a49028e5a5a5c718c7dbf4134ba3493990ba9c",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "tests/unit/browser-scope.test.mjs": "d0323cbb2ff29a0b750a2a247450a6e0bfd5518df646fdb6d9eede9518aa7eb0",
+            "tests/unit/catalogue-client.test.mjs": "d635405c0798f4ac2a018d41e9442000813374e6aceef5a33bfeba9e7d9ac3d5",
+            "tests/unit/checkout.test.mjs": "8f00e8381a8d7f755b364e7cc55a5d6c898df924710e351436a477f56d06ba11",
+            "tests/unit/content-security.test.mjs": "dd5e5959dda1664142dd8500f2fc9adb53e2066bc86143d340e50e6f93ade9e4",
+            "tests/unit/delivery-payload-store.test.mjs": "b0f939241b39ee900e210a800f068e4b10dbde693db1dbcf30a3c5426a27a1db",
+            "tests/unit/delivery-render-cancellation.test.mjs": "6b57b4931f8c307ee438eef8eb00f4f6ccad2ca96505e28a626c22130392e873",
+            "tests/unit/delivery-worker-config.test.mjs": "c62473b83e25fb0b1f4ea90c4a4f8a2d5661af90d83823d49b5147a440a837dd",
+            "tests/unit/email-configuration.test.mjs": "41eb3a0786817a0dfbfedb2af13df7690df2d38b7a06a4d449210a9a7b6c0ff2",
+            "tests/unit/hosted-edge-probes.test.mjs": "a728ff6df7015f46e935a24f224a52b02fea918471326b86732dad28c0cb559c",
+            "tests/unit/http-client.test.mjs": "8f09538feb16027cc8d0f9904d91dc96899d5bf0f7bb851bdb450b4a3afcff21",
+            "tests/unit/imported-template.test.mjs": "e715bd31cb1208b895a5a88929d715753b90583a67a5c80430ad7af862153320",
+            "tests/unit/invitation-delivery.test.mjs": "6ceae5769b0887c5a1435d4193df59f828ad38c2ed8eafc68074c7f6a653751f",
+            "tests/unit/local-test-environment.test.mjs": "5b14f436b22156bc563dbf37d011e3d5bdbc28e75925cd36686389141ba5784d",
+            "tests/unit/network.test.mjs": "3102ba6f1ccd2e5f8acfd1fddb99d8f80e7bfe3aee312e7350729d4f10471ef3",
+            "tests/unit/observability.test.mjs": "6e0443392a40aa7caac40aacca576d22060abb0b25cb8c2c1d07e3e14a214a5b",
+            "tests/unit/openapi.test.mjs": "a2a65ffd9d28d14253de63855513f78a117a4b29f6cd3469e42292b50cdfc4b5",
+            "tests/unit/page-initialization.test.mjs": "3adf2ff9579e26c1da8a15958e524e270f30d8268886a8e92c4f9a2488605cd1",
+            "tests/unit/payment-provider.test.mjs": "471bfdbbd6830fd9207a7205399dffb58122e686c4122414be5c71dcecf1852d",
+            "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+            "tests/unit/performance-gates.test.mjs": "59f9e7db33d087876ddbc64020d5cee0244ad2f442232e20679c06f83116d598",
+            "tests/unit/personalization.test.mjs": "e16e6dd93d1684d8dc3989740c5aadb925b68ab9812e25675c54ad5e5fc64ec9",
+            "tests/unit/request-body.test.mjs": "0b4e5f2fd302c2dff38907497e34506b6960bc91b9b92b4aae1079440725d9ce",
+            "tests/unit/review-email-test.test.mjs": "b0d55bd5e029bf74953b2886d37bc9b662931d184e4896b3383ada53a2bccf18",
+            "tests/unit/route-styles.test.mjs": "8990b5ec8efb8f4ef1bb1ab74b3921c71ed5122cbba4c5abfeca9e934526fe90",
+            "tests/unit/security-fuzz.test.mjs": "96c67b18939bb2a7db88b7d285360ff3f7f0ca39b02e47283580e3e4540efd7c",
+            "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27",
+            "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+            "tests/unit/hosted-catalogue-probes.test.mjs": "ede400a6768f9bc3bec41bb303a6edc80e6b029ab3e3b107521bc9b67d010cfd"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            749,
+            750,
+            751,
+            759,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B28 deployment routing adds the current page deployment identifier to first-party API requests; clean CI and hosted rollout evidence required."
     }
   ]
 }

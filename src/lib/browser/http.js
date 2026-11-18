@@ -140,6 +140,9 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
   )
     throw new TypeError("Invalid HTTP request policy.");
   const method = (init.method || "GET").toUpperCase();
+  const headers = new Headers(init.headers);
+  const deploymentId = globalThis.document?.documentElement?.dataset?.dplId;
+  if (deploymentId) headers.set("x-deployment-id", deploymentId);
   const maximumRetries = method === "GET" ? retries : 0;
   const controller = new AbortController();
   const signal = AbortSignal.any(
@@ -160,6 +163,7 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
         response = await scope.fetch(path, {
           ...init,
           method,
+          headers,
           cache: "no-store",
           credentials: "same-origin",
           redirect: "error",

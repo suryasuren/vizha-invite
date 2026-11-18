@@ -58,6 +58,48 @@ test("safe reads recover once with credentials, cancellation and redirect guards
   assert.equal(calls, 2);
 });
 
+test("first-party requests and retries stay on the loaded deployment without changing caller headers", async (t) => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, "document", previous);
+    else delete globalThis.document;
+  });
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: { documentElement: { dataset: { dplId: "prior-deployment" } } },
+  });
+  const headers = new Headers({ "Content-Type": "application/json" });
+  let calls = 0;
+  await requestJSON(
+    {
+      fetch: async (_, options) => {
+        assert.equal(
+          options.headers.get("x-deployment-id"),
+          "prior-deployment",
+        );
+        assert.equal(options.headers.get("content-type"), "application/json");
+        return ++calls === 1
+          ? Response.json({}, { status: 503 })
+          : Response.json({ ok: true });
+      },
+    },
+    "/api/session/",
+    { headers },
+  );
+  assert.equal(calls, 2);
+  assert.equal(headers.get("x-deployment-id"), null);
+  delete globalThis.document.documentElement.dataset.dplId;
+  await requestJSON(
+    {
+      fetch: async (_, options) => {
+        assert.equal(options.headers.get("x-deployment-id"), null);
+        return Response.json({ ok: true });
+      },
+    },
+    "/api/session/",
+  );
+});
+
 test("HTTP dates accept all required UTC formats and reject normalized invalid dates", () => {
   const now = Date.UTC(2026, 0, 1);
   for (const date of [
