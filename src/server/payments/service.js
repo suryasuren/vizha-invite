@@ -9,6 +9,7 @@ import { PaymentError } from "./config.js";
 import { validSignature } from "./razorpay.js";
 import { validatePersonalization } from "../../lib/invitation-document.js";
 import { decodeJSONBody } from "../request-body.js";
+import { requestSchemas } from "../api/contracts.js";
 
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
@@ -394,22 +395,15 @@ export function paymentService({
       )
         throw new PaymentError("Missing webhook event ID.");
       const eventKey = `event-${eventId}`;
-      if (await store.get(eventKey)) return { received: true };
       let event;
       try {
         event = decodeJSONBody(raw);
       } catch {
         throw new PaymentError("Invalid event.");
       }
-      if (
-        !event ||
-        typeof event !== "object" ||
-        Array.isArray(event) ||
-        typeof event.event !== "string" ||
-        !event.event.length ||
-        event.event.length > 100
-      )
+      if (!requestSchemas.webhook.safeParse(event).success)
         throw new PaymentError("Invalid event.");
+      if (await store.get(eventKey)) return { received: true };
       if (
         ![
           "payment.captured",

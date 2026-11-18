@@ -255,6 +255,25 @@ try {
         "error",
         400,
       );
+      for (const invalidPayload of [null, [], true, 1, "private-payload"]) {
+        const invalid = JSON.stringify({
+          event: "payment.captured",
+          payload: invalidPayload,
+        });
+        await body(
+          await guest.request.post(`${base}/api/payments/webhook/`, {
+            headers: {
+              ...signed,
+              "x-razorpay-signature": createHmac("sha256", secret)
+                .update(invalid)
+                .digest("hex"),
+            },
+            data: invalid,
+          }),
+          "error",
+          400,
+        );
+      }
     },
   );
   await check(

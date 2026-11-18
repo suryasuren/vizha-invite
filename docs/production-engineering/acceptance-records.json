@@ -95,6 +95,157 @@
         779,
         780
       ]
+    },
+    {
+      "id": 387,
+      "topic": "OpenAPI Specification",
+      "scope": "Executable OpenAPI 3.1 specification for all 18 supported first-party operations, with 24 resolvable schemas, authentication and operational policies. Hosted release parity and real provider callback acceptance remain separate controls.",
+      "criteria": [
+        "Generated specification matches runtime DTOs and route inventory without drift.",
+        "Every operation documents authentication, responses, cache, size, timeout, rate and retry/idempotency policies.",
+        "Pinned official OAS schema-base and JSON Schema dialect validate offline with URI/email format checks enabled.",
+        "Invalid OpenAPI versions, invalid schema types and invalid URI formats are rejected by three negative probes.",
+        "Clean Node 22/Python 3.12 CI passes generation, all 118 unit tests and offline validation."
+      ],
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "verifiedCommit": "bbe5492ee9ee92d1fb4f511134d469cd5d9ea7fe",
+      "verifiedAt": "2026-11-18T14:51:00Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44328186488/job/134885063505",
+          "conclusion": "success"
+        },
+        {
+          "kind": "offline-openapi-validation",
+          "path": "performance-results/b22/ci/openapi/openapi-validation.json",
+          "conclusion": "PASS"
+        }
+      ],
+      "sourceDigests": {
+        "scripts/api/openapi.mjs": "c8436fe443b6d48486d9510538156e68a0164ca81ac1cc6e9ffa8fcc8d1801e9",
+        "scripts/api/validate.py": "e299ee991d5acf5c142881146e84b744f5af78e0308f78797b1d3645cb3270fa",
+        "scripts/api/requirements.txt": "293c30096386533788c47cbc9d66f60e1625b3e9b65fee475de21e1e1654026d",
+        ".github/workflows/contracts.yml": "83df46ddb27c8a162f9217ec2b31f9970a1959bd92302f361456608232032915",
+        "docs/api/openapi.json": "9d25847d709659b3fc65b2b395eb549d34819ec4c552027cdd38641092567a2e",
+        "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+        "scripts/api/vendor/LICENSE": "4948367c65e1ce06690e2cadc6e86fce1a6a6db55ef874ce4b78c0f472ce5f13",
+        "scripts/api/vendor/dialect.json": "647f32dfff64949d5020a28ecd1af4ffeffb1e9c695f861a52255a8004e07460",
+        "scripts/api/vendor/manifest.json": "0d821c7992e6c8a4cf46505aa20d03ad8ed0a47e58d5d905a462f90db214661f",
+        "scripts/api/vendor/schema-base.json": "740186b45574c93647b1ca6184a96310efd384fbeed16bebd07f572eedfbddd4",
+        "scripts/api/vendor/schema.json": "d0a3955182364c7b5fdebfd0583ecad259a870b4a2fe86a1b0fe8785f8224fed",
+        "scripts/api/vendor/vocabulary.json": "80706a9a404affedbf84ac4dc1328c9ce0d2a00804cdfc4d95c0ddd0053121dd"
+      },
+      "sharedReleaseRequirementsRemainUnder": [
+        386,
+        389,
+        407,
+        408,
+        409,
+        410,
+        776,
+        778,
+        779,
+        780
+      ]
+    },
+    {
+      "id": 277,
+      "topic": "Exponential Backoff",
+      "scope": "Shared first-party browser JSON read retry scheduling. Mutations are never automatically replayed. This acceptance does not establish hosted provider recovery, production latency or operational incident handling.",
+      "criteria": [
+        "Retry windows grow from 250ms to 500ms, 1000ms and a 2000ms cap; GET retries remain bounded to two.",
+        "Retry-After delta/date sets a minimum; one deadline bounds headers, body reads and backoff.",
+        "Caller cancellation and page disposal abort pending waits; non-transient failures and uncertain writes do not retry.",
+        "All 118 unit tests pass in clean Node 22 CI, including deterministic retry-window bounds and spread.",
+        "Nine production-build browser fault cases pass in Chromium, Firefox and WebKit: minimum delay, no logout replay and cancellation on navigation."
+      ],
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "verifiedCommit": "bbe5492ee9ee92d1fb4f511134d469cd5d9ea7fe",
+      "verifiedAt": "2026-11-18T14:51:00Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44328186488/job/134885063505",
+          "conclusion": "success"
+        },
+        {
+          "kind": "clean-ci-browser-suite",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44325660938/job/134876113012",
+          "path": "performance-results/b22/ci/frontend/frontend-evidence/http-recovery.json",
+          "conclusion": "PASS",
+          "verifiedCommit": "48a09f9e0b81c19d4256196e8296c1e12dbf3c83",
+          "note": "The http-recovery suite passed all nine cases. The overall frontend job failed its independent Lighthouse performance gate; that failure remains open. HTTP implementation and browser test digests are unchanged between the two verified commits."
+        }
+      ],
+      "sourceDigests": {
+        "src/lib/browser/http.js": "e341a429d07e62172b89fcab0fe8c31f10651343987120fa079f101a83b2e164",
+        "src/lib/browser-scope.ts": "50a6a2bbe89ad36c98982adb348b2a39a0288eb1e98b9700a6b61aa4d84509d2",
+        "tests/unit/http-client.test.mjs": "c059cc585c2e687154217dce1cd9d18bd7005e5b4a10c73771d615ff6213b33a",
+        "tests/migration/http-recovery.mjs": "8b9d46fd1e94ddcc4598f77e7c3abf05b7c8a7be167e914f24a71fbd40c5c81b",
+        "scripts/backend/quality.ts": "ab7317464e34aedb7c83dab014227364d24957eb6ecdbd27f81b0ea0205f1143"
+      },
+      "sharedReleaseRequirementsRemainUnder": [
+        275,
+        276,
+        279,
+        280,
+        407,
+        408,
+        776,
+        778,
+        779,
+        780
+      ]
+    },
+    {
+      "id": 278,
+      "topic": "Jitter",
+      "scope": "Shared first-party browser JSON read retry scheduling. Mutations are never automatically replayed. This acceptance does not establish hosted provider recovery, production latency or operational incident handling.",
+      "criteria": [
+        "Full jitter distributes 100 deterministic samples across every bounded retry window, including the capped window, without violating Retry-After.",
+        "Retry-After delta/date sets a minimum; one deadline bounds headers, body reads and backoff.",
+        "Caller cancellation and page disposal abort pending waits; non-transient failures and uncertain writes do not retry.",
+        "All 118 unit tests pass in clean Node 22 CI, including deterministic retry-window bounds and spread.",
+        "Nine production-build browser fault cases pass in Chromium, Firefox and WebKit: minimum delay, no logout replay and cancellation on navigation."
+      ],
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "verifiedCommit": "bbe5492ee9ee92d1fb4f511134d469cd5d9ea7fe",
+      "verifiedAt": "2026-11-18T14:51:00Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44328186488/job/134885063505",
+          "conclusion": "success"
+        },
+        {
+          "kind": "clean-ci-browser-suite",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44325660938/job/134876113012",
+          "path": "performance-results/b22/ci/frontend/frontend-evidence/http-recovery.json",
+          "conclusion": "PASS",
+          "verifiedCommit": "48a09f9e0b81c19d4256196e8296c1e12dbf3c83",
+          "note": "The http-recovery suite passed all nine cases. The overall frontend job failed its independent Lighthouse performance gate; that failure remains open. HTTP implementation and browser test digests are unchanged between the two verified commits."
+        }
+      ],
+      "sourceDigests": {
+        "src/lib/browser/http.js": "e341a429d07e62172b89fcab0fe8c31f10651343987120fa079f101a83b2e164",
+        "src/lib/browser-scope.ts": "50a6a2bbe89ad36c98982adb348b2a39a0288eb1e98b9700a6b61aa4d84509d2",
+        "tests/unit/http-client.test.mjs": "c059cc585c2e687154217dce1cd9d18bd7005e5b4a10c73771d615ff6213b33a",
+        "tests/migration/http-recovery.mjs": "8b9d46fd1e94ddcc4598f77e7c3abf05b7c8a7be167e914f24a71fbd40c5c81b",
+        "scripts/backend/quality.ts": "ab7317464e34aedb7c83dab014227364d24957eb6ecdbd27f81b0ea0205f1143"
+      },
+      "sharedReleaseRequirementsRemainUnder": [
+        275,
+        276,
+        279,
+        280,
+        407,
+        408,
+        776,
+        778,
+        779,
+        780
+      ]
     }
   ]
 }

@@ -557,6 +557,10 @@ test("signed webhook envelopes reject invalid shapes before claiming an event", 
     { event: [] },
     { event: "" },
     { event: "a".repeat(101) },
+    ...[null, [], true, 1, "private-payload"].map((payload) => ({
+      event: "payment.captured",
+      payload,
+    })),
   ].entries()) {
     const raw = Buffer.from(JSON.stringify(value));
     const id = `invalid-shape-${index}`;
@@ -566,6 +570,21 @@ test("signed webhook envelopes reject invalid shapes before claiming an event", 
     );
     assert.equal(await f.store.get(`event-${id}`), null);
   }
+  await f.store.insert("event-existing", { processedAt: "fixture" });
+  const invalidReplay = Buffer.from(
+    JSON.stringify({ event: "payment.captured", payload: [] }),
+  );
+  await assert.rejects(
+    f.service.webhook(
+      invalidReplay,
+      sign(invalidReplay, config.webhookSecrets[0]),
+      "existing",
+    ),
+    { status: 400, message: "Invalid event." },
+  );
+  assert.deepEqual(await f.store.get("event-existing"), {
+    processedAt: "fixture",
+  });
   const raw = Buffer.from(JSON.stringify({ event: "unsubscribed.event" }));
   assert.deepEqual(
     await f.service.webhook(

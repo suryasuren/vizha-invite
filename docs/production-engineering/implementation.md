@@ -280,6 +280,12 @@ The dedicated browser journey contained outdated checkout fixtures: missing requ
 
 [Draft PR #1](https://github.com/suryasuren/vizha-invite/pull/1) contains the reviewable implementation and clean CI gates. The original working directory and private configuration are preserved. No merge or deployment has been performed. Source evidence is archived under `performance-results/b22/`; later item closures will be recorded individually rather than inferred from the overall workflow result.
 
+Five individual implementations now meet their recorded acceptance: **762 SAST, 391 Centralized Error Codes, 387 OpenAPI Specification, 277 Exponential Backoff and 278 Jitter**. The tracker contains 767 unique items, with five complete. The OpenAPI job validates 18 operations and 24 schemas offline against pinned official OAS schemas, verifies format checking and rejects three deliberate defects. All 118 unit tests pass on clean Node 22 Linux. Retry acceptance combines those deterministic tests with nine production-build browser recovery cases; the browser artifact explicitly passes even though the encompassing frontend job fails its separate performance gate.
+
+Clean frontend CI passes **19 of 20 suites**. Lighthouse still fails: mobile home/catalogue/Studio scores are **80/77/71**, with LCP approximately **5.09/5.90/9.73 seconds**; desktop Studio scores 89. These failures remain enforced. Dependency scanning also remains failing. No successful individual control grants product release approval.
+
+Further DTO review found the webhook envelope duplicated its schema incompletely: non-object payloads were accepted, including before duplicate acknowledgments. The handler now validates the shared request schema after authenticating the original bytes and before accessing event state. Signed malformed payloads and invalid replays fail without changing stored events. All 118 unit tests and the production-build API/payment suites pass locally; this follow-up still requires clean CI before DTO acceptance can close.
+
 ## Remaining work and limits
 
 - F01's reproduced malformed Studio checkout path is fixed; wider contract/security coverage remains. F02's earlier empty-cart timeout did not reproduce in fresh runs; its root cause is not claimed fixed. F03's reproduced unavailable-design resize crash is fixed. F06/F07/F09 are advanced, not fully closed.
