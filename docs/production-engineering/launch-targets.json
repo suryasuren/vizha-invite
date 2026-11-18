@@ -1,0 +1,43 @@
+{
+  "status": "PROPOSED",
+  "userRequest": "Propose targets for the best experience",
+  "capacity": {
+    "normalConcurrentActiveUsers": 100,
+    "spikeConcurrentActiveUsers": 500,
+    "normalDurationMinutes": 30,
+    "spikeDurationMinutes": 5,
+    "soakHours": 8,
+    "thinkTimeSeconds": [
+      2,
+      5
+    ],
+    "traffic": "Mixed catalogue, authenticated cart/profile/order reads and bounded writes; provider actions stubbed for load and verified separately in test mode."
+  },
+  "latency": {
+    "firstPartyReadP95Ms": 300,
+    "firstPartyWriteP95Ms": 500,
+    "authAndProviderFlowP95Ms": 2000,
+    "unexpected5xxRateMaximum": 0.001
+  },
+  "webVitals": {
+    "percentile": 75,
+    "lcpMs": 2500,
+    "inpMs": 200,
+    "cls": 0.1,
+    "segments": [
+      "mobile",
+      "desktop"
+    ],
+    "source": "https://web.dev/articles/vitals"
+  },
+  "recovery": {
+    "rtoMinutes": 60,
+    "rpoMinutes": 15,
+    "payments": "Every provider-confirmed payment must be reconciled; zero unreconciled or duplicate captures is the invariant."
+  },
+  "availability": {
+    "monthlyTarget": 0.999,
+    "note": "Requires production observation; cannot be certified by a pre-launch test."
+  },
+  "execution": "No long hosted load or destructive failover run has been performed. Review platform limits, workload and cost before execution."
+}

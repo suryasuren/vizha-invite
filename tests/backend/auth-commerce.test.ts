@@ -111,6 +111,37 @@ test("shared payment limits serialize concurrent attempts and reuse expired reco
   assert.equal(records.rowCount, 1);
   assert.equal(records.rows[0].count, 1);
 });
+test("Retry-After uses current database time after an older transaction snapshot", async () => {
+  const client = await pool.connect();
+  const key = rateKey(config.secret, `clock-probe:${randomUUID()}`);
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_sleep(0.02)");
+    await client.query(
+      "INSERT INTO request_limits(key,count,expires_at) VALUES($1,1,clock_timestamp()+interval '3 seconds')",
+      [key],
+    );
+    const staleClock = await client.query(
+      "SELECT ceil(extract(epoch from (expires_at-now())))::int AS seconds FROM request_limits WHERE key=$1",
+      [key],
+    );
+    assert.equal(staleClock.rows[0].seconds, 4);
+    const result = await consumeRate(
+      client as unknown as typeof pool,
+      key,
+      3,
+      1,
+    );
+    assert.equal(result.allowed, false);
+    assert(result.retryAfter! >= 1 && result.retryAfter! <= 3);
+  } finally {
+    try {
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+  }
+});
 test("Google/password endpoints and cross-origin OTP requests are rejected", async () => {
   assert.equal(
     (await call("sign-in/social", { provider: "google" })).status,

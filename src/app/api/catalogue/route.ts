@@ -8,6 +8,7 @@ import { limitOperation, trustedClientAddress } from "@/server/request-limits";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const GET = observed("catalogue.read", async (request: Request) => {
+  let response: Response;
   try {
     const params = new URL(request.url).searchParams;
     const page = pageParameter(params);
@@ -28,13 +29,17 @@ export const GET = observed("catalogue.read", async (request: Request) => {
         "SELECT id,slug,name,description FROM product_categories WHERE status='active' ORDER BY sort_order,slug",
       ),
     ]);
-    return contractJSON(
+    response = contractJSON(
       "catalogue",
       { ...catalogue, productTypes: types.rows, categories: categories.rows },
       200,
       { "Cache-Control": "public, max-age=30" },
     );
   } catch (error) {
-    return apiError(error);
+    response = apiError(error);
   }
+  // The Netlify Next adapter otherwise varies only on its own query parameters.
+  // Include duplicates and malformed values so cached success cannot hide rejection.
+  response.headers.set("Netlify-Vary", "query");
+  return response;
 });

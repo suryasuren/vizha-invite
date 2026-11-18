@@ -1,0 +1,308 @@
+{
+  "target": 50,
+  "startingVerifiedTotal": 18,
+  "selection": "First 50 incomplete items in the existing batch order; no substitutions or relaxed criteria.",
+  "productReleaseApproved": false,
+  "items": [
+    {
+      "id": 376,
+      "topic": "REST API Design",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted ingress budgets and deployment deadlines; real provider recovery acceptance."
+    },
+    {
+      "id": 381,
+      "topic": "HTTP Status Codes",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted edge status preservation and rate-limit Retry-After verification; provider degraded-network rehearsal."
+    },
+    {
+      "id": 382,
+      "topic": "API Versioning",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Exercise rolling deployment with old browser tabs and rollback; policy does not substitute for rollout evidence."
+    },
+    {
+      "id": 384,
+      "topic": "Request Validation",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted body/deadline/proxy abuse verification and provider boundary rehearsal; wider adversarial coverage remains."
+    },
+    {
+      "id": 385,
+      "topic": "Response Validation",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted provider fixtures and operational failures; monitor response-contract failures after deployment."
+    },
+    {
+      "id": 386,
+      "topic": "API Contract Design",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Run the contract gate on hosted staging and clean CI; production payment contracts remain test-mode only."
+    },
+    {
+      "id": 393,
+      "topic": "Pagination Strategies",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted representative-volume latency/query-plan verification; no claim of cross-request snapshot consistency."
+    },
+    {
+      "id": 394,
+      "topic": "Offset Pagination",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Representative hosted data and high-offset performance; edge query forwarding."
+    },
+    {
+      "id": 397,
+      "topic": "Filtering and Sorting",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted product data review and full visible search/filter/sort regression for the release."
+    },
+    {
+      "id": 400,
+      "topic": "API Idempotency",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted durable-store atomicity and real provider ambiguity/duplicate drills; live checkout remains disabled."
+    },
+    {
+      "id": 401,
+      "topic": "Idempotency Keys",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Real provider receipt reconciliation and durable hosted-store concurrency; operator recovery workflow."
+    },
+    {
+      "id": 402,
+      "topic": "Request Deduplication",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Cross-instance hosted-store duplicate tests and real callback delivery."
+    },
+    {
+      "id": 403,
+      "topic": "Request Correlation IDs",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted log ingestion and edge propagation; retention/access/alert integration."
+    },
+    {
+      "id": 406,
+      "topic": "Backward Compatibility",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Old-tab/rolling-deployment and rollback acceptance against hosted release."
+    },
+    {
+      "id": 407,
+      "topic": "Webhook Architecture",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Provider webhook registration/delivery, hosted persistence and scheduled reconciliation; live checkout disabled."
+    },
+    {
+      "id": 408,
+      "topic": "Webhook Signature Verification",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Provider-generated signed callbacks and hosted secret rotation rehearsal."
+    },
+    {
+      "id": 409,
+      "topic": "Webhook Replay Protection",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Real provider delayed/duplicate/out-of-order callbacks and retention policy acceptance."
+    },
+    {
+      "id": 410,
+      "topic": "Webhook Idempotency",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted multi-instance races, storage failure recovery and real callback evidence."
+    },
+    {
+      "id": 411,
+      "topic": "Authentication Architecture",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Actual inbox delivery, HTTPS domain/cookies, proxy trust and operational access policy."
+    },
+    {
+      "id": 412,
+      "topic": "Authorization Architecture",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted role/configuration and full two-user endpoint abuse review."
+    },
+    {
+      "id": 413,
+      "topic": "Session-Based Authentication",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Actual HTTPS Secure cookie behavior, deployed domain/path and proxy configuration."
+    },
+    {
+      "id": 421,
+      "topic": "Access Token Expiration",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted clock/domain/session-renewal verification and operational expiry monitoring."
+    },
+    {
+      "id": 422,
+      "topic": "Session Revocation",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted revocation/renewal race and restoration tests across deployed instances."
+    },
+    {
+      "id": 423,
+      "topic": "Secure Logout",
+      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "requiredAcceptance": "Hosted HTTPS cookie deletion and back/forward-cache acceptance under production domain."
+    },
+    {
+      "id": 65,
+      "topic": "CI/CD",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Clean GitHub execution, required branch checks, reviewed artifact promotion and hosted rollback."
+    },
+    {
+      "id": 749,
+      "topic": "Integration Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted provider and multi-instance integration."
+    },
+    {
+      "id": 750,
+      "topic": "API Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted response parity and edge handling for the reviewed release."
+    },
+    {
+      "id": 751,
+      "topic": "Contract Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Clean CI and deployed contract compatibility."
+    },
+    {
+      "id": 753,
+      "topic": "Database Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Representative hosted volumes, permissions/configuration review and release verification."
+    },
+    {
+      "id": 754,
+      "topic": "Transaction Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted transaction failure/recovery rehearsal with provider ambiguity."
+    },
+    {
+      "id": 755,
+      "topic": "Concurrency Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted cross-instance races and durable payment-store concurrency."
+    },
+    {
+      "id": 756,
+      "topic": "Race Condition Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted races across deployed instances and provider callbacks."
+    },
+    {
+      "id": 757,
+      "topic": "Idempotency Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Provider retries and hosted durable-store atomicity."
+    },
+    {
+      "id": 758,
+      "topic": "Authorization Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Deployed complete two-user authorization review."
+    },
+    {
+      "id": 759,
+      "topic": "Authentication Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Actual HTTPS cookies, provider inbox delivery and deployed clock/domain settings."
+    },
+    {
+      "id": 760,
+      "topic": "Rate-Limit Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Edge rate limits, client-IP trust and multi-instance abuse behavior."
+    },
+    {
+      "id": 761,
+      "topic": "Security Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted review and wider adversarial testing; not a comprehensive penetration test."
+    },
+    {
+      "id": 763,
+      "topic": "Dynamic Application Security Testing (DAST)",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted attack-surface assessment and provider/edge boundaries."
+    },
+    {
+      "id": 765,
+      "topic": "Fuzz Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Broader stateful fuzzing and hosted failure acceptance; bounded corpus is not exhaustive."
+    },
+    {
+      "id": 766,
+      "topic": "Load Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted representative mixed authenticated traffic and agreed capacity SLO."
+    },
+    {
+      "id": 767,
+      "topic": "Stress Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted saturation curve, capacity limit and recovery at realistic data volume."
+    },
+    {
+      "id": 768,
+      "topic": "Spike Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Hosted spike behavior across edge, instances and providers."
+    },
+    {
+      "id": 769,
+      "topic": "Soak Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Long-duration hosted soak, memory/resource trends and realistic provider traffic."
+    },
+    {
+      "id": 770,
+      "topic": "Failover Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Actual hosted database/instance failover and availability timing; connection recovery alone is not HA proof."
+    },
+    {
+      "id": 771,
+      "topic": "Chaos Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Controlled hosted fault drills with operational recovery evidence."
+    },
+    {
+      "id": 772,
+      "topic": "Backup Restoration Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Backup retention/encryption/access review, production recovery location, measured end-to-end RPO/RTO and scheduled repeatability."
+    },
+    {
+      "id": 773,
+      "topic": "Migration Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Prior application artifact compatibility and hosted release rollback."
+    },
+    {
+      "id": 774,
+      "topic": "Performance Regression Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Lighthouse performance gate remains failing; hosted and field budgets are not established."
+    },
+    {
+      "id": 775,
+      "topic": "Test Data Management",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "CI fixture reproducibility and maintained representative production-like datasets."
+    },
+    {
+      "id": 776,
+      "topic": "Production-Like Environment Testing",
+      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "requiredAcceptance": "Deployed HTTPS staging with matching provider, edge, secrets and resource configuration."
+    }
+  ]
+}
