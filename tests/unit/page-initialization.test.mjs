@@ -87,12 +87,12 @@ test("page readiness waits for both styles and controller completion", async (t)
 
 test("stalled modules time out and a late download cannot initialize the page", async (t) => {
   const f = fixture(t),
-    module = deferred();
-  initializePage({ ...f.options, load: () => module.promise });
+    pendingModule = deferred();
+  initializePage({ ...f.options, load: () => pendingModule.promise });
   await f.done;
   assert.equal(f.scope.disposed, true);
   assert.match(f.state.errors[0].message, /timed out/);
-  module.resolve({ initialize: () => f.state.initialized++ });
+  pendingModule.resolve({ initialize: () => f.state.initialized++ });
   await flush();
   assert.equal(f.state.initialized, 0);
   assert.equal(f.state.ready, 0);
@@ -129,10 +129,10 @@ test("the deadline also covers an initializer that has already started", async (
 
 test("navigation cancels pending initialization without a late error or ready event", async (t) => {
   const f = fixture(t),
-    module = deferred();
-  initializePage({ ...f.options, load: () => module.promise });
+    pendingModule = deferred();
+  initializePage({ ...f.options, load: () => pendingModule.promise });
   f.scope.dispose();
-  module.resolve({ initialize: () => f.state.initialized++ });
+  pendingModule.resolve({ initialize: () => f.state.initialized++ });
   await new Promise((resolve) => setTimeout(resolve, 60));
   assert.deepEqual(f.state, { ready: 0, errors: [], initialized: 0 });
 });
