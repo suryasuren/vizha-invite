@@ -19,6 +19,7 @@ export function SiteFooter() {
           <div className="vz-footer-grid">
             <div className="vz-footer-brand">
               <Link
+                prefetch={false}
                 className="vz-footer-name"
                 href="/"
                 aria-label="Vizha Invites home"
@@ -35,8 +36,12 @@ export function SiteFooter() {
 
             <nav aria-label="Shop">
               <h2>Shop</h2>
-              <Link href="/e-invitations/">Digital invitations</Link>
-              <Link href="/e-invitations/?occasion=wedding">Wedding</Link>
+              <Link prefetch={false} href="/e-invitations/">
+                Digital invitations
+              </Link>
+              <Link prefetch={false} href="/e-invitations/?occasion=wedding">
+                Wedding
+              </Link>
               <a href="#collection" data-info="printed">
                 Printed cards
               </a>
@@ -53,9 +58,15 @@ export function SiteFooter() {
 
             <nav aria-label="Your studio">
               <h2>Your studio</h2>
-              <Link href="/account/">My collection</Link>
-              <Link href="/account/#saved">Saved favourites</Link>
-              <Link href="/login/">Log in</Link>
+              <Link prefetch={false} href="/account/">
+                My collection
+              </Link>
+              <Link prefetch={false} href="/account/#saved">
+                Saved favourites
+              </Link>
+              <Link prefetch={false} href="/login/">
+                Log in
+              </Link>
               <a href="#collection" data-info="how-it-works">
                 How it works
               </a>
@@ -63,12 +74,24 @@ export function SiteFooter() {
 
             <nav aria-label="Help">
               <h2>Help</h2>
-              <Link href="/help/">Questions &amp; answers</Link>
-              <Link href="/about/">About Vizha</Link>
-              <Link href="/shipping/">Shipping &amp; delivery</Link>
-              <Link href="/refunds/">Returns &amp; refunds</Link>
-              <Link href="/terms/">Terms &amp; conditions</Link>
-              <Link href="/privacy/">Privacy policy</Link>
+              <Link prefetch={false} href="/help/">
+                Questions &amp; answers
+              </Link>
+              <Link prefetch={false} href="/about/">
+                About Vizha
+              </Link>
+              <Link prefetch={false} href="/shipping/">
+                Shipping &amp; delivery
+              </Link>
+              <Link prefetch={false} href="/refunds/">
+                Returns &amp; refunds
+              </Link>
+              <Link prefetch={false} href="/terms/">
+                Terms &amp; conditions
+              </Link>
+              <Link prefetch={false} href="/privacy/">
+                Privacy policy
+              </Link>
             </nav>
           </div>
 
@@ -130,9 +153,15 @@ export function SiteFooter() {
               </p>
             </div>
             <nav className="vz-footer-legal" aria-label="Legal">
-              <Link href="/privacy/">Privacy</Link>
-              <Link href="/terms/">Terms</Link>
-              <Link href="/refunds/">Refunds</Link>
+              <Link prefetch={false} href="/privacy/">
+                Privacy
+              </Link>
+              <Link prefetch={false} href="/terms/">
+                Terms
+              </Link>
+              <Link prefetch={false} href="/refunds/">
+                Refunds
+              </Link>
             </nav>
           </div>
         </footer>

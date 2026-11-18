@@ -24,6 +24,7 @@ const suites: Record<string, string[]> = {
   security: ["tests/migration/security.mjs"],
   audit: ["tests/performance/audit.mjs"],
   navigation: ["tests/migration/navigation.mjs"],
+  "page-initialization": ["tests/migration/page-initialization.mjs"],
   "cart-navigation": ["tests/migration/cart-mobile-navigation.mjs"],
   notifications: ["tests/migration/notifications.mjs"],
   payments: ["tests/migration/payments.mjs"],

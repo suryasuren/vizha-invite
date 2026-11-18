@@ -11,6 +11,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BrowserScope } from "@/lib/browser-scope";
 import { notify, dismissNotification } from "@/lib/notifications";
+import { initializePage } from "@/lib/page-initialization";
 import { pendingRouteStyles } from "@/lib/route-styles";
 import { observeSessionChanges } from "@/lib/browser/session-sync";
 
@@ -36,6 +37,7 @@ function Surface({ feature, styles, children }: Props) {
 
   useLayoutEffect(() => {
     if (!root.current) return;
+    delete root.current.dataset.ready;
     document.documentElement.classList.add("js");
     const scope = new BrowserScope(root.current, (href, replace) => {
       if (!scope.canNavigate()) return;
@@ -146,6 +148,10 @@ function Surface({ feature, styles, children }: Props) {
     };
     window.addEventListener("click", guardNavigation, true);
     window.addEventListener("click", navigate);
+    scope.onDispose(() => {
+      window.removeEventListener("click", navigate);
+      window.removeEventListener("click", guardNavigation, true);
+    });
     // Manually scoped route styles may still be loading after client navigation.
     // Do not open a dialog or measure invitation text against the outgoing CSS.
     const pendingStyles = styles.flatMap((href) => {
@@ -165,26 +171,23 @@ function Surface({ feature, styles, children }: Props) {
         }),
       ];
     });
-    void Promise.all([features[feature](), Promise.all(pendingStyles)])
-      .then(([module]) => {
-        if (!scope.disposed)
-          return Promise.resolve(module.initialize(scope)).then(() => {
-            if (!scope.disposed && root.current)
-              root.current.dataset.ready = "true";
-          });
-      })
-      .catch((error) => {
-        if (!scope.disposed) {
-          console.error("Page initialization failed", error);
-          setFailed(true);
-          notify("This page couldn’t finish loading. Please try again.");
-        }
-      });
+    initializePage({
+      scope,
+      load: features[feature],
+      styles: Promise.all(pendingStyles),
+      onReady: () => {
+        if (root.current) root.current.dataset.ready = "true";
+        setFailed(false);
+      },
+      onError: (error) => {
+        console.error("Page initialization failed", error);
+        setFailed(true);
+        notify("This page couldn’t finish loading. Please try again.");
+      },
+    });
     return () => {
       scope.dispose();
       dismissNotification();
-      window.removeEventListener("click", navigate);
-      window.removeEventListener("click", guardNavigation, true);
       document.body.classList.remove("dialog-open");
       delete document.body.dataset.mobilePanel;
     };

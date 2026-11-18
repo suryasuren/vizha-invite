@@ -205,7 +205,7 @@
     {
       "id": 277,
       "topic": "Exponential Backoff",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Exponential scheduling for bounded first-party browser JSON read retries. Provider recovery, hosted timing and operational incident response remain separate controls.",
       "criteria": [
         "Retry windows grow through 250/500/1000ms to a 2000ms cap; GET retry count stays bounded to two.",
@@ -293,12 +293,13 @@
             "scripts/backend/quality.ts": "ab7317464e34aedb7c83dab014227364d24957eb6ecdbd27f81b0ea0205f1143"
           }
         }
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 278,
       "topic": "Jitter",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Full-jitter scheduling for bounded first-party browser JSON read retries, without reducing the server minimum.",
       "criteria": [
         "One hundred deterministic samples span each exponential retry window, including the capped window, without collapsing to a common delay.",
@@ -386,7 +387,8 @@
             "scripts/backend/quality.ts": "ab7317464e34aedb7c83dab014227364d24957eb6ecdbd27f81b0ea0205f1143"
           }
         }
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 389,
@@ -568,7 +570,7 @@
     {
       "id": 267,
       "topic": "Axios or Centralized HTTP Client",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Central first-party browser JSON transport shared by login, account, catalogue, saved-cart and checkout consumers. Static-asset fetching and provider SDKs have separate transports; deployed provider recovery remains an operational control.",
       "criteria": [
         "All five first-party consumer modules use the shared requestJSON policy without changing v1 endpoints or response shapes.",
@@ -633,12 +635,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 272,
       "topic": "Request Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared request-side policy for first-party browser JSON operations, applied before each attempt. This does not claim hosted cookie, proxy or provider configuration acceptance.",
       "criteria": [
         "Only first-party /api/ paths are accepted, with same-origin credentials, no-store caching and redirect rejection.",
@@ -703,12 +706,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 273,
       "topic": "Response Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared response-side parsing and error policy for first-party browser JSON operations. Deployed edge-generated responses and provider contracts remain operational gates.",
       "criteria": [
         "JSON media type, byte count, UTF-8 decoding and object envelope are checked before returning data.",
@@ -773,12 +777,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 274,
       "topic": "Request Timeouts",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Deadline enforcement for shared first-party browser JSON requests while the page executes. Server/provider infrastructure deadlines and field latency remain separate controls.",
       "criteria": [
         "One 15-second default budget covers response headers, body reads and retry backoff; explicit policy is bounded to 30 seconds.",
@@ -838,12 +843,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 275,
       "topic": "AbortController",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Caller and page-lifecycle cancellation for shared first-party browser JSON requests, including native fetch retention and bounded body reads.",
       "criteria": [
         "Caller, route-scope and deadline signals combine; native fetch retains the composed signal until headers settle.",
@@ -903,12 +909,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 276,
       "topic": "Retry Policies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded automatic retries for first-party browser JSON reads. Provider mutation reconciliation and hosted uncertainty drills remain separate operational controls.",
       "criteria": [
         "Only GET network TypeErrors or 429/502/503/504 responses retry; retries are bounded to at most two.",
@@ -968,12 +975,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 279,
       "topic": "Retry-After Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Validated Retry-After handling for first-party browser JSON responses: bounded integer seconds and HTTP dates, with server-clock compensation. Hosted edge preservation and distributed rate enforcement remain separate controls.",
       "criteria": [
         "Integer seconds and IMF-fixdate, RFC 850 and asctime dates parse in UTC; invalid calendar dates and malformed numeric forms are rejected.",
@@ -1033,7 +1041,8 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "B26 adds startup-recovery coverage to the shared quality runner. Prior acceptance is retained; clean CI must revalidate the runner change."
     },
     {
       "id": 764,
