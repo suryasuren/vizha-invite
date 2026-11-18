@@ -1086,6 +1086,90 @@
         780,
         1011
       ]
+    },
+    {
+      "id": 380,
+      "topic": "HTTP Methods and Semantics",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "HTTP method semantics of the supported first-party application routes through the protected staging deployment. Normal rate counters may update on reads. Real payment-provider execution, ingress deadlines, cookie attributes and release operations remain separate acceptance controls.",
+      "criteria": [
+        "GET/HEAD business reads, POST reconciliation/authentication/profile, and PUT/DELETE cart mutations match the documented route inventory; conditional cart writes retain conflict detection.",
+        "Clean Node 22 backend CI of the deployed application passes method, authenticated mutation, repeatable deletion/logout and API contract cases.",
+        "The signed-in hosting preview forwards seven guest GET, seven HEAD, seven OPTIONS and seven unsupported PATCH requests with the expected status, empty method bodies and Allow headers.",
+        "Hosted invalid input preserves expected 400/404/405/413/415 statuses; real HTTPS fixture requests exercise POST/PUT/DELETE, 401/403/409, conditional writes and repeated logout.",
+        "Hosted guest/private responses retain no-store policies; a second account cannot read or remove the owner cart, confirmed by database state and scoped fixture cleanup."
+      ],
+      "verifiedCommit": "4a031704f395593aab3ef313a336d5ce777e65ad",
+      "verifiedAt": "2026-11-18T18:09:53.675305+00:00",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44355616703/job/134982808817",
+          "conclusion": "success"
+        },
+        {
+          "kind": "hosted-methods",
+          "path": "performance-results/b24/browser-hosted-edge.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "hosted-rejections",
+          "path": "performance-results/b24/browser-hosted-rejections.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "hosted-session-and-mutations",
+          "path": "performance-results/b24/browser-hosted-sessions.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "hosted-ownership-state",
+          "path": "performance-results/b24/hosted-fixture-verify.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "scoped-fixture-cleanup",
+          "path": "performance-results/b24/hosted-fixture-cleanup.json",
+          "conclusion": "PASS"
+        }
+      ],
+      "sourceDigests": {
+        "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
+        "src/app/api/cart/items/[id]/route.ts": "bc6a324ea72f03f7b9e1fd8e2dc037616b9930bc89926ba5ea6dc31483958dad",
+        "src/app/api/cart/route.ts": "35501595f3edfb0c27f79a10a2c4312446195b48e34d8c41fa0b889d3478dcb2",
+        "src/app/api/catalogue/route.ts": "b8babdc0302241a76c50ddc0e688d612d53693a2b5d09dd06a01d2d03b3a1b52",
+        "src/app/api/health/route.ts": "20ed6316b4dacc4d4ce7176b2cbad04e134607fd439614cd94cbd235b623d231",
+        "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
+        "src/app/api/profile/route.ts": "187929484c3b983be6fe21d0b6b0878074eba7a1f8d4d75284f2fd32613fe62c",
+        "src/app/api/session/route.ts": "418f15ee22cda884af35bd0482c7387957c5c89458636e79fc959ac702e5a2f4",
+        "src/app/api/storefront/catalogue/route.ts": "b262a0957ce1e6faf35f3e09120bcd4c2b7d5f1161c926defa99595a00f86a68",
+        "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+        "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+        "src/server/payments/service.js": "2a075455500927798f8738a95b9f7afc674e6937d88b06c27b7c7f221bd2ea6a",
+        "next.config.ts": "1521c68d601a8948eec2a882099162e1445e781b9813842812ade5f1bbd21861",
+        "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+        "docs/api/README.md": "090a94726c98257c9dc5a80f20cf6b058ec6fe643408389ad3b27d4dde5d7c43"
+      },
+      "sharedReleaseRequirementsRemainUnder": [
+        381,
+        384,
+        386,
+        400,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        421,
+        422,
+        423,
+        776,
+        778,
+        779,
+        780
+      ]
     }
   ]
 }

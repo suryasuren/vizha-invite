@@ -10,7 +10,7 @@ const routes = [
   ["/api/orders/", "error", 401, true],
 ];
 
-export async function probeHostedEdge(origin, request = fetch) {
+export function hostedOrigin(origin) {
   const url = new URL(origin);
   if (
     url.protocol !== "https:" ||
@@ -19,6 +19,11 @@ export async function probeHostedEdge(origin, request = fetch) {
     url.password
   )
     throw new Error("Supply only the deployed HTTPS origin.");
+  return url;
+}
+
+export async function probeHostedEdge(origin, request = fetch) {
+  const url = hostedOrigin(origin);
   const checks = [];
   for (const [path, schema, expectedStatus, privateResponse] of routes) {
     const entry = { path, status: "FAIL", failures: [] };
@@ -101,7 +106,7 @@ export async function probeHostedEdge(origin, request = fetch) {
     origin: url.origin,
     checkedAt: new Date().toISOString(),
     scope:
-      "unauthenticated GET/HEAD/OPTIONS contract and edge probes; deployment identity requires separate hosting evidence; no database mutations or provider actions",
+      "Application-guest GET/HEAD/OPTIONS contract and edge probes; deployment identity requires separate hosting evidence. No business-data mutation requests or provider actions; normal rate counters may update.",
     checks,
   };
 }
