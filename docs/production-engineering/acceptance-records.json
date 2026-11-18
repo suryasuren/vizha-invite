@@ -6,31 +6,31 @@
     {
       "id": 762,
       "topic": "Static Application Security Testing (SAST)",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "scope": "Automated focused SAST and public credential-signature scanning for this repository. This does not certify freedom from all vulnerabilities or replace penetration testing.",
       "criteria": [
         "Pinned scanner/runtime installs on clean Node 22/Python 3.12 Ubuntu CI.",
         "All seven configured rules detect their positive fixture; scanner errors and missing coverage fail the job.",
-        "All 215 owned source files are scanned with no findings or scan errors; bundled vendor code is explicitly excluded.",
+        "All 219 owned source files are scanned with no findings or scan errors; bundled vendor code is explicitly excluded.",
         "456 built/public files are scanned for configured credential signatures without findings or scan errors.",
         "Failed scanner startup blocks the job; fixed job passes and retains redacted evidence without uploading source to Semgrep."
       ],
-      "verifiedCommit": "48a09f9e0b81c19d4256196e8296c1e12dbf3c83",
-      "verifiedAt": "2026-11-18T14:36:04Z",
+      "verifiedCommit": "c3ec87708d102f84a303e1bf3ab2fb35e620f1b6",
+      "verifiedAt": "2026-11-18T17:31:26Z",
       "evidence": [
         {
           "kind": "clean-ci-job",
-          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44325660940/job/134876114384",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44359311724/job/134995973394",
           "conclusion": "success"
         },
         {
           "kind": "redacted-artifacts",
-          "path": "performance-results/b22/ci/static/",
+          "path": "performance-results/b24/ci/security/static-security-evidence/",
           "conclusion": "PASS"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/security.yml": "dc262940a2f11006fe465dbea481ea540dc62d713873c02ab1a119373944d90f",
+        ".github/workflows/security.yml": "f9d4a3e99b5acffe8bef12d2e4958f01bc3e82f74398eacd527cccc4c98d448c",
         ".semgrep/security.yml": "d9334073213d389a2f888fe205e5fad9ab377e2d8d193c507869ca64d43a1a48",
         ".semgrep/secrets.yml": "e730d63ae7ca8695c52ec5f85cc97677ec94a4e5615a46e8f0a19d2ec7fae060",
         ".semgrep/security.js": "615a76abbd3e326f23db087f56115b2042845f946fb89e1354149d575de9c6cc",
@@ -45,6 +45,52 @@
         778,
         779,
         780
+      ],
+      "priorAcceptance": [
+        {
+          "id": 762,
+          "topic": "Static Application Security Testing (SAST)",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Automated focused SAST and public credential-signature scanning for this repository. This does not certify freedom from all vulnerabilities or replace penetration testing.",
+          "criteria": [
+            "Pinned scanner/runtime installs on clean Node 22/Python 3.12 Ubuntu CI.",
+            "All seven configured rules detect their positive fixture; scanner errors and missing coverage fail the job.",
+            "All 215 owned source files are scanned with no findings or scan errors; bundled vendor code is explicitly excluded.",
+            "456 built/public files are scanned for configured credential signatures without findings or scan errors.",
+            "Failed scanner startup blocks the job; fixed job passes and retains redacted evidence without uploading source to Semgrep."
+          ],
+          "verifiedCommit": "48a09f9e0b81c19d4256196e8296c1e12dbf3c83",
+          "verifiedAt": "2026-11-18T14:36:04Z",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44325660940/job/134876114384",
+              "conclusion": "success"
+            },
+            {
+              "kind": "redacted-artifacts",
+              "path": "performance-results/b22/ci/static/",
+              "conclusion": "PASS"
+            }
+          ],
+          "sourceDigests": {
+            ".github/workflows/security.yml": "dc262940a2f11006fe465dbea481ea540dc62d713873c02ab1a119373944d90f",
+            ".semgrep/security.yml": "d9334073213d389a2f888fe205e5fad9ab377e2d8d193c507869ca64d43a1a48",
+            ".semgrep/secrets.yml": "e730d63ae7ca8695c52ec5f85cc97677ec94a4e5615a46e8f0a19d2ec7fae060",
+            ".semgrep/security.js": "615a76abbd3e326f23db087f56115b2042845f946fb89e1354149d575de9c6cc",
+            ".semgrep/security.txt": "a4764633f6f24bc16c408da44b50074f61c26b15753a167ee86f2d2c7323c7a2",
+            "scripts/security/check.mjs": "e0f7712900ebf693a3d4f487262d52cba6804b2267b1e38866fb8cb1dbe3c6c6",
+            "scripts/security/requirements.txt": "d9ce2906674f5604a63fd04d52eeef8e953b78ce241a6efaac07ead9f027f2a5"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            761,
+            764,
+            776,
+            778,
+            779,
+            780
+          ]
+        }
       ]
     },
     {
@@ -987,6 +1033,58 @@
         778,
         779,
         780
+      ]
+    },
+    {
+      "id": 764,
+      "topic": "Software Composition Analysis (SCA)",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "Repository dependency inventory, automated full dependency advisory auditing and documented review responsibility. This does not certify absence of unknown vulnerabilities or enforce private-repository merge restrictions.",
+      "criteria": [
+        "Clean Node 22 Linux CI installs the committed lockfile with npm ci and retains a CycloneDX inventory covering 697 dependency components.",
+        "The full audit includes development dependencies, passes with zero known findings, and has no allowlist, severity suppression or continue-on-error.",
+        "The formerly blocking picomatch advisory has an official upstream withdrawal; no unsupported patched-version claim is made.",
+        "An unavailable advisory endpoint exits nonzero and produces no successful vulnerability summary; earlier finding failures remain recorded.",
+        "Dependency review ownership, per-change and pre-release review, weekly manual review cadence and update/remediation rules are documented."
+      ],
+      "verifiedCommit": "c3ec87708d102f84a303e1bf3ab2fb35e620f1b6",
+      "verifiedAt": "2026-11-18T17:30:25Z",
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44359311724/job/134995973861",
+          "conclusion": "success"
+        },
+        {
+          "kind": "audit-and-inventory",
+          "path": "performance-results/b24/ci/security/dependency-evidence/",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "failure-injection",
+          "path": "performance-results/b24/dependency-outage-probe.json",
+          "conclusion": "PASS"
+        },
+        {
+          "kind": "upstream-advisory-disposition",
+          "url": "https://github.com/advisories/GHSA-fc5q-39xc-vjpf",
+          "conclusion": "WITHDRAWN",
+          "withdrawnAt": "2026-11-18T15:38:56Z"
+        }
+      ],
+      "sourceDigests": {
+        ".github/workflows/security.yml": "f9d4a3e99b5acffe8bef12d2e4958f01bc3e82f74398eacd527cccc4c98d448c",
+        "package.json": "5cb52d4605c33993a1b0cbd6a4436ceeeff1800e55efd60597be4d1a614ec00b",
+        "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7",
+        "docs/production-engineering/dependency-review.md": "febeaffdb8a86253b225395b634c7b083b334b8ab9711120ce4b7b153f02b7db"
+      },
+      "sharedReleaseRequirementsRemainUnder": [
+        761,
+        776,
+        778,
+        779,
+        780,
+        1011
       ]
     }
   ]
