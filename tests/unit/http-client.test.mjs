@@ -59,15 +59,12 @@ test("safe reads recover once with credentials, cancellation and redirect guards
 });
 
 test("first-party requests and retries stay on the loaded deployment without changing caller headers", async (t) => {
-  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const previous = process.env.NEXT_DEPLOYMENT_ID;
   t.after(() => {
-    if (previous) Object.defineProperty(globalThis, "document", previous);
-    else delete globalThis.document;
+    if (previous === undefined) delete process.env.NEXT_DEPLOYMENT_ID;
+    else process.env.NEXT_DEPLOYMENT_ID = previous;
   });
-  Object.defineProperty(globalThis, "document", {
-    configurable: true,
-    value: { documentElement: { dataset: { dplId: "prior-deployment" } } },
-  });
+  process.env.NEXT_DEPLOYMENT_ID = "prior-deployment";
   const headers = new Headers({ "Content-Type": "application/json" });
   let calls = 0;
   await requestJSON(
@@ -88,7 +85,7 @@ test("first-party requests and retries stay on the loaded deployment without cha
   );
   assert.equal(calls, 2);
   assert.equal(headers.get("x-deployment-id"), null);
-  delete globalThis.document.documentElement.dataset.dplId;
+  delete process.env.NEXT_DEPLOYMENT_ID;
   await requestJSON(
     {
       fetch: async (_, options) => {

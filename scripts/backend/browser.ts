@@ -535,6 +535,14 @@ try {
         .querySelector("#cart-payment-status")
         ?.textContent?.includes("Test payment confirmed"),
     );
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#cart-pay")?.getAttribute("aria-busy") ===
+          "false" &&
+        document
+          .querySelector("#cart-pay-label")
+          ?.textContent?.includes("Payment complete"),
+    );
     assert.equal(await page.locator("#cart-pay").isDisabled(), true);
     await page.locator("#cart-pay").hover({ force: true });
     await page.evaluate(

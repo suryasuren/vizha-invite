@@ -141,7 +141,7 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
     throw new TypeError("Invalid HTTP request policy.");
   const method = (init.method || "GET").toUpperCase();
   const headers = new Headers(init.headers);
-  const deploymentId = globalThis.document?.documentElement?.dataset?.dplId;
+  const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
   if (deploymentId) headers.set("x-deployment-id", deploymentId);
   const maximumRetries = method === "GET" ? retries : 0;
   const controller = new AbortController();

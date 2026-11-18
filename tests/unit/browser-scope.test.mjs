@@ -18,6 +18,34 @@ const source = (
   )
 ).replace('"./view-motion"', JSON.stringify(motion));
 const { BrowserScope } = await import(compile(source));
+const { ViewMotion } = await import(motion);
+
+test("motion uses the current preference before delayed media-query change events", (t) => {
+  const previous = globalThis.window;
+  t.after(() => {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  });
+  const subscription = new EventTarget();
+  subscription.matches = false;
+  let queries = 0,
+    animations = 0;
+  globalThis.window = {
+    matchMedia: () => (++queries === 1 ? subscription : { matches: true }),
+  };
+  const motion = new ViewMotion();
+  const element = {
+    isConnected: true,
+    animate() {
+      animations++;
+      return { cancel() {} };
+    },
+  };
+  motion.enter(element);
+  motion.move(element, "translateX(10px)", "indicator");
+  assert.equal(animations, 0);
+  motion.dispose();
+});
 
 test("a response arriving after caller abort or page disposal is discarded and its body cancelled", async (t) => {
   const previous = globalThis.window;
