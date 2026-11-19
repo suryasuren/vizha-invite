@@ -20,6 +20,7 @@ jobs:
       - run: npm ci
       - run: python -m pip install -r scripts/api/requirements.txt
       - run: npm run api:spec:check
+      - run: node scripts/tools/install-age.mjs
       - run: npm run test:unit
       - name: Validate OpenAPI, its JSON Schema dialect and formats offline
         run: python scripts/api/validate.py

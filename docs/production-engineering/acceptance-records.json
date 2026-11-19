@@ -690,7 +690,7 @@
         "Invalid OpenAPI versions, invalid schema types and invalid URI formats are rejected by three negative probes.",
         "Clean Node 22/Python 3.12 CI passes generation, all 210 unit tests and offline validation."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "verifiedCommit": "d71f01e549a1456762f5841b78b7effd9cafbea4",
       "verifiedAt": "2026-11-19T17:56:01.297448+00:00",
       "evidence": [
@@ -967,12 +967,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/contracts.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 277,
       "topic": "Exponential Backoff",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Exponential scheduling for bounded first-party browser JSON read retries. Provider recovery, hosted timing and operational incident response remain separate controls.",
       "criteria": [
         "Retry windows grow through 250/500/1000ms to a 2000ms cap; GET retry count stays bounded to two.",
@@ -1291,12 +1299,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 278,
       "topic": "Jitter",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Full-jitter scheduling for bounded first-party browser JSON read retries, without reducing the server minimum.",
       "criteria": [
         "One hundred deterministic samples span each exponential retry window, including the capped window, without collapsing to a common delay.",
@@ -1615,6 +1633,16 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
@@ -1627,7 +1655,7 @@
         "Output schemas reject unexpected private fields, invalid types and oversized public lists while preserving supported v1 shapes.",
         "Clean Node 22 Linux CI passes 210 unit tests, 78 PostgreSQL tests, mobile/desktop authenticated journeys and all eight production HTTP contract scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -2323,6 +2351,14 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
@@ -2335,7 +2371,7 @@
         "Invalid output fails safely with a registered code instead of exposing server/provider fields.",
         "Clean Node 22 Linux CI passes schema tests, authenticated journeys and all eight HTTP contract scenarios; frontend payment/cart/session-sync suites also pass."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -3031,6 +3067,14 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
@@ -3043,7 +3087,7 @@
         "Error responses preserve private caching, support references and applicable Retry-After headers.",
         "Clean Node 22 Linux CI passes error/status-pair unit tests, all eight HTTP contract scenarios and all five dynamic HTTP security scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -3739,12 +3783,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 267,
       "topic": "Axios or Centralized HTTP Client",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Central first-party browser JSON transport shared by login, account, catalogue, saved-cart and checkout consumers. Static-asset fetching and provider SDKs have separate transports; deployed provider recovery remains an operational control.",
       "criteria": [
         "All first-party JSON consumer modules use the shared requestJSON policy without changing v1 endpoints or response shapes.",
@@ -4060,12 +4112,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 272,
       "topic": "Request Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared request-side policy for first-party browser JSON operations, applied before each attempt. This does not claim hosted cookie, proxy or provider configuration acceptance.",
       "criteria": [
         "Only first-party /api/ paths are accepted, with same-origin credentials, no-store caching and redirect rejection.",
@@ -4381,12 +4443,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 273,
       "topic": "Response Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared response-side parsing and error policy for first-party browser JSON operations. Deployed edge-generated responses and provider contracts remain operational gates.",
       "criteria": [
         "JSON media type, byte count, UTF-8 decoding and object envelope are checked before returning data.",
@@ -4702,12 +4774,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 274,
       "topic": "Request Timeouts",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Deadline enforcement for shared first-party browser JSON requests while the page executes. Server/provider infrastructure deadlines and field latency remain separate controls.",
       "criteria": [
         "One 15-second default budget covers response headers, body reads and retry backoff; explicit policy is bounded to 30 seconds.",
@@ -5000,12 +5082,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 275,
       "topic": "AbortController",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Caller and page-lifecycle cancellation for shared first-party browser JSON requests, including native fetch retention and bounded body reads.",
       "criteria": [
         "Caller, route-scope and deadline signals combine; native fetch retains the composed signal until headers settle.",
@@ -5298,12 +5390,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 276,
       "topic": "Retry Policies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded automatic retries for first-party browser JSON reads. Provider mutation reconciliation and hosted uncertainty drills remain separate operational controls.",
       "criteria": [
         "Only GET network TypeErrors or 429/502/503/504 responses retry; retries are bounded to at most two.",
@@ -5596,12 +5698,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 279,
       "topic": "Retry-After Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Validated Retry-After handling for first-party browser JSON responses: bounded integer seconds and HTTP dates, with server-clock compensation. Hosted edge preservation and distributed rate enforcement remain separate controls.",
       "criteria": [
         "Integer seconds and IMF-fixdate, RFC 850 and asctime dates parse in UTC; invalid calendar dates and malformed numeric forms are rejected.",
@@ -5894,6 +6006,16 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/migration/http-recovery.mjs",
+          "scripts/backend/quality.ts",
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
@@ -7005,7 +7127,7 @@
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
         "The actual package discovery command runs the complete unit suite on clean Ubuntu/Node 22 CI. Batch 1 records the accepted command, local count (218, zero failures/skips/TODOs), exact clean CI unit step and separate editor validation.",
@@ -8610,6 +8732,16 @@
         ],
         "ciStep": "https://github.com/suryasuren/vizha-invite/actions/runs/44610979298/job/135867189139",
         "scope": "Clean Node 22 Run npm run test:unit step succeeds for the asset-recovery revision. Local discovery passes 218 tests with zero failures/skips/TODOs. The full workflow and frontend asset audit remain separate pending checks; no whole-workflow success is claimed."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          ".github/workflows/performance.yml",
+          "src/server/delivery/resend.js"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
@@ -10297,7 +10429,7 @@
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed first-party sessions and actual cookie behavior at the configured HTTPS origin. Provider email delivery, expiry/renewal monitoring, broad authentication testing and final product-domain rollout remain separate controls.",
       "criteria": [
         "Sessions are database-backed, bypass cookie cache for authorization and never return their session token in JSON.",
@@ -10919,12 +11051,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 422,
       "topic": "Session Revocation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed revocation across retained deployment versions, including simultaneous renewal requests and native artifact restoration. Broad provider authentication, operational expiry monitoring and final-domain rollout remain separate controls.",
       "criteria": [
         "Logout deletes the server session; subsequent protected requests reject a replayed cookie and the session endpoint returns the guest contract.",
@@ -11277,12 +11417,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 423,
       "topic": "Secure Logout",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Origin-protected logout, HTTPS cookie deletion and private browser-state removal at the configured staging origin. Final product-domain activation remains a separate release control.",
       "criteria": [
         "A cross-origin sign-out request is rejected and does not revoke the legitimate session.",
@@ -11635,12 +11783,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 412,
       "topic": "Authorization Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Server-enforced authenticated identity, onboarding and owner isolation for the current customer-facing private API. This does not certify future administrative roles, production provider activation or overall release readiness.",
       "criteria": [
         "Every current private route rejects guests and requires a completed profile where specified; caller-provided data does not select the authenticated owner.",
@@ -11977,12 +12133,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 386,
       "topic": "API Contract Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Executable v1 contracts for all current first-party API operations, including asynchronous durable webhook acknowledgement. Real provider refund behavior and overall release acceptance remain separate.",
       "criteria": [
         "All 18 supported operations have shared runtime DTOs and an OpenAPI specification that agrees with their methods, authentication and response policies.",
@@ -12402,12 +12566,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 750,
       "topic": "API Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repeatable tests of current HTTP API behavior on an isolated production build and the deployed staging origin. This does not close unresolved provider integration or release-performance requirements.",
       "criteria": [
         "The critical sign-in/session/profile/cart/checkout/order/webhook API workflows have explicit success and failure assertions; missing infrastructure or invalid results cannot silently pass.",
@@ -12823,12 +12995,21 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "scripts/backend/quality.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 751,
       "topic": "Contract Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Automated request/response and deployed v1 compatibility checks. External provider service availability, future breaking schemas and product release approval remain separate.",
       "criteria": [
         "Strict shared schemas validate request and response envelopes, private-field rejection and error/status pairs; runtime output validation fails closed.",
@@ -13252,12 +13433,21 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/contracts.yml",
+          "scripts/backend/quality.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 376,
       "topic": "REST API Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Inventory all supported routes with authentication, schema, limits, cache and retry policy; preserve resource ownership.",
@@ -13713,12 +13903,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/contracts.yml",
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 381,
       "topic": "HTTP Status Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Use stable success and failure statuses, including 400/401/403/404/409/413/415/429/502/503; preserve existing session behavior.",
@@ -14171,12 +14371,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/contracts.yml",
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 384,
       "topic": "Request Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Reject malformed, oversized, corrupt, stale, duplicate and foreign requests before state mutation or provider work.",
@@ -14632,12 +14842,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/contracts.yml",
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 385,
       "topic": "Response Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Validate application response DTOs and bounded provider responses before exposing success; reject secret fields and invalid types.",
@@ -15093,6 +15313,16 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/contracts.yml",
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
@@ -15264,7 +15494,7 @@
     {
       "id": 400,
       "topic": "API Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Repeated and concurrent commerce requests cannot create duplicate charges or purchase effects; failures remain recoverable.",
@@ -15425,12 +15655,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 401,
       "topic": "Idempotency Keys",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Bind a durable idempotency key to account and authoritative immutable purchase content; recover by receipt.",
@@ -15591,12 +15829,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 402,
       "topic": "Request Deduplication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Deduplicate checkout and callbacks across retries; do not silently reuse keys for different owners or content.",
@@ -15757,12 +16003,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 403,
       "topic": "Request Correlation IDs",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Generate distinct trusted IDs; correlate concurrent logs and response errors; never log private request content.",
@@ -15923,12 +16177,23 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "netlify/functions/operations-monitor.mts",
+          "src/server/auth/email.ts",
+          "src/server/operations/alerts.js",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 407,
       "topic": "Webhook Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Authenticate callbacks before parsing, reconcile authoritative state, commit durable effects before event acknowledgement.",
@@ -16089,12 +16354,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 408,
       "topic": "Webhook Signature Verification",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Verify exact raw bytes with timing-safe HMAC, reject malformed/tampered signatures, support controlled secret rotation.",
@@ -16255,12 +16528,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 410,
       "topic": "Webhook Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Concurrent/retried events produce one durable business result; failures before completion must remain retryable.",
@@ -16421,12 +16702,20 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 411,
       "topic": "Authentication Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Expose only approved passwordless auth flow; protect origin, OTP attempts, provider failures and verified identity.",
@@ -16587,12 +16876,23 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "netlify/functions/operations-monitor.mts",
+          "src/server/auth/email.ts",
+          "src/server/operations/alerts.js",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 421,
       "topic": "Access Token Expiration",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Enforce the actual credential lifetime: seven-day database sessions and five-minute OTPs; expired credentials cannot access private routes.",
@@ -16753,12 +17053,23 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "netlify/functions/operations-monitor.mts",
+          "src/server/auth/email.ts",
+          "src/server/operations/alerts.js",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
       "id": 409,
       "topic": "Webhook Replay Protection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with genuine isolated hosted Razorpay Test Mode acceptance. One approved INR 1 partial refund. No live payment, full-refund transport claim, full 24-hour endurance claim or whole-product release approval.",
       "criteria": [
         "Replayed authenticated events must not regress paid/refund state or repeat purchase effects; preserve legitimate delayed retries.",
@@ -16929,6 +17240,14 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
       }
     },
     {
@@ -17251,7 +17570,7 @@
     {
       "id": 753,
       "topic": "Database Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Real PostgreSQL integration tests exercise schema, privileges, constraints, ownership and pagination, failing on unavailable or mismatched infrastructure.",
@@ -17309,12 +17628,21 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "tests/backend/recovery.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     },
     {
       "id": 754,
       "topic": "Transaction Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Local real-PostgreSQL transaction and provider-ambiguity tests pass in clean CI.",
@@ -17359,12 +17687,20 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     },
     {
       "id": 755,
       "topic": "Concurrency Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Concurrent cart, capture, outbox claim and cleanup tests pass on real PostgreSQL in clean CI.",
@@ -17408,12 +17744,21 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     },
     {
       "id": 756,
       "topic": "Race Condition Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Real-PostgreSQL tests cover stale cart versions, worker leases, refund/send races and cleanup/renewal interactions.",
@@ -17459,12 +17804,21 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     },
     {
       "id": 757,
       "topic": "Idempotency Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Clean CI verifies SQL uniqueness, payment/event replay, no automatic unsafe-write retry and repeatable delete/logout HTTP behavior.",
@@ -17521,12 +17875,21 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     },
     {
       "id": 758,
       "topic": "Authorization Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "The complete hosted two-user matrix passes 655 assertions for anonymous/profile/owner/other-user requests, response contracts and private caching.",
@@ -17595,12 +17958,22 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "src/server/auth/email.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     },
     {
       "id": 759,
       "topic": "Authentication Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Current clean CI verifies OTP expiry, single-use and attempt limits, expired sessions, logout and browser session synchronization.",
@@ -17649,12 +18022,22 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "src/server/auth/email.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     },
     {
       "id": 760,
       "topic": "Rate-Limit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Clean CI verifies atomic database quotas, authenticated operation limits and correct HTTP 429/Retry-After handling.",
@@ -17699,7 +18082,16 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T21:20:12.509424+00:00",
+        "files": [
+          ".github/workflows/backend.yml",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "evidence": "docs/production-engineering/evidence/six-batches.json",
+        "reason": "New source and acceptance harness changes passed local regression; clean CI and any affected hosted runtime acceptance remain pending. Prior acceptance and digests are retained without claiming unchanged source."
+      }
     }
   ]
 }

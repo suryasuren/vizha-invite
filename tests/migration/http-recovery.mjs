@@ -117,9 +117,14 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         new URL(response.url()).pathname === "/api/orders/" &&
         response.status() === 429,
     );
-    await page.reload();
+    await page.reload({ waitUntil: "domcontentloaded" });
     await limited;
     await page.locator("[data-ready=true]").waitFor();
+    assert.equal(
+      requests.length,
+      1,
+      "Navigation probe must begin while the first retry is still pending",
+    );
     await page.evaluate(() =>
       document.querySelector('a[href="/help/"]').click(),
     );

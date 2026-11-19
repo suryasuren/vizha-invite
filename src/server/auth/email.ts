@@ -23,6 +23,8 @@ export function otpSender(
     const signal = AbortSignal.timeout(15000);
     const response = await request("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${config.emailKey}`,
         "Content-Type": "application/json",

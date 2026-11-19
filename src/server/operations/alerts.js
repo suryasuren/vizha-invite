@@ -8,12 +8,13 @@ const checkName = z.enum([
   "api_failures",
   "log_retention",
   "inspection_available",
+  "certificate_lifetimes",
 ]);
 export const observationSchema = z
   .strictObject({
     observedAt: z.iso.datetime(),
     status: z.enum(["PASS", "FAIL"]),
-    failedChecks: z.array(checkName).max(5),
+    failedChecks: z.array(checkName).max(6),
   })
   .refine(
     (value) => (value.status === "PASS") === (value.failedChecks.length === 0),
@@ -99,6 +100,8 @@ export function operationalAlertSender(
       : deadline;
     const response = await request("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",

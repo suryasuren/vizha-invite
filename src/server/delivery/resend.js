@@ -34,6 +34,8 @@ export function createResendSender(env = process.env, request = fetch) {
     cancellation.throwIfAborted();
     const response = await request("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",

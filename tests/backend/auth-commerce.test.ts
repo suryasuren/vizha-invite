@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
 import { backendConfig } from "../../src/server/environment";
 import {
   createPool,
@@ -867,8 +868,54 @@ test("OTP delivery requires a bounded valid provider acknowledgement", async () 
       "uncertain email delivery is not retried automatically",
     );
   }
-  const accepted = otpSender(deliveryConfig, async () =>
-    Response.json({ id: "valid-provider-ack" }),
-  );
+  const accepted = otpSender(deliveryConfig, async (url, init) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    assert.equal(init?.redirect, "error");
+    assert.equal(init?.cache, "no-store");
+    return Response.json({ id: "valid-provider-ack" });
+  });
   await accepted({ email, otp: "123456" });
+});
+
+test("OTP messages never follow provider redirects and recover without automatic replay", async () => {
+  let redirect = true;
+  let requests = 0;
+  let forwarded = 0;
+  const server = createServer((request, response) => {
+    request.resume();
+    if (request.url === "/unexpected") forwarded++;
+    else requests++;
+    if (redirect && request.url !== "/unexpected") {
+      response.writeHead(307, { Location: "/unexpected" });
+      response.end();
+    } else {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end('{"id":"generated-acknowledgement"}');
+    }
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  try {
+    const address = server.address();
+    assert(address && typeof address !== "string");
+    const email = `redirect-${randomUUID()}@example.invalid`;
+    const sender = otpSender(
+      { ...config, emailAllowlist: [email] },
+      async (url, init) => {
+        assert.equal(url, "https://api.resend.com/emails");
+        return fetch(`http://127.0.0.1:${address.port}/emails`, init);
+      },
+    );
+    await assert.rejects(sender({ email, otp: "123456" }));
+    assert.equal(requests, 1);
+    assert.equal(forwarded, 0);
+    redirect = false;
+    await sender({ email, otp: "123456" });
+    assert.equal(requests, 2);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
 });

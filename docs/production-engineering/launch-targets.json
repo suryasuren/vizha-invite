@@ -1,5 +1,5 @@
 {
-  "status": "PROPOSED",
+  "status": "ADOPTED ENGINEERING TARGETS \u2014 ACCEPTANCE PENDING",
   "userRequest": "Propose targets for the best experience",
   "capacity": {
     "normalConcurrentActiveUsers": 100,
@@ -39,5 +39,10 @@
     "monthlyTarget": 0.999,
     "note": "Requires production observation; cannot be certified by a pre-launch test."
   },
-  "execution": "No long hosted load or destructive failover run has been performed. Review platform limits, workload and cost before execution."
+  "execution": "No long hosted load or destructive failover run has been performed. Review platform limits, workload and cost before execution.",
+  "decision": {
+    "date": "2026-11-19T21:20:12.509424+00:00",
+    "authority": "Owner requested recommended selections autonomously for rows 31\u2013100; paid upgrades excluded.",
+    "scope": "Validation targets only, not measured capacity or contractual SLA."
+  }
 }

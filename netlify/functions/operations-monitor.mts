@@ -6,6 +6,8 @@ import {
 import { assertDatabaseSchema } from "../../src/server/database/schema";
 import { operationsStore } from "../../src/server/operations/store.js";
 import { inspectOperations } from "../../src/server/operations/monitor";
+import { inspectCertificates } from "../../src/server/operations/certificates.js";
+import { websiteAssetOrigin } from "../../src/server/website-assets.js";
 import {
   notifyObservation,
   operationalAlertSender,
@@ -25,6 +27,15 @@ export default async function operationsMonitor() {
       await assertDatabaseIdentity(pool, environment);
       await assertDatabaseSchema(pool);
       result = await inspectOperations(pool, store);
+      const certificates = await inspectCertificates(
+        [environment.origin, websiteAssetOrigin],
+        { signal },
+      );
+      result = { ...result, certificates };
+      if (certificates.status !== "PASS") {
+        result.observation.failedChecks.push("certificate_lifetimes");
+        result.observation.status = "FAIL";
+      }
     } catch {
       result = {
         observation: {

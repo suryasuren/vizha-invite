@@ -20,6 +20,7 @@ import { databaseSnapshot } from "../../src/server/database/recovery-snapshot";
 import { assertDatabaseIdentity } from "../../src/server/database/pool";
 import { backendConfig } from "../../src/server/environment";
 import { assertDatabaseSchema } from "../../src/server/database/schema";
+import { backupIdentity, decryptBackup } from "./backup-encryption.mjs";
 
 if (process.argv[2] !== "--rehearse" || process.argv.length !== 3)
   throw Error(
@@ -69,7 +70,19 @@ let started = false;
 let success: Record<string, unknown> | undefined;
 let admin: pg.Pool | undefined, application: pg.Pool | undefined;
 const began = performance.now();
+const decrypted = join(directory, "verified-recovery.dump");
 try {
+  let restoreArchive = archive;
+  if (manifest.encryption) {
+    assert.equal(manifest.encryption.format, "age-v1");
+    const identity = await backupIdentity();
+    try {
+      await decryptBackup(archive, decrypted, identity);
+    } finally {
+      identity.fill(0);
+    }
+    restoreArchive = decrypted;
+  }
   await run(
     binary("initdb"),
     [
@@ -122,7 +135,12 @@ try {
   const restoreStarted = performance.now();
   await run(
     binary("pg_restore"),
-    ["--exit-on-error", "--single-transaction", "--dbname=postgres", archive],
+    [
+      "--exit-on-error",
+      "--single-transaction",
+      "--dbname=postgres",
+      restoreArchive,
+    ],
     {
       env: {
         PATH: process.env.PATH,
@@ -195,6 +213,7 @@ try {
     sourceVersion: manifest.serverVersion,
     tables: manifest.snapshot.data.length,
     archiveBytes: manifest.bytes,
+    archiveEncryption: manifest.encryption?.format || "legacy-plaintext",
     restoreMs,
     dataSchemaPermissions: "matched",
     identityRotation: "verified",
@@ -225,6 +244,7 @@ try {
   );
   process.exitCode = 1;
 } finally {
+  await rm(decrypted, { force: true });
   try {
     await application?.end();
     await admin?.end();

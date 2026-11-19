@@ -1,0 +1,350 @@
+{
+  "scope": "Original batch-order rows 31\u2013100; existing accepted controls are retained and revalidated if changed. Six focused batches refer to the earlier incomplete-item grouping, separate from the 30-item tracker batches.",
+  "createdAt": "2026-11-19T20:48:54.282064+00:00",
+  "policy": {
+    "ui": "Preserve existing visual design",
+    "decisions": "Recommended reversible defaults authorized by owner",
+    "billing": "Skip paid upgrades and wait for Netlify credit reset",
+    "acceptance": "No item reaches complete without matching source and actual item-specific evidence"
+  },
+  "initialAcceptedWithinRows": 27,
+  "initialOpenWithinRows": 43,
+  "batches": [
+    {
+      "batch": 1,
+      "items": [
+        {
+          "row": 31,
+          "id": 65,
+          "topic": "CI/CD",
+          "initialState": "IN PROGRESS \u2014 BATCH1 FOCUS"
+        },
+        {
+          "row": 33,
+          "id": 749,
+          "topic": "Integration Testing",
+          "initialState": "IN PROGRESS \u2014 BATCH1 FOCUS"
+        },
+        {
+          "row": 36,
+          "id": 753,
+          "topic": "Database Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        },
+        {
+          "row": 37,
+          "id": 754,
+          "topic": "Transaction Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        },
+        {
+          "row": 38,
+          "id": 755,
+          "topic": "Concurrency Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        },
+        {
+          "row": 39,
+          "id": 756,
+          "topic": "Race Condition Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        },
+        {
+          "row": 40,
+          "id": 757,
+          "topic": "Idempotency Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        },
+        {
+          "row": 41,
+          "id": 758,
+          "topic": "Authorization Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        },
+        {
+          "row": 42,
+          "id": 759,
+          "topic": "Authentication Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        },
+        {
+          "row": 43,
+          "id": 760,
+          "topic": "Rate-Limit Testing",
+          "initialState": "PRODUCTION IMPLEMENTATION COMPLETE"
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "items": [
+        {
+          "row": 44,
+          "id": 761,
+          "topic": "Security Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 46,
+          "id": 763,
+          "topic": "Dynamic Application Security Testing (DAST)",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 48,
+          "id": 765,
+          "topic": "Fuzz Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 49,
+          "id": 766,
+          "topic": "Load Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 50,
+          "id": 767,
+          "topic": "Stress Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 51,
+          "id": 768,
+          "topic": "Spike Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 52,
+          "id": 769,
+          "topic": "Soak Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 53,
+          "id": 770,
+          "topic": "Failover Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 54,
+          "id": 771,
+          "topic": "Chaos Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 55,
+          "id": 772,
+          "topic": "Backup Restoration Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "items": [
+        {
+          "row": 56,
+          "id": 773,
+          "topic": "Migration Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 57,
+          "id": 774,
+          "topic": "Performance Regression Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 58,
+          "id": 775,
+          "topic": "Test Data Management",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 59,
+          "id": 776,
+          "topic": "Production-Like Environment Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 60,
+          "id": 777,
+          "topic": "Regression Testing",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH02"
+        },
+        {
+          "row": 61,
+          "id": 778,
+          "topic": "CI/CD Pipelines",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 62,
+          "id": 779,
+          "topic": "Automated Build Pipelines",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 63,
+          "id": 780,
+          "topic": "Automated Test Pipelines",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 64,
+          "id": 42,
+          "topic": "SQL Injection",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 65,
+          "id": 43,
+          "topic": "XSS",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "items": [
+        {
+          "row": 66,
+          "id": 44,
+          "topic": "CSRF",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 67,
+          "id": 45,
+          "topic": "SSRF",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 68,
+          "id": 48,
+          "topic": "IAM",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 69,
+          "id": 49,
+          "topic": "TLS",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 70,
+          "id": 50,
+          "topic": "Encryption at Rest",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 71,
+          "id": 51,
+          "topic": "Encryption in Transit",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 72,
+          "id": 52,
+          "topic": "WAF",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 73,
+          "id": 53,
+          "topic": "DDoS Protection",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 74,
+          "id": 58,
+          "topic": "HTTP/2 & HTTP/3",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 75,
+          "id": 59,
+          "topic": "TCP vs UDP",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        }
+      ]
+    },
+    {
+      "batch": 5,
+      "items": [
+        {
+          "row": 76,
+          "id": 60,
+          "topic": "DNS",
+          "initialState": "IN PROGRESS \u2014 B21 BATCH03"
+        },
+        {
+          "row": 77,
+          "id": 266,
+          "topic": "Fetch API",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 79,
+          "id": 268,
+          "topic": "REST API Integration",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 80,
+          "id": 271,
+          "topic": "API Contract Validation",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 89,
+          "id": 280,
+          "topic": "API Rate-Limit Handling",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 90,
+          "id": 281,
+          "topic": "HTTP Status Handling",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 91,
+          "id": 282,
+          "topic": "Network Error Classification",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 92,
+          "id": 283,
+          "topic": "Request Correlation IDs",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 98,
+          "id": 289,
+          "topic": "Download Management",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        },
+        {
+          "row": 99,
+          "id": 295,
+          "topic": "Backpressure on the Client",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        }
+      ]
+    },
+    {
+      "batch": 6,
+      "items": [
+        {
+          "row": 100,
+          "id": 296,
+          "topic": "Content Security Policy",
+          "initialState": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE"
+        }
+      ]
+    }
+  ]
+}

@@ -11,6 +11,10 @@ import { databaseSnapshot as snapshot } from "../../src/server/database/recovery
 import { backendConfig } from "../../src/server/environment";
 import { assertDatabaseSchema } from "../../src/server/database/schema";
 import {
+  encryptBackupProcess,
+  decryptBackup,
+} from "../../scripts/backend/backup-encryption.mjs";
+import {
   createPool,
   assertDatabaseIdentity,
   transaction,
@@ -19,7 +23,7 @@ import {
 const execute = promisify(execFile);
 
 test(
-  "native PostgreSQL backup restores data, schema and access controls into an isolated database",
+  "encrypted native PostgreSQL backup restores data, schema and access controls into an isolated database",
   { timeout: 120000 },
   async () => {
     const config = backendConfig();
@@ -48,8 +52,9 @@ test(
         2,
       ),
     );
-    const archive = join(directory, "fixture.dump");
-    await writeFile(archive, "", { mode: 0o600 });
+    const archive = join(directory, "fixture.dump.age");
+    const decrypted = join(directory, "verified-recovery.dump");
+    let identity: Buffer | undefined;
     const admin = new pg.Pool({
       host: resolve(".local/staging"),
       port: 55432,
@@ -71,6 +76,16 @@ test(
       PGSSLMODE: "disable",
     };
     try {
+      const generated = await execute(
+        resolve(".local/tools/age/age-keygen"),
+        [],
+        { encoding: "buffer", timeout: 10000, maxBuffer: 4096 },
+      );
+      identity = generated.stdout;
+      const recipient = /^# public key: (age1\w+)$/m.exec(
+        identity.toString(),
+      )?.[1];
+      assert(recipient);
       await original.query(
         "CREATE TABLE snapshot_order_fixture(value text NOT NULL)",
       );
@@ -90,15 +105,16 @@ test(
         ).rows[0].id;
         const before = await snapshot(client);
         try {
-          await execute(
+          await encryptBackupProcess(
             "pg_dump",
             [
               "--format=custom",
               "--dbname=vizha_staging_test",
               `--snapshot=${exported}`,
-              `--file=${archive}`,
             ],
-            { env: commandEnv, timeout: 60000, maxBuffer: 1024 * 1024 },
+            commandEnv,
+            archive,
+            [recipient],
           );
         } catch {
           throw Error(
@@ -109,6 +125,9 @@ test(
       });
       const size = (await stat(archive)).size;
       assert(size > 0);
+      assert.equal((await stat(archive)).mode & 0o077, 0);
+      await decryptBackup(archive, decrypted, identity);
+      identity.fill(0);
       await admin.query(
         `CREATE DATABASE "${databaseName}" OWNER vizha_staging_migrations TEMPLATE template0 LOCALE_PROVIDER icu ICU_LOCALE 'en-US'`,
       );
@@ -121,7 +140,7 @@ test(
             "--exit-on-error",
             "--single-transaction",
             `--dbname=${databaseName}`,
-            archive,
+            decrypted,
           ],
           { env: commandEnv, timeout: 60000, maxBuffer: 1024 * 1024 },
         );
@@ -197,6 +216,7 @@ test(
             tables: before.data.length,
             views: before.views.length,
             archiveBytes: size,
+            archiveEncryption: "age-v1",
             restoreMs,
             totalMs: Math.round(performance.now() - started),
             dataSchemaPermissions: "matched",
@@ -208,6 +228,7 @@ test(
         ),
       );
     } finally {
+      identity?.fill(0);
       await application?.end();
       await restored?.end();
       if (collationFixtureCreated)

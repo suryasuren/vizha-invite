@@ -23,6 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run api:spec:check
+      - run: node scripts/tools/install-age.mjs
       - run: npm run test:unit
       - run: npm run typecheck:backend
       - name: Install isolated database tools
@@ -52,5 +53,6 @@ jobs:
             performance-results/http-deadlines.json
             performance-results/photo-uploads.json
             performance-results/security-http.json
+            performance-results/browser-injection.json
             performance-results/load.json
             performance-results/quality/

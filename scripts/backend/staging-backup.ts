@@ -1,13 +1,15 @@
 import nextEnv from "@next/env";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { mkdir, writeFile, chmod, stat, rm } from "node:fs/promises";
+import { mkdir, writeFile, stat, rm } from "node:fs/promises";
 import { randomUUID, createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
 import { databaseSnapshot } from "../../src/server/database/recovery-snapshot";
+import {
+  backupRecipients,
+  encryptBackupProcess,
+} from "./backup-encryption.mjs";
 
 nextEnv.loadEnvConfig(process.cwd(), true);
 if (
@@ -18,6 +20,7 @@ if (
     "Choose --check (read-only) or --create (private local staging backup).",
   );
 const config = backendConfig();
+const recipients = process.argv[2] === "--create" ? backupRecipients() : [];
 if (config.environment !== "staging")
   throw Error("This command only backs up Staging.");
 const pool = createPool(config, true);
@@ -53,14 +56,13 @@ try {
     const snapshot = await databaseSnapshot(client);
     directory = resolve(".local/backups", `staging-${randomUUID()}`);
     await mkdir(directory, { recursive: true, mode: 0o700 });
-    const archive = resolve(directory, "database.dump");
+    const archive = resolve(directory, "database.dump.age");
     const ca = resolve(directory, "ca.pem");
     if (!config.databaseCA)
       throw Error(
         "A trusted database CA is required for native backup TLS verification.",
       );
     await writeFile(ca, config.databaseCA, { mode: 0o600, flag: "wx" });
-    await writeFile(archive, "", { mode: 0o600, flag: "wx" });
     const url = new URL(config.directURL);
     const env = {
       PATH: process.env.PATH,
@@ -73,19 +75,14 @@ try {
       PGSSLROOTCERT: ca,
       PGCONNECT_TIMEOUT: "10",
     };
-    await promisify(execFile)(
+    await encryptBackupProcess(
       process.env.PG_DUMP_BINARY || "pg_dump",
-      [
-        "--format=custom",
-        "--schema=public",
-        `--snapshot=${exported}`,
-        "--file",
-        archive,
-      ],
-      { env, timeout: 120000, maxBuffer: 1024 * 1024 },
+      ["--format=custom", "--schema=public", `--snapshot=${exported}`],
+      env,
+      archive,
+      recipients,
     );
     await client.query("COMMIT");
-    await chmod(archive, 0o600);
     const hash = createHash("sha256");
     for await (const chunk of createReadStream(archive)) hash.update(chunk);
     const evidence = {
@@ -95,6 +92,7 @@ try {
       bytes: (await stat(archive)).size,
       sha256: hash.digest("hex"),
       snapshot,
+      encryption: { format: "age-v1", recipients },
     };
     await writeFile(
       resolve(directory, "manifest.json"),

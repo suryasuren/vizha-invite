@@ -74,6 +74,8 @@ const test = spawnSync(
     "--test-concurrency=1",
     "tests/backend/transaction.test.ts",
     "tests/backend/failure-recovery.test.ts",
+    "tests/backend/stateful-cart.test.ts",
+    "tests/backend/quality-fixtures.test.ts",
     "tests/backend/schema.test.ts",
     "tests/backend/http-contracts.test.ts",
     "tests/backend/catalogue-cache.test.ts",

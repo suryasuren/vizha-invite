@@ -9,6 +9,7 @@ import {
 } from "../../src/server/database/pool";
 import { createAuthentication } from "../../src/server/auth/factory";
 import { handleAuth } from "../../src/server/auth/handler";
+import { qualityFixtureEmail } from "../../scripts/backend/quality-fixtures";
 
 // Exercise real session/profile endpoints; only OTP delivery is captured locally.
 export async function authenticateTestContext(
@@ -22,7 +23,7 @@ export async function authenticateTestContext(
   assert.equal(database.pathname, "/vizha_staging_test");
   assert.equal(origin, base.origin);
   const pool = createPool(base);
-  const email = `quality-${randomUUID()}@example.com`;
+  const email = qualityFixtureEmail(process.env.VIZHA_QUALITY_RUN_ID || "");
   const config = {
     ...base,
     emailAllowlist: [email],

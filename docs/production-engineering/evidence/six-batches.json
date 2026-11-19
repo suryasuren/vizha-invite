@@ -1,0 +1,610 @@
+{
+  "state": "IN PROGRESS \u2014 item-specific evidence; full production release not approved",
+  "checkedAt": "2026-11-19T21:20:12.509424+00:00",
+  "baseCommit": "cbdd35aeef8b543fb5092d920c7b8e23ddf2706c",
+  "scope": "Original batch-order rows 31\u2013100. Source changes are awaiting clean CI and matching hosted acceptance. No real provider emails, payments or refunds were initiated in this pass.",
+  "localValidation": {
+    "unit": {
+      "status": "PASS",
+      "tests": 232
+    },
+    "postgresql": {
+      "status": "PASS",
+      "tests": 82
+    },
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "format": "PASS",
+    "focusedSast": {
+      "status": "PASS",
+      "files": 296,
+      "ruleFixtures": 7
+    },
+    "functionalFirstRun": [
+      {
+        "suite": "http",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "load",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "api-contracts",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "photo-uploads",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-recovery",
+        "status": "FAIL",
+        "exitCode": 1
+      },
+      {
+        "suite": "http-deadlines",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "audit",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "page-initialization",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "cart-navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "notifications",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "payments",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "cart",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "personalization",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "session-sync",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "delivery-worker",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "content-security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "motion",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "regression",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "responsive",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "loading",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "functionalRecoveryRerun": [
+      {
+        "suite": "http-recovery",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "recoveryDetails": {
+      "status": "PASS",
+      "results": [
+        {
+          "browser": "chromium",
+          "scenario": "GET recovers after the server minimum",
+          "retryMs": 1143,
+          "status": "PASS"
+        },
+        {
+          "browser": "chromium",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thu, 01 Jan 2026 00:00:01 GMT",
+          "retryMs": 1056,
+          "status": "PASS"
+        },
+        {
+          "browser": "chromium",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thursday, 01-Jan-26 00:00:01 GMT",
+          "retryMs": 1167,
+          "status": "PASS"
+        },
+        {
+          "browser": "chromium",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thu Jan  1 00:00:01 2026",
+          "retryMs": 1106,
+          "status": "PASS"
+        },
+        {
+          "browser": "chromium",
+          "scenario": "failed logout is not automatically replayed",
+          "status": "PASS"
+        },
+        {
+          "browser": "chromium",
+          "scenario": "route disposal cancels pending read backoff",
+          "status": "PASS"
+        },
+        {
+          "browser": "firefox",
+          "scenario": "GET recovers after the server minimum",
+          "retryMs": 1121,
+          "status": "PASS"
+        },
+        {
+          "browser": "firefox",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thu, 01 Jan 2026 00:00:01 GMT",
+          "retryMs": 1132,
+          "status": "PASS"
+        },
+        {
+          "browser": "firefox",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thursday, 01-Jan-26 00:00:01 GMT",
+          "retryMs": 1309,
+          "status": "PASS"
+        },
+        {
+          "browser": "firefox",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thu Jan  1 00:00:01 2026",
+          "retryMs": 1204,
+          "status": "PASS"
+        },
+        {
+          "browser": "firefox",
+          "scenario": "failed logout is not automatically replayed",
+          "status": "PASS"
+        },
+        {
+          "browser": "firefox",
+          "scenario": "route disposal cancels pending read backoff",
+          "status": "PASS"
+        },
+        {
+          "browser": "webkit",
+          "scenario": "GET recovers after the server minimum",
+          "retryMs": 1014,
+          "status": "PASS"
+        },
+        {
+          "browser": "webkit",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thu, 01 Jan 2026 00:00:01 GMT",
+          "retryMs": 1060,
+          "status": "PASS"
+        },
+        {
+          "browser": "webkit",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thursday, 01-Jan-26 00:00:01 GMT",
+          "retryMs": 1137,
+          "status": "PASS"
+        },
+        {
+          "browser": "webkit",
+          "scenario": "dated server minimum survives a different device clock",
+          "date": "Thu Jan  1 00:00:01 2026",
+          "retryMs": 1111,
+          "status": "PASS"
+        },
+        {
+          "browser": "webkit",
+          "scenario": "failed logout is not automatically replayed",
+          "status": "PASS"
+        },
+        {
+          "browser": "webkit",
+          "scenario": "route disposal cancels pending read backoff",
+          "status": "PASS"
+        }
+      ]
+    },
+    "fixtureCleanup": [
+      {
+        "status": "PASS",
+        "removedUsers": 35,
+        "scope": "Exact generated quality-run accounts, cascaded records, OTP identifiers and owned rate keys in the isolated local test database."
+      },
+      {
+        "status": "PASS",
+        "removedUsers": 3,
+        "scope": "Exact generated quality-run accounts, cascaded records, OTP identifiers and owned rate keys in the isolated local test database."
+      }
+    ],
+    "interpretation": "21 of 22 functional suites passed initially; the remaining HTTP-recovery suite passed after navigation was started at DOM readiness instead of after unrelated assets loaded. The Retry-After duration and cancellation assertions are unchanged. Lighthouse was not included in this local run."
+  },
+  "results": {
+    "browserInjection": {
+      "status": "PASS",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "checkedAt": "2026-11-19T20:58:04.060Z",
+      "scope": "Real public page search, return URLs and persisted browser photo metadata in three engines. No real customer data, authentication, emails or payments. Stored account data and provider payloads have separate acceptance.",
+      "results": [
+        {
+          "browser": "chromium",
+          "status": "PASS",
+          "checks": [
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Persisted malformed photo metadata is discarded"
+          ]
+        },
+        {
+          "browser": "firefox",
+          "status": "PASS",
+          "checks": [
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Persisted malformed photo metadata is discarded"
+          ]
+        },
+        {
+          "browser": "webkit",
+          "status": "PASS",
+          "checks": [
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Persisted malformed photo metadata is discarded"
+          ]
+        }
+      ]
+    },
+    "certificateLifetimes": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T20:50:42.023Z",
+      "renewalWarningDays": 14,
+      "checks": [
+        {
+          "host": "vizha-readiness-1a7b6313.netlify.app",
+          "status": "PASS",
+          "certificateAuthorized": true,
+          "protocol": "TLSv1.3",
+          "expiresAt": "2027-03-19T23:59:59.000Z",
+          "remainingDays": 120
+        },
+        {
+          "host": "assets.vizhainvites.com",
+          "status": "PASS",
+          "certificateAuthorized": true,
+          "protocol": "TLSv1.3",
+          "expiresAt": "2027-02-17T13:35:18.000Z",
+          "remainingDays": 89
+        },
+        {
+          "host": "iazmkcioiqbksdnuwukq.supabase.co",
+          "status": "PASS",
+          "certificateAuthorized": true,
+          "protocol": "TLSv1.3",
+          "expiresAt": "2027-01-22T14:22:32.000Z",
+          "remainingDays": 63
+        },
+        {
+          "host": "api.razorpay.com",
+          "status": "PASS",
+          "certificateAuthorized": true,
+          "protocol": "TLSv1.3",
+          "expiresAt": "2027-03-27T23:59:59.000Z",
+          "remainingDays": 128
+        },
+        {
+          "host": "api.resend.com",
+          "status": "PASS",
+          "certificateAuthorized": true,
+          "protocol": "TLSv1.3",
+          "expiresAt": "2027-02-06T02:48:23.000Z",
+          "remainingDays": 78
+        }
+      ]
+    },
+    "transport": {
+      "status": "FAIL",
+      "checkedAt": "2026-11-19T21:00:05.042Z",
+      "scope": "Bounded public DNS, TLS and negotiated transport checks. HTTP/3 applies to the Cloudflare asset edge; the Netlify application is verified with HTTP/2 and HTTP/1.1. No application HTTP/3 or volumetric-attack certification is inferred.",
+      "checks": [
+        {
+          "name": "DNS delegation and website address via 1.1.1.1",
+          "resolver": "1.1.1.1",
+          "nameservers": [
+            "malcolm.ns.cloudflare.com",
+            "ophelia.ns.cloudflare.com"
+          ],
+          "website": [
+            {
+              "address": "2.57.91.91",
+              "ttl": 300
+            }
+          ],
+          "assets": [
+            {
+              "address": "172.67.164.158",
+              "ttl": 300
+            },
+            {
+              "address": "104.21.73.177",
+              "ttl": 300
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "DNS delegation and website address via 8.8.8.8",
+          "resolver": "8.8.8.8",
+          "nameservers": [
+            "malcolm.ns.cloudflare.com",
+            "ophelia.ns.cloudflare.com"
+          ],
+          "website": [
+            {
+              "address": "2.57.91.91",
+              "ttl": 300
+            }
+          ],
+          "assets": [
+            {
+              "address": "172.67.164.158",
+              "ttl": 300
+            },
+            {
+              "address": "104.21.73.177",
+              "ttl": 300
+            }
+          ],
+          "status": "PASS"
+        },
+        {
+          "name": "HTTP/1.1 https://vizha-readiness-1a7b6313.netlify.app/api/session/",
+          "httpStatus": 200,
+          "protocol": "http/1.1",
+          "cache": "no-store",
+          "status": "PASS"
+        },
+        {
+          "name": "HTTP/1.1 https://vizha-readiness-1a7b6313.netlify.app/immutable-asset",
+          "httpStatus": 200,
+          "protocol": "http/1.1",
+          "cache": "public,max-age=300",
+          "status": "PASS"
+        },
+        {
+          "name": "HTTP/1.1 https://assets.vizhainvites.com/immutable-asset",
+          "httpStatus": 200,
+          "protocol": "http/1.1",
+          "cache": "public, max-age=31536000, immutable",
+          "status": "PASS"
+        },
+        {
+          "name": "HTTP/2 https://vizha-readiness-1a7b6313.netlify.app/api/session/",
+          "httpStatus": 200,
+          "protocol": "h2",
+          "cache": "no-store",
+          "status": "PASS"
+        },
+        {
+          "name": "HTTP/2 https://vizha-readiness-1a7b6313.netlify.app/immutable-asset",
+          "httpStatus": 200,
+          "protocol": "h2",
+          "cache": "public,max-age=300",
+          "status": "PASS"
+        },
+        {
+          "name": "HTTP/2 https://assets.vizhainvites.com/immutable-asset",
+          "httpStatus": 200,
+          "protocol": "h2",
+          "cache": "public, max-age=31536000, immutable",
+          "status": "PASS"
+        },
+        {
+          "name": "Peer rejects tls1 for vizha-readiness-1a7b6313.netlify.app",
+          "peerRejectedLegacyProtocol": true,
+          "status": "PASS"
+        },
+        {
+          "name": "Peer rejects tls1_1 for vizha-readiness-1a7b6313.netlify.app",
+          "peerRejectedLegacyProtocol": true,
+          "status": "PASS"
+        },
+        {
+          "name": "Peer rejects tls1 for assets.vizhainvites.com",
+          "peerRejectedLegacyProtocol": true,
+          "status": "PASS"
+        },
+        {
+          "name": "Peer rejects tls1_1 for assets.vizhainvites.com",
+          "peerRejectedLegacyProtocol": true,
+          "status": "PASS"
+        },
+        {
+          "name": "R2 edge HTTP/3 byte integrity",
+          "status": "FAIL",
+          "error": "Error",
+          "message": "page.goto: net::ERR_DNS_NO_MATCHING_SUPPORTED_ALPN at https://assets.vizhainvites.com/website/95b26751f5b1ea717ebbe8d5e13ad5c0f61cf237843003f960b4e411aba09753/altar-candles.webp\nCall log:\n\u001b[2m  - navigating to \"https://assets.vizhainvites.c"
+        },
+        {
+          "name": "R2 edge TCP fallback byte integrity",
+          "protocol": "h2",
+          "bytes": 402106,
+          "checksumVerified": true,
+          "status": "PASS"
+        }
+      ]
+    },
+    "assetHttps": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T21:19:16.518871+00:00",
+      "checks": [
+        {
+          "name": "HTTP redirect /website/95b26751f5b1ea717ebbe8d5e13ad5c0f61cf237843003f960b4e411aba09753/altar-candles.webp?probe=asset%20https&v=1",
+          "status": 307,
+          "location": "https://assets.vizhainvites.com/website/95b26751f5b1ea717ebbe8d5e13ad5c0f61cf237843003f960b4e411aba09753/altar-candles.webp?probe=asset%20https&v=1",
+          "pass": true
+        },
+        {
+          "name": "HTTP redirect /missing-https-probe?preserve=yes",
+          "status": 307,
+          "location": "https://assets.vizhainvites.com/missing-https-probe?preserve=yes",
+          "pass": true
+        },
+        {
+          "name": "unchanged HTTPS object",
+          "status": 200,
+          "checksumMatches": true,
+          "cache": "public, max-age=31536000, immutable",
+          "bytes": 402106,
+          "pass": true
+        },
+        {
+          "name": "staging readiness via curl after Node connection timeout",
+          "status": 200,
+          "pass": true
+        }
+      ],
+      "attemptHistory": "asset-https-node-attempt.json retains the Node connect timeout; curl returned HTTP 200."
+    },
+    "assetHttpsRule": {
+      "success": true,
+      "id": "bb3eee075c2446b5a40cf1027fa62e19",
+      "rules": [
+        {
+          "id": "1ecd295454854da480d3a6a60ad00d10",
+          "description": "Require HTTPS for the Vizha public asset host",
+          "expression": "(http.host eq \"assets.vizhainvites.com\" and not ssl)",
+          "enabled": true,
+          "action": "redirect",
+          "action_parameters": {
+            "from_value": {
+              "preserve_query_string": true,
+              "status_code": 307,
+              "target_url": {
+                "expression": "concat(\"https://assets.vizhainvites.com\", http.request.uri.path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "statefulCart": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T20:51:52.697Z",
+      "seeds": [
+        124198950,
+        3252480,
+        3737844653
+      ],
+      "transitions": 72,
+      "counts": {
+        "competing-writes": 12,
+        "malformed-write": 12,
+        "valid-update": 12,
+        "foreign-delete": 12,
+        "stale-write": 12,
+        "delete-and-replay": 12
+      },
+      "cleanupVerified": true,
+      "durationMs": 44106,
+      "scope": "Generated accounts against real staging PostgreSQL and application cart functions. No provider actions, emails, HTTP edge or exhaustive state-space claim."
+    },
+    "independentBackupRecovery": {
+      "status": "PASS",
+      "scope": "Existing encrypted hosted staging backup restored using independent recovery identity and current code; no new backup export or provider writes.",
+      "sourceVersion": "17.11",
+      "tables": 25,
+      "archiveBytes": 181094,
+      "archiveEncryption": "age-v1",
+      "restoreMs": 75,
+      "dataSchemaPermissions": "matched",
+      "identityRotation": "verified",
+      "forwardMigrations": "verified on clone",
+      "productionRpoRto": "not established",
+      "totalMs": 1211
+    }
+  },
+  "attempts": {
+    "browserTiming": "Initial selector failure, followed by WebKit navigation interrupted before session fetch completed; fixed by waiting for the actual session response. Final 21 checks pass.",
+    "transport": "First report had a status-key collision, corrected. HTTP/3 still fails with ERR_DNS_NO_MATCHING_SUPPORTED_ALPN; zone HTTP/3 setting is enabled but DNS ALPN advertises h2.",
+    "assetHttps": "First dashboard API write returned HTML and created no rule; native form created and read back one restricted rule. Node readiness probes timed out; a subsequent curl probe returned 200 and status ready. Redirect and checksum probes passed independently."
+  },
+  "remaining": [
+    "Primary Netlify deployments await the billing-cycle reset chosen by the owner; no paid upgrade requested.",
+    "Mobile Lighthouse remains above 2500ms LCP and below 0.90 performance in the existing clean CI run 44611807474; desktop checks pass. Budgets are unchanged.",
+    "New runtime certificate-monitor and email redirect protections require matching hosted artifact acceptance.",
+    "Load/stress/spike/soak launch capacity and production RPO/RTO are not certified by short local tests or the restore rehearsal.",
+    "HTTP/3 asset-edge negotiation is not passing despite the enabled account setting.",
+    "WAF staging proxy remains a separate deployment evaluation; no Enterprise purchase or primary route change."
+  ],
+  "ci": {
+    "baselineFrontend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44611807474",
+      "conclusion": "failure",
+      "reason": "Mobile performance and LCP gates"
+    },
+    "currentChanges": "PENDING"
+  }
+}

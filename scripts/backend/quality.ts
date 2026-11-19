@@ -10,10 +10,13 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { spawn, type ChildProcess } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { useLocalStagingForTests } from "./local-test-environment";
 import { seedTestCatalogue } from "./seed-test-catalogue";
+import { cleanupQualityFixtures } from "./quality-fixtures";
+import { backendConfig } from "../../src/server/environment";
+import { createPool } from "../../src/server/database/pool";
 
 const suites: Record<string, string[]> = {
   http: ["tests/performance/http.mjs"],
@@ -22,7 +25,10 @@ const suites: Record<string, string[]> = {
   "photo-uploads": ["tests/migration/photo-uploads.mjs"],
   "http-recovery": ["tests/migration/http-recovery.mjs"],
   "http-deadlines": ["tests/migration/http-deadlines.mjs"],
-  security: ["tests/migration/security.mjs"],
+  security: [
+    "tests/migration/security.mjs",
+    "tests/migration/browser-injection.mjs",
+  ],
   audit: ["tests/performance/audit.mjs"],
   navigation: ["tests/migration/navigation.mjs"],
   "page-initialization": ["tests/migration/page-initialization.mjs"],
@@ -77,6 +83,7 @@ Object.assign(process.env, {
   APP_ENV: "staging",
   VIZHA_BACKEND_TEST: "true",
   VIZHA_QUALITY_TEST: "true",
+  VIZHA_QUALITY_RUN_ID: randomUUID(),
   STAGING_DATABASE_ID: (
     await readFile(".local/staging/test-id", "utf8")
   ).trim(),
@@ -221,6 +228,31 @@ try {
   if (ownAssets) await rm(assets, { recursive: true });
   if (ownCover) await rm(cover);
   await log.close();
+  const fixtureConfig = backendConfig();
+  const fixturePool = createPool(fixtureConfig);
+  try {
+    const cleanup = await cleanupQualityFixtures(
+      fixturePool,
+      fixtureConfig,
+      process.env.VIZHA_QUALITY_RUN_ID!,
+    );
+    await writeFile(
+      "performance-results/quality/fixture-cleanup.json",
+      JSON.stringify(cleanup, null, 2) + "\n",
+    );
+  } catch {
+    await writeFile(
+      "performance-results/quality/fixture-cleanup.json",
+      JSON.stringify({
+        status: "FAIL",
+        message:
+          "Generated fixture cleanup failed; inspect the isolated test database.",
+      }) + "\n",
+    );
+    process.exitCode = 1;
+  } finally {
+    await fixturePool.end();
+  }
   process.removeListener("SIGINT", interrupt);
   process.removeListener("SIGTERM", interrupt);
 }
