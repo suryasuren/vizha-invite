@@ -19,7 +19,7 @@
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Exercise rolling deployment with old browser tabs and rollback; policy does not substitute for rollout evidence.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -39,7 +39,7 @@
     {
       "id": 386,
       "topic": "API Contract Design",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Run the contract gate on hosted staging and clean CI; production payment contracts remain test-mode only."
     },
     {
@@ -91,7 +91,7 @@
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Old-tab/rolling-deployment and rollback acceptance against hosted release.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -129,13 +129,13 @@
     {
       "id": 412,
       "topic": "Authorization Architecture",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Hosted role/configuration and full two-user endpoint abuse review."
     },
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Actual HTTPS Secure cookie behavior, deployed domain/path and proxy configuration.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -149,7 +149,7 @@
     {
       "id": 422,
       "topic": "Session Revocation",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Hosted revocation/renewal race and restoration tests across deployed instances.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -157,7 +157,7 @@
     {
       "id": 423,
       "topic": "Secure Logout",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Hosted HTTPS cookie deletion and back/forward-cache acceptance under production domain.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -177,13 +177,13 @@
     {
       "id": 750,
       "topic": "API Testing",
-      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Hosted response parity and edge handling for the reviewed release."
     },
     {
       "id": 751,
       "topic": "Contract Testing",
-      "state": "IN PROGRESS \u2014 B21 BATCH02",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "requiredAcceptance": "Clean CI and deployed contract compatibility."
     },
     {
@@ -320,7 +320,16 @@
     }
   ],
   "verifiedNewItems": [
+    382,
+    386,
     393,
-    394
+    394,
+    406,
+    412,
+    413,
+    422,
+    423,
+    750,
+    751
   ]
 }

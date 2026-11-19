@@ -456,3 +456,49 @@ Items **422 Session Revocation** and **423 Secure Logout** now meet their record
 Frontend CI on the deployed application passes 20/22 suites. Motion fails because WebKit's rendering timeline advanced only 152 ms of a 180 ms animation during a fixed 260 ms test-process sleep. The follow-up harness waits for actual browser completion with a two-second functional timeout while separately enforcing the documented 220 ms maximum duration and effective end time. All 48 local motion cases pass; clean CI of this harness follow-up is pending. Mobile Lighthouse remains failed at home/catalogue/Studio scores 82/74/69 and LCP 4.71/5.91/9.54 seconds against the unchanged 2.5-second budget. A below-fold image lazy-loading experiment produced no meaningful gain and was reverted.
 
 Exactly two explicitly approved sign-in emails were sent through the reviewed staging auth handler, executed locally against the staging database with the existing provider credential held only in memory. Resend reports both delivered, and the user confirms both arrived. Inbox versus Spam placement was not specified. No recipient account was signed in or modified. Hosted sending remains disabled: Netlify rejects function-only variable scopes under the current plan, and automatic approval review rejected broader non-secret credential configuration as outside the two-email authorization. No email credential remains configured on the isolated site. Provider delivery is recorded separately and does not close hosted email acceptance.
+
+
+## B31 — Hosted email, bounded payment callbacks and durable reconciliation
+
+The isolated staging site now sends sign-in codes through a separate sending-only
+key restricted to `staging-mail.vizhainvites.com`. The user explicitly approved
+the current Netlify plan's standard build/function exposure and two additional
+messages. Both hosted requests returned 200, both deliveries were confirmed by
+Resend, and the user confirmed both arrived in Inbox. Unapproved recipients and
+cross-origin send requests return 403. The key cannot access domain administration.
+The two-message allowance is exhausted; no recipient account was signed in.
+
+The payment-config read no longer extends a session without renewing its cookie.
+Bounded Netlify storage calls fixed stalled order creation. A real sandbox payment
+was committed from provider callbacks before browser verification; its repeated
+verification and foreign-account checks pass. Provider receipt recovery also
+passes after an intentionally lost order response.
+
+Provider acknowledgements initially exceeded five seconds. Migration 009 adds a
+durable inbox, and a small native function now validates and stores callbacks at
+the same API URL before a scheduled worker reconciles them. The final eight-way
+burst stays below five seconds; the worker's retry and expired-lease recovery
+checks pass. Synthetic queue fixtures were removed, with financial records and
+real provider receipts retained. Restore rehearsal also exposed a collation-sensitive
+checksum; binary row ordering now verifies equivalent data across different
+collations. No visible UI was changed.
+
+The restricted email setup and three function archives passed a seven-signature
+secret scan, including 456 public files. Local validation passes 150 unit tests,
+71 PostgreSQL tests, backend types, lint and formatting. Clean security and OpenAPI
+CI pass on `de11c67`. All fourteen reopened records are revalidated. The
+152-check retained rollout/rollback rehearsal passes with migration 009 present,
+and the current deployment is restored. New controls 386 (API Contract Design),
+412 (Authorization Architecture), 750 (API Testing) and 751 (Contract Testing)
+meet their recorded criteria. The consistent total is **29/767**, including
+**18/35** priority items; **738** checklist items remain. Earlier acceptance and
+failed attempts remain in the ledger history.
+
+A full sandbox refund remains blocked: both the documented API and Test Mode
+dashboard reject it with `invalid request sent`. No refund was created, so a
+real refund callback has not been verified. The current frontend CI passes 21/22 suites but fails the unchanged mobile
+Lighthouse budgets: LCP is 5102 ms on home, 5469 ms on catalogue and 9011 ms
+in studio, against 2500 ms. Wider operational, capacity, rotation and final-domain
+release acceptance remain open. The exact
+results, retained failures, revision scope and artifact hashes are in
+[B31 evidence](evidence/b31.json). Product release approval remains false.

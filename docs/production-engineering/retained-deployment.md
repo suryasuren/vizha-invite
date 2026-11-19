@@ -86,3 +86,17 @@ Database verification and fixture cleanup pass. Evidence is retained in
 `evidence/b29-hosted.json`; controls 382, 406 and 413 now meet their recorded
 implementation criteria. Provider email/payment delivery, expiry monitoring,
 future breaking migrations and overall release acceptance remain separate.
+
+
+## B31 queued-webhook and email activation revalidation
+
+The staging email configuration was explicitly approved and activated in B31;
+the earlier no-email configuration above describes the B29 baseline. See
+[the email activation record](staging-email-activation.md). With no unfinished
+webhook jobs, retained revisions `4ce85d5` and `de11c67` pass 152 rollout,
+rollback and restore checks on the primary staging URL. Both use migration 009.
+Old/new documents keep their original deployment IDs, owner state and uncached
+script availability; fresh clients select the active build. Logout revokes both
+views, fixture cleanup passes, and deployment `6afeb610b8f85acbe9582449` is restored
+without rebuilding. The final email allowlist/key and test-payment configuration
+are verified read-only after restoration. See [B31 evidence](evidence/b31.json).

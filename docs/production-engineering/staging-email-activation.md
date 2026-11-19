@@ -1,6 +1,6 @@
 # Hosted staging email activation proposal
 
-Status: explicitly approved on 2026-11-19 after the access and two-message limit were explained; activation and hosted verification are pending.
+Status: explicitly approved on 2026-11-19 after the access and two-message limit were explained; activated and hosted delivery verified on revision `de11c67`, deployment `6afeb610b8f85acbe9582449`. Both recipients confirmed Inbox placement.
 
 The current Netlify plan does not permit Functions-only environment scopes.
 Earlier automatic approval review rejected persistent standard-scoped storage of
@@ -27,3 +27,11 @@ Proposed configuration:
 
 Approval must cover both the persistent build/function credential exposure and
 these two additional messages. The previous two-email allowance is exhausted.
+
+Verification: exactly two additional HTTPS sign-in requests returned 200 with
+valid response contracts, private no-store caching and no session cookie. Resend
+reported both messages delivered. Cross-origin requests and non-allowlisted
+recipients returned 403. All three function archives and 456 public files passed
+the exact configured-secret scan (seven signatures). No recipient account was
+signed in and no additional message allowance remains. Evidence is recorded in
+`evidence/b31.json`.

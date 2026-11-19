@@ -214,6 +214,8 @@ export async function hostedAuthorizationProbes(
       "Rejected and foreign mutations preserve owner revision and snapshot",
       JSON.stringify(unchanged.json) === JSON.stringify(saved.json),
     );
+    await resetOwnerProfileLimit();
+    const burstStarted = performance.now();
     const first = await call(owner, "/api/profile/", "POST", profile, {
       schema: "profile",
     });
@@ -229,6 +231,10 @@ export async function hostedAuthorizationProbes(
       { status: 429, code: "RATE_LIMITED" },
     );
     const retry = Number(limited.headers["retry-after"]);
+    check(
+      "Measured profile burst fits within one rate window",
+      performance.now() - burstStarted < 60000,
+    );
     check(
       "Hosted 429 has a bounded integer Retry-After",
       Number.isInteger(retry) && retry >= 1 && retry <= 60,
