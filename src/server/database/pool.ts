@@ -1,7 +1,13 @@
 import { Pool, type PoolClient } from "pg";
 import { BackendError, type BackendConfig } from "../environment";
 
-export function createPool(config: BackendConfig, direct = false) {
+export function createPool(
+  config: BackendConfig,
+  direct = false,
+  max: number = config.poolMax,
+) {
+  if (!Number.isSafeInteger(max) || max < 1 || max > config.poolMax)
+    throw new BackendError("Invalid database pool limit.");
   const url = new URL(direct ? config.directURL : config.databaseURL);
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
   if (
@@ -20,7 +26,7 @@ export function createPool(config: BackendConfig, direct = false) {
           rejectUnauthorized: true,
           ...(config.databaseCA ? { ca: config.databaseCA } : {}),
         },
-    max: config.poolMax,
+    max,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 15000,
     statement_timeout: 15000,

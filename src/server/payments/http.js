@@ -1,5 +1,5 @@
 import { contractJSON, requestSchemas } from "../api/contracts.js";
-import { reportFailure } from "../observability.js";
+import { paymentFailure } from "./failure.js";
 import { paymentConfig, PaymentError } from "./config.js";
 import { paymentStore } from "./store.js";
 import { razorpayClient } from "./razorpay.js";
@@ -42,12 +42,12 @@ export async function handlePayment(request, action) {
   try {
     if (process.env.APP_ENV === "production")
       throw new PaymentError("Production checkout is not enabled yet.", 503);
-    const { backend, readyBackend } = await import("../runtime.ts");
+    const { readyBackend } = await import("../runtime.ts");
     const { requireUser } = await import("../auth/authorization.ts");
     const { commerceHooks, checkoutRecoveryOrder } =
       await import("../commerce/orders.ts");
     const { checkoutProducts } = await import("../commerce/catalogue.ts");
-    const runtime = action === "webhook" ? backend() : await readyBackend();
+    const runtime = await readyBackend();
     const config = paymentConfig();
     if (
       config.storage === "local" &&
@@ -92,21 +92,7 @@ export async function handlePayment(request, action) {
         return checkoutProducts(runtime.pool, ids);
       },
     });
-    if (action === "webhook") {
-      const raw = await readBody(request, 1024 * 1024);
-      const { authenticateWebhook } = await import("./webhook.js");
-      const { enqueueWebhook } = await import("./inbox.ts");
-      const event = authenticateWebhook(
-        raw,
-        request.headers.get("x-razorpay-signature"),
-        request.headers.get("x-razorpay-event-id"),
-        config.webhookSecrets,
-      );
-      return contractJSON(
-        "webhook",
-        await enqueueWebhook(runtime.pool, event, raw, runtime.config),
-      );
-    }
+
     sameOrigin(request);
     const { user, profile } = await requireUser(request.headers, true);
     const owner = `user:${runtime.config.environment}:${user.id}`;
@@ -181,30 +167,6 @@ export async function handlePayment(request, action) {
       await service.status(payload.orderId, owner),
     );
   } catch (error) {
-    const { BackendError } = await import("../environment.ts");
-    if (error instanceof BackendError)
-      return contractJSON(
-        "error",
-        { error: error.message, code: error.code },
-        error.status,
-        error.retryAfter ? { "Retry-After": String(error.retryAfter) } : {},
-      );
-    if (error instanceof PaymentError)
-      return contractJSON(
-        "error",
-        { error: error.message, code: error.code },
-        error.status,
-      );
-    const requestId = reportFailure(error);
-    return contractJSON(
-      "error",
-      {
-        code: "UNAVAILABLE",
-        error:
-          "Payment processing is temporarily unavailable. Your cart is saved. Check payment status before retrying.",
-        requestId,
-      },
-      503,
-    );
+    return paymentFailure(error);
   }
 }

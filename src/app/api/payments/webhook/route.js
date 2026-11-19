@@ -1,6 +1,4 @@
 import { observed } from "@/server/observability";
-import { handlePayment } from "@/server/payments/http";
+import { handlePaymentWebhook } from "@/server/payments/webhook-http";
 export const runtime = "nodejs";
-export const POST = observed("payments.webhook", (request) => {
-  return handlePayment(request, "webhook");
-});
+export const POST = observed("payments.webhook", handlePaymentWebhook);

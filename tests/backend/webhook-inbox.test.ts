@@ -11,11 +11,14 @@ import {
   processWebhookBatch,
   webhookInboxStatus,
 } from "../../src/server/payments/inbox";
+import webhookIngress from "../../netlify/functions/payment-webhook-ingress.mjs";
 
 test("durable webhook inbox rejects forgery and collisions, deduplicates concurrent delivery, and recovers expired workers", async () => {
   const config = backendConfig();
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
   assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  for (const max of [0, -1, 1.5, config.poolMax + 1])
+    assert.throws(() => createPool(config, false, max), /pool limit/);
   const pool = createPool(config);
   const prefix = randomUUID();
   const raw = Buffer.from(
@@ -225,6 +228,101 @@ test("webhook worker commits before acknowledgement, bounds retries and preserve
       "DELETE FROM payment_webhook_inbox WHERE event_id=$1 OR event_id=$2",
       [prefix, prefix + "_interrupt"],
     );
+    await pool.end();
+  }
+});
+
+test("native webhook ingress preserves HTTP contracts and never acknowledges unauthenticated or uncommitted events", async () => {
+  const config = backendConfig();
+  assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
+  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  const pool = createPool(config),
+    id = randomUUID();
+  const settings = {
+    RAZORPAY_MODE: "test",
+    RAZORPAY_KEY_ID: "rzp_test_ingress",
+    RAZORPAY_KEY_SECRET: "local-ingress-provider",
+    PAYMENT_DATA_KEY: "ab".repeat(32),
+    PAYMENT_STORE: "local",
+    RAZORPAY_WEBHOOK_SECRET: "local-ingress-signature",
+  };
+  const before = Object.fromEntries(
+    Object.keys(settings).map((key) => [key, process.env[key]]),
+  );
+  Object.assign(process.env, settings);
+  const raw = JSON.stringify({
+    event: "order.paid",
+    payload: {
+      order: {
+        entity: {
+          id: "order_ingressfixture",
+          notes: { integration: "vizha-test" },
+        },
+      },
+    },
+  });
+  const call = (body: string, valid = true) =>
+    webhookIngress(
+      new Request(config.origin + "/api/payments/webhook/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-razorpay-event-id": id,
+          "x-razorpay-signature": valid
+            ? createHmac("sha256", settings.RAZORPAY_WEBHOOK_SECRET)
+                .update(body)
+                .digest("hex")
+            : "0".repeat(64),
+        },
+        body,
+      }),
+    );
+  try {
+    for (const method of ["GET", "HEAD", "PATCH", "OPTIONS"]) {
+      const r = await webhookIngress(
+        new Request(config.origin + "/api/payments/webhook/", { method }),
+      );
+      assert.equal(r.status, method === "OPTIONS" ? 204 : 405);
+      assert.equal(await r.text(), "");
+      assert.equal(r.headers.get("allow"), "POST, OPTIONS");
+    }
+    assert.equal((await call(raw, false)).status, 400);
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT count(*)::integer AS n FROM payment_webhook_inbox WHERE event_id=$1",
+          [id],
+        )
+      ).rows[0].n,
+      0,
+    );
+    const accepted = await call(raw);
+    assert.equal(accepted.status, 200);
+    assert.deepEqual(await accepted.json(), { received: true });
+    assert.match(accepted.headers.get("x-request-id") || "", /^[a-f0-9-]{36}$/);
+    assert.match(accepted.headers.get("cache-control") || "", /no-store/);
+    assert.equal(accepted.headers.get("x-frame-options"), "DENY");
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT state FROM payment_webhook_inbox WHERE event_id=$1",
+          [id],
+        )
+      ).rows[0].state,
+      "queued",
+    );
+    assert.equal((await call(raw)).status, 200);
+    assert.equal((await call(raw + " ")).status, 409);
+    process.env.APP_ENV = "production";
+    assert.equal((await call(raw)).status, 503);
+  } finally {
+    process.env.APP_ENV = "staging";
+    for (const [key, value] of Object.entries(before))
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    await pool.query("DELETE FROM payment_webhook_inbox WHERE event_id=$1", [
+      id,
+    ]);
     await pool.end();
   }
 });

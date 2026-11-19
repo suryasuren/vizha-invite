@@ -1,5 +1,7 @@
 # Durable payment webhook processing
 
+On Netlify, `payment-webhook-ingress.mts` serves the same `/api/payments/webhook/` URL through a small dedicated function. The Next.js route and native function share `handlePaymentWebhook`; the native path avoids starting authentication and page-rendering modules. Its pool is bounded to one connection per process. The configured application role and deployment identity are checked in the same SQL statement that inserts the event.
+
 The webhook verifies the HMAC over the exact raw bytes using the current or
 retained previous secret, then validates the event schema. Supported events are
 committed to `payment_webhook_inbox` before the existing `{received:true}` response.
