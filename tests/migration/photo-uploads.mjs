@@ -35,7 +35,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     process.env.VIZHA_PHOTO_BROWSER !== name
   )
     continue;
-  const browser = await engine.launch();
+  const browser = await engine.launch(
+    name === "chromium" ? { channel: "chrome" } : {},
+  );
   let phase = "guest";
   let currentPage;
   try {
