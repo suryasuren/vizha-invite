@@ -85,3 +85,86 @@ test("same-origin asset delivery supports cache validation and recovers after a 
     null,
   );
 });
+
+test("immutable R2 reads retry a transient response or network failure once within one deadline", async () => {
+  for (const first of ["network", "unavailable"]) {
+    const signals = [];
+    const body = await readWebsiteAsset(pathname, {
+      fetchImpl: async (_url, options) => {
+        signals.push(options.signal);
+        if (signals.length === 1) {
+          if (first === "network") throw new TypeError("fetch failed");
+          return new Response(null, { status: 503 });
+        }
+        return new Response(bytes, {
+          headers: { "Content-Type": "image/svg+xml" },
+        });
+      },
+    });
+    assert.deepEqual(body, bytes);
+    assert.equal(signals.length, 2);
+    assert.equal(signals[0], signals[1]);
+  }
+});
+
+test("R2 retries are bounded and never retry integrity failures or rate limiting", async () => {
+  for (const kind of [
+    "unavailable",
+    "corrupt",
+    "wrong-type",
+    "rate-limited",
+    "retry-after",
+    "missing-body",
+  ]) {
+    let calls = 0;
+    await assert.rejects(
+      readWebsiteAsset(pathname, {
+        fetchImpl: async () => {
+          calls++;
+          if (kind === "unavailable")
+            return new Response(null, { status: 503 });
+          if (kind === "rate-limited")
+            return new Response(null, { status: 429 });
+          if (kind === "retry-after")
+            return new Response(null, {
+              status: 503,
+              headers: { "Retry-After": "30" },
+            });
+          if (kind === "missing-body")
+            return new Response(null, {
+              headers: { "Content-Type": "image/svg+xml" },
+            });
+          return new Response(
+            kind === "corrupt" ? Buffer.alloc(bytes.length, 65) : bytes,
+            {
+              headers: {
+                "Content-Type":
+                  kind === "wrong-type" ? "text/html" : "image/svg+xml",
+              },
+            },
+          );
+        },
+      }),
+    );
+    assert.equal(calls, kind === "unavailable" ? 2 : 1);
+  }
+});
+
+test("cancelled R2 reads never start or retry an upstream request", async () => {
+  for (const preAborted of [true, false]) {
+    const controller = new AbortController();
+    let calls = 0;
+    if (preAborted) controller.abort();
+    await assert.rejects(
+      readWebsiteAsset(pathname, {
+        signal: controller.signal,
+        fetchImpl: async () => {
+          calls++;
+          controller.abort();
+          throw new TypeError("fetch failed");
+        },
+      }),
+    );
+    assert.equal(calls, preAborted ? 0 : 1);
+  }
+});

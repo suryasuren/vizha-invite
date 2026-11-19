@@ -14,6 +14,6 @@ Evidence: `evidence/batch-1-branch-protection.json`. These are actual push-enfor
 
 ## Remaining acceptance
 
-CI/CD item 65 remains in progress. The current frontend check fails mobile Lighthouse performance/LCP budgets on home, catalogue and studio. Those budgets have not been weakened. A fully passing current revision and verification of its artifact promotion, readiness and rollback remain necessary for completion. No production release is approved by this activation.
+CI/CD item 65 remains in progress. Batch 1 now passes 22 of 23 local quality suites, including the repaired load/API isolation and payment browser fixtures. Mobile Lighthouse performance/LCP budgets still fail on home, catalogue and studio; thresholds remain unchanged. A fully passing current revision and verification of its primary artifact promotion, readiness and rollback remain necessary. Netlify paused primary deploys after deployment credits were exhausted; the owner explicitly chose to wait for the next billing-cycle reset. Preview testing continues to work and the temporary concurrency preview was removed after acceptance. No billing change or product release is approved by this activation. Current evidence: `evidence/batch-1.json`.
 
 Sources: [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [branch protection API](https://docs.github.com/en/rest/branches/branch-protection#update-branch-protection).
