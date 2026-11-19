@@ -31,6 +31,26 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const context = await browser.newContext();
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
+    const prefetches = new Set();
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.origin === origin && url.searchParams.has("_rsc"))
+        prefetches.add(request);
+    });
+    const finished = (request) => prefetches.delete(request);
+    page.on("requestfinished", finished);
+    page.on("requestfailed", finished);
+    const navigate = async (url) => {
+      // These are independent injection fixtures, not navigation-cancellation
+      // tests. Finish any real Next prefetch before replacing its document.
+      await page.mouse.move(-1, -1);
+      const deadline = Date.now() + 20000;
+      while (prefetches.size) {
+        assert(Date.now() < deadline, "Next prefetch did not settle");
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      await page.goto(url);
+    };
     const errors = [],
       dialogs = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -54,7 +74,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       assert.equal(new URL(page.url()).origin, origin);
       assert.deepEqual(dialogs, []);
     };
-    await page.goto(origin + "/e-invitations/");
+    await navigate(origin + "/e-invitations/");
     await page.locator("[data-ready=true]").waitFor();
     await page.keyboard.press("Control+k");
     for (const payload of payloads) {
@@ -75,7 +95,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           new URL(response.url()).pathname === "/api/session/" &&
           response.request().method() === "GET",
       );
-      await page.goto(
+      await navigate(
         origin +
           "/login/?next=" +
           encodeURIComponent("javascript:" + payload) +
@@ -102,7 +122,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         ),
       );
     }, payloads);
-    await page.goto(origin + "/studio/?design=1&language=ta");
+    await navigate(origin + "/studio/?design=1&language=ta");
     await page.locator("[data-ready=true]").waitFor();
     assert.equal(await page.locator("#upload-gallery .upload-tile").count(), 0);
     await safe();

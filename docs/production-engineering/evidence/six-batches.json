@@ -1,6 +1,6 @@
 {
   "state": "IN PROGRESS \u2014 item-specific evidence; full production release not approved",
-  "checkedAt": "2026-11-19T23:17:59.807456+00:00",
+  "checkedAt": "2026-11-19T23:54:21.906485+00:00",
   "baseCommit": "cbdd35aeef8b543fb5092d920c7b8e23ddf2706c",
   "scope": "Original batch-order rows 31\u2013100. Recorded acceptance is item-specific; full product release remains unapproved. No real provider emails, payments or refunds were initiated in this pass.",
   "localValidation": {
@@ -4641,6 +4641,100 @@
         }
       ]
     },
-    "interpretation": "All 83 requests return 200 with valid responses and isolated cart ownership. Read p95 736ms fails 300ms; write p95 438ms passes 500ms. Slow reads occur beyond startup; matched server handler durations are 1\u201314ms, so the additional latency is outside the measured handler. No attribution to hosted database or production capacity is inferred."
+    "interpretation": "All 83 requests return 200 with valid responses and isolated cart ownership. Read p95 736ms fails 300ms; write p95 438ms passes 500ms. Slow reads occur beyond startup; matched server handler durations are 1\u201314ms, so the additional latency is outside the measured handler. No attribution to hosted database or production capacity is inferred.",
+    "sustained": {
+      "status": "PASS",
+      "profile": "sustained",
+      "scope": "Synthetic local application capacity only; not hosted capacity, availability, login throughput or provider acceptance. Shared-IP catalogue throttling remains enforced.",
+      "targets": {
+        "readP95Ms": 300,
+        "writeP95Ms": 500,
+        "maximum5xxRate": 0.001
+      },
+      "phases": [
+        {
+          "name": "sustained",
+          "users": 100,
+          "seconds": 1800,
+          "status": "PASS",
+          "requests": 51119,
+          "successful": 51119,
+          "unexpected": 0,
+          "serverErrors": 0,
+          "throttled": 0,
+          "transportErrors": 0,
+          "elapsedSeconds": 1805,
+          "readP95Ms": 54,
+          "writeP95Ms": 66,
+          "statuses": {
+            "200": 51119
+          },
+          "failures": [],
+          "slowSamples": []
+        }
+      ]
+    },
+    "sustainedCleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_8c3863c46a3e4f178762c95f68f88e15",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "sustainedCommit": "2429c8cbf0f1664b3c9623fff3ea79505d78db83",
+    "remaining": "Hosted representative capacity, 500-user spike and eight-hour soak remain unverified. Prior failed smoke latency runs are retained; budgets were not relaxed."
+  },
+  "injectionNavigationRevalidation": {
+    "failedCI": "https://github.com/suryasuren/vizha-invite/actions/runs/44638334759",
+    "failure": "WebKit reported an RSC request access-control page error while replacing independent injection fixtures. All payload assertions passed; the suite correctly remained failed.",
+    "change": "Move the pointer outside the document and wait, bounded at 20 seconds, for tracked Next RSC requests to settle before navigating to the next fixture. No error is suppressed; original injection and pageerror assertions remain.",
+    "local": {
+      "status": "PASS",
+      "origin": "http://127.0.0.1:52204",
+      "checkedAt": "2026-11-19T23:53:08.408Z",
+      "scope": "Real public page search, return URLs and persisted browser photo metadata in three engines. No real customer data, authentication, emails or payments. Stored account data and provider payloads have separate acceptance.",
+      "results": [
+        {
+          "browser": "chromium",
+          "status": "PASS",
+          "checks": [
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Persisted malformed photo metadata is discarded"
+          ]
+        },
+        {
+          "browser": "firefox",
+          "status": "PASS",
+          "checks": [
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Persisted malformed photo metadata is discarded"
+          ]
+        },
+        {
+          "browser": "webkit",
+          "status": "PASS",
+          "checks": [
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Search renders hostile text without creating elements",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Hostile return URL and query text do not execute or leave the origin",
+            "Persisted malformed photo metadata is discarded"
+          ]
+        }
+      ]
+    },
+    "cleanCI": "PENDING"
   }
 }

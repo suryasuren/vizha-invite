@@ -1,0 +1,32 @@
+{
+  "state": "DESIGN VERIFIED; IMPLEMENTATION AND HOSTED ACCEPTANCE PENDING",
+  "itemId": 289,
+  "problem": "The worker currently stops safely when the encoded PNG attachment total reaches 18 MiB. It has no private download publisher, so those paid invitations cannot yet be delivered through a link.",
+  "constraints": {
+    "existingUI": "Preserve existing pages, artwork, dimensions and export pixels.",
+    "quality": "Include all purchased pages at original resolution; no lossy conversion or omitted pages.",
+    "hosting": "Do not proxy a large archive through Netlify functions: buffered responses are limited to 6 MB and streamed responses to 20 MB.",
+    "billing": "No paid upgrade. Prepare and validate code before activating any new private staging storage credential."
+  },
+  "implementation": [
+    "Use a separate private R2 delivery bucket, with a worker write credential and a separate application read credential restricted to that bucket. Never reuse the public asset/source buckets or make delivery objects public.",
+    "Generate a deterministic ZIP containing the validated PNG bytes using a maintained streaming ZIP writer. Use a private temporary directory and bounded streaming, then remove the temporary archive on success, failure or cancellation.",
+    "Publish under the immutable purchased order-item UUID with conditional create. Verify object length and stored SHA-256 metadata on retry; conflicting existing content fails instead of overwriting a previously delivered invitation.",
+    "Provide a stable same-origin download entry point. Require the original authenticated owner and paid-order authorization before issuing a short-lived signed GET URL. Never put storage credentials or a long-lived bearer link in the email.",
+    "Download directly from the private R2 S3 endpoint, with attachment disposition, private/no-store caching and no-referrer policy. The application must not stream the large ZIP through a function response.",
+    "Keep storage retention, link expiration and expired-link behavior explicit and consistent before activation. Do not silently invent a retention promise or change the existing email attachment path.",
+    "Preserve delivery-job idempotency: preparation may be retried, but no email is sent until all pages and the archive are durably verified. Test provider sends remain disabled unless separately authorized."
+  ],
+  "requiredAcceptance": [
+    "A generated multi-page package above the attachment budget downloads with every original PNG hash and dimension intact.",
+    "Guests, foreign owners, malformed identifiers and unpaid orders cannot obtain a signed URL; expired links do not disclose content.",
+    "Concurrent publication, interrupted uploads, ambiguous storage responses, corrupt metadata and cancellation cannot overwrite an existing artifact or send an incomplete delivery.",
+    "Private bucket access and each credential's read/write boundary are exercised against actual staging storage; signed URLs expire and response headers enforce private attachment delivery.",
+    "The current UI and the existing small-attachment delivery path pass their regressions, and hosted acceptance uses the exact implemented source."
+  ],
+  "references": [
+    "https://docs.netlify.com/build/functions/configuration/",
+    "https://developers.cloudflare.com/r2/api/s3/presigned-urls/",
+    "https://github.com/thejoshwolfe/yazl"
+  ]
+}

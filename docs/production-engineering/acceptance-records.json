@@ -18469,7 +18469,7 @@
     {
       "id": 43,
       "topic": "XSS",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Stored, reflected and DOM input controls in the implemented storefront/editor/account paths",
       "criteria": [
         "Account markup is rejected before persistence; catalogue and search rendering escape attributes/text, and malformed persisted photo metadata is discarded.",
@@ -18544,7 +18544,8 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Browser injection fixture now settles tracked RSC requests before full-document navigation; local three-engine checks pass, clean CI pending."
     },
     {
       "id": 44,
@@ -19286,7 +19287,7 @@
     {
       "id": 296,
       "topic": "Content Security Policy",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Enforced content security policy for the current Next application",
       "criteria": [
         "Per-request nonces protect executable scripts, unapproved inline script/event execution is blocked, and object/frame/form/base restrictions are explicit.",
@@ -19347,7 +19348,8 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "Browser injection fixture now settles tracked RSC requests before full-document navigation; local three-engine checks pass, clean CI pending."
     },
     {
       "id": 45,
