@@ -35,7 +35,10 @@ export async function initialize(scope) {
   const design = Number(
     new URLSearchParams(location.search).get("design") || "1101",
   );
-  services.catalogue = await loadCatalogue(scope, design);
+  services.catalogue =
+    Number.isSafeInteger(design) && design > 0 && design <= 2147483647
+      ? await loadCatalogue(scope, design)
+      : { products: [], featuredIds: [], homeFeaturedIds: [] };
   await services.cart.ready;
   if (scope.disposed) return;
   await mountStudio(scope, services);

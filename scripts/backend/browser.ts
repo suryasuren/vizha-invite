@@ -113,7 +113,7 @@ try {
       errors.push(e.message);
       console.error("Browser runtime error:", e.message);
     });
-    for (const design of ["1101", "invalid"]) {
+    for (const design of ["1101", "invalid", "0", "-1", "2147483648"]) {
       await page.goto(`${base.origin}/studio/?design=${design}&language=ta`);
       await page
         .getByRole("heading", { name: "We couldn’t open this design" })

@@ -2053,5 +2053,34 @@
         }
       ]
     }
-  ]
+  ],
+  "studioInvalidDesignRegression": {
+    "foundBy": "https://github.com/suryasuren/vizha-invite/actions/runs/44623321249",
+    "cause": "Invalid design text became NaN in the newly narrowed client lookup, so API rejection bypassed the existing design-unavailable UI.",
+    "change": "Reject nonpositive, unsafe and out-of-range identifiers before the lookup; keep the existing unavailable-design view. Avoid out-of-range server-side database lookups as well.",
+    "localValidation": {
+      "productionBuild": "PASS",
+      "desktopJourney": "PASS at 1440px, including invalid, zero, negative and oversized IDs",
+      "mobileJourney": "PASS at 390px with the same cases",
+      "lint": "PASS",
+      "typecheck": "PASS"
+    },
+    "cleanCI": "PENDING"
+  },
+  "preview": {
+    "sourceCommit": "343c99b3990dacefbc781e38e9ff59b9bf6916eb",
+    "deployId": "6aff703e7962508f20b33cb9",
+    "origin": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
+    "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "context": "non-primary protected preview",
+    "staging": true,
+    "testPayments": true,
+    "scheduledOperationsDisabled": true,
+    "primaryUnchanged": true,
+    "limitations": [
+      "Hosted public HTTP/image checks pass individually; initial combined check expected Next.js 400 but Netlify returned empty 406 for a non-image API path.",
+      "Current-window browser fetch interception was not observed; no hosted browser fault-injection result is claimed. Three-engine local production-build fault checks are recorded separately.",
+      "Studio invalid-design correction is newer than this preview."
+    ]
+  }
 }

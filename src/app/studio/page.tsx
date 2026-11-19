@@ -23,7 +23,7 @@ export default async function Page({
   );
   let catalogue: Awaited<ReturnType<typeof storefrontCatalogue>> | undefined;
   try {
-    if (Number.isSafeInteger(design) && design > 0) {
+    if (Number.isSafeInteger(design) && design > 0 && design <= 2147483647) {
       const { pool } = await readyBackend();
       catalogue = await storefrontCatalogue(pool, 1, [design]);
     }
