@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import { after, test, type TestContext } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -21,7 +22,7 @@ const config = backendConfig();
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
   new URL(config.databaseURL).hostname !== "127.0.0.1" ||
-  new URL(config.databaseURL).pathname !== "/vizha_staging_test"
+  new URL(config.databaseURL).pathname !== "/" + testDatabaseName()
 )
   throw Error("Isolated local test database required");
 const pool = createPool(config);

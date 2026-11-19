@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { GET } from "../../src/app/api/catalogue/route";
@@ -6,7 +7,8 @@ import { backend } from "../../src/server/runtime";
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
   new URL(process.env.STAGING_DATABASE_URL!).hostname !== "127.0.0.1" ||
-  new URL(process.env.STAGING_DATABASE_URL!).pathname !== "/vizha_staging_test"
+  new URL(process.env.STAGING_DATABASE_URL!).pathname !==
+    "/" + testDatabaseName()
 )
   throw Error("Isolated local database required.");
 

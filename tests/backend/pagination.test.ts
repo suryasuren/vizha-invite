@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -10,7 +11,8 @@ import { contractJSON } from "../../src/server/api/contracts.js";
 
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
-  !new URL(process.env.STAGING_DATABASE_URL!).pathname.endsWith("_staging_test")
+  new URL(process.env.STAGING_DATABASE_URL!).pathname !==
+    "/" + testDatabaseName()
 )
   throw Error("Isolated local test database required.");
 

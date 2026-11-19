@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { backendConfig } from "../../src/server/environment";
@@ -11,7 +12,10 @@ test(
     const config = backendConfig();
     assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
     assert.equal(new URL(config.databaseURL).hostname, "127.0.0.1");
-    assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+    assert.equal(
+      new URL(config.databaseURL).pathname,
+      "/" + testDatabaseName(),
+    );
     const pool = createPool(config);
     try {
       const report = await rehearseStatefulCart(pool, config.databaseId);

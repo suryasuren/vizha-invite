@@ -1,0 +1,78 @@
+{
+  "reviewedCommit": "40a067896c56eadbd6342900938bdbb680f62b34",
+  "scope": "Implemented application and delivery-worker outbound requests. Local test fixtures intentionally use loopback HTTP/PostgreSQL; they are identity-guarded and are not hosted transport evidence.",
+  "boundaries": [
+    {
+      "name": "Payment provider",
+      "source": "src/server/payments/razorpay.js",
+      "destination": "https://api.razorpay.com/v1/",
+      "controls": "Fixed HTTPS authority, certificate verification enabled, no redirects, no-store, at most 12-second total deadline, bounded 1 MiB JSON. Provider order/payment identifiers are validated before building paths. No automatic replay of uncertain writes.",
+      "evidence": "Actual trusted TLS 1.3 handshake; B33 actual test-provider accepted-response loss and GET-only recovery; current unit transport checks exercise stalled headers/body, socket loss and 503 without replay."
+    },
+    {
+      "name": "Authentication, delivery and alert email",
+      "sources": ["src/server/auth/email.ts", "src/server/delivery/resend.js", "src/server/operations/alerts.js"],
+      "destination": "https://api.resend.com/emails",
+      "controls": "Fixed HTTPS authority, no redirects, no-store, bounded deadlines and provider idempotency keys. User content cannot select an egress host.",
+      "evidence": "Actual trusted TLS 1.3 handshake, prior owner-confirmed inbox delivery, current redirect/deadline tests. No new emails were sent during this pass."
+    },
+    {
+      "name": "Private customer photo storage",
+      "source": "src/server/uploads/storage.ts",
+      "destination": "Fixed account R2 HTTPS endpoint and vizha-customer-uploads-staging bucket",
+      "controls": "Server-selected endpoint/bucket, generated UUID object keys, bucket-scoped credentials, certificate verification, one SDK attempt, per-call and overall deadlines, bounded streamed reads, checksum verification and private no-store objects.",
+      "evidence": "Actual trusted TLS 1.3 handshake; B35 real chunk retry/conflict, full-file SHA-256, unsigned denial and cross-bucket denial."
+    },
+    {
+      "name": "Public website artwork",
+      "source": "src/server/website-assets.js",
+      "destination": "https://assets.vizhainvites.com",
+      "controls": "Checked-in manifest selects keys, expected MIME, bytes and SHA-256. No arbitrary incoming URL proxy and no redirects. HTTP requests to this asset host now redirect to HTTPS with path/query preserved.",
+      "evidence": "Actual trusted TLS 1.3 handshake, hosted immutable artwork requests and identical HTTPS checksums after the scoped redirect."
+    },
+    {
+      "name": "Legacy catalogue aliases",
+      "source": "src/server/catalogue-asset-alias.js",
+      "destination": "Exact configured Supabase project, catalogue-assets-public bucket and hash-named webp/woff2 paths",
+      "controls": "Reject credentials, query, fragment, encoded or backslash paths; no redirects; validate MIME, declared/streamed size and SHA-256; 20-second deadline and 10 MiB maximum.",
+      "evidence": "Actual trusted TLS 1.3 handshake, hosted imported-template rendering and hostile URL/hash/stream unit cases."
+    },
+    {
+      "name": "Invitation delivery renderer",
+      "sources": ["scripts/lib/render-delivery.mjs", "src/server/delivery/render-assets.js"],
+      "destination": "Known same-origin artwork aliases or validated project-specific public catalogue assets",
+      "controls": "Renderer disables JavaScript and service workers, intercepts every request, permits validated image/font resources and data images, aborts unknown requests, rejects remote redirects, verifies size/MIME/hash and confines local assets by realpath. Rendering uses immutable purchase snapshots.",
+      "evidence": "Production-build delivery-worker rehearsal verifies all pages at original resolution and attachment bytes; cancellation and hostile metadata tests pass. A complete hosted customer delivery/export journey remains separately open."
+    },
+    {
+      "name": "Netlify persistence",
+      "sources": ["src/server/payments/store.js", "src/server/delivery/payload-store.js", "src/server/operations/logs.js"],
+      "destination": "Netlify SDK service endpoints from trusted deployment configuration",
+      "controls": "No request-selected egress authority. Provider HTTPS and SDK signed-transfer routing remain enabled; SDK routing is not incorrectly described as an application no-redirect fetch. Application deadlines, encrypted values and generated store keys bound this integration.",
+      "evidence": "Actual trusted TLS 1.2 Netlify API handshake; B33 six-process strong-consistency and encrypted-value rehearsal; B32/B35 retained redacted operations events. Provider-internal network links remain the provider's responsibility."
+    },
+    {
+      "name": "Image optimization ingress",
+      "sources": ["next.config.ts", "netlify/edge-functions/image-source-guard.mjs"],
+      "destination": "Only a canonical /assets/ image path on the same site",
+      "controls": "Next localPatterns applies to the local server; the native Netlify CDN has its own edge guard. Both /_next/image and /.netlify/images, with and without trailing slash, reject missing/duplicate URL parameters, internal API paths, external URLs, encoded traversal and source queries. The edge function uses the provider's default fail-closed behavior and runs before the CDN cache/image stage.",
+      "evidence": "40 actual protected-preview checks at deployment 6aff7a4e1c13bd8707526964 pass, including valid R2 artwork on all four entry paths. Primary promotion remains deferred until deployment credits reset."
+    },
+    {
+      "name": "PostgreSQL",
+      "sources": ["src/server/database/pool.ts", "src/server/environment.ts"],
+      "destination": "Configured Supabase project session/pool endpoint",
+      "controls": "Project/role/database identity is checked; application-to-pooler certificate verification is mandatory on hosted connections, and Supabase SSL enforcement protects the pooler-to-database hop.",
+      "evidence": "B35 read-only checks verify TLS 1.3 on both hops and reject a credential-free plaintext startup."
+    }
+  ],
+  "remaining": [
+    "Primary deployment and release-domain routing/certificate acceptance are not inferred from the protected preview.",
+    "New certificate-monitor code is locally tested but primary scheduled activation awaits deployment credits.",
+    "HTTP/3 negotiation, external availability monitoring, production capacity and private large-download delivery remain independently tracked."
+  ],
+  "references": [
+    "https://docs.netlify.com/resources/troubleshooting/request-chain/",
+    "https://docs.netlify.com/build/edge-functions/optional-configuration/"
+  ]
+}

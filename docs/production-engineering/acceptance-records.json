@@ -221,11 +221,11 @@
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
           "scripts/security/check.mjs"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -984,7 +984,7 @@
     {
       "id": 277,
       "topic": "Exponential Backoff",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Exponential scheduling for bounded first-party browser JSON read retries. Provider recovery, hosted timing and operational incident response remain separate controls.",
       "criteria": [
         "Retry windows grow through 250/500/1000ms to a 2000ms cap; GET retry count stays bounded to two.",
@@ -1307,12 +1307,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 278,
       "topic": "Jitter",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Full-jitter scheduling for bounded first-party browser JSON read retries, without reducing the server minimum.",
       "criteria": [
         "One hundred deterministic samples span each exponential retry window, including the capped window, without collapsing to a common delay.",
@@ -1635,6 +1643,14 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
@@ -1647,7 +1663,7 @@
         "Output schemas reject unexpected private fields, invalid types and oversized public lists while preserving supported v1 shapes.",
         "Clean Node 22 Linux CI passes 210 unit tests, 78 PostgreSQL tests, mobile/desktop authenticated journeys and all eight production HTTP contract scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -2347,6 +2363,14 @@
         ],
         "scope": "Clean Node 22 backend, security and OpenAPI CI pass for this exact source. Backend CI includes the production build, desktop/mobile commerce journeys, nine HTTP/browser/security/load suites, 234 unit tests and 83 PostgreSQL tests. Existing item-specific hosted evidence is retained for unchanged controls; the on-demand catalogue and invalid-design changes have separate current protected-preview evidence. This does not claim a passing mobile Lighthouse gate or primary-deployment promotion.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
@@ -2359,7 +2383,7 @@
         "Invalid output fails safely with a registered code instead of exposing server/provider fields.",
         "Clean Node 22 Linux CI passes schema tests, authenticated journeys and all eight HTTP contract scenarios; frontend payment/cart/session-sync suites also pass."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -3059,6 +3083,14 @@
         ],
         "scope": "Clean Node 22 backend, security and OpenAPI CI pass for this exact source. Backend CI includes the production build, desktop/mobile commerce journeys, nine HTTP/browser/security/load suites, 234 unit tests and 83 PostgreSQL tests. Existing item-specific hosted evidence is retained for unchanged controls; the on-demand catalogue and invalid-design changes have separate current protected-preview evidence. This does not claim a passing mobile Lighthouse gate or primary-deployment promotion.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
@@ -3071,7 +3103,7 @@
         "Error responses preserve private caching, support references and applicable Retry-After headers.",
         "Clean Node 22 Linux CI passes error/status-pair unit tests, all eight HTTP contract scenarios and all five dynamic HTTP security scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -3771,12 +3803,20 @@
         ],
         "scope": "Clean Node 22 backend, security and OpenAPI CI pass for this exact source. Backend CI includes the production build, desktop/mobile commerce journeys, nine HTTP/browser/security/load suites, 234 unit tests and 83 PostgreSQL tests. Existing item-specific hosted evidence is retained for unchanged controls; the on-demand catalogue and invalid-design changes have separate current protected-preview evidence. This does not claim a passing mobile Lighthouse gate or primary-deployment promotion.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 267,
       "topic": "Axios or Centralized HTTP Client",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Central first-party browser JSON transport shared by login, account, catalogue, saved-cart and checkout consumers. Static-asset fetching and provider SDKs have separate transports; deployed provider recovery remains an operational control.",
       "criteria": [
         "All first-party JSON consumer modules use the shared requestJSON policy without changing v1 endpoints or response shapes.",
@@ -4093,12 +4133,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 272,
       "topic": "Request Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared request-side policy for first-party browser JSON operations, applied before each attempt. This does not claim hosted cookie, proxy or provider configuration acceptance.",
       "criteria": [
         "Only first-party /api/ paths are accepted, with same-origin credentials, no-store caching and redirect rejection.",
@@ -4415,12 +4463,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 273,
       "topic": "Response Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared response-side parsing and error policy for first-party browser JSON operations. Deployed edge-generated responses and provider contracts remain operational gates.",
       "criteria": [
         "JSON media type, byte count, UTF-8 decoding and object envelope are checked before returning data.",
@@ -4737,12 +4793,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 274,
       "topic": "Request Timeouts",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Deadline enforcement for shared first-party browser JSON requests while the page executes. Server/provider infrastructure deadlines and field latency remain separate controls.",
       "criteria": [
         "One 15-second default budget covers response headers, body reads and retry backoff; explicit policy is bounded to 30 seconds.",
@@ -5039,12 +5103,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 275,
       "topic": "AbortController",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Caller and page-lifecycle cancellation for shared first-party browser JSON requests, including native fetch retention and bounded body reads.",
       "criteria": [
         "Caller, route-scope and deadline signals combine; native fetch retains the composed signal until headers settle.",
@@ -5341,12 +5413,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 276,
       "topic": "Retry Policies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded automatic retries for first-party browser JSON reads. Provider mutation reconciliation and hosted uncertainty drills remain separate operational controls.",
       "criteria": [
         "Only GET network TypeErrors or 429/502/503/504 responses retry; retries are bounded to at most two.",
@@ -5643,12 +5723,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 279,
       "topic": "Retry-After Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Validated Retry-After handling for first-party browser JSON responses: bounded integer seconds and HTTP dates, with server-clock compensation. Hosted edge preservation and distributed rate enforcement remain separate controls.",
       "criteria": [
         "Integer seconds and IMF-fixdate, RFC 850 and asctime dates parse in UTC; invalid calendar dates and malformed numeric forms are rejected.",
@@ -5945,6 +6033,14 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
@@ -6146,11 +6242,11 @@
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
           "package.json"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -8667,18 +8763,18 @@
         "scope": "Clean Node 22 Run npm run test:unit step succeeds for the asset-recovery revision. Local discovery passes 218 tests with zero failures/skips/TODOs. The full workflow and frontend asset audit remain separate pending checks; no whole-workflow success is claimed."
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
           "package.json"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 393,
       "topic": "Pagination Strategies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -9029,12 +9125,22 @@
         ],
         "scope": "Clean Node 22 backend, security and OpenAPI CI pass for this exact source. Backend CI includes the production build, desktop/mobile commerce journeys, nine HTTP/browser/security/load suites, 234 unit tests and 83 PostgreSQL tests. Existing item-specific hosted evidence is retained for unchanged controls; the on-demand catalogue and invalid-design changes have separate current protected-preview evidence. This does not claim a passing mobile Lighthouse gate or primary-deployment promotion.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/catalogue-cache.test.ts",
+          "tests/backend/pagination-rehearsal.test.ts",
+          "tests/backend/pagination.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 394,
       "topic": "Offset Pagination",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -9384,6 +9490,16 @@
           "tests/backend/pagination-rehearsal.test.ts"
         ],
         "scope": "Clean Node 22 backend, security and OpenAPI CI pass for this exact source. Backend CI includes the production build, desktop/mobile commerce journeys, nine HTTP/browser/security/load suites, 234 unit tests and 83 PostgreSQL tests. Existing item-specific hosted evidence is retained for unchanged controls; the on-demand catalogue and invalid-design changes have separate current protected-preview evidence. This does not claim a passing mobile Lighthouse gate or primary-deployment promotion.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/catalogue-cache.test.ts",
+          "tests/backend/pagination-rehearsal.test.ts",
+          "tests/backend/pagination.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -10380,7 +10496,7 @@
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed first-party sessions and actual cookie behavior at the configured HTTPS origin. Provider email delivery, expiry/renewal monitoring, broad authentication testing and final product-domain rollout remain separate controls.",
       "criteria": [
         "Sessions are database-backed, bypass cookie cache for authorization and never return their session token in JSON.",
@@ -11004,12 +11120,20 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 422,
       "topic": "Session Revocation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed revocation across retained deployment versions, including simultaneous renewal requests and native artifact restoration. Broad provider authentication, operational expiry monitoring and final-domain rollout remain separate controls.",
       "criteria": [
         "Logout deletes the server session; subsequent protected requests reject a replayed cookie and the session endpoint returns the guest contract.",
@@ -11363,12 +11487,20 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 423,
       "topic": "Secure Logout",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Origin-protected logout, HTTPS cookie deletion and private browser-state removal at the configured staging origin. Final product-domain activation remains a separate release control.",
       "criteria": [
         "A cross-origin sign-out request is rejected and does not revoke the legitimate session.",
@@ -11722,12 +11854,20 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 412,
       "topic": "Authorization Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Server-enforced authenticated identity, onboarding and owner isolation for the current customer-facing private API. This does not certify future administrative roles, production provider activation or overall release readiness.",
       "criteria": [
         "Every current private route rejects guests and requires a completed profile where specified; caller-provided data does not select the authenticated owner.",
@@ -12069,12 +12209,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 386,
       "topic": "API Contract Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Executable v1 contracts for all current first-party API operations, including asynchronous durable webhook acknowledgement. Real provider refund behavior and overall release acceptance remain separate.",
       "criteria": [
         "All 18 supported operations have shared runtime DTOs and an OpenAPI specification that agrees with their methods, authentication and response policies.",
@@ -12495,12 +12643,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 750,
       "topic": "API Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repeatable tests of current HTTP API behavior on an isolated production build and the deployed staging origin. This does not close unresolved provider integration or release-performance requirements.",
       "criteria": [
         "The critical sign-in/session/profile/cart/checkout/order/webhook API workflows have explicit success and failure assertions; missing infrastructure or invalid results cannot silently pass.",
@@ -12918,12 +13074,21 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/browser.ts",
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 751,
       "topic": "Contract Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Automated request/response and deployed v1 compatibility checks. External provider service availability, future breaking schemas and product release approval remain separate.",
       "criteria": [
         "Strict shared schemas validate request and response envelopes, private-field rejection and error/status pairs; runtime output validation fails closed.",
@@ -13349,12 +13514,20 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 376,
       "topic": "REST API Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Inventory all supported routes with authentication, schema, limits, cache and retry policy; preserve resource ownership.",
@@ -13808,12 +13981,21 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 381,
       "topic": "HTTP Status Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Use stable success and failure statuses, including 400/401/403/404/409/413/415/429/502/503; preserve existing session behavior.",
@@ -14264,12 +14446,21 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 384,
       "topic": "Request Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Reject malformed, oversized, corrupt, stale, duplicate and foreign requests before state mutation or provider work.",
@@ -14723,12 +14914,21 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 385,
       "topic": "Response Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Validate application response DTOs and bounded provider responses before exposing success; reject secret fields and invalid types.",
@@ -15182,12 +15382,21 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/quality.ts",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 397,
       "topic": "Filtering and Sorting",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Filter active categories and products before paging; use deterministic safe sort; preserve existing client-side catalogue sorting.",
@@ -15356,12 +15565,22 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/catalogue.test.ts",
+          "tests/backend/pagination-rehearsal.test.ts",
+          "tests/backend/pagination.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 400,
       "topic": "API Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Repeated and concurrent commerce requests cannot create duplicate charges or purchase effects; failures remain recoverable.",
@@ -15527,12 +15746,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 401,
       "topic": "Idempotency Keys",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Bind a durable idempotency key to account and authoritative immutable purchase content; recover by receipt.",
@@ -15698,12 +15926,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 402,
       "topic": "Request Deduplication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Deduplicate checkout and callbacks across retries; do not silently reuse keys for different owners or content.",
@@ -15869,12 +16106,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 403,
       "topic": "Request Correlation IDs",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Generate distinct trusted IDs; correlate concurrent logs and response errors; never log private request content.",
@@ -16042,12 +16288,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/maintenance.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 407,
       "topic": "Webhook Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Authenticate callbacks before parsing, reconcile authoritative state, commit durable effects before event acknowledgement.",
@@ -16213,12 +16468,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 408,
       "topic": "Webhook Signature Verification",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Verify exact raw bytes with timing-safe HMAC, reject malformed/tampered signatures, support controlled secret rotation.",
@@ -16384,12 +16648,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 410,
       "topic": "Webhook Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Concurrent/retried events produce one durable business result; failures before completion must remain retryable.",
@@ -16555,12 +16828,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 411,
       "topic": "Authentication Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Expose only approved passwordless auth flow; protect origin, OTP attempts, provider failures and verified identity.",
@@ -16728,12 +17010,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/maintenance.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 421,
       "topic": "Access Token Expiration",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Enforce the actual credential lifetime: seven-day database sessions and five-minute OTPs; expired credentials cannot access private routes.",
@@ -16901,12 +17192,21 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/maintenance.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 409,
       "topic": "Webhook Replay Protection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with genuine isolated hosted Razorpay Test Mode acceptance. One approved INR 1 partial refund. No live payment, full-refund transport claim, full 24-hour endurance claim or whole-product release approval.",
       "criteria": [
         "Replayed authenticated events must not regress paid/refund state or repeat purchase effects; preserve legitimate delayed retries.",
@@ -17081,6 +17381,15 @@
         ],
         "scope": "Clean Node 22 backend CI (232 unit, 82 PostgreSQL tests, production browser/API/security checks), OpenAPI and security CI pass. Added email redirect rejection preserves the already verified successful delivery path; no new provider email/refund or scheduled certificate-monitor activation is claimed. New certificate-monitor activation remains under TLS/operations acceptance. Historical item-specific hosted evidence is retained for unchanged controls.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
@@ -17248,11 +17557,12 @@
         780
       ],
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/photo-uploads.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17332,11 +17642,12 @@
         780
       ],
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/photo-uploads.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17416,11 +17727,12 @@
         780
       ],
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/photo-uploads.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17500,11 +17812,16 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/pagination-rehearsal.test.ts",
+          "tests/backend/pagination.test.ts",
+          "tests/backend/recovery.test.ts",
+          "tests/backend/schema.test.ts",
+          "tests/backend/test-catalogue.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17570,11 +17887,12 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/failure-recovery.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17640,11 +17958,14 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/delivery-jobs.test.ts",
+          "tests/backend/maintenance.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17712,11 +18033,15 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/delivery-jobs.test.ts",
+          "tests/backend/maintenance.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17795,11 +18120,13 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/webhook-inbox.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17891,11 +18218,14 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/auth-commerce.test.ts",
+          "tests/backend/photo-uploads.test.ts",
+          "tests/migration/security.mjs"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -17967,11 +18297,12 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/auth-commerce.test.ts"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
@@ -18038,18 +18369,20 @@
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
       "pendingRevalidation": {
-        "changedAt": "2026-11-19T22:37:03.038423+00:00",
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
         "files": [
-          "package.json"
+          "package.json",
+          "tests/backend/auth-commerce.test.ts",
+          "tests/performance/load.mjs"
         ],
-        "reason": "Extend scanner and formatter coverage to the new native image-CDN edge guard. Clean CI pending.",
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       }
     },
     {
       "id": 50,
       "topic": "Encryption at Rest",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Encryption at rest for the current staging database, R2 assets/private originals, encrypted payment/delivery stores, approved local database backups and recovery-key custody. Browser-local guest photo storage depends on the customer device and is not represented as application-encrypted cloud storage.",
       "criteria": [
         "Supabase and Cloudflare document automatic AES-256 storage encryption; deployed adapters and recorded actual storage acceptance identify these services.",
@@ -18097,12 +18430,20 @@
           "url": "https://developers.cloudflare.com/r2/reference/data-security/"
         }
       ],
-      "limitations": "Production backup retention, offsite copies, PITR and measured RPO/RTO remain separate incomplete recovery controls; no whole-product release claim."
+      "limitations": "Production backup retention, offsite copies, PITR and measured RPO/RTO remain separate incomplete recovery controls; no whole-product release claim.",
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/recovery.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
+      }
     },
     {
       "id": 765,
       "topic": "Fuzz Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repeatable bounded fuzzing of payment/signature/parser inputs and stateful cart transitions for the implemented workflows; reproducible seeds are retained.",
       "criteria": [
         "The deterministic hostile-input corpus exercises 2000 mutated signatures and 2000 malformed payment values, plus remote renderer metadata/URL attacks.",
@@ -18140,12 +18481,20 @@
           "conclusion": "Historical deployed storage and TLS acceptance"
         }
       ],
-      "limitations": "A finite corpus cannot exhaust all states or prove the absence of defects. Broad penetration testing, chaos, provider failures and capacity remain independently tracked."
+      "limitations": "A finite corpus cannot exhaust all states or prove the absence of defects. Broad penetration testing, chaos, provider failures and capacity remain independently tracked.",
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/backend/stateful-cart.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
+      }
     },
     {
       "id": 42,
       "topic": "SQL Injection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Parameterized database access for implemented application routes",
       "criteria": [
         "Request values use PostgreSQL parameters; optional locking clauses are fixed literals. Recovery tooling interpolates only database-owned table names after a strict identifier assertion.",
@@ -18210,12 +18559,21 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/migration/security.mjs",
+          "tests/backend/auth-commerce.test.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
+      }
     },
     {
       "id": 43,
       "topic": "XSS",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Stored, reflected and DOM input controls in the implemented storefront/editor/account paths",
       "criteria": [
         "Account markup is rejected before persistence; catalogue and search rendering escape attributes/text, and malformed persisted photo metadata is discarded.",
@@ -18278,12 +18636,20 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/migration/security.mjs"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
+      }
     },
     {
       "id": 44,
       "topic": "CSRF",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "CSRF protection for cookie-authenticated mutations",
       "criteria": [
         "Application mutations require the configured origin and reject cross-site fetches. Payment actions validate browser authority/protocol; provider webhooks use their separate signature boundary.",
@@ -18345,7 +18711,15 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "tests/migration/security.mjs"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
+      }
     },
     {
       "id": 53,
@@ -18491,7 +18865,7 @@
     {
       "id": 268,
       "topic": "REST API Integration",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "REST integration for the implemented application operations",
       "criteria": [
         "The generated contract inventory covers all 26 operations and is enforced at the browser/server boundary; authenticated account, cart, checkout and photo journeys pass clean CI.",
@@ -18560,7 +18934,15 @@
         778,
         779,
         780
-      ]
+      ],
+      "pendingRevalidation": {
+        "changedAt": "2026-11-19T23:01:16.072791+00:00",
+        "files": [
+          "scripts/backend/browser.ts"
+        ],
+        "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
+        "evidence": "docs/production-engineering/evidence/six-batches.json"
+      }
     },
     {
       "id": 271,
@@ -19058,6 +19440,121 @@
         779,
         780
       ]
+    },
+    {
+      "id": 45,
+      "topic": "SSRF",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "SSRF controls for implemented provider, artwork, renderer and image-CDN boundaries",
+      "criteria": [
+        "Outbound service authorities are fixed or validated against operator configuration; public catalogue assets require exact project/bucket/hash paths, bounded bytes and MIME, checksum verification and redirect rejection. Trusted Netlify SDK signed-transfer routing is explicitly distinguished from arbitrary incoming URLs.",
+        "The native Netlify image-CDN gap is closed by a pre-cache edge guard on both optimizer paths. All 40 actual deployed checks reject internal, external, traversal, query-bearing and duplicate sources with the application guard marker while valid R2 artwork succeeds.",
+        "The isolated renderer disables script execution/service workers, aborts unknown requests and confines local paths; the current real staging template renders two original-resolution pages from verified remote assets. Current unit/security/backend CI and prior hostile-input tests pass."
+      ],
+      "verifiedCommit": "40a067896c56eadbd6342900938bdbb680f62b34",
+      "verifiedAt": "2026-11-19T22:58:58.055959+00:00",
+      "sourceDigests": {
+        "src/server/payments/razorpay.js": "990a5887884a01f9b4664ea2c7dada83ae0ce29a6196ee400566abf015716425",
+        "src/server/auth/email.ts": "a70bf0d95c9ee7b24c0a29c3e03b88c0fb75d493db1ae7ebe51c2c809faa6ed8",
+        "src/server/delivery/resend.js": "32ecfb9a8bcd24083f13ab65b1d4383428369016df56b2ddd5ff016d7ce18d93",
+        "src/server/operations/alerts.js": "e00420204f19559c4608da330d8a007829ebd9f5564b2db3a8220c95ee678033",
+        "src/server/uploads/storage.ts": "863c0e9520a605b94da344d3bd94b1ebbae1abe7a4cda264dc912f1cd3feee7d",
+        "src/server/website-assets.js": "734deca5a7e0becf15fe1f826770ab155eb5da89629ff745f7483d86856b570c",
+        "src/server/catalogue-asset-alias.js": "19db85c98b63b9e016f83188ce39af9383ecd18c22360ae19075868c466d88ca",
+        "src/server/payments/store.js": "af03b03ba44f4c099887fa27e215e0123fa23fa924bd54bb58facfee65781148",
+        "src/server/delivery/payload-store.js": "d30e936c21520e58e64d07b868593abbc8c0bb3eea153d4bc22e0b091f07e475",
+        "next.config.ts": "ed731feb64557fcb3f5c4d1089dad69f0ba03d837436cba8ed496787b025a38d",
+        "netlify/edge-functions/image-source-guard.mjs": "16288fd234e129326596b0d7be1db1090f9790a8afb21efb9bb97c1fc8574ca0",
+        "scripts/lib/render-delivery.mjs": "17d03871ec75722764488655d8b7d032c3cdde39b1b6931c1883fb9694e3c1c9",
+        "src/server/delivery/render-assets.js": "f3ddc598ada5ede36edee490271a3346c9b8a0cd36a13d5966e022eac4735c79",
+        "tests/unit/image-source-guard.test.mjs": "e57eaf5627db37e430091b5affbe705f51dd179313bcdf7346922b325a217d41",
+        "tests/unit/security-fuzz.test.mjs": "96c67b18939bb2a7db88b7d285360ff3f7f0ca39b02e47283580e3e4540efd7c"
+      },
+      "evidence": [
+        {
+          "kind": "clean-backend-ci",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630634010",
+          "conclusion": "success"
+        },
+        {
+          "kind": "clean-security-ci",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633577",
+          "conclusion": "success"
+        },
+        {
+          "kind": "current-hosted-evidence",
+          "path": "docs/production-engineering/evidence/six-batches.json",
+          "conclusion": "PASS for recorded scope"
+        },
+        {
+          "kind": "outbound-inventory",
+          "path": "docs/production-engineering/outbound-transport-inventory.json",
+          "conclusion": "Reviewed fixed destinations and trust boundaries"
+        },
+        {
+          "kind": "database-storage-evidence",
+          "path": "docs/production-engineering/evidence/b35.json",
+          "conclusion": "Verified encrypted database hops and private storage transfers"
+        }
+      ],
+      "limitations": "Primary promotion and future release-domain routing remain open. This does not certify all provider-internal links, arbitrary-attack resistance or whole-product release. Certificate-monitor scheduled activation and large private-download delivery remain separate controls."
+    },
+    {
+      "id": 51,
+      "topic": "Encryption in Transit",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "Encryption in transit for the implemented staging application, database, storage, provider and worker integrations",
+      "criteria": [
+        "Hosted application/API and private-photo transfers use HTTPS; fixed outbound service endpoints retain trusted-certificate verification. Inventory covers payments, three email clients, R2, catalogue aliases, website artwork, renderer and Netlify SDK persistence.",
+        "Actual TLS handshakes validate certificates on seven service origins: six negotiate TLS1.3 and Netlify API negotiates TLS1.2. Both application-to-pooler and pooler-to-database hops are independently verified TLS1.3 with SSL enforcement and plaintext startup rejection.",
+        "The public asset host now redirects HTTP to HTTPS and preserves verified bytes. Hosted storage/recovery tests and clean current CI pass; loopback-only synthetic test traffic is explicitly excluded from hosted transport claims."
+      ],
+      "verifiedCommit": "40a067896c56eadbd6342900938bdbb680f62b34",
+      "verifiedAt": "2026-11-19T22:58:58.055959+00:00",
+      "sourceDigests": {
+        "src/server/payments/razorpay.js": "990a5887884a01f9b4664ea2c7dada83ae0ce29a6196ee400566abf015716425",
+        "src/server/auth/email.ts": "a70bf0d95c9ee7b24c0a29c3e03b88c0fb75d493db1ae7ebe51c2c809faa6ed8",
+        "src/server/delivery/resend.js": "32ecfb9a8bcd24083f13ab65b1d4383428369016df56b2ddd5ff016d7ce18d93",
+        "src/server/operations/alerts.js": "e00420204f19559c4608da330d8a007829ebd9f5564b2db3a8220c95ee678033",
+        "src/server/uploads/storage.ts": "863c0e9520a605b94da344d3bd94b1ebbae1abe7a4cda264dc912f1cd3feee7d",
+        "src/server/website-assets.js": "734deca5a7e0becf15fe1f826770ab155eb5da89629ff745f7483d86856b570c",
+        "src/server/catalogue-asset-alias.js": "19db85c98b63b9e016f83188ce39af9383ecd18c22360ae19075868c466d88ca",
+        "src/server/payments/store.js": "af03b03ba44f4c099887fa27e215e0123fa23fa924bd54bb58facfee65781148",
+        "src/server/delivery/payload-store.js": "d30e936c21520e58e64d07b868593abbc8c0bb3eea153d4bc22e0b091f07e475",
+        "src/server/database/pool.ts": "55606ce8350410533ebeb6444869431cced236f15f83026689fe2c8ac0413f03",
+        "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
+        "src/server/operations/certificates.js": "2132be23f560cec8f18a38b88ecb1c6f069cdb34c12ac33068f8a64a6051a8b9",
+        "scripts/lib/render-delivery.mjs": "17d03871ec75722764488655d8b7d032c3cdde39b1b6931c1883fb9694e3c1c9",
+        "src/server/delivery/render-assets.js": "f3ddc598ada5ede36edee490271a3346c9b8a0cd36a13d5966e022eac4735c79"
+      },
+      "evidence": [
+        {
+          "kind": "clean-backend-ci",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630634010",
+          "conclusion": "success"
+        },
+        {
+          "kind": "clean-security-ci",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633577",
+          "conclusion": "success"
+        },
+        {
+          "kind": "current-hosted-evidence",
+          "path": "docs/production-engineering/evidence/six-batches.json",
+          "conclusion": "PASS for recorded scope"
+        },
+        {
+          "kind": "outbound-inventory",
+          "path": "docs/production-engineering/outbound-transport-inventory.json",
+          "conclusion": "Reviewed fixed destinations and trust boundaries"
+        },
+        {
+          "kind": "database-storage-evidence",
+          "path": "docs/production-engineering/evidence/b35.json",
+          "conclusion": "Verified encrypted database hops and private storage transfers"
+        }
+      ],
+      "limitations": "Primary promotion and future release-domain routing remain open. This does not certify all provider-internal links, arbitrary-attack resistance or whole-product release. Certificate-monitor scheduled activation and large private-download delivery remain separate controls."
     }
   ]
 }

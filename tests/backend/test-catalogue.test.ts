@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { seedTestCatalogue } from "../../scripts/backend/seed-test-catalogue";
@@ -12,7 +13,7 @@ if (
     return (
       url.hostname !== "127.0.0.1" ||
       url.port !== "55432" ||
-      url.pathname !== "/vizha_staging_test" ||
+      url.pathname !== "/" + testDatabaseName() ||
       Boolean(url.search || url.hash)
     );
   })

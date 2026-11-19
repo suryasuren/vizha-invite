@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";
@@ -6,9 +7,11 @@ import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";
 const origin = process.env.AUDIT_URL;
 assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
 assert.equal(new URL(origin).hostname, "127.0.0.1");
-assert.equal(
-  new URL(process.env.STAGING_DATABASE_URL).pathname,
-  "/vizha_staging_test",
+assert(
+  generatedTestDatabase(
+    process.env.STAGING_DATABASE_URL,
+    process.env.STAGING_DATABASE_ID,
+  ),
 );
 const browser = await chromium.launch({ channel: "chrome" });
 const owner = await browser.newContext();

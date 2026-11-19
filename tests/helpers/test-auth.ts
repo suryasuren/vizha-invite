@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { BrowserContext } from "playwright";
@@ -20,7 +21,7 @@ export async function authenticateTestContext(
   const database = new URL(base.databaseURL);
   assert(process.env.VIZHA_BACKEND_TEST === "true" && base.local);
   assert.equal(database.hostname, "127.0.0.1");
-  assert.equal(database.pathname, "/vizha_staging_test");
+  assert(generatedTestDatabase(base.databaseURL, base.databaseId));
   assert.equal(origin, base.origin);
   const pool = createPool(base);
   const email = qualityFixtureEmail(process.env.VIZHA_QUALITY_RUN_ID || "");
@@ -75,7 +76,7 @@ export async function authenticateTestContext(
 export async function seedTestCart(context: BrowserContext, origin: string) {
   const config = backendConfig();
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
-  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  assert(generatedTestDatabase(config.databaseURL, config.databaseId));
   assert.equal(origin, config.origin);
   const item = {
     version: 1,

@@ -1,6 +1,6 @@
 {
   "state": "IN PROGRESS \u2014 item-specific evidence; full production release not approved",
-  "checkedAt": "2026-11-19T22:37:03.038423+00:00",
+  "checkedAt": "2026-11-19T22:46:03.596051+00:00",
   "baseCommit": "cbdd35aeef8b543fb5092d920c7b8e23ddf2706c",
   "scope": "Original batch-order rows 31\u2013100. Recorded acceptance is item-specific; full product release remains unapproved. No real provider emails, payments or refunds were initiated in this pass.",
   "localValidation": {
@@ -761,7 +761,9 @@
     42,
     43,
     44,
+    45,
     50,
+    51,
     53,
     266,
     268,
@@ -2084,8 +2086,8 @@
     "cleanCI": "PASS on dd40f95, including desktop and mobile commerce journeys"
   },
   "preview": {
-    "sourceCommit": "dd40f95fe0dcca4109f419ce85489eace67571b5",
-    "deployId": "6aff72c7c89087b1e95a8afb",
+    "sourceCommit": "40a067896c56eadbd6342900938bdbb680f62b34",
+    "deployId": "6aff7a4e1c13bd8707526964",
     "origin": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
     "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
     "context": "non-primary protected preview",
@@ -2094,9 +2096,9 @@
     "scheduledOperationsDisabled": true,
     "primaryUnchanged": true,
     "limitations": [
-      "Protected preview only; primary deployment remains unchanged while credits reset.",
-      "Netlify Image CDN returns 406 for non-image local API paths; Next localPatterns is not claimed to enforce the native CDN boundary.",
-      "Current-window browser fetch interception was not observed, so hosted fault-injection coverage is not claimed. Three-engine production-build fault checks are recorded separately."
+      "Protected preview only; primary unchanged until the owner-selected deployment-credit reset.",
+      "Image restrictions are enforced by the dedicated Netlify edge guard; the earlier native-CDN 406 result is retained as pre-fix evidence.",
+      "One catalogue UI probe clicked during page initialization and navigated normally to the studio before its report was saved. The rerun waits for page readiness and passes all 15 checks."
     ]
   },
   "latestRevalidated": [
@@ -2544,7 +2546,7 @@
       {
         "name": "Hosted image service refuses source: /api/session/",
         "status": "PASS",
-        "httpStatus": 406
+        "httpStatus": 400
       },
       {
         "name": "Hosted image service refuses source: http://169.254.169.254/latest/meta-data/",
@@ -2570,10 +2572,10 @@
       }
     ],
     "origin": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
-    "checkedAt": "2026-11-19T22:35:20.888Z",
-    "scope": "Signed-in current Chrome, deployed dd40f95 preview. Public read-only endpoints and actual preview/personalization UI; no emails, authentication, payments or customer mutation.",
+    "checkedAt": "2026-11-19T22:44:38.238Z",
+    "scope": "Signed-in current Chrome, deployed 40a0678 preview. Public read-only endpoints and actual preview/personalization UI; no emails, authentication, payments or customer mutation.",
     "intercepted": [],
-    "finishedAt": "2026-11-19T22:35:33.255Z"
+    "finishedAt": "2026-11-19T22:44:43.888Z"
   },
   "fontOptimization": {
     "state": "Locally verified; clean CI and protected-preview validation pending",
@@ -2861,14 +2863,296 @@
     ]
   },
   "imageSourceGuard": {
-    "state": "Unit and static validation pass; hosted acceptance pending",
+    "state": "PASS: actual hosted acceptance and clean backend/security CI on 40a0678",
     "cause": "Netlify native image CDN does not enforce Next localPatterns; internal non-image API paths returned empty 406 after reaching the image service.",
     "change": "Edge guard limits both optimizer entry points to a single canonical public artwork path, rejects external/internal/query-bearing/encoded/ambiguous sources before image processing.",
     "tests": "235 unit tests pass, focused SAST scans 298 owned files with all seven rule fixtures passing, lint/typecheck/format pass.",
     "references": [
       "https://docs.netlify.com/resources/troubleshooting/request-chain/",
       "https://docs.netlify.com/build/edge-functions/declarations/"
-    ]
+    ],
+    "hosted": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T22:39:42.859Z",
+      "origin": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
+      "source": "40a0678",
+      "checks": [
+        {
+          "path": "/_next/image",
+          "source": "/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "source": "/api/photo-uploads/fixture/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "source": "/assets/../api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "source": "/assets/%2e%2e/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "source": "/assets/image.webp?x=1",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "source": "http://169.254.169.254/latest/meta-data/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "source": "https://example.invalid/image.webp",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "source": "//127.0.0.1/private.png",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image",
+          "scenario": "duplicate source",
+          "status": "PASS"
+        },
+        {
+          "path": "/_next/image",
+          "scenario": "public R2 artwork",
+          "status": "PASS",
+          "httpStatus": 200,
+          "bytes": 12782
+        },
+        {
+          "path": "/_next/image/",
+          "source": "/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "source": "/api/photo-uploads/fixture/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "source": "/assets/../api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "source": "/assets/%2e%2e/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "source": "/assets/image.webp?x=1",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "source": "http://169.254.169.254/latest/meta-data/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "source": "https://example.invalid/image.webp",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "source": "//127.0.0.1/private.png",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/_next/image/",
+          "scenario": "duplicate source",
+          "status": "PASS"
+        },
+        {
+          "path": "/_next/image/",
+          "scenario": "public R2 artwork",
+          "status": "PASS",
+          "httpStatus": 200,
+          "bytes": 12782
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "/api/photo-uploads/fixture/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "/assets/../api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "/assets/%2e%2e/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "/assets/image.webp?x=1",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "http://169.254.169.254/latest/meta-data/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "https://example.invalid/image.webp",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "source": "//127.0.0.1/private.png",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images",
+          "scenario": "duplicate source",
+          "status": "PASS"
+        },
+        {
+          "path": "/.netlify/images",
+          "scenario": "public R2 artwork",
+          "status": "PASS",
+          "httpStatus": 200,
+          "bytes": 13028
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "/api/photo-uploads/fixture/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "/assets/../api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "/assets/%2e%2e/api/session/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "/assets/image.webp?x=1",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "http://169.254.169.254/latest/meta-data/",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "https://example.invalid/image.webp",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "source": "//127.0.0.1/private.png",
+          "status": "PASS",
+          "httpStatus": 400,
+          "guard": "public-assets-only"
+        },
+        {
+          "path": "/.netlify/images/",
+          "scenario": "duplicate source",
+          "status": "PASS"
+        },
+        {
+          "path": "/.netlify/images/",
+          "scenario": "public R2 artwork",
+          "status": "PASS",
+          "httpStatus": 200,
+          "bytes": 13028
+        }
+      ],
+      "scope": "Bounded public image-CDN acceptance; no account, email, payment or customer mutations",
+      "finishedAt": "2026-11-19T22:39:53.796Z"
+    }
   },
   "hostedInvalidDesign": {
     "status": "PASS",
@@ -2916,5 +3200,166 @@
         }
       }
     ]
+  },
+  "remoteTemplateRender": {
+    "status": "PASS",
+    "checkedAt": "2026-11-19T22:45:23.644Z",
+    "source": "40a0678",
+    "scope": "Current renderer against the actual staging catalogue and recorded public remote assets. Public unpersonalized design only; no order, email, payment or storage mutation.",
+    "design": 1,
+    "revision": "379f64828cc31eea62be37898fa8763a42e5772a2a9d6527abb0b5a96ad4a66c",
+    "pages": [
+      {
+        "pageId": "invitation-0001-page-1",
+        "width": 1440,
+        "height": 1920,
+        "bytes": 3188105,
+        "sha256": "c15962e1dff3eeed0add64cb1b2a6e6c3717300755f79dca21a522ced05e54e8"
+      },
+      {
+        "pageId": "invitation-0001-page-2",
+        "width": 1440,
+        "height": 1920,
+        "bytes": 2710148,
+        "sha256": "cdb0d29ae9a6d16b6831ce74c33d95c329369be6816fe5a09adfdaad06495362"
+      }
+    ]
+  },
+  "additionalServiceTLS": {
+    "status": "PASS",
+    "checkedAt": "2026-11-19T22:42:50.986Z",
+    "renewalWarningDays": 14,
+    "checks": [
+      {
+        "host": "53adb7a91d7eea63eade9d192c0d908c.r2.cloudflarestorage.com",
+        "status": "PASS",
+        "certificateAuthorized": true,
+        "protocol": "TLSv1.3",
+        "expiresAt": "2027-02-17T13:10:11.000Z",
+        "remainingDays": 89
+      },
+      {
+        "host": "api.netlify.com",
+        "status": "PASS",
+        "certificateAuthorized": true,
+        "protocol": "TLSv1.2",
+        "expiresAt": "2027-05-30T00:06:15.000Z",
+        "remainingDays": 191
+      }
+    ]
+  },
+  "currentCI": {
+    "backend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630634010",
+      "conclusion": "success",
+      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+    },
+    "frontend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633922",
+      "conclusion": "in_progress",
+      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+    },
+    "security": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633577",
+      "conclusion": "success",
+      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+    },
+    "specification": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633852",
+      "conclusion": "success",
+      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+    },
+    "evidence": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633947",
+      "conclusion": "success",
+      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+    }
+  },
+  "testDataIsolation": {
+    "state": "Local implementation verified: all runners own fresh migrated databases; stopped registered runs are reclaimed on the next run. Clean CI pending.",
+    "databaseRehearsal": {
+      "status": "PASS",
+      "generatedDatabases": 5,
+      "cleanupAfterSuccess": true,
+      "cleanupAfterFailure": true,
+      "cleanupAfterForcedProcessExit": true,
+      "activeConcurrentRunPreserved": true,
+      "existingDatabasesPreserved": true,
+      "malformedTargetsRejected": 7,
+      "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
+    },
+    "browserJourney": "PASS at 1440 and 390; owned database removed after completion",
+    "backendTests": "83/83 PASS in a fresh per-run database; cleanup completed",
+    "attempts": [
+      "First full isolated run found four legacy suffix guards; replaced them with generated database identity checks. Final 83 tests pass."
+    ],
+    "limits": [
+      "Hard-killed runs with a registered ownership record are reclaimed by the next test run. No unregistered database is removed automatically.",
+      "Existing historical local databases and hosted financial test receipts are preserved; no customer data was copied into test fixtures."
+    ],
+    "qualitySuites": [
+      {
+        "suite": "http",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "load",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "api-contracts",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "catalogue-templates",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "photo-uploads",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-recovery",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-deadlines",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "download-network",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "delivery-worker",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "backendCleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_965a152537324118ac5d5ae30aa4205a",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "qualityAccountCleanup": {
+      "status": "PASS",
+      "removedUsers": 12,
+      "scope": "Exact generated quality-run accounts, cascaded records, OTP identifiers and owned rate keys in the isolated local test database."
+    }
   }
 }

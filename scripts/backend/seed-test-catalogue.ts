@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { generatedTestDatabase } from "./isolated-test-database";
 import { backendConfig } from "../../src/server/environment";
 import {
   createPool,
@@ -14,7 +15,7 @@ export async function seedTestCatalogue() {
       return (
         url.hostname !== "127.0.0.1" ||
         url.port !== "55432" ||
-        url.pathname !== "/vizha_staging_test" ||
+        !generatedTestDatabase(value, config.databaseId) ||
         Boolean(url.search || url.hash)
       );
     })

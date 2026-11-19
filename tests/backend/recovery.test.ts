@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -31,7 +32,7 @@ test(
     assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
     assert.equal(source.hostname, "127.0.0.1");
     assert.equal(source.port, "55432");
-    assert.equal(source.pathname, "/vizha_staging_test");
+    assert.equal(source.pathname, "/" + testDatabaseName());
     assert.equal(
       decodeURIComponent(source.username),
       "vizha_staging_migrations",
@@ -109,7 +110,7 @@ test(
             "pg_dump",
             [
               "--format=custom",
-              "--dbname=vizha_staging_test",
+              "--dbname=" + testDatabaseName(),
               `--snapshot=${exported}`,
             ],
             commandEnv,

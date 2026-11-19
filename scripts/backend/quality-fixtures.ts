@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generatedTestDatabase } from "./isolated-test-database";
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import type { BackendConfig } from "../../src/server/environment";
@@ -31,7 +32,7 @@ export async function cleanupQualityFixtures(
   assert.equal(config.local, true);
   assert.equal(url.hostname, "127.0.0.1");
   assert.equal(url.port, "55432");
-  assert.equal(url.pathname, "/vizha_staging_test");
+  assert(generatedTestDatabase(config.databaseURL, config.databaseId));
   await assertDatabaseIdentity(pool, config);
   return transaction(pool, async (client) => {
     const { rows } = await client.query(

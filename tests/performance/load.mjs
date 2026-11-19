@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { backendConfig } from "../../src/server/environment.ts";
 import {
@@ -11,7 +12,7 @@ const origin = process.env.AUDIT_URL;
 const config = backendConfig();
 assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
 assert.equal(new URL(origin).hostname, "127.0.0.1");
-assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+assert(generatedTestDatabase(config.databaseURL, config.databaseId));
 assert.equal(new URL(config.databaseURL).hostname, "127.0.0.1");
 assert.equal(config.environment, "staging");
 const soakSeconds = Number(process.env.VIZHA_LOAD_SOAK_SECONDS || 120);

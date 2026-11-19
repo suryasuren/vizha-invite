@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -11,7 +12,7 @@ import { cleanupExpiredRecords } from "../../src/server/maintenance/cleanup";
 test("expired-record cleanup is bounded, concurrent and safe during renewal", async () => {
   const config = backendConfig();
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
-  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  assert.equal(new URL(config.databaseURL).pathname, "/" + testDatabaseName());
   const pool = createPool(config),
     id = randomUUID();
   let lock;
@@ -117,7 +118,7 @@ test("authentication monitoring detects excessive lifetimes without exposing or 
     await import("../../src/server/maintenance/authentication");
   const config = backendConfig();
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
-  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  assert.equal(new URL(config.databaseURL).pathname, "/" + testDatabaseName());
   const pool = createPool(config);
   const client = await pool.connect();
   const id = randomUUID();

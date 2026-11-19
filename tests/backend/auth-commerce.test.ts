@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -31,7 +32,8 @@ import { responseSchemas } from "../../src/server/api/contracts.js";
 import { backend } from "../../src/server/runtime";
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
-  !new URL(process.env.STAGING_DATABASE_URL!).pathname.endsWith("_staging_test")
+  new URL(process.env.STAGING_DATABASE_URL!).pathname !==
+    "/" + testDatabaseName()
 )
   throw Error("Isolated test database required.");
 const base = backendConfig();

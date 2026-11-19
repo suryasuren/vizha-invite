@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID, createHmac } from "node:crypto";
@@ -16,7 +17,7 @@ import webhookIngress from "../../netlify/functions/payment-webhook-ingress.mjs"
 test("durable webhook inbox rejects forgery and collisions, deduplicates concurrent delivery, and recovers expired workers", async () => {
   const config = backendConfig();
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
-  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  assert.equal(new URL(config.databaseURL).pathname, "/" + testDatabaseName());
   for (const max of [0, -1, 1.5, config.poolMax + 1])
     assert.throws(() => createPool(config, false, max), /pool limit/);
   const pool = createPool(config);
@@ -134,7 +135,7 @@ test("durable webhook inbox rejects forgery and collisions, deduplicates concurr
 test("webhook worker commits before acknowledgement, bounds retries and preserves interrupted work", async () => {
   const config = backendConfig();
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
-  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  assert.equal(new URL(config.databaseURL).pathname, "/" + testDatabaseName());
   const pool = createPool(config),
     prefix = randomUUID();
   const raw = Buffer.from("authenticated fixture bytes");
@@ -235,7 +236,7 @@ test("webhook worker commits before acknowledgement, bounds retries and preserve
 test("native webhook ingress preserves HTTP contracts and never acknowledges unauthenticated or uncommitted events", async () => {
   const config = backendConfig();
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
-  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  assert.equal(new URL(config.databaseURL).pathname, "/" + testDatabaseName());
   const pool = createPool(config),
     id = randomUUID();
   const settings = {

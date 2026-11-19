@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
@@ -15,7 +16,7 @@ function requireIsolatedDatabase() {
     process.env.VIZHA_BACKEND_TEST !== "true" ||
     url.hostname !== "127.0.0.1" ||
     url.port !== "55432" ||
-    url.pathname !== "/vizha_staging_test"
+    url.pathname !== "/" + testDatabaseName()
   )
     throw Error("Isolated local test database required.");
 }

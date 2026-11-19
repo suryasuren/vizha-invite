@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -12,7 +13,8 @@ import { getCart } from "../../src/server/commerce/cart";
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
   new URL(process.env.STAGING_DATABASE_URL!).hostname !== "127.0.0.1" ||
-  new URL(process.env.STAGING_DATABASE_URL!).pathname !== "/vizha_staging_test"
+  new URL(process.env.STAGING_DATABASE_URL!).pathname !==
+    "/" + testDatabaseName()
 )
   throw Error("Fault injection requires the isolated local test database.");
 
@@ -22,7 +24,7 @@ test("connection loss rolls back incomplete writes and the application pool reco
     host: resolve(".local/staging"),
     port: 55432,
     user: "vizha_local_admin",
-    database: "vizha_staging_test",
+    database: testDatabaseName(),
     max: 1,
   });
   const key = `failure-${randomUUID()}`;
@@ -37,8 +39,8 @@ test("connection loss rolls back incomplete writes and the application pool reco
     const pid = (await client.query("SELECT pg_backend_pid() AS pid")).rows[0]
       .pid;
     const terminated = await admin.query(
-      "SELECT pg_terminate_backend(pid) AS terminated FROM pg_stat_activity WHERE pid=$1 AND datname='vizha_staging_test' AND application_name='vizha-staging'",
-      [pid],
+      "SELECT pg_terminate_backend(pid) AS terminated FROM pg_stat_activity WHERE pid=$1 AND datname=$2 AND application_name='vizha-staging'",
+      [pid, testDatabaseName()],
     );
     assert.equal(terminated.rows[0]?.terminated, true);
     await assert.rejects(client.query("COMMIT"));

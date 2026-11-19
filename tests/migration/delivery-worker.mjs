@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database.ts";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -21,7 +22,7 @@ const database = new URL(config.databaseURL);
 assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
 assert.equal(database.hostname, "127.0.0.1");
 assert.equal(database.port, "55432");
-assert.equal(database.pathname, "/vizha_staging_test");
+assert(generatedTestDatabase(config.databaseURL, config.databaseId));
 const pool = createPool(config);
 const directory = await mkdtemp(join(tmpdir(), "vizha-worker-rehearsal-"));
 const userId = randomUUID();

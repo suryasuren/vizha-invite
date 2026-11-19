@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
@@ -11,7 +12,7 @@ import {
 test("quality cleanup removes only its run and refuses hosted or malformed targets", async () => {
   const config = backendConfig();
   assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
-  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  assert.equal(new URL(config.databaseURL).pathname, "/" + testDatabaseName());
   const pool = createPool(config),
     runId = randomUUID(),
     otherRun = randomUUID();
@@ -33,7 +34,7 @@ test("quality cleanup removes only its run and refuses hosted or malformed targe
         {
           ...config,
           databaseURL: config.databaseURL.replace(
-            "vizha_staging_test",
+            testDatabaseName(),
             "vizha_staging",
           ),
         },

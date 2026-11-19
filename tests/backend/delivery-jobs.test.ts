@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -27,7 +28,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
   const config = backendConfig();
   const database = new URL(config.databaseURL);
   assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
-  assert.equal(database.pathname, "/vizha_staging_test");
+  assert.equal(database.pathname, "/" + testDatabaseName());
   const pool = createPool(config);
   const payloadDirectory = await mkdtemp(join(tmpdir(), "vizha-delivery-"));
   const payloads = deliveryPayloadStore(
