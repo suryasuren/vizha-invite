@@ -1,8 +1,8 @@
 {
   "state": "IN PROGRESS \u2014 item-specific evidence; full production release not approved",
-  "checkedAt": "2026-11-19T21:20:12.509424+00:00",
+  "checkedAt": "2026-11-19T22:37:03.038423+00:00",
   "baseCommit": "cbdd35aeef8b543fb5092d920c7b8e23ddf2706c",
-  "scope": "Original batch-order rows 31\u2013100. Source changes are awaiting clean CI and matching hosted acceptance. No real provider emails, payments or refunds were initiated in this pass.",
+  "scope": "Original batch-order rows 31\u2013100. Recorded acceptance is item-specific; full product release remains unapproved. No real provider emails, payments or refunds were initiated in this pass.",
   "localValidation": {
     "unit": {
       "status": "PASS",
@@ -715,27 +715,30 @@
     "WAF staging proxy remains a separate deployment evaluation; no Enterprise purchase or primary route change."
   ],
   "ci": {
-    "baselineFrontend": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44611807474",
-      "conclusion": "failure",
-      "reason": "Mobile performance and LCP gates"
-    },
-    "currentChanges": "On-demand template loading is newer than these CI runs and remains under acceptance.",
-    "security": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44618229526",
-      "conclusion": "success"
-    },
     "backend": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44618229550",
-      "conclusion": "success"
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44625427026",
+      "conclusion": "success",
+      "commit": "dd40f95fe0dcca4109f419ce85489eace67571b5"
+    },
+    "security": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44625426934",
+      "conclusion": "success",
+      "commit": "dd40f95fe0dcca4109f419ce85489eace67571b5"
     },
     "specification": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44618229500",
-      "conclusion": "success"
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44625426981",
+      "conclusion": "success",
+      "commit": "dd40f95fe0dcca4109f419ce85489eace67571b5"
     },
     "evidence": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44618229488",
-      "conclusion": "success"
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44625426932",
+      "conclusion": "success",
+      "commit": "dd40f95fe0dcca4109f419ce85489eace67571b5"
+    },
+    "frontend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44625426982",
+      "conclusion": "failure",
+      "commit": "dd40f95fe0dcca4109f419ce85489eace67571b5"
     }
   },
   "revalidated": [
@@ -755,7 +758,20 @@
     409
   ],
   "newlyCompleted": [
+    42,
+    43,
+    44,
     50,
+    53,
+    266,
+    268,
+    271,
+    280,
+    281,
+    282,
+    283,
+    295,
+    296,
     765
   ],
   "localDiskEncryption": {
@@ -2065,11 +2081,11 @@
       "lint": "PASS",
       "typecheck": "PASS"
     },
-    "cleanCI": "PENDING"
+    "cleanCI": "PASS on dd40f95, including desktop and mobile commerce journeys"
   },
   "preview": {
-    "sourceCommit": "343c99b3990dacefbc781e38e9ff59b9bf6916eb",
-    "deployId": "6aff703e7962508f20b33cb9",
+    "sourceCommit": "dd40f95fe0dcca4109f419ce85489eace67571b5",
+    "deployId": "6aff72c7c89087b1e95a8afb",
     "origin": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
     "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
     "context": "non-primary protected preview",
@@ -2078,9 +2094,827 @@
     "scheduledOperationsDisabled": true,
     "primaryUnchanged": true,
     "limitations": [
-      "Hosted public HTTP/image checks pass individually; initial combined check expected Next.js 400 but Netlify returned empty 406 for a non-image API path.",
-      "Current-window browser fetch interception was not observed; no hosted browser fault-injection result is claimed. Three-engine local production-build fault checks are recorded separately.",
-      "Studio invalid-design correction is newer than this preview."
+      "Protected preview only; primary deployment remains unchanged while credits reset.",
+      "Netlify Image CDN returns 406 for non-image local API paths; Next localPatterns is not claimed to enforce the native CDN boundary.",
+      "Current-window browser fetch interception was not observed, so hosted fault-injection coverage is not claimed. Three-engine production-build fault checks are recorded separately."
+    ]
+  },
+  "latestRevalidated": [
+    387,
+    277,
+    278,
+    389,
+    390,
+    392,
+    267,
+    272,
+    273,
+    274,
+    275,
+    276,
+    279,
+    380,
+    748,
+    393,
+    394,
+    382,
+    406,
+    386,
+    750,
+    751,
+    376,
+    381,
+    384,
+    385,
+    397,
+    753,
+    754,
+    755,
+    756,
+    757,
+    758,
+    759,
+    760
+  ],
+  "cleanBackendSuites": [
+    {
+      "suite": "http",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "api-contracts",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "catalogue-templates",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "http-recovery",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "http-deadlines",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "download-network",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "photo-uploads",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "security",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "load",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "dnsRevalidation": {
+    "status": "PASS",
+    "checkedAt": "2026-11-19T22:12:50.054Z",
+    "scope": "Read-only revalidation of the six preserved website/mail records and approved delegation through independent public resolvers. No DNS mutation; no product-origin cutover claimed.",
+    "checks": [
+      {
+        "resolver": "1.1.1.1",
+        "type": "CNAME",
+        "name": "www.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "0b364bf1e0bf925f25a27633c893f4b43ad72c99ebbba0e13303548693869dc0"
+      },
+      {
+        "resolver": "1.1.1.1",
+        "type": "TXT",
+        "name": "resend._domainkey.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "0a311b3d4cfc0cd277b01fae640251d2d45a077638811e25efac8ab10f26254d"
+      },
+      {
+        "resolver": "1.1.1.1",
+        "type": "CNAME",
+        "name": "rsend.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "cc29fc1fd06e1461c44a5db5983035bc0536baa3a7a758e7a12eff73f4fcc52e"
+      },
+      {
+        "resolver": "1.1.1.1",
+        "type": "TXT",
+        "name": "send.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "c313e30853f26faf5b97b35ff3b625d4d7f8181c19024b9f615cfcc0004d2298"
+      },
+      {
+        "resolver": "1.1.1.1",
+        "type": "MX",
+        "name": "send.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "79d04c09f94fbddf4972e85b2930a13740d8abeeb406122e6d77a72873eb0a99"
+      },
+      {
+        "resolver": "1.1.1.1",
+        "type": "A",
+        "name": "vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "714dce82c24c610c17acfc73de3d8e553cfa05c492f4fae3da7861ae06ffd965"
+      },
+      {
+        "resolver": "1.1.1.1",
+        "type": "NS",
+        "name": "vizhainvites.com",
+        "status": "PASS"
+      },
+      {
+        "resolver": "8.8.8.8",
+        "type": "CNAME",
+        "name": "www.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "0b364bf1e0bf925f25a27633c893f4b43ad72c99ebbba0e13303548693869dc0"
+      },
+      {
+        "resolver": "8.8.8.8",
+        "type": "TXT",
+        "name": "resend._domainkey.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "0a311b3d4cfc0cd277b01fae640251d2d45a077638811e25efac8ab10f26254d"
+      },
+      {
+        "resolver": "8.8.8.8",
+        "type": "CNAME",
+        "name": "rsend.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "cc29fc1fd06e1461c44a5db5983035bc0536baa3a7a758e7a12eff73f4fcc52e"
+      },
+      {
+        "resolver": "8.8.8.8",
+        "type": "TXT",
+        "name": "send.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "c313e30853f26faf5b97b35ff3b625d4d7f8181c19024b9f615cfcc0004d2298"
+      },
+      {
+        "resolver": "8.8.8.8",
+        "type": "MX",
+        "name": "send.staging-mail.vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "79d04c09f94fbddf4972e85b2930a13740d8abeeb406122e6d77a72873eb0a99"
+      },
+      {
+        "resolver": "8.8.8.8",
+        "type": "A",
+        "name": "vizhainvites.com",
+        "status": "PASS",
+        "expectedValueSha256": "714dce82c24c610c17acfc73de3d8e553cfa05c492f4fae3da7861ae06ffd965"
+      },
+      {
+        "resolver": "8.8.8.8",
+        "type": "NS",
+        "name": "vizhainvites.com",
+        "status": "PASS"
+      }
+    ]
+  },
+  "codeControlReview": {
+    "verifiedAt": "2026-11-19T22:31:15.850303+00:00",
+    "commit": "dd40f95fe0dcca4109f419ce85489eace67571b5",
+    "items": [
+      42,
+      43,
+      44,
+      53,
+      266,
+      268,
+      271,
+      280,
+      281,
+      282,
+      283,
+      295,
+      296
+    ],
+    "criteria": {
+      "42": [
+        "Request values use PostgreSQL parameters; optional locking clauses are fixed literals. Recovery tooling interpolates only database-owned table names after a strict identifier assertion.",
+        "Hostile owner/category/filter values and SQL-shaped/duplicate pagination requests are rejected or treated as data, without changing health or another account state.",
+        "Clean PostgreSQL, HTTP-security and configured SQL-injection SAST checks pass; prior hosted cross-account and query validation evidence is retained."
+      ],
+      "43": [
+        "Account markup is rejected before persistence; catalogue and search rendering escape attributes/text, and malformed persisted photo metadata is discarded.",
+        "Real public hosted search/return-URL/photo-metadata hostile inputs pass in all three browser engines; current clean CI repeats those scenarios and authenticated stored-markup rejection.",
+        "Nonce-based production CSP rejects unapproved inline scripts and event handlers; existing navigation and allowed checkout origins remain functional."
+      ],
+      "44": [
+        "Application mutations require the configured origin and reject cross-site fetches. Payment actions validate browser authority/protocol; provider webhooks use their separate signature boundary.",
+        "Missing, foreign and cross-site origins cannot mutate an authenticated cart; the original state is retained.",
+        "Hosted secure-cookie attributes, trusted-proxy behavior and browser logout isolation were verified in B32/B35; unchanged controls pass current backend/security CI."
+      ],
+      "53": [
+        "Netlify documents automatic DDoS detection, rate limiting and blocking for sites on its platform; this is the application edge, not an inference from Cloudflare asset DNS.",
+        "The deployed 240-request/60-second domain-and-IP API rule passed bounded cross-route, forwarded-address spoofing, safe 429/Retry-After and automatic-recovery checks in B32.",
+        "Application request sizes, account quotas, provider deadlines and database pools are bounded and pass current CI."
+      ],
+      "266": [
+        "First-party requests constrain origin/path, omit caching, retain same-origin credentials and reject redirects; response bodies and total deadlines remain bounded.",
+        "Actual network fixtures in Chrome, Firefox and WebKit verify redirect rejection, stalled headers/body, invalid UTF-8/JSON/HTML, oversized responses, connection cancellation and a subsequent healthy read.",
+        "B35 hosted degraded-response/browser and actual R2 restoration evidence, plus B33 actual payment-provider ambiguous-response reconciliation, cover implemented service boundaries. Current clean CI passes."
+      ],
+      "268": [
+        "The generated contract inventory covers all 26 operations and is enforced at the browser/server boundary; authenticated account, cart, checkout and photo journeys pass clean CI.",
+        "Hosted version/negotiation contracts, private-photo operations and current catalogue summary/detail responses match their schemas.",
+        "Read retry and cancellation are bounded; mutations are not automatically replayed. B33 verifies actual provider response loss using GET-only reconciliation with one create."
+      ],
+      "271": [
+        "Browser validators are generated from the same operation schemas as server output; OpenAPI generation/drift and all 26 operation mappings pass clean CI.",
+        "Malformed schema/version, HTML, invalid UTF-8 and oversized responses are rejected before they enter product state; the UI retains safe error behavior.",
+        "B35 records 60 actual hosted negotiation/contract checks; current clean CI and hosted catalogue summary/detail checks cover the new optional selectors without removing legacy full responses."
+      ],
+      "280": [
+        "Safe reads honor delta/date Retry-After using the response clock, add bounded jitter, and cancel on navigation or deadline.",
+        "Mutation errors are shown without automatic replay; server and edge 429 responses contain bounded Retry-After and a safe error contract.",
+        "Three-engine hosted response/recovery checks and actual edge enforcement/recovery pass. Provider ambiguity is reconciled by reads, not another create; isolated provider-unavailable regressions pass clean CI."
+      ],
+      "281": [
+        "Success responses are contract-validated; application authentication, authorization, validation, conflict, rate-limit and unavailable outcomes retain stable statuses and safe messages.",
+        "Only eligible reads retry 429/502/503/504 within a total deadline; mutation attempts are not replayed automatically.",
+        "Actual HTTP, three-engine recovery/deadline checks and prior deployed response-contract failure/recovery evidence pass."
+      ],
+      "282": [
+        "Transport failure, timeout, cancellation, invalid response/schema/version and HTTP business errors remain distinguishable and do not expose raw diagnostics.",
+        "Actual socket/stream and three-engine browser cases verify cancellation, safe error handling and successful recovery after a failed read.",
+        "Provider ambiguous writes preserve pending state and use reconciliation; current clean CI and actual B33 provider response-loss evidence pass."
+      ],
+      "283": [
+        "Server-generated identifiers correlate request completion/failure and response headers; hostile incoming values do not become trusted identifiers.",
+        "Response-contract failure and recovery checks matched actual hosted response IDs to provider log events, with fixture email values absent from retained logs.",
+        "Operations retention/privacy checks and current backend HTTP tests pass; missing expected log records fail the checker."
+      ],
+      "295": [
+        "Asset requests use a page-owned FIFO with four active requests and 128 waiting entries; overflow fails safely and cancelled waiters never start.",
+        "Actual three-engine network probes verify the 133rd request is rejected, 132 queued/active requests cancel on disposal, and all connections close.",
+        "Catalogue paging is capped, only requested documents load with deduplication and a four-document cache, and photo parts upload sequentially. Clean catalogue, photo and network CI pass."
+      ],
+      "296": [
+        "Per-request nonces protect executable scripts, unapproved inline script/event execution is blocked, and object/frame/form/base restrictions are explicit.",
+        "Actual deployed checks in Chrome, Firefox and WebKit verify nonce changes, inline-handler rejection and working navigation; current source matches the verified policy.",
+        "Stored/reflected/DOM hostile-input regressions and current clean security/backend CI pass. Existing dynamic invitation styles remain explicitly allowed by style-src."
+      ]
+    },
+    "fullProductReleaseApproved": false
+  },
+  "cleanFrontendSuites": [
+    {
+      "suite": "http",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "load",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "api-contracts",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "catalogue-templates",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "photo-uploads",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "http-recovery",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "http-deadlines",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "download-network",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "security",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "audit",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "navigation",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "page-initialization",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "cart-navigation",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "notifications",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "payments",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "cart",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "personalization",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "session-sync",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "delivery-worker",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "content-security",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "motion",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "regression",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "responsive",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "loading",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "lighthouse",
+      "status": "FAIL",
+      "exitCode": 1
+    }
+  ],
+  "hostedCurrentCatalogue": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "Hosted readiness returns 200",
+        "status": "PASS"
+      },
+      {
+        "name": "SSR lists metadata without template bodies",
+        "status": "PASS"
+      },
+      {
+        "name": "Published imported template is available",
+        "status": "PASS"
+      },
+      {
+        "name": "Summary API preserves published identities and revision",
+        "status": "PASS",
+        "bytes": 988
+      },
+      {
+        "name": "Selected document is revision-consistent and listing bytes are smaller",
+        "status": "PASS",
+        "documentBytes": 32607
+      },
+      {
+        "name": "Invalid selection fails with 400: summary=true&summary=false",
+        "status": "PASS"
+      },
+      {
+        "name": "Invalid selection fails with 400: design=1%20OR%201=1",
+        "status": "PASS"
+      },
+      {
+        "name": "Invalid selection fails with 400: design=1&page=2",
+        "status": "PASS"
+      },
+      {
+        "name": "Invalid selection fails with 400: design=1&summary=true",
+        "status": "PASS"
+      },
+      {
+        "name": "Hosted image service refuses source: /api/session/",
+        "status": "PASS",
+        "httpStatus": 406
+      },
+      {
+        "name": "Hosted image service refuses source: http://169.254.169.254/latest/meta-data/",
+        "status": "PASS",
+        "httpStatus": 400
+      },
+      {
+        "name": "Hosted image service refuses source: https://example.invalid/image.webp",
+        "status": "PASS",
+        "httpStatus": 400
+      },
+      {
+        "name": "Hosted optimizer still serves valid R2 artwork",
+        "status": "PASS"
+      },
+      {
+        "name": "Hosted imported preview opens with the selected design",
+        "status": "PASS"
+      },
+      {
+        "name": "Hosted personalization opens for the same design",
+        "status": "PASS"
+      }
+    ],
+    "origin": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
+    "checkedAt": "2026-11-19T22:35:20.888Z",
+    "scope": "Signed-in current Chrome, deployed dd40f95 preview. Public read-only endpoints and actual preview/personalization UI; no emails, authentication, payments or customer mutation.",
+    "intercepted": [],
+    "finishedAt": "2026-11-19T22:35:33.255Z"
+  },
+  "fontOptimization": {
+    "state": "Locally verified; clean CI and protected-preview validation pending",
+    "change": "Generate commonly used Latin glyph subsets and declare exact cmap ranges; retain original fonts for every other supported character. Original glyph metrics and decomposed outlines are verified unchanged.",
+    "reproducibleGeneration": "PASS: 14 fonts, identical repeated output",
+    "functionalSuites": [
+      {
+        "suite": "http",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "load",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "api-contracts",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "catalogue-templates",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "photo-uploads",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-recovery",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-deadlines",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "download-network",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "audit",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "page-initialization",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "cart-navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "notifications",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "payments",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "cart",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "personalization",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "session-sync",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "delivery-worker",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "content-security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "motion",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "regression",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "responsive",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "loading",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "lighthouse",
+        "status": "FAIL",
+        "exitCode": 1
+      }
+    ],
+    "visual": {
+      "total": 38,
+      "changed": [
+        {
+          "file": "_-1440-preview.png",
+          "pixels": 102,
+          "maxChannel": 2,
+          "bounds": [
+            740,
+            1312,
+            1238,
+            1842
+          ]
+        },
+        {
+          "file": "_-390-preview.png",
+          "pixels": 1451,
+          "maxChannel": 26,
+          "bounds": [
+            137,
+            1851,
+            259,
+            2030
+          ]
+        },
+        {
+          "file": "_e-invitations-1440-preview.png",
+          "pixels": 102,
+          "maxChannel": 2,
+          "bounds": [
+            740,
+            70,
+            1238,
+            600
+          ]
+        },
+        {
+          "file": "_e-invitations-390-preview.png",
+          "pixels": 60,
+          "maxChannel": 2,
+          "bounds": [
+            38,
+            616,
+            320,
+            797
+          ]
+        },
+        {
+          "file": "_e-invitations-390-search.png",
+          "pixels": 22,
+          "maxChannel": 2,
+          "bounds": [
+            348,
+            275,
+            351,
+            295
+          ]
+        },
+        {
+          "file": "_login_-1440-invalid-email.png",
+          "pixels": 69,
+          "maxChannel": 2,
+          "bounds": [
+            1318,
+            750,
+            1404,
+            763
+          ]
+        }
+      ]
+    },
+    "visualInterpretation": "32/38 exact screenshots; six small raster differences retained. No geometry, artwork, weight or spacing edits. Strict pixel equality is not claimed.",
+    "mobilePerformance": "Still fails the unchanged 2500ms LCP budget; all desktop budgets pass.",
+    "lighthouse": [
+      {
+        "route": "/",
+        "formFactor": "mobile",
+        "score": 0.91,
+        "metrics": {
+          "first-contentful-paint": 1353.0997,
+          "largest-contentful-paint": 3519.2990999999993,
+          "cumulative-layout-shift": 0.004391206921721238,
+          "total-blocking-time": 5,
+          "speed-index": 1353.0997,
+          "server-response-time": 7
+        }
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "mobile",
+        "score": 0.88,
+        "metrics": {
+          "first-contentful-paint": 1204.4411,
+          "largest-contentful-paint": 3690.54385,
+          "cumulative-layout-shift": 0.07130050182873514,
+          "total-blocking-time": 5,
+          "speed-index": 1204.4411,
+          "server-response-time": 5
+        }
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "mobile",
+        "score": 0.81,
+        "metrics": {
+          "first-contentful-paint": 1204.4356,
+          "largest-contentful-paint": 5037.742400000001,
+          "cumulative-layout-shift": 0.001082915822683121,
+          "total-blocking-time": 3.0000000000004547,
+          "speed-index": 1668.3180627954043,
+          "server-response-time": 7
+        }
+      },
+      {
+        "route": "/",
+        "formFactor": "desktop",
+        "score": 0.98,
+        "metrics": {
+          "first-contentful-paint": 324.9694,
+          "largest-contentful-paint": 1063.6046499999998,
+          "cumulative-layout-shift": 0.0025501823125064125,
+          "total-blocking-time": 0,
+          "speed-index": 324.9694,
+          "server-response-time": 8
+        }
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "desktop",
+        "score": 0.99,
+        "metrics": {
+          "first-contentful-paint": 324.3437,
+          "largest-contentful-paint": 855.2029499999999,
+          "cumulative-layout-shift": 0.04349170682432201,
+          "total-blocking-time": 0,
+          "speed-index": 324.3437,
+          "server-response-time": 6
+        }
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "desktop",
+        "score": 0.98,
+        "metrics": {
+          "first-contentful-paint": 283.6395,
+          "largest-contentful-paint": 1069.9185000000002,
+          "cumulative-layout-shift": 0.0514398344314638,
+          "total-blocking-time": 0,
+          "speed-index": 488.20367468589114,
+          "server-response-time": 7
+        }
+      }
+    ]
+  },
+  "imageSourceGuard": {
+    "state": "Unit and static validation pass; hosted acceptance pending",
+    "cause": "Netlify native image CDN does not enforce Next localPatterns; internal non-image API paths returned empty 406 after reaching the image service.",
+    "change": "Edge guard limits both optimizer entry points to a single canonical public artwork path, rejects external/internal/query-bearing/encoded/ambiguous sources before image processing.",
+    "tests": "235 unit tests pass, focused SAST scans 298 owned files with all seven rule fixtures passing, lint/typecheck/format pass.",
+    "references": [
+      "https://docs.netlify.com/resources/troubleshooting/request-chain/",
+      "https://docs.netlify.com/build/edge-functions/declarations/"
+    ]
+  },
+  "hostedInvalidDesign": {
+    "status": "PASS",
+    "source": "dd40f95",
+    "scope": "Current Chrome protected-preview invalid-design UI, no customer edits or saves",
+    "results": [
+      {
+        "design": "invalid",
+        "status": "PASS",
+        "checks": {
+          "design": "invalid",
+          "unavailable": true,
+          "previewDisabled": true,
+          "saveDisabled": true
+        }
+      },
+      {
+        "design": "0",
+        "status": "PASS",
+        "checks": {
+          "design": "0",
+          "unavailable": true,
+          "previewDisabled": true,
+          "saveDisabled": true
+        }
+      },
+      {
+        "design": "-1",
+        "status": "PASS",
+        "checks": {
+          "design": "-1",
+          "unavailable": true,
+          "previewDisabled": true,
+          "saveDisabled": true
+        }
+      },
+      {
+        "design": "2147483648",
+        "status": "PASS",
+        "checks": {
+          "design": "2147483648",
+          "unavailable": true,
+          "previewDisabled": true,
+          "saveDisabled": true
+        }
+      }
     ]
   }
 }

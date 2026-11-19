@@ -112,10 +112,10 @@ for (const rule of [
   }
 const source = await scan(
   "sast",
-  ["src", "scripts", "netlify/functions"],
+  ["src", "scripts", "netlify"],
   [".semgrep/security.yml", ".semgrep/secrets.yml"],
 );
-for (const root of ["src", "scripts", "netlify/functions"])
+for (const root of ["src", "scripts", "netlify"])
   for (const file of await readdir(root, { recursive: true })) {
     const path = `${root}/${file}`;
     if (
