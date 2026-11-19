@@ -99,14 +99,14 @@ export async function probeHostedIngress(
       ) {
         const batchStarted = performance.now();
         const results = await Promise.allSettled(
-          Array.from({ length: 4 }, head),
+          Array.from({ length: 8 }, head),
         );
         const failed = results.find((result) => result.status === "rejected");
         if (failed) throw failed.reason;
         await new Promise((resolve) =>
           setTimeout(
             resolve,
-            Math.max(0, 550 - (performance.now() - batchStarted)),
+            Math.max(0, 1050 - (performance.now() - batchStarted)),
           ),
         );
       }
@@ -176,7 +176,7 @@ export async function probeHostedIngress(
     origin: base.origin,
     durationMs: Math.round(performance.now() - started),
     scope:
-      "At most 260 HEAD requests with four concurrent requests and at most eight starts per second, plus stateless rejection and read-only recovery probes. No emails, payment operations or valid business mutations. This verifies ingress enforcement, not representative user capacity.",
+      "At most 260 HEAD requests with eight concurrent requests and at most eight starts per second, plus stateless rejection and read-only recovery probes. No emails, payment operations or valid business mutations. This verifies ingress enforcement, not representative user capacity.",
     probeTarget: staticFixture
       ? "Temporary static asset under /api"
       : "Unknown path under /api",

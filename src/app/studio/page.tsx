@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { getImageProps } from "next/image";
 import { PageSurface } from "@/components/PageSurface";
 import { StudioView } from "@/features/studio/StudioView";
 import { CatalogueSnapshot } from "@/features/storefront/CatalogueSnapshot";
@@ -37,7 +38,7 @@ export default async function Page({
             layer.type === "image" &&
             typeof layer.src === "string" &&
             /^\/assets\/[a-zA-Z0-9/_.-]+\.(webp|png|jpe?g)$/.test(layer.src),
-        )?.src
+        )
       : undefined;
   return (
     <PageSurface
@@ -56,7 +57,16 @@ export default async function Page({
         <link
           rel="preload"
           as="image"
-          href={firstArtwork}
+          imageSrcSet={
+            getImageProps({
+              src: String(firstArtwork.src),
+              alt: "",
+              width: Number(firstArtwork.w),
+              height: Number(firstArtwork.h),
+              sizes: "(max-width: 999px) calc(100vw - 64px), 420px",
+            }).props.srcSet
+          }
+          imageSizes="(max-width: 999px) calc(100vw - 64px), 420px"
           fetchPriority="high"
         />
       )}

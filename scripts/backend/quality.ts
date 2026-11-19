@@ -129,7 +129,13 @@ async function run(script: string[], timeoutMs = 600000) {
       clearTimeout(timer);
       reject(error);
     });
-    child.once("exit", (code) => {
+    child.once("exit", (code, signal) => {
+      if (code !== 0)
+        console.error("Quality command failed", {
+          script: script.at(-1),
+          code,
+          signal,
+        });
       clearTimeout(timer);
       resolve(code ?? 1);
     });

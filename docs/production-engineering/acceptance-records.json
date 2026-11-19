@@ -972,7 +972,7 @@
     {
       "id": 277,
       "topic": "Exponential Backoff",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Exponential scheduling for bounded first-party browser JSON read retries. Provider recovery, hosted timing and operational incident response remain separate controls.",
       "criteria": [
         "Retry windows grow through 250/500/1000ms to a 2000ms cap; GET retry count stays bounded to two.",
@@ -1276,12 +1276,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 278,
       "topic": "Jitter",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Full-jitter scheduling for bounded first-party browser JSON read retries, without reducing the server minimum.",
       "criteria": [
         "One hundred deterministic samples span each exponential retry window, including the capped window, without collapsing to a common delay.",
@@ -1585,6 +1592,13 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
@@ -3714,7 +3728,7 @@
     {
       "id": 267,
       "topic": "Axios or Centralized HTTP Client",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Central first-party browser JSON transport shared by login, account, catalogue, saved-cart and checkout consumers. Static-asset fetching and provider SDKs have separate transports; deployed provider recovery remains an operational control.",
       "criteria": [
         "All first-party JSON consumer modules use the shared requestJSON policy without changing v1 endpoints or response shapes.",
@@ -4015,12 +4029,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 272,
       "topic": "Request Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared request-side policy for first-party browser JSON operations, applied before each attempt. This does not claim hosted cookie, proxy or provider configuration acceptance.",
       "criteria": [
         "Only first-party /api/ paths are accepted, with same-origin credentials, no-store caching and redirect rejection.",
@@ -4321,12 +4342,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 273,
       "topic": "Response Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared response-side parsing and error policy for first-party browser JSON operations. Deployed edge-generated responses and provider contracts remain operational gates.",
       "criteria": [
         "JSON media type, byte count, UTF-8 decoding and object envelope are checked before returning data.",
@@ -4627,12 +4655,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 274,
       "topic": "Request Timeouts",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Deadline enforcement for shared first-party browser JSON requests while the page executes. Server/provider infrastructure deadlines and field latency remain separate controls.",
       "criteria": [
         "One 15-second default budget covers response headers, body reads and retry backoff; explicit policy is bounded to 30 seconds.",
@@ -4910,12 +4945,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 275,
       "topic": "AbortController",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Caller and page-lifecycle cancellation for shared first-party browser JSON requests, including native fetch retention and bounded body reads.",
       "criteria": [
         "Caller, route-scope and deadline signals combine; native fetch retains the composed signal until headers settle.",
@@ -5193,12 +5235,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 276,
       "topic": "Retry Policies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded automatic retries for first-party browser JSON reads. Provider mutation reconciliation and hosted uncertainty drills remain separate operational controls.",
       "criteria": [
         "Only GET network TypeErrors or 429/502/503/504 responses retry; retries are bounded to at most two.",
@@ -5476,12 +5525,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 279,
       "topic": "Retry-After Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Validated Retry-After handling for first-party browser JSON responses: bounded integer seconds and HTTP dates, with server-clock compensation. Hosted edge preservation and distributed rate enforcement remain separate controls.",
       "criteria": [
         "Integer seconds and IMF-fixdate, RFC 850 and asctime dates parse in UTC; invalid calendar dates and malformed numeric forms are rejected.",
@@ -5759,6 +5815,13 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
@@ -5963,7 +6026,7 @@
     {
       "id": 380,
       "topic": "HTTP Methods and Semantics",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "HTTP method semantics of the supported first-party application routes through the protected staging deployment. Normal rate counters may update on reads. Real payment-provider execution, ingress deadlines, cookie attributes and release operations remain separate acceptance controls.",
       "criteria": [
         "GET/HEAD business reads, POST reconciliation/authentication/profile, and PUT/DELETE cart mutations match the documented route inventory; conditional cart writes retain conflict detection.",
@@ -6850,12 +6913,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "next.config.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
         "The actual package discovery command runs the complete unit suite on clean Ubuntu/Node 22 CI, with zero failures, skips or TODOs. B35 records the exact accepted count and separate alias-repair validation.",
@@ -8429,6 +8499,14 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "src/features/studio/controller/studio-document.js"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
@@ -9128,7 +9206,7 @@
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current compatibility-version-1 API policy and deployment routing for the tested additive release. Verified in an isolated primary-context staging site; future breaking API/schema changes still require their own acceptance.",
       "criteria": [
         "The documented v1 API preserves existing endpoints, methods, field types and error contracts; breaking changes require an explicitly versioned endpoint and migration period.",
@@ -9602,12 +9680,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "next.config.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 browser/API and shared-database compatibility across two different application revisions, with uncached old/new-tab and native rollback acceptance. This does not certify arbitrary future migrations or external provider contracts.",
       "criteria": [
         "Existing session/cart/profile/logout contracts remain usable across the tested 54f4e05 to c9cc5ca application rollout.",
@@ -10081,6 +10166,13 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "next.config.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
@@ -11429,7 +11521,7 @@
     {
       "id": 412,
       "topic": "Authorization Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Server-enforced authenticated identity, onboarding and owner isolation for the current customer-facing private API. This does not certify future administrative roles, production provider activation or overall release readiness.",
       "criteria": [
         "Every current private route rejects guests and requires a completed profile where specified; caller-provided data does not select the authenticated owner.",
@@ -11751,12 +11843,19 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 386,
       "topic": "API Contract Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Executable v1 contracts for all current first-party API operations, including asynchronous durable webhook acknowledgement. Real provider refund behavior and overall release acceptance remain separate.",
       "criteria": [
         "All 18 supported operations have shared runtime DTOs and an OpenAPI specification that agrees with their methods, authentication and response policies.",
@@ -12159,12 +12258,21 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs",
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 750,
       "topic": "API Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repeatable tests of current HTTP API behavior on an isolated production build and the deployed staging origin. This does not close unresolved provider integration or release-performance requirements.",
       "criteria": [
         "The critical sign-in/session/profile/cart/checkout/order/webhook API workflows have explicit success and failure assertions; missing infrastructure or invalid results cannot silently pass.",
@@ -12563,12 +12671,21 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs",
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 751,
       "topic": "Contract Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Automated request/response and deployed v1 compatibility checks. External provider service availability, future breaking schemas and product release approval remain separate.",
       "criteria": [
         "Strict shared schemas validate request and response envelopes, private-field rejection and error/status pairs; runtime output validation fails closed.",
@@ -12975,12 +13092,21 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs",
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 376,
       "topic": "REST API Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Inventory all supported routes with authentication, schema, limits, cache and retry policy; preserve resource ownership.",
@@ -13419,12 +13545,21 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs",
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 381,
       "topic": "HTTP Status Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Use stable success and failure statuses, including 400/401/403/404/409/413/415/429/502/503; preserve existing session behavior.",
@@ -13860,12 +13995,21 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs",
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 384,
       "topic": "Request Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Reject malformed, oversized, corrupt, stale, duplicate and foreign requests before state mutation or provider work.",
@@ -14304,12 +14448,21 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs",
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 385,
       "topic": "Response Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Validate application response DTOs and bounded provider responses before exposing success; reject secret fields and invalid types.",
@@ -14748,12 +14901,21 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "scripts/backend/hosted-authorization-probes.mjs",
+          "scripts/backend/hosted-ingress-probes.mjs",
+          "scripts/backend/quality.ts"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {
       "id": 397,
       "topic": "Filtering and Sorting",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Filter active categories and products before paging; use deterministic safe sort; preserve existing client-side catalogue sorting.",
@@ -14899,6 +15061,13 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
+      },
+      "batch1Revalidation": {
+        "state": "Pending current clean CI",
+        "changedSourceFiles": [
+          "src/features/storefront/controller/storefront.js"
+        ],
+        "priorAcceptanceCommit": "3ae99fc"
       }
     },
     {

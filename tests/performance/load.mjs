@@ -1,13 +1,19 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { backendConfig } from "../../src/server/environment.ts";
-import { createPool } from "../../src/server/database/pool.ts";
+import {
+  createPool,
+  assertDatabaseIdentity,
+} from "../../src/server/database/pool.ts";
+import { rateKey } from "../../src/server/auth/rate-limit.ts";
 
 const origin = process.env.AUDIT_URL;
 const config = backendConfig();
 assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
 assert.equal(new URL(origin).hostname, "127.0.0.1");
 assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+assert.equal(new URL(config.databaseURL).hostname, "127.0.0.1");
+assert.equal(config.environment, "staging");
 const soakSeconds = Number(process.env.VIZHA_LOAD_SOAK_SECONDS || 120);
 assert(
   Number.isSafeInteger(soakSeconds) && soakSeconds >= 60 && soakSeconds <= 1800,
@@ -129,6 +135,7 @@ await writeFile(
   JSON.stringify({ status: "INCOMPLETE", results: [] }),
 );
 try {
+  await assertDatabaseIdentity(pool, config);
   await phase("warmup", 1, 20);
   await phase("steady", 8, 160);
   await phase("stress", 32, 256);
@@ -141,5 +148,13 @@ try {
     "Local load acceptance failed; inspect load.json",
   );
 } finally {
-  await pool.end();
+  try {
+    await assertDatabaseIdentity(pool, config);
+    // Release only the local load fixture's anonymous catalogue bucket.
+    await pool.query("DELETE FROM request_limits WHERE key=$1", [
+      rateKey(config.secret, `${config.environment}:catalogue:read:127.0.0.1`),
+    ]);
+  } finally {
+    await pool.end();
+  }
 }

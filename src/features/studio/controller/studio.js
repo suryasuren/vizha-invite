@@ -1,3 +1,4 @@
+import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import { notify } from "@/lib/notifications";
 import {
   isImportedTemplate,
@@ -176,7 +177,7 @@ export default function initialize(scope, services) {
     }
     function renderCanvas() {
       const tree = document.createElement("template");
-      tree.innerHTML = core.markup(doc, true);
+      tree.innerHTML = core.markup(doc, true, { displayScale: zoom });
       const card = tree.content.firstElementChild;
       card.style.width = `${doc.width}px`;
       card.style.transform = `scale(${zoom})`;
@@ -211,7 +212,7 @@ export default function initialize(scope, services) {
           .reverse()
           .map(
             (l) =>
-              `<div draggable="true" data-row="${l.id}" class="layer-row${selectedIds.has(l.id) ? " is-selected" : ""}"><button type="button" data-select="${l.id}" aria-pressed="${selectedIds.has(l.id)}">${l.type === "text" ? icon("text") : `<img src="${esc(l.src)}" alt="" loading="lazy" decoding="async">`}<span>${esc(l.label)}</span>${l.locked ? icon("lock") : ""}</button><button type="button" data-visibility="${l.id}" aria-label="${l.hidden ? "Show" : "Hide"} ${esc(l.label)}">${icon(l.hidden ? "hidden" : "eye")}</button></div>`,
+              `<div draggable="true" data-row="${l.id}" class="layer-row${selectedIds.has(l.id) ? " is-selected" : ""}"><button type="button" data-select="${l.id}" aria-pressed="${selectedIds.has(l.id)}">${l.type === "text" ? icon("text") : `<img ${responsiveImageAttributes(l.src, l.w, l.h, "22px")} alt="" loading="lazy" decoding="async">`}<span>${esc(l.label)}</span>${l.locked ? icon("lock") : ""}</button><button type="button" data-visibility="${l.id}" aria-label="${l.hidden ? "Show" : "Hide"} ${esc(l.label)}">${icon(l.hidden ? "hidden" : "eye")}</button></div>`,
           )
           .join(""),
       );
@@ -304,12 +305,12 @@ export default function initialize(scope, services) {
           preventScroll: true,
         });
     }
-    function refresh() {
+    function refresh({ canvas = true } = {}) {
       selectedIds = new Set(
         [...selectedIds].filter((id) => doc.layers.some((l) => l.id === id)),
       );
       if (selected && !selectedIds.size) selectedIds.add(selected);
-      renderCanvas();
+      if (canvas) renderCanvas();
       renderLayers();
       renderProperties();
       historyButtons();
@@ -1350,7 +1351,7 @@ export default function initialize(scope, services) {
       await enhanced.opened();
       switchTab("details");
       syncRoute();
-      refresh();
+      refresh({ canvas: false });
       fit();
       persist();
       $("#preview-button").disabled = false;

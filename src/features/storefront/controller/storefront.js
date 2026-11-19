@@ -1,3 +1,4 @@
+import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import { notify as showNotification } from "@/lib/notifications";
 import { initializeInvitationDialog } from "../../personalization/invitation-dialog";
 import { fitInvitationWording } from "../../personalization/fit-wording";
@@ -865,10 +866,10 @@ export default function initialize(scope, services) {
       railItems
         .map(
           (p, i) =>
-            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" ${i < 5 ? "" : 'loading="lazy" '}decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span> <span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
+            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px")} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span> <span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
         )
         .join("") +
-      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
+      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
     if (replaceChangedMarkup(rail, markup)) {
       railActive = -1;
       goToSlide(0, true);
@@ -1193,7 +1194,7 @@ export default function initialize(scope, services) {
                 .slice(0, 3)
                 .map(
                   (p) =>
-                    `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" decoding="async">`,
+                    `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`,
                 )
                 .join(
                   "",

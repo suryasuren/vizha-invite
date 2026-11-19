@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { responseSchemas } from "../../src/server/api/contracts.js";
 import { installAxe } from "../helpers/accessibility.mjs";
 import { mkdir } from "node:fs/promises";
 import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";
@@ -73,19 +74,40 @@ try {
           keyId: "rzp_test_browser",
           amount,
           currency: "INR",
-          prefill: {},
+          totals: {
+            subtotal: Math.round(amount / 1.18),
+            discount: 0,
+            tax: amount - Math.round(amount / 1.18),
+            total: amount,
+          },
+          prefill: { name: "Test Guest", email, contact: "+919123456789" },
         };
       else if (path.endsWith("/verify/")) {
         verified++;
         assert.equal(route.request().postDataJSON().orderId, "order_browser");
         if (verifyFailure) {
           status = 503;
-          body = { error: "Confirmation temporarily unavailable." };
+          body = {
+            error: "Confirmation temporarily unavailable.",
+            code: "UNAVAILABLE",
+          };
         } else {
           paymentStatus = "paid";
           body = result();
         }
       } else body = result();
+      const schema =
+        status >= 400
+          ? "error"
+          : path.endsWith("/config/")
+            ? "paymentConfig"
+            : path.endsWith("/orders/")
+              ? "paymentOrder"
+              : "paymentStatus";
+      assert(
+        responseSchemas[schema].safeParse(body).success,
+        `Invalid ${schema} fixture`,
+      );
       await route.fulfill({
         status,
         contentType: "application/json",

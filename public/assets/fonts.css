@@ -4,6 +4,7 @@
   font-weight: 500;
   font-display: swap;
   src: url(fonts/font-0.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Cormorant Garamond';
@@ -11,6 +12,7 @@
   font-weight: 600;
   font-display: swap;
   src: url(fonts/font-1.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Cormorant Garamond';
@@ -18,6 +20,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(fonts/font-2.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Cormorant Garamond';
@@ -25,6 +28,7 @@
   font-weight: 500;
   font-display: swap;
   src: url(fonts/font-3.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Cormorant Garamond';
@@ -32,6 +36,7 @@
   font-weight: 600;
   font-display: swap;
   src: url(fonts/font-4.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Manrope';
@@ -39,6 +44,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(fonts/font-5.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Manrope';
@@ -46,6 +52,7 @@
   font-weight: 500;
   font-display: swap;
   src: url(fonts/font-6.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Manrope';
@@ -53,6 +60,7 @@
   font-weight: 600;
   font-display: swap;
   src: url(fonts/font-7.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Manrope';
@@ -60,6 +68,7 @@
   font-weight: 700;
   font-display: swap;
   src: url(fonts/font-8.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Manrope';
@@ -67,6 +76,7 @@
   font-weight: 800;
   font-display: swap;
   src: url(fonts/font-9.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Noto Sans Tamil';
@@ -93,6 +103,7 @@
   font-stretch: normal;
   font-display: swap;
   src: url(fonts/reference-0.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Bricolage Grotesque';
@@ -101,6 +112,7 @@
   font-stretch: normal;
   font-display: swap;
   src: url(fonts/reference-1.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Bricolage Grotesque';
@@ -109,6 +121,7 @@
   font-stretch: normal;
   font-display: swap;
   src: url(fonts/reference-2.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 @font-face {
   font-family: 'Capriola';
@@ -116,6 +129,7 @@
   font-weight: 400;
   font-display: swap;
   src: url(fonts/reference-3.woff2) format('woff2');
+  unicode-range: U+0100-1FFF,U+2070-209F,U+20D0-20FF,U+2800-10FFFF;
 }
 
 /* Invitation scripts: loaded only when used by a preview. */
@@ -458,3 +472,121 @@
   font-display: swap;
   src: url(fonts/atelier-allura-400-0.woff2) format('woff2');
 }
+
+/* Generated Latin subsets: scripts/performance/subset-fonts.py */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/latin-font-0.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/latin-font-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/latin-font-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/latin-font-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/latin-font-4.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/latin-font-5.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/latin-font-6.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/latin-font-7.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/latin-font-8.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(fonts/latin-font-9.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/latin-reference-0.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/latin-reference-1.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/latin-reference-2.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+@font-face {
+  font-family: 'Capriola';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/latin-reference-3.woff2) format('woff2');
+  unicode-range: U+0000-00FF,U+2000-206F,U+20A0-20CF,U+2100-27FF;
+}
+/* End generated Latin subsets */

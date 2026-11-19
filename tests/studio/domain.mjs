@@ -277,6 +277,28 @@ await test(
   },
 );
 await test(
+  "DOC-DISPLAY-RESOLUTION",
+  "Display images adapt to zoom while export and saved sources retain originals",
+  () => {
+    const source = "/assets/invitations/example/background.webp";
+    const d = core.validate(
+      document({
+        layers: [{ id: "art", type: "image", src: source, w: 600, h: 900 }],
+      }),
+    );
+    const before = JSON.stringify(d);
+    const preview = core.markup(d, true, { displayScale: 0.5 });
+    const zoomed = core.markup(d, true, { displayScale: 2 });
+    const exported = core.markup(d);
+    assert.match(preview, /srcset=/);
+    assert.match(preview, /sizes="300px"/);
+    assert.match(zoomed, /sizes="1200px"/);
+    assert.ok(exported.includes(`src="${source}"`));
+    assert.ok(!exported.includes("srcset="));
+    assert.equal(JSON.stringify(d), before);
+  },
+);
+await test(
   "DOC-WATERMARK",
   "Every document renders exactly one fixed watermark outside its layers",
   () => {

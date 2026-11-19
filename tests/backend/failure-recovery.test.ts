@@ -83,3 +83,17 @@ test("hostile SQL-looking values remain bound data and cannot change ownership o
     await pool.end();
   }
 });
+
+test("staging recovery rehearsal proves timeout, constraint and disconnected-client rollback", async () => {
+  const { rehearseTransactionRecovery } =
+    await import("../../scripts/backend/transaction-rehearsal");
+  const config = backendConfig();
+  const pool = createPool(config);
+  try {
+    const result = await rehearseTransactionRecovery(pool, config.databaseId);
+    assert.equal(result.status, "PASS");
+    assert.equal(result.cleanupVerified, true);
+  } finally {
+    await pool.end();
+  }
+});

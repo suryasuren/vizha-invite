@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { responseSchemas } from "../../src/server/api/contracts.js";
 import { hostedOrigin } from "./hosted-edge-probes.mjs";
+import { operations } from "../api/operations.mjs";
 
 export async function hostedAuthorizationProbes(
   fixture,
@@ -27,7 +28,7 @@ export async function hostedAuthorizationProbes(
       "Two generated accounts only. No real emails, provider orders or payments. Actual HTTPS routes, schemas, authorization, origin rejection and account-scoped rate recovery.",
     checks: [],
   };
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
   const check = (name, passed) => {
     report.checks.push({ name, status: passed ? "PASS" : "FAIL" });
     assert.ok(passed, name);
@@ -38,18 +39,23 @@ export async function hostedAuthorizationProbes(
     );
     const [guest, owner, other] = contexts;
     let sequence = 0;
+    const requestIds = new Set();
+    const forgedRequestId = "00000000-0000-4000-8000-000000000000";
     const call = async (context, path, method = "GET", data, options = {}) => {
+      const headers = {
+        Accept: "application/json",
+        "X-Request-Id": forgedRequestId,
+        ...(method === "GET"
+          ? {}
+          : { Origin: origin, "Content-Type": "application/json" }),
+        ...options.headers,
+      };
+      if (options.omitOrigin) delete headers.Origin;
       const response = await context.request.fetch(origin + path, {
         method,
         timeout: 20000,
         maxRedirects: 0,
-        headers: {
-          Accept: "application/json",
-          ...(method === "GET"
-            ? {}
-            : { Origin: origin, "Content-Type": "application/json" }),
-          ...options.headers,
-        },
+        headers,
         ...(data === undefined ? {} : { data }),
       });
       const json = await response.json();
@@ -71,8 +77,11 @@ export async function hostedAuthorizationProbes(
       check(
         `${label}: correlation and MIME safety`,
         /^[a-f0-9-]{36}$/.test(response.headers()["x-request-id"] || "") &&
+          response.headers()["x-request-id"] !== forgedRequestId &&
+          !requestIds.has(response.headers()["x-request-id"]) &&
           response.headers()["x-content-type-options"] === "nosniff",
       );
+      requestIds.add(response.headers()["x-request-id"]);
       if (options.code)
         check(`${label}: stable error code`, json.code === options.code);
       return { json, headers: response.headers() };
@@ -179,16 +188,32 @@ export async function hostedAuthorizationProbes(
       "Foreign deletion remains scoped to the empty caller cart",
       foreign.json.items.length === 0,
     );
-    for (const [path, method, data] of privateRoutes.filter(
-      ([, method]) => method !== "GET",
-    ))
-      await call(owner, path, method, data, {
-        status: 403,
-        headers: {
-          Origin: "https://untrusted.invalid",
-          "Sec-Fetch-Site": "cross-site",
-        },
-      });
+    const csrfOperations = operations.filter(([, , , , , security]) =>
+      security.includes("origin"),
+    );
+    report.csrf = {
+      operations: csrfOperations.length,
+      casesPerOperation: 4,
+      providerWebhookException:
+        "Exact raw-body signature and durable replay protection; it does not authorize with browser cookies.",
+    };
+    for (const [path, method] of csrfOperations) {
+      const target =
+        "/api" + path.replace("{id}", fixture.itemId).replace("{part}", "0");
+      for (const scenario of [
+        { omitOrigin: true },
+        { headers: { Origin: "https://untrusted.invalid" } },
+        { headers: { Origin: "null" } },
+        { headers: { Origin: origin, "Sec-Fetch-Site": "cross-site" } },
+      ])
+        await call(
+          owner,
+          target,
+          method.toUpperCase(),
+          {},
+          { status: 403, ...scenario },
+        );
+    }
     for (const path of [
       "/api/payments/orders/",
       "/api/payments/verify/",

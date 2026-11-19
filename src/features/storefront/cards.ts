@@ -1,3 +1,4 @@
+import { responsiveImageAttributes } from "../../lib/responsive-image.js";
 import { assetURL } from "./catalogue-client";
 
 export type Invitation = {
@@ -58,9 +59,14 @@ export function catalogueCardMarkup(
   saved = false,
 ) {
   const name = escape(product.name);
-  const image = escape(assetURL(product.image));
+  const image = responsiveImageAttributes(
+    assetURL(product.image),
+    600,
+    900,
+    "(max-width: 560px) calc(100vw - 48px), (max-width: 999px) 45vw, 280px",
+  );
   const amount = formatPrice(product);
-  return `<article class="product-card ec-card" data-product="${product.id}"><a class="ec-art" href="/studio/?design=${product.id}" data-preview="${product.id}" aria-label="Preview ${name}"><img src="${image}" alt="${name}" width="600" height="900" ${index === 0 ? 'fetchpriority="high" ' : index < 5 ? "" : 'loading="lazy" '}decoding="async"></a><div class="ec-caption"><span class="ec-price">${amount}</span><a class="ec-preview" href="/studio/?design=${product.id}" data-preview="${product.id}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a><button type="button" class="ec-save" data-save="${product.id}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${name}">${icon("heart")}</button></div></article>`;
+  return `<article class="product-card ec-card" data-product="${product.id}"><a class="ec-art" href="/studio/?design=${product.id}" data-preview="${product.id}" aria-label="Preview ${name}"><img ${image} alt="${name}" width="600" height="900" ${index === 0 ? 'fetchpriority="high" ' : index < 5 ? "" : 'loading="lazy" '}decoding="async"></a><div class="ec-caption"><span class="ec-price">${amount}</span><a class="ec-preview" href="/studio/?design=${product.id}" data-preview="${product.id}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a><button type="button" class="ec-save" data-save="${product.id}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${name}">${icon("heart")}</button></div></article>`;
 }
 
 export function initialCatalogue(products: Invitation[]) {
