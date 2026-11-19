@@ -13,6 +13,28 @@ const event = {
 const inspect = (...rows) =>
   inspectContractLogs(rows.map(JSON.stringify).join("\n"), since, until);
 
+test("known probe references detect incomplete exports even when observed events are healthy", () => {
+  const missing = "b1111111-1111-4111-8111-111111111111";
+  const source = JSON.stringify(event);
+  const incomplete = inspectContractLogs(source, since, until, [
+    event.requestId,
+    missing,
+  ]);
+  assert.equal(incomplete.status, "INCOMPLETE");
+  assert.equal(incomplete.expectedRequests, 2);
+  assert.equal(incomplete.matchedRequests, 1);
+  const complete = inspectContractLogs(source, since, until, [
+    event.requestId,
+    event.requestId,
+  ]);
+  assert.equal(complete.status, "PASS");
+  assert.equal(complete.expectedRequests, 1);
+  assert.doesNotMatch(JSON.stringify(incomplete), /b1111111/);
+  assert.throws(() =>
+    inspectContractLogs(source, since, until, ["private-cookie"]),
+  );
+});
+
 test("contract monitoring detects failure, deduplicates transport replay and redacts log data", () => {
   const failure = {
     ...event,

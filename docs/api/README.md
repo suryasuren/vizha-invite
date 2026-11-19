@@ -43,6 +43,25 @@ retains the validation report. Job evidence is tracked per acceptance item.
 
 ## Data and retry rules
 
+On Netlify, a shared ingress rule limits `/api/*` to 600 requests per 60 seconds
+per client IP and domain, before the existing account/action limits. Enforcement
+is asynchronous and can lag by up to 10 seconds; this is not an exact request
+counter. The host rewrites over-budget requests to `/_api/rate-limit/`, a
+stateless native function returning the standard no-store JSON 429 and
+`Retry-After: 60`. It never reads the submitted body or invokes authentication,
+database or payment services. HEAD retains an empty response body. This host
+rejection endpoint is outside the 18 business operations.
+
+The 15-second application body timer starts after invocation. The host buffers
+uploads beforehand; a bounded isolated-staging probe received host HTTP 408
+after about 60 seconds with no upload progress. Netlify's synchronous execution
+ceiling is separately 60 seconds. A platform timeout or oversized envelope can
+return a non-JSON transport error. The browser client has its own 15-second
+deadline and handles these failures without automatically repeating mutations.
+These limits are not an end-to-end latency guarantee; reconcile uncertain writes
+using the rules below. Netlify documents the [function limits](https://docs.netlify.com/build/functions/configuration/)
+and [ingress rule behavior](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/).
+
 Public catalogue pages contain at most 50 products; account history at most 20.
 `hasMore` uses one lookahead row. Catalogue order is `code,id`; history order is
 `created_at DESC,id DESC`. Page values are decimal 1–10,000, and duplicate query

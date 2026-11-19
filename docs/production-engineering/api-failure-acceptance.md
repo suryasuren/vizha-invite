@@ -22,4 +22,8 @@ Netlify documents a 60-second synchronous function execution ceiling and a 6 MB 
 
 Do not add an uncancellable `Promise.race` around writes to return an apparent timeout while a payment or database mutation continues untracked. Whole-request cancellation and uncertain-outcome recovery must be designed together. The existing idempotency, reconciliation and webhook inbox evidence remains applicable within its recorded scope.
 
-Hosted ingress budgets, whole-request deadlines, actual provider recovery acceptance and ongoing deployed log collection must be evidenced before closing the corresponding remaining criteria. An exported-log check is not a configured continuous monitoring service.
+A follow-up bounded incomplete-upload probe received host HTTP 408 after 60,464 ms, before the 70-second client stop. The temporary edge experiment also received the body after upload buffering, so no ineffective edge wrapper was retained. The measured boundary is the host's idle-upload handling, not a guaranteed maximum duration for an upload that keeps making progress. Application byte limits, browser deadlines and host execution limits remain separate controls.
+
+The proposed global hosted ingress rule is 600 requests per 60 seconds per domain/client IP, in addition to account/action quotas. Over-budget traffic uses a stateless native function with the same validated JSON 429 and Retry-After contract. It requires actual hosted threshold, spoofing and recovery evidence before acceptance; a successful deploy alone does not prove the rule was applied.
+
+Ingress enforcement, actual provider recovery acceptance and deployed log collection must be evidenced before closing their corresponding criteria. The post-deployment log check is not a configured continuous monitoring service; broader retention, alerting and availability objectives remain separate release work.

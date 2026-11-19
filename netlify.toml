@@ -7,3 +7,13 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/api/:splat"
+  [redirects.rate_limit]
+    action = "rewrite"
+    to = "/_api/rate-limit/"
+    window_limit = 600
+    window_size = 60
+    aggregate_by = ["ip", "domain"]

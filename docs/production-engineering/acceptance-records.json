@@ -3713,7 +3713,7 @@
     {
       "id": 380,
       "topic": "HTTP Methods and Semantics",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "HTTP method semantics of the supported first-party application routes through the protected staging deployment. Normal rate counters may update on reads. Real payment-provider execution, ingress deadlines, cookie attributes and release operations remain separate acceptance controls.",
       "criteria": [
         "GET/HEAD business reads, POST reconciliation/authentication/profile, and PUT/DELETE cart mutations match the documented route inventory; conditional cart writes retain conflict detection.",
@@ -4119,8 +4119,132 @@
             779,
             780
           ]
+        },
+        {
+          "id": 380,
+          "topic": "HTTP Methods and Semantics",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "HTTP method semantics of the supported first-party application routes through the protected staging deployment. Normal rate counters may update on reads. Real payment-provider execution, ingress deadlines, cookie attributes and release operations remain separate acceptance controls.",
+          "criteria": [
+            "GET/HEAD business reads, POST reconciliation/authentication/profile, and PUT/DELETE cart mutations match the documented route inventory; conditional cart writes retain conflict detection.",
+            "Clean Node 22 backend CI of the deployed application passes method, authenticated mutation, repeatable deletion/logout and API contract cases.",
+            "The isolated primary-context staging site forwards seven guest GET, seven HEAD, seven OPTIONS and seven unsupported PATCH requests with the expected status, empty method bodies and Allow headers.",
+            "Hosted invalid input preserves expected 400/404/405/413/415 statuses; real HTTPS fixture requests exercise POST/PUT/DELETE, 401/403/409, conditional writes and repeated logout.",
+            "Hosted guest/private responses retain no-store policies; a second account cannot read or remove the owner cart, confirmed by database state and scoped fixture cleanup."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:00:44.876031+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44355616703/job/134982808817",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-methods",
+              "path": "performance-results/b24/browser-hosted-edge.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "hosted-rejections",
+              "path": "performance-results/b24/browser-hosted-rejections.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "hosted-session-and-mutations",
+              "path": "performance-results/b24/browser-hosted-sessions.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "hosted-ownership-state",
+              "path": "performance-results/b24/hosted-fixture-verify.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "scoped-fixture-cleanup",
+              "path": "performance-results/b24/hosted-fixture-cleanup.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+              "conclusion": "success",
+              "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "performance-results/b28/browser-edge-fixed.json",
+              "conclusion": "PASS",
+              "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "The final deployment passes edge, invalid-request, catalogue, paid-order and native-webhook contracts. Earlier B31 session lifetime/renewal/revocation evidence covers unchanged session logic. Prior cross-browser logout/cookie evidence is retained; no overall frontend or release success is claimed."
+            }
+          ],
+          "sourceDigests": {
+            "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
+            "src/app/api/cart/items/[id]/route.ts": "bc6a324ea72f03f7b9e1fd8e2dc037616b9930bc89926ba5ea6dc31483958dad",
+            "src/app/api/cart/route.ts": "35501595f3edfb0c27f79a10a2c4312446195b48e34d8c41fa0b889d3478dcb2",
+            "src/app/api/catalogue/route.ts": "a168ee1ff14133c13f29d05bf454f8d6b22dfa8e8a3977960876d695c0492cb4",
+            "src/app/api/health/route.ts": "20ed6316b4dacc4d4ce7176b2cbad04e134607fd439614cd94cbd235b623d231",
+            "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
+            "src/app/api/profile/route.ts": "187929484c3b983be6fe21d0b6b0878074eba7a1f8d4d75284f2fd32613fe62c",
+            "src/app/api/session/route.ts": "6d2f10e8fcca6e5f388014c6c3c09aeb4d9d15b3fcf249990b7f2faf08ff5e9d",
+            "src/app/api/storefront/catalogue/route.ts": "b262a0957ce1e6faf35f3e09120bcd4c2b7d5f1161c926defa99595a00f86a68",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "src/server/payments/service.js": "a0e5a17b4ca21f7cd9a83f696825fbf5b0ecdd41f89092397a03f8222b4f2fef",
+            "next.config.ts": "1521c68d601a8948eec2a882099162e1445e781b9813842812ade5f1bbd21861",
+            "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+            "docs/api/README.md": "090a94726c98257c9dc5a80f20cf6b058ec6fe643408389ad3b27d4dde5d7c43",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/inbox.ts": "e57491e56ddf588ec3f4e02a39c8971db7c97f281b86ee63a4af926d9b9cbd1e",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            381,
+            384,
+            386,
+            400,
+            407,
+            408,
+            409,
+            410,
+            411,
+            412,
+            413,
+            421,
+            422,
+            423,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 748,

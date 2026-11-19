@@ -70,10 +70,11 @@
           }
         },
         "x-auth-policy": "public",
-        "x-rate-policy": "Readiness probe; infrastructure must bound probe traffic.",
+        "x-rate-policy": "Global hosted ingress limit applies; no account required.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "read-only",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/session/": {
@@ -146,10 +147,11 @@
           }
         },
         "x-auth-policy": "optional",
-        "x-rate-policy": "No application limit; edge budget required.",
+        "x-rate-policy": "No account-based limit; global hosted ingress limit applies.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "read-only",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/auth/email-otp/send-verification-otp/": {
@@ -244,9 +246,10 @@
         },
         "x-auth-policy": "origin",
         "x-rate-policy": "1 per 60 seconds and 10 per hour per email; shared authentication IP limit 60/minute.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "No automatic retry; resend rotates the challenge.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/auth/sign-in/email-otp/": {
@@ -341,9 +344,10 @@
         },
         "x-auth-policy": "origin",
         "x-rate-policy": "15 attempts per 300 seconds per email; 5 attempts per OTP; shared authentication IP limit 60/minute.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Challenge consumed once; a replay cannot create another session.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/auth/sign-out/": {
@@ -438,9 +442,10 @@
         },
         "x-auth-policy": "optional-origin",
         "x-rate-policy": "Shared authentication IP limit 60/minute.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Revocation is repeatable; signed-out state is final.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/profile/": {
@@ -539,9 +544,10 @@
         },
         "x-auth-policy": "session-origin",
         "x-rate-policy": "10 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Upsert profile; each successful call records an audit event.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/cart/": {
@@ -619,9 +625,10 @@
         },
         "x-auth-policy": "onboarded",
         "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "read-only",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       },
       "put": {
         "operationId": "replaceCart",
@@ -718,9 +725,10 @@
         },
         "x-auth-policy": "onboarded-origin",
         "x-rate-policy": "60 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Compare revision; a stale retry returns 409; refetch before retry.",
         "x-body-limit-bytes": 4194304,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/cart/items/{id}/": {
@@ -828,9 +836,10 @@
         },
         "x-auth-policy": "onboarded-origin",
         "x-rate-policy": "60 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Compare expectedUpdatedAt; stale writes return 409. Item.id must equal path id.",
         "x-body-limit-bytes": 4194304,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       },
       "delete": {
         "operationId": "removeCartItem",
@@ -936,9 +945,10 @@
         },
         "x-auth-policy": "onboarded-origin",
         "x-rate-policy": "60 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Compare expectedUpdatedAt; removing an absent item succeeds without incrementing revision.",
         "x-body-limit-bytes": 4194304,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/catalogue/": {
@@ -1033,9 +1043,10 @@
         },
         "x-auth-policy": "public",
         "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "read-only",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/storefront/catalogue/": {
@@ -1121,9 +1132,10 @@
         },
         "x-auth-policy": "public",
         "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "read-only",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/orders/": {
@@ -1213,9 +1225,10 @@
         },
         "x-auth-policy": "onboarded",
         "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "read-only",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate."
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
     },
     "/api/payments/config/": {
@@ -1288,10 +1301,11 @@
           }
         },
         "x-auth-policy": "optional",
-        "x-rate-policy": "No application limit; edge budget required. Cross-site browser requests rejected.",
+        "x-rate-policy": "No account-based limit; global hosted ingress limit applies. Cross-site browser requests rejected.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "read-only",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate.",
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."
       }
     },
@@ -1391,9 +1405,10 @@
         },
         "x-auth-policy": "onboarded-origin",
         "x-rate-policy": "1 per 3 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Server SHA-256 fingerprint of account and canonical persisted purchase. Immutable claim prevents repeated provider POST; uncertain results require reconciliation.",
         "x-body-limit-bytes": 4194304,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate.",
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."
       }
     },
@@ -1493,9 +1508,10 @@
         },
         "x-auth-policy": "onboarded-origin",
         "x-rate-policy": "1 per second per account/action.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Reconcile provider state into durable order/payment records; repeated calls cannot duplicate purchases.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate.",
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."
       }
     },
@@ -1595,9 +1611,10 @@
         },
         "x-auth-policy": "onboarded-origin",
         "x-rate-policy": "1 per second per account/action.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "HMAC plus provider reconciliation; repeated confirmations cannot duplicate purchases.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate.",
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."
       }
     },
@@ -1696,9 +1713,10 @@
         },
         "x-auth-policy": "webhook",
         "x-rate-policy": "Provider retries retained; ingress budget must be configured at the edge.",
+        "x-hosted-ingress-policy": "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
         "x-idempotency-policy": "Signature over exact raw bytes; acknowledge only after durable inbox insertion. A bounded scheduled worker reconciles authoritative provider state before marking the event processed. Duplicate IDs with changed bytes are rejected; concurrent effects remain guarded by database constraints. No timestamp cutoff: delayed legitimate retries remain valid.",
         "x-body-limit-bytes": 1048576,
-        "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate.",
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."
       }
     }

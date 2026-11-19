@@ -3,6 +3,29 @@ import assert from "node:assert/strict";
 import { pageParameter, categoryParameter } from "../../src/server/query";
 import { readJSON, apiError } from "../../src/server/http";
 import { BackendError } from "../../src/server/environment";
+import ingressRateLimit from "../../netlify/functions/api-rate-limit.mjs";
+
+test("host ingress rejection preserves JSON, Retry-After and empty HEAD semantics without consuming input", async () => {
+  for (const method of ["GET", "HEAD", "POST"]) {
+    const request = new Request("https://example.invalid/_api/rate-limit/", {
+      method,
+      ...(method === "POST" ? { body: "private-untrusted-request" } : {}),
+    });
+    const response = await ingressRateLimit(request);
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("retry-after"), "60");
+    assert.match(response.headers.get("cache-control") || "", /no-store/);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    assert.match(response.headers.get("x-request-id") || "", /^[a-f0-9-]{36}$/);
+    assert.equal(request.bodyUsed, false);
+    if (method === "HEAD") assert.equal(await response.text(), "");
+    else
+      assert.deepEqual(await response.json(), {
+        code: "RATE_LIMITED",
+        error: "Too many requests. Please wait and try again.",
+      });
+  }
+});
 
 test("pagination and filters reject ambiguous values with safe client error contracts", async () => {
   assert.equal(pageParameter(new URLSearchParams()), 1);

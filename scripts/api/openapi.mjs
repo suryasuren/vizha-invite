@@ -17,7 +17,7 @@ const operations = [
     null,
     "health",
     "public",
-    "Readiness probe; infrastructure must bound probe traffic.",
+    "Global hosted ingress limit applies; no account required.",
     "read-only",
   ],
   [
@@ -27,7 +27,7 @@ const operations = [
     null,
     "session",
     "optional",
-    "No application limit; edge budget required.",
+    "No account-based limit; global hosted ingress limit applies.",
     "read-only",
   ],
   [
@@ -147,7 +147,7 @@ const operations = [
     null,
     "paymentConfig",
     "optional",
-    "No application limit; edge budget required. Cross-site browser requests rejected.",
+    "No account-based limit; global hosted ingress limit applies. Cross-site browser requests rejected.",
     "read-only",
   ],
   [
@@ -346,10 +346,12 @@ for (const [
     responses,
     "x-auth-policy": auth,
     "x-rate-policy": rate,
+    "x-hosted-ingress-policy":
+      "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
     "x-idempotency-policy": replay,
     "x-body-limit-bytes": input ? bodyBytes : 0,
     "x-timeout-policy":
-      "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate.",
+      "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
     "x-production-checkout": path.startsWith("/payments/")
       ? "Disabled until production payment and delivery release acceptance."
       : undefined,

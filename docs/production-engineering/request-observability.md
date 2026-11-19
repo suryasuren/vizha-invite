@@ -13,9 +13,13 @@ Serialization failures, invalid response DTOs and incompatible payload/status pa
 After a deployment, export that deployment's function logs privately as JSON Lines and run:
 
 ```sh
-node scripts/backend/api-contract-status.mjs <private-log-export> <start-ISO-time> <end-ISO-time>
+node scripts/backend/api-contract-status.mjs <private-log-export> <start-ISO-time> <end-ISO-time> [expected-request-ids.json]
 ```
 
-The window must be at most 24 hours; exports are limited to 16 MiB. The check accepts application JSON events and Netlify JSON Lines records containing an application event in `message`. It deduplicates request references, prints aggregate counts only, and exits unsuccessfully for any response-contract failure or missing/malformed evidence. A passing result covers only events in that export; confirm the expected probe references appear in the provider logs separately. On failure, use the request reference privately to locate the operation, fix the serializer or DTO mapping, rerun contract tests, and verify a clean deployed request and log event. Do not suppress the category or relax a schema merely to clear the monitor.
+The window must be at most 24 hours; exports are limited to 16 MiB. The check accepts application JSON events and Netlify JSON Lines records containing an application event in `message`. It deduplicates request references, prints aggregate counts only, and exits unsuccessfully for any response-contract failure or missing/malformed evidence. For acceptance, supply a JSON array of the expected probe UUIDs: any missing reference makes the result incomplete. The reference file is limited to 512 KiB and 10,000 entries. A passing result covers only events in that export.
+
+Historical provider queries can omit events without a pagination cursor. B32 recovered all synthetic-fault references with five-second query windows; a live log subscription captured all five normal API references when historical exports remained incomplete. Start a live provider log stream before acceptance probes, retain the export privately, and validate every expected reference. Never infer complete collection from an HTTP 200 export response or from observing some healthy events.
+
+On failure, use the request reference privately to locate the operation, fix the serializer or DTO mapping, rerun contract tests, and verify a clean deployed request and log event. Do not suppress the category or relax a schema merely to clear the monitor.
 
 This code does not configure a hosted log sink, retention, access controls, dashboards or alerts. Before release, verify collection for the actual deployment, exercise denied requests and a dependency outage, confirm alert delivery/recovery, and record retention and access decisions. Group latency/error rates by the finite operation name; do not introduce user-level metric labels. Separate expected 4xx rejection/429 abuse limits from service 5xx failures. Thresholds require representative hosted traffic and an agreed service objective. Async-local correlation currently ends at the API boundary; durable job correlation and distributed provider tracing remain open.
