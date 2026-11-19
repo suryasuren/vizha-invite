@@ -1,3 +1,4 @@
+import { readUploadGallery } from "../upload-gallery.js";
 import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   services.VizhaStudioTools = function (api) {
@@ -21,19 +22,7 @@ export default function initialize(scope, services) {
       generated = null,
       uploadBusy = false;
     try {
-      const saved = JSON.parse(localStorage.getItem(galleryKey));
-      if (Array.isArray(saved))
-        uploads = saved
-          .filter(
-            (p) =>
-              p &&
-              /^data:image\/(png|jpeg|webp);base64,/.test(p.src) &&
-              Number.isFinite(p.w) &&
-              p.w > 0 &&
-              Number.isFinite(p.h) &&
-              p.h > 0,
-          )
-          .slice(0, 12);
+      uploads = readUploadGallery(localStorage.getItem(galleryKey));
     } catch {}
     function saveGallery() {
       try {
@@ -67,7 +56,7 @@ export default function initialize(scope, services) {
             )
             .map(
               ({ p, i }) =>
-                `<div class="upload-tile"><button type="button" data-use-photo="${i}" aria-label="${replaceTarget ? "Replace selected photo with" : "Add"} ${esc(p.name)}"><img src="${p.src}" alt="${esc(p.name)}"><span>${esc(p.name)}</span></button><button type="button" class="remove-upload" data-remove-photo="${i}" aria-label="Remove ${esc(p.name)} from uploads">×</button><button type="button" class="rename-upload" data-rename-photo="${i}">Rename / organise</button></div>`,
+                `<div class="upload-tile"><button type="button" data-use-photo="${i}" aria-label="${replaceTarget ? "Replace selected photo with" : "Add"} ${esc(p.name)}"><img src="${esc(p.src)}" alt="${esc(p.name)}"><span>${esc(p.name)}</span></button><button type="button" class="remove-upload" data-remove-photo="${i}" aria-label="Remove ${esc(p.name)} from uploads">×</button><button type="button" class="rename-upload" data-rename-photo="${i}">Rename / organise</button></div>`,
             )
             .join("")
         : '<div class="uploads-empty">Your photos will appear here.<br>Upload one to get started.</div>';

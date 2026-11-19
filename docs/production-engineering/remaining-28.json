@@ -1,0 +1,176 @@
+{
+  "scope": "28 incomplete items in first 100 batch-order items excluding Testing and CI/CD",
+  "target": 28,
+  "uiChangesAllowed": false,
+  "completionRule": "Implementation and item-specific hosted acceptance must pass; no inferred percentages or substitutions.",
+  "items": [
+    {
+      "id": 42,
+      "topic": "SQL Injection",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Parameterized SQL plus hostile owner/category values; SAST request-to-SQL rule; HTTP pagination attacks. Remaining: Hosted security/edge review and full route inventory regression."
+    },
+    {
+      "id": 43,
+      "topic": "XSS",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Profile rejects stored markup; rendering escapes text; CSP enforcement and URL-to-HTML SAST rule. Remaining: Hosted CSP/header parity and complete stored/reflected/DOM attack review."
+    },
+    {
+      "id": 44,
+      "topic": "CSRF",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Authenticated missing/foreign/cross-site origin probes return 403 and preserve cart state. Remaining: Deployed HTTPS cookie/domain and trusted-proxy verification."
+    },
+    {
+      "id": 45,
+      "topic": "SSRF",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Renderer restricts exact Supabase project, public bucket, path, MIME, byte count and checksum; no redirects; private-address adversarial tests. Remaining: Hosted renderer egress and complete outbound dependency review."
+    },
+    {
+      "id": 48,
+      "topic": "IAM",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Hosted custom application/migration roles retain least privilege; restored role rejects catalogue writes; environment identity verified. Remaining: Hosting/Supabase IAM inventory, access review and secret rotation acceptance."
+    },
+    {
+      "id": 49,
+      "topic": "TLS",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B26: Verified TLS 1.2/1.3 to preview and three provider API hosts; eight legacy handshake attempts rejected; hostname/CA failures reject. App-to-pooler socket verifies TLS 1.3; backend pg_stat_ssl reports ssl=false. Provider enforcement/internal-hop assurance, certificate lifecycle and release domain acceptance remain open."
+    },
+    {
+      "id": 50,
+      "topic": "Encryption at Rest",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Existing encrypted payment/payload stores; private backup directories/files restricted and Git-ignored. Remaining: Hosted storage/backup encryption and key-management evidence; native local pg_dump archive itself is not encrypted."
+    },
+    {
+      "id": 51,
+      "topic": "Encryption in Transit",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Supabase pooler TLS verification and read-only Netlify HTTPS probes pass. Remaining: End-to-end deployed browser/provider/worker transport and secret-scope verification."
+    },
+    {
+      "id": 52,
+      "topic": "WAF",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Application schema/body/origin/rate protections exist; no fabricated WAF configuration. Remaining: Configure and verify actual hosting WAF rules, logging and false-positive handling."
+    },
+    {
+      "id": 53,
+      "topic": "DDoS Protection",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Bounded requests, database pool and application rate limits exercised locally. Remaining: Verify platform DDoS protection and edge limits; local load is not DDoS certification."
+    },
+    {
+      "id": 58,
+      "topic": "HTTP/2 & HTTP/3",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Discovered Netlify endpoint responds over HTTP/2 in a read-only curl probe. Remaining: Verify reviewed release protocol negotiation and HTTP/3/fallback support with hosting evidence."
+    },
+    {
+      "id": 59,
+      "topic": "TCP vs UDP",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: HTTPS and PostgreSQL transport use provider-managed network paths; application does not open public UDP services. Remaining: Document deployed TCP/TLS and optional QUIC/UDP paths, fallback and provider firewall configuration."
+    },
+    {
+      "id": 60,
+      "topic": "DNS",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Supabase pooler resolves and connects; configured Netlify website resolves over HTTPS. Remaining: Verify staging/production DNS ownership, records, TTLs, certificate validation and rollback routing."
+    },
+    {
+      "id": 266,
+      "topic": "Fetch API",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: First-party fetch uses same-origin credentials, no-store and redirect rejection. Transport unit tests and affected production browser suites exercise behavior. Remaining: Hosted degraded-network timing, timeout/cancellation measurements and real provider recovery acceptance."
+    },
+    {
+      "id": 268,
+      "topic": "REST API Integration",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Existing REST consumers retain URLs and response shapes with shared error handling. Transport unit tests and affected production browser suites exercise behavior. Remaining: Hosted degraded-network timing, timeout/cancellation measurements and real provider recovery acceptance."
+    },
+    {
+      "id": 271,
+      "topic": "API Contract Validation",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Server runtime DTOs plus bounded UTF-8 JSON and object-envelope validation at browser boundary. Transport unit tests and affected production browser suites exercise behavior. Remaining: Hosted degraded-network timing, timeout/cancellation measurements and real provider recovery acceptance."
+    },
+    {
+      "id": 280,
+      "topic": "API Rate-Limit Handling",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: 429 follows bounded GET retry policy and preserves Retry-After for UI cooldowns. Transport unit tests and affected production browser suites exercise behavior. Remaining: Hosted degraded-network timing, timeout/cancellation measurements and real provider recovery acceptance."
+    },
+    {
+      "id": 281,
+      "topic": "HTTP Status Handling",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Malformed responses fail safely; 401/403/409 are not retried and existing authentication redirects remain. Transport unit tests and affected production browser suites exercise behavior. Remaining: Hosted degraded-network timing, timeout/cancellation measurements and real provider recovery acceptance."
+    },
+    {
+      "id": 282,
+      "topic": "Network Error Classification",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 283,
+      "topic": "Request Correlation IDs",
+      "state": "IN PROGRESS \u2014 B06 SCOPED EVIDENCE",
+      "acceptance": "B06: server-generated API references, async-local correlation, bounded structured completion logs and safe failure classification verified by unit/HTTP/authenticated browser checks. Logging failure preserves responses/cookies. Failed rollback discards pooled connections; five focused cases pass. Hosted log ingestion, retention, alert delivery and broader failure drills remain."
+    },
+    {
+      "id": 284,
+      "topic": "API Version Compatibility",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 285,
+      "topic": "Content Negotiation",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 286,
+      "topic": "File Upload Progress",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 287,
+      "topic": "Chunked Uploads",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 288,
+      "topic": "Resumable Uploads",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 289,
+      "topic": "Download Management",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 295,
+      "topic": "Backpressure on the Client",
+      "state": "QUEUED",
+      "acceptance": "Follow the topic acceptance and production verification in checklist-20-1024.csv; no new completion claim."
+    },
+    {
+      "id": 296,
+      "topic": "Content Security Policy",
+      "state": "IN PROGRESS \u2014 B14 SCOPED EVIDENCE",
+      "acceptance": "B14: per-request nonce and inline-script/handler rejection pass in three engines; full accessibility/navigation/commerce/loading suites pass; corrected responsive rerun passes 132 cases. Earlier intermittent Firefox initialization remains unresolved. Mobile Lighthouse budgets and hosted nonce/provider checks remain open."
+    }
+  ]
+}

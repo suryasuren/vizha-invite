@@ -7,190 +7,7 @@ import {
 import { errorCodes } from "../../src/server/api/errors.js";
 
 const privateCache = "no-store, private";
-const readLimit =
-  "120 per 60 seconds per account; catalogue uses the trusted client address.";
-const operations = [
-  [
-    "/health/",
-    "get",
-    "health",
-    null,
-    "health",
-    "public",
-    "Global hosted ingress limit applies; no account required.",
-    "read-only",
-  ],
-  [
-    "/session/",
-    "get",
-    "session",
-    null,
-    "session",
-    "optional",
-    "No account-based limit; global hosted ingress limit applies.",
-    "read-only",
-  ],
-  [
-    "/auth/email-otp/send-verification-otp/",
-    "post",
-    "sendOTP",
-    "otp",
-    "auth",
-    "origin",
-    "1 per 60 seconds and 10 per hour per email; shared authentication IP limit 60/minute.",
-    "No automatic retry; resend rotates the challenge.",
-  ],
-  [
-    "/auth/sign-in/email-otp/",
-    "post",
-    "signIn",
-    "signIn",
-    "auth",
-    "origin",
-    "15 attempts per 300 seconds per email; 5 attempts per OTP; shared authentication IP limit 60/minute.",
-    "Challenge consumed once; a replay cannot create another session.",
-  ],
-  [
-    "/auth/sign-out/",
-    "post",
-    "signOut",
-    "signOut",
-    "auth",
-    "optional-origin",
-    "Shared authentication IP limit 60/minute.",
-    "Revocation is repeatable; signed-out state is final.",
-  ],
-  [
-    "/profile/",
-    "post",
-    "saveProfile",
-    "profile",
-    "profile",
-    "session-origin",
-    "10 per 60 seconds per account.",
-    "Upsert profile; each successful call records an audit event.",
-  ],
-  [
-    "/cart/",
-    "get",
-    "readCart",
-    null,
-    "cart",
-    "onboarded",
-    readLimit,
-    "read-only",
-  ],
-  [
-    "/cart/",
-    "put",
-    "replaceCart",
-    "cart",
-    "cartWrite",
-    "onboarded-origin",
-    "60 per 60 seconds per account.",
-    "Compare revision; a stale retry returns 409; refetch before retry.",
-  ],
-  [
-    "/cart/items/{id}/",
-    "put",
-    "saveCartItem",
-    "cartItem",
-    "cart",
-    "onboarded-origin",
-    "60 per 60 seconds per account.",
-    "Compare expectedUpdatedAt; stale writes return 409. Item.id must equal path id.",
-  ],
-  [
-    "/cart/items/{id}/",
-    "delete",
-    "removeCartItem",
-    "cartItem",
-    "cart",
-    "onboarded-origin",
-    "60 per 60 seconds per account.",
-    "Compare expectedUpdatedAt; removing an absent item succeeds without incrementing revision.",
-  ],
-  [
-    "/catalogue/",
-    "get",
-    "catalogue",
-    null,
-    "catalogue",
-    "public",
-    readLimit,
-    "read-only",
-  ],
-  [
-    "/storefront/catalogue/",
-    "get",
-    "storefront",
-    null,
-    "storefront",
-    "public",
-    readLimit,
-    "read-only",
-  ],
-  [
-    "/orders/",
-    "get",
-    "orders",
-    null,
-    "orders",
-    "onboarded",
-    readLimit,
-    "read-only",
-  ],
-  [
-    "/payments/config/",
-    "get",
-    "paymentConfig",
-    null,
-    "paymentConfig",
-    "optional",
-    "No account-based limit; global hosted ingress limit applies. Cross-site browser requests rejected.",
-    "read-only",
-  ],
-  [
-    "/payments/orders/",
-    "post",
-    "createPaymentOrder",
-    "paymentOrder",
-    "paymentOrder",
-    "onboarded-origin",
-    "1 per 3 seconds per account.",
-    "Server SHA-256 fingerprint of account and canonical persisted purchase. Immutable claim prevents repeated provider POST; uncertain results require reconciliation.",
-  ],
-  [
-    "/payments/status/",
-    "post",
-    "paymentStatus",
-    "paymentStatus",
-    "paymentStatus",
-    "onboarded-origin",
-    "1 per second per account/action.",
-    "Reconcile provider state into durable order/payment records; repeated calls cannot duplicate purchases.",
-  ],
-  [
-    "/payments/verify/",
-    "post",
-    "verifyPayment",
-    "paymentVerify",
-    "paymentStatus",
-    "onboarded-origin",
-    "1 per second per account/action.",
-    "HMAC plus provider reconciliation; repeated confirmations cannot duplicate purchases.",
-  ],
-  [
-    "/payments/webhook/",
-    "post",
-    "paymentWebhook",
-    "webhook",
-    "webhook",
-    "webhook",
-    "Provider retries retained; ingress budget must be configured at the edge.",
-    "Signature over exact raw bytes; acknowledge only after durable inbox insertion. A bounded scheduled worker reconciles authoritative provider state before marking the event processed. Duplicate IDs with changed bytes are rejected; concurrent effects remain guarded by database constraints. No timestamp cutoff: delayed legitimate retries remain valid.",
-  ],
-];
+import { operations } from "./operations.mjs";
 const schemas = {};
 function addSchema(name, schema, io) {
   const generated = z.toJSONSchema(schema, { io });
@@ -227,7 +44,16 @@ for (const [
 ] of operations) {
   const cookie = auth.includes("session") || auth.includes("onboarded");
   const origin = auth.includes("origin");
-  const parameters = [];
+  const parameters = [
+    {
+      name: "X-API-Version",
+      in: "header",
+      required: false,
+      schema: { type: "string", enum: ["1"] },
+      description:
+        "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation.",
+    },
+  ];
   if (origin)
     parameters.push({
       name: "Origin",
@@ -268,6 +94,7 @@ for (const [
       schema: { type: "string", pattern: "^[A-Za-z0-9_-]{1,100}$" },
     });
   const headers = {
+    "X-API-Version": { schema: { type: "string", enum: ["1"] } },
     "X-Request-ID": {
       schema: { type: "string", format: "uuid" },
       description:
@@ -294,7 +121,7 @@ for (const [
     };
   else {
     for (const status of [
-      400, 401, 403, 404, 408, 409, 413, 415, 429, 500, 502, 503,
+      400, 401, 403, 404, 406, 408, 409, 413, 415, 429, 500, 502, 503,
     ]) {
       errorResponses[`Error${status}`] ||= {
         description:
@@ -302,6 +129,7 @@ for (const [
             ? "Wait Retry-After seconds before another attempt."
             : "See error.code; failed mutations must not be blindly replayed.",
         headers: {
+          "X-API-Version": headers["X-API-Version"],
           "X-Request-ID": headers["X-Request-ID"],
           "Cache-Control": {
             schema: { type: "string" },
@@ -319,6 +147,17 @@ for (const [
       };
       responses[status] = { $ref: `#/components/responses/Error${status}` };
     }
+  }
+  for (const status of [400, 406]) {
+    if (!responses[status])
+      responses[status] = {
+        description:
+          status === 400
+            ? "Unsupported explicit API version."
+            : "Accept excludes application/json.",
+        headers,
+        content: content("errorResponse"),
+      };
   }
   const bodyBytes = [
     "replaceCart",

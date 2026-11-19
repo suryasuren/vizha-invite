@@ -3,6 +3,16 @@ import assert from "node:assert/strict";
 import { createAccountCart } from "../../src/features/personalization/account-cart.js";
 import { createInvitation } from "../../src/features/personalization/storage.js";
 
+const session = (user) =>
+  user
+    ? {
+        user: { name: "Test User", email: "fixture@example.invalid", ...user },
+        profile: null,
+        needsOnboarding: true,
+        environment: "staging",
+      }
+    : { user: null };
+
 test("guest cart reads avoid protected requests and refresh after sign-in", async () => {
   const previousWindow = globalThis.window;
   globalThis.window = new EventTarget();
@@ -18,7 +28,7 @@ test("guest cart reads avoid protected requests and refresh after sign-in", asyn
       paths.push(path);
       return Response.json(
         path === "/api/session/"
-          ? { user }
+          ? session(user)
           : { userId: user.id, revision: 0, items: [], products: [] },
       );
     },
@@ -86,7 +96,7 @@ test("account changes and revoked mutations invalidate private state; disposed q
           status !== 200
             ? { error: "Session expired" }
             : path === "/api/session/"
-              ? { user: { id: userId } }
+              ? session({ id: userId })
               : { userId, items: [saved], products: [], revision: 1 },
           { status },
         );
@@ -127,9 +137,9 @@ test("cart count follows confirmed server snapshots, handles failures and cleans
   const previousWindow = globalThis.window;
   globalThis.window = new EventTarget();
   const first = createInvitation(1, "ta", {});
-  first.updatedAt = "2026-11-15T00:00:00.000Z";
+  first.updatedAt = Date.parse("2026-11-15T00:00:00.000Z");
   const second = createInvitation(1, "ta", {});
-  second.updatedAt = "2026-11-15T00:01:00.000Z";
+  second.updatedAt = Date.parse("2026-11-15T00:01:00.000Z");
   let saved = [first];
   let status = 200;
   const cleanups = [];
@@ -139,7 +149,7 @@ test("cart count follows confirmed server snapshots, handles failures and cleans
     listen() {},
     async fetch(path) {
       if (path === "/api/session/" && status === 200)
-        return Response.json({ user: { id: "test-user" } });
+        return Response.json(session({ id: "test-user" }));
       return Response.json(
         status === 200
           ? { userId: "test-user", revision: 1, items: saved, products: [] }
@@ -211,7 +221,7 @@ test("focus refresh reports failure and recovery, but never updates a disposed p
         fail
           ? { error: "Temporarily unavailable" }
           : path === "/api/session/"
-            ? { user: { id: "focus-test" } }
+            ? session({ id: "focus-test" })
             : { userId: "focus-test", revision: 1, items: [], products: [] },
         { status: fail ? 503 : 200 },
       );

@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 const base = process.env.AUDIT_URL;
-assert(base && new URL(base).hostname === "127.0.0.1");
+assert(base);
+const origin = new URL(base);
+assert.equal(origin.origin, base);
+assert(
+  (origin.protocol === "http:" && origin.hostname === "127.0.0.1") ||
+    base === "https://vizha-readiness-1a7b6313.netlify.app",
+  "Only local tests and the approved isolated staging site are allowed",
+);
+await mkdir("performance-results", { recursive: true });
 const results = [];
 for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   const browser = await engine.launch(

@@ -1,3 +1,6 @@
+import { readResponseBytes, decodeResponseText } from "./response-body.js";
+import { validateAPIResponse } from "./api-contracts.generated.js";
+
 const retryable = new Set([429, 502, 503, 504]);
 
 // RFC 9110 requires recipients to accept all three HTTP-date formats in UTC.
@@ -80,45 +83,14 @@ function wait(milliseconds, signal) {
   });
 }
 
-async function boundedJSON(response, maxBytes, signal) {
-  const reader = response.body?.getReader();
-  if (!reader) throw Error("Invalid response.");
-  const chunks = [];
-  let size = 0;
-  const abort = () => {
-    void reader.cancel().catch(() => {});
-  };
-  signal.addEventListener("abort", abort, { once: true });
-  try {
-    signal.throwIfAborted();
-    while (true) {
-      const { done, value } = await reader.read();
-      signal.throwIfAborted();
-      if (done) break;
-      size += value.byteLength;
-      if (size > maxBytes) throw Error("Response exceeds its limit.");
-      chunks.push(value);
-    }
-    const bytes = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-  } finally {
-    signal.removeEventListener("abort", abort);
-    void reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
-}
-
 /** First-party JSON transport. Mutation attempts are never replayed automatically. */
 export async function requestJSON(scope, path, init = {}, policy = {}) {
   if (
     typeof path !== "string" ||
     !path.startsWith("/api/") ||
-    path.includes("\\")
+    path.includes("\\") ||
+    /[\x00-\x20#]/.test(path) ||
+    !new URL(path, "https://first-party.invalid").pathname.startsWith("/api/")
   )
     throw new TypeError("Expected a first-party API path.");
   const {
@@ -142,6 +114,8 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
   const method = (init.method || "GET").toUpperCase();
   const headers = new Headers(init.headers);
   const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+  headers.set("Accept", "application/json");
+  headers.set("X-API-Version", "1");
   if (deploymentId) headers.set("x-deployment-id", deploymentId);
   const maximumRetries = method === "GET" ? retries : 0;
   const controller = new AbortController();
@@ -154,12 +128,16 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
       controller.abort(new DOMException("Request timed out", "TimeoutError")),
     timeoutMs,
   );
+  let receivedResponse;
+  let attempted = false;
   try {
     for (let attempt = 0; ; attempt++) {
       signal.throwIfAborted();
       if (scope.disposed) throw new DOMException("Page closed", "AbortError");
+      receivedResponse = undefined;
       let response;
       try {
+        attempted = true;
         response = await scope.fetch(path, {
           ...init,
           method,
@@ -178,6 +156,7 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
         await wait(delay, signal);
         continue;
       }
+      receivedResponse = response;
       const retryAfter = retryAfterMilliseconds(
         response.headers.get("retry-after"),
         Date.now(),
@@ -201,9 +180,20 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
             .toLowerCase() !== "application/json"
         )
           throw Error("Invalid response media type.");
-        data = await boundedJSON(response, maxBytes, signal);
+        data = JSON.parse(
+          decodeResponseText(
+            await readResponseBytes(response, maxBytes, signal),
+          ),
+        );
         if (!data || typeof data !== "object" || Array.isArray(data))
           throw Error("Invalid response envelope.");
+        if (
+          response.ok &&
+          (!validateAPIResponse(path, method, data) ||
+            (response.headers.has("x-api-version") &&
+              response.headers.get("x-api-version") !== "1"))
+        )
+          throw Error("Incompatible API response.");
       } catch {
         signal.throwIfAborted();
         void response.body?.cancel().catch(() => {});
@@ -233,6 +223,56 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
       }
       return data;
     }
+  } catch (error) {
+    const reason = signal.aborted ? signal.reason : error;
+    const failure = new Error(
+      reason?.name === "AbortError"
+        ? "Request cancelled."
+        : reason?.name === "TimeoutError"
+          ? "The request timed out. Please try again."
+          : error?.status
+            ? error.message
+            : message,
+    );
+    failure.name = controller.signal.aborted
+      ? "TimeoutError"
+      : signal.aborted
+        ? "AbortError"
+        : ["AbortError", "TimeoutError"].includes(reason?.name)
+          ? reason.name
+          : "Error";
+    failure.kind =
+      failure.name === "TimeoutError"
+        ? "timeout"
+        : failure.name === "AbortError"
+          ? "cancelled"
+          : error?.code === "INVALID_RESPONSE"
+            ? "invalid-response"
+            : error?.status
+              ? "http"
+              : "network";
+    failure.code =
+      failure.kind === "timeout"
+        ? "CLIENT_TIMEOUT"
+        : failure.kind === "cancelled"
+          ? "CLIENT_CANCELLED"
+          : error?.code || "NETWORK_ERROR";
+    if (error?.status) failure.status = error.status;
+    if (error?.retryAfter !== undefined) failure.retryAfter = error.retryAfter;
+    const id = receivedResponse?.headers.get("x-request-id");
+    if (
+      id &&
+      /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)
+    )
+      failure.requestId = id;
+    // A lost response does not establish whether a write reached the server.
+    failure.uncertain =
+      attempted &&
+      !["GET", "HEAD"].includes(method) &&
+      (failure.kind !== "http" ||
+        failure.status >= 500 ||
+        failure.status === 408);
+    throw failure;
   } finally {
     clearTimeout(timer);
   }

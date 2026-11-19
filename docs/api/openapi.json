@@ -16,11 +16,32 @@
         "operationId": "health",
         "summary": "health",
         "security": [],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -43,9 +64,83 @@
               }
             }
           },
+          "400": {
+            "description": "Unsupported explicit API version.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorResponse"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept excludes application/json.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorResponse"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Database identity/schema unavailable.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -82,11 +177,32 @@
         "operationId": "session",
         "summary": "session",
         "security": [],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -120,6 +236,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -161,6 +280,18 @@
         "security": [],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -185,6 +316,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -218,6 +357,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -259,6 +401,18 @@
         "security": [],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -283,6 +437,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -316,6 +478,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -357,6 +522,18 @@
         "security": [],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -381,6 +558,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -414,6 +599,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -459,6 +647,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -483,6 +683,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -516,6 +724,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -559,11 +770,32 @@
             "sessionCookie": []
           }
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -597,6 +829,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -640,6 +875,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -664,6 +911,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -697,6 +952,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -742,6 +1000,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -775,6 +1045,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -808,6 +1086,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -851,6 +1132,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -884,6 +1177,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -917,6 +1218,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -958,6 +1262,18 @@
         "security": [],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -982,6 +1298,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1015,6 +1339,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -1056,6 +1383,18 @@
         "security": [],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -1071,6 +1410,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1104,6 +1451,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -1149,6 +1499,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -1164,6 +1526,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1197,6 +1567,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -1236,11 +1609,32 @@
         "operationId": "paymentConfig",
         "summary": "payment Config",
         "security": [],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1274,6 +1668,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -1320,6 +1717,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -1344,6 +1753,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1377,6 +1794,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -1423,6 +1843,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -1447,6 +1879,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1480,6 +1920,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -1526,6 +1969,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "Origin",
             "in": "header",
             "required": true,
@@ -1550,6 +2005,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1583,6 +2046,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -1629,6 +2095,18 @@
         ],
         "parameters": [
           {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
             "name": "x-razorpay-event-id",
             "in": "header",
             "required": true,
@@ -1652,6 +2130,14 @@
           "200": {
             "description": "Successful operation; existing v1 fields retained.",
             "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
               "X-Request-ID": {
                 "schema": {
                   "type": "string",
@@ -1685,6 +2171,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
           },
           "408": {
             "$ref": "#/components/responses/Error408"
@@ -2133,6 +2622,8 @@
               "SCHEMA_MISMATCH",
               "INVALID_REQUEST",
               "INVALID_QUERY",
+              "UNSUPPORTED_API_VERSION",
+              "NOT_ACCEPTABLE",
               "INVALID_ORIGIN",
               "UNAUTHENTICATED",
               "PROFILE_REQUIRED",
@@ -3344,6 +3835,14 @@
       "Error400": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3369,6 +3868,14 @@
       "Error401": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3394,6 +3901,14 @@
       "Error403": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3419,6 +3934,47 @@
       "Error404": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error406": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3444,6 +4000,14 @@
       "Error408": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3469,6 +4033,14 @@
       "Error409": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3494,6 +4066,14 @@
       "Error413": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3519,6 +4099,14 @@
       "Error415": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3544,6 +4132,14 @@
       "Error429": {
         "description": "Wait Retry-After seconds before another attempt.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3575,6 +4171,14 @@
       "Error500": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3600,6 +4204,14 @@
       "Error502": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3625,6 +4237,14 @@
       "Error503": {
         "description": "See error.code; failed mutations must not be blindly replayed.",
         "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
           "X-Request-ID": {
             "schema": {
               "type": "string",
@@ -3677,6 +4297,12 @@
     ],
     "INVALID_QUERY": [
       400
+    ],
+    "UNSUPPORTED_API_VERSION": [
+      400
+    ],
+    "NOT_ACCEPTABLE": [
+      406
     ],
     "INVALID_ORIGIN": [
       403

@@ -77,7 +77,7 @@ test("first-party requests and retries stay on the loaded deployment without cha
         assert.equal(options.headers.get("content-type"), "application/json");
         return ++calls === 1
           ? Response.json({}, { status: 503 })
-          : Response.json({ ok: true });
+          : Response.json({ user: null });
       },
     },
     "/api/session/",
@@ -90,7 +90,7 @@ test("first-party requests and retries stay on the loaded deployment without cha
     {
       fetch: async (_, options) => {
         assert.equal(options.headers.get("x-deployment-id"), null);
-        return Response.json({ ok: true });
+        return Response.json({ user: null });
       },
     },
     "/api/session/",
@@ -400,4 +400,91 @@ test("arbitrary destinations cannot receive first-party credentials", async () =
       TypeError,
     );
   }
+});
+
+test("failure classification preserves correlation on malformed bodies and marks uncertain writes", async () => {
+  const id = "01234567-89ab-4cde-8f01-234567890abc";
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async () =>
+          new Response("not JSON", {
+            headers: { "x-request-id": id },
+          }),
+      },
+      "/api/cart/",
+      { method: "PUT" },
+    ),
+    {
+      code: "INVALID_RESPONSE",
+      kind: "invalid-response",
+      requestId: id,
+      uncertain: true,
+    },
+  );
+  let calls = 0;
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async () => {
+          calls++;
+          throw new TypeError("private network details");
+        },
+      },
+      "/api/cart/",
+      { method: "PUT" },
+    ),
+    {
+      code: "NETWORK_ERROR",
+      kind: "network",
+      uncertain: true,
+      message: "Please try again shortly.",
+    },
+  );
+  assert.equal(calls, 1);
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(
+    requestJSON(
+      { signal: controller.signal, fetch: () => assert.fail() },
+      "/api/cart/",
+      { method: "PUT" },
+    ),
+    {
+      name: "AbortError",
+      kind: "cancelled",
+      uncertain: false,
+    },
+  );
+  await assert.rejects(
+    requestJSON(
+      {
+        fetch: async () =>
+          Response.json(
+            { error: "Conflict", code: "CART_CONFLICT" },
+            { status: 409 },
+          ),
+      },
+      "/api/cart/",
+      { method: "PUT" },
+    ),
+    {
+      status: 409,
+      kind: "http",
+      uncertain: false,
+    },
+  );
+});
+
+test("API path normalization cannot escape the API or conceal fragments and controls", async () => {
+  for (const path of [
+    "/api/../login",
+    "/api/%2e%2e/login",
+    "/api/session/#ignored",
+    "/api/\nsession/",
+  ])
+    await assert.rejects(
+      requestJSON({ fetch: () => assert.fail() }, path),
+      TypeError,
+    );
 });

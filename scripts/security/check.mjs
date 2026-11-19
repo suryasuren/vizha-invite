@@ -37,6 +37,8 @@ async function scan(name, targets, configs, expectedFailure = false) {
     "20000000",
     "--exclude",
     "src/features/studio/vendor/**",
+    "--exclude",
+    "**/node_modules/**",
     "--json",
     ...targets,
   ];
@@ -118,6 +120,7 @@ for (const root of ["src", "scripts", "netlify/functions"])
     const path = `${root}/${file}`;
     if (
       /\.(js|mjs|ts|mts|tsx)$/.test(file) &&
+      !file.split("/").includes("node_modules") &&
       !path.startsWith("src/features/studio/vendor/") &&
       !source.scannedFiles.includes(path)
     ) {

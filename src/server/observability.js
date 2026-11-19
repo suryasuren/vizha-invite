@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import { ResponseContractError } from "./api/response-error.js";
+import { negotiationFailure } from "./api/negotiation.js";
 
 const requests = new AsyncLocalStorage();
 const databaseCodes = new Set([
@@ -69,7 +70,19 @@ export function observed(operation, handler, { onComplete = () => {} } = {}) {
       const started = performance.now();
       let response;
       try {
-        response = await handler(...args);
+        const rejection = negotiationFailure(args[0]);
+        response = rejection
+          ? Response.json(
+              { error: rejection.error, code: rejection.code },
+              {
+                status: rejection.status,
+                headers: {
+                  "Cache-Control": "no-store, private",
+                  "X-Content-Type-Options": "nosniff",
+                },
+              },
+            )
+          : await handler(...args);
         if (!(response instanceof Response))
           throw new Error("Invalid response.");
       } catch (error) {
@@ -92,6 +105,16 @@ export function observed(operation, handler, { onComplete = () => {} } = {}) {
       // Clone headers without consuming the body or changing Set-Cookie values.
       const headers = new Headers(response.headers);
       headers.set("X-Request-ID", context.id);
+      headers.set("X-API-Version", "1");
+      const vary = new Set(
+        (headers.get("Vary") || "")
+          .split(",")
+          .map((value) => value.trim())
+          .filter(Boolean),
+      );
+      vary.add("Accept");
+      vary.add("X-API-Version");
+      headers.set("Vary", [...vary].join(", "));
       const result = new Response(response.body, {
         status: response.status,
         statusText: response.statusText,

@@ -47,7 +47,7 @@
     "backend:catalogue:build-assets": "node scripts/backend/build-invitation-assets.mjs",
     "backend:catalogue:publish": "tsx scripts/backend/publish-invitation.mjs",
     "backend:schema:check": "node scripts/backend/schema-manifest.mjs",
-    "api:spec:check": "node scripts/api/openapi.mjs",
+    "api:spec:check": "node scripts/api/openapi.mjs && npm run api:browser:check",
     "api:spec:write": "node scripts/api/openapi.mjs --write",
     "security:static": "node scripts/security/check.mjs",
     "security:public": "node scripts/security/check.mjs --public",
@@ -57,7 +57,9 @@
     "test:security": "tsx scripts/backend/quality.ts security content-security",
     "test:load": "tsx scripts/backend/quality.ts load",
     "backend:hosted:check": "node scripts/backend/hosted-check.mjs",
-    "backend:webhooks:status": "tsx scripts/backend/webhook-status.ts"
+    "backend:webhooks:status": "tsx scripts/backend/webhook-status.ts",
+    "api:browser:check": "node scripts/api/browser-contracts.mjs",
+    "api:browser:write": "node scripts/api/browser-contracts.mjs --write"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.16.6",

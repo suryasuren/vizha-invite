@@ -27,6 +27,15 @@ retains the validation report. Job evidence is tracked per acceptance item.
 - Clients must ignore additive response fields. Payment errors now include the
   additive `code` field while retaining `error`. Unknown authentication-provider
   codes are mapped to `AUTH_FAILED`; known application error codes are stable.
+- Browser response checks are generated from the same response DTOs and route
+  inventory by `npm run api:browser:write`. The build checks for drift. These
+  checks accept additive fields and reject missing or incompatible required
+  fields before consumers render them, without bundling Zod into the browser.
+- `X-API-Version: 1` is optional for existing clients. An unsupported explicit
+  version returns correlated JSON 400 (`UNSUPPORTED_API_VERSION`) before any
+  business handler runs. `Accept` must allow `application/json`; otherwise the
+  request returns 406 (`NOT_ACCEPTABLE`). Responses identify version 1 and vary
+  on both negotiation headers. New clients request JSON and version 1 explicitly.
 - Breaking changes require an explicitly versioned endpoint and a documented
   client migration period. A deployment must retain compatibility with older
   browser tabs. Run payment, cart and session-sync browser suites before release.
@@ -80,6 +89,21 @@ Dates are parsed as UTC with calendar validation and the specified obsolete-year
 rule. A valid response Date provides the clock reference; otherwise the device
 clock is used. Jitter is added after the minimum delay, and a delay beyond the
 remaining request budget is returned to the caller without retrying early.
+
+Browser failures identify `http`, `network`, `timeout`, `cancelled` or
+`invalid-response`, preserve a valid server correlation ID even when the body
+is malformed, and flag potentially committed writes as `uncertain`. Cancellation
+before dispatch is distinguishable from cancellation after a write was attempted.
+These flags never authorize an automatic mutation retry.
+
+Editor resource downloads share four concurrent slots and at most 128 queued
+requests per page. The 15-second deadline includes queueing and body reads;
+disposal cancels queued and active work. Decoded bodies are limited to 2 MiB text,
+4 MiB JSON and 16 MiB binary. Duplicate reads with equal type and timeout share
+one request. Catalogue accumulation is limited to 30 seconds, 50 pages, 1,000
+products and 32 MiB, and fails visibly on malformed or duplicated product IDs.
+These are client safety limits, not a claim of capacity acceptance for a catalogue
+at those limits. Larger catalogues require a separately verified loading design.
 
 Cart edits use persisted revisions/timestamps. A stale edit returns 409; refetch
 before reconciling local changes. Removing an already-absent item is repeatable.

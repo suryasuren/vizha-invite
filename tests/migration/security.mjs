@@ -146,6 +146,47 @@ try {
       assert.equal((await cart(owner)).items[0].id, item.id);
     },
   );
+  await check(
+    "persisted photo metadata cannot inject attributes or break the editor",
+    async () => {
+      const page = await owner.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          "vizha-studio-uploads-v1",
+          JSON.stringify([
+            {
+              src: 'data:image/png;base64,AA==" onerror="window.galleryInjected=true',
+              name: "malformed photo",
+              w: 100,
+              h: 100,
+            },
+            { src: "data:image/png;base64,AA==", name: {}, w: 100, h: 100 },
+          ]),
+        );
+      });
+      try {
+        await page.goto(`${origin}/studio/?design=1&language=ta`);
+        await page.locator("[data-ready=true]").waitFor();
+        assert.equal(
+          await page.locator("#upload-gallery [onerror]").count(),
+          0,
+        );
+        assert.equal(
+          await page.locator("#upload-gallery .upload-tile").count(),
+          0,
+        );
+        assert.equal(
+          await page.evaluate(() => window.galleryInjected),
+          undefined,
+        );
+        assert.deepEqual(errors, []);
+      } finally {
+        await page.close();
+      }
+    },
+  );
 } finally {
   await owner.close();
   await other.close();
@@ -157,7 +198,7 @@ try {
         scope:
           "targeted dynamic security probes against the isolated production build",
         status:
-          results.length === 5 && results.every((row) => row.status === "PASS")
+          results.length === 6 && results.every((row) => row.status === "PASS")
             ? "PASS"
             : "FAIL",
         results,
@@ -168,5 +209,5 @@ try {
   );
 }
 console.log(results);
-if (results.length !== 5 || results.some((row) => row.status !== "PASS"))
+if (results.length !== 6 || results.some((row) => row.status !== "PASS"))
   process.exitCode = 1;
