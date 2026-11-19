@@ -111,3 +111,88 @@ test("expired-record cleanup is bounded, concurrent and safe during renewal", as
     await pool.end();
   }
 });
+
+test("authentication monitoring detects excessive lifetimes without exposing or changing credentials", async () => {
+  const { authenticationLifetimeStatus } =
+    await import("../../src/server/maintenance/authentication");
+  const config = backendConfig();
+  assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
+  assert.equal(new URL(config.databaseURL).pathname, "/vizha_staging_test");
+  const pool = createPool(config);
+  const client = await pool.connect();
+  const id = randomUUID();
+  try {
+    await client.query("BEGIN");
+    const baseline = await authenticationLifetimeStatus(client);
+    await client.query(
+      'INSERT INTO users(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',
+      [id, "Lifetime fixture", `${id}@example.invalid`],
+    );
+    await client.query(
+      `INSERT INTO auth_sessions(id,"userId",token,"expiresAt","updatedAt") VALUES
+      ($1,$4,$1,now()+interval '8 days',now()),
+      ($2,$4,$2,now()+interval '7 days',now()),
+      ($3,$4,$3,now()-interval '2 days',now())`,
+      [`${id}-long`, `${id}-valid`, `${id}-expired`, id],
+    );
+    await client.query(
+      `INSERT INTO auth_verifications(id,identifier,value,"expiresAt") VALUES
+      ($1,$4,$1,now()+interval '10 minutes'),
+      ($2,$4,$2,now()+interval '5 minutes'),
+      ($3,$4,$3,now()-interval '2 days')`,
+      [
+        `${id}-long`,
+        `${id}-valid`,
+        `${id}-expired`,
+        `sign-in-otp-${id}@example.invalid`,
+      ],
+    );
+    const result = await authenticationLifetimeStatus(client);
+    assert.equal(result.status, "FAIL");
+    assert.equal(
+      result.sessions.beyondMaximumLifetime,
+      baseline.sessions.beyondMaximumLifetime + 1,
+    );
+    assert.equal(
+      result.signInOtps.beyondMaximumLifetime,
+      baseline.signInOtps.beyondMaximumLifetime + 1,
+    );
+    assert.equal(result.sessions.active, baseline.sessions.active + 2);
+    assert.equal(result.signInOtps.active, baseline.signInOtps.active + 2);
+    assert(result.sessions.oldestExpiredSeconds >= 2 * 86400);
+    assert(result.signInOtps.oldestExpiredSeconds >= 2 * 86400);
+    assert(!JSON.stringify(result).includes(id));
+    await client.query(
+      "UPDATE auth_sessions SET \"expiresAt\"=now()+interval '7 days' WHERE id=$1",
+      [`${id}-long`],
+    );
+    await client.query(
+      "UPDATE auth_verifications SET \"expiresAt\"=now()+interval '5 minutes' WHERE id=$1",
+      [`${id}-long`],
+    );
+    const recovered = await authenticationLifetimeStatus(client);
+    assert.equal(recovered.status, baseline.status);
+    assert.equal(
+      (
+        await client.query(
+          'SELECT count(*)::integer AS n FROM auth_sessions WHERE "userId"=$1',
+          [id],
+        )
+      ).rows[0].n,
+      3,
+    );
+    assert.equal(
+      (
+        await client.query(
+          "SELECT count(*)::integer AS n FROM auth_verifications WHERE identifier=$1",
+          [`sign-in-otp-${id}@example.invalid`],
+        )
+      ).rows[0].n,
+      3,
+    );
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+    await pool.end();
+  }
+});

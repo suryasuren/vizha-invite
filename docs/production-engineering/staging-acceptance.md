@@ -70,3 +70,9 @@ Before accepting the first 90 topics:
 No live payment, real email, hosting deployment, branch protection change or provider-account configuration was performed during B21. Each open requirement remains attached to its topic in the batch ledgers.
 
 Checklist evidence consistency also runs as an independent PR workflow. A changed source dependency must reopen its acceptance record until relevant verification passes. A disposable negative probe confirms stale source hashes fail the check.
+
+## Authentication lifetime inspection
+
+`npx tsx scripts/backend/authentication-status.ts` performs a read-only, identity- and schema-checked inspection using the configured application role. It emits aggregate active/expired session and sign-in OTP counts, oldest expired age, and entries extending beyond seven days or five minutes from database time (with a one-minute clock tolerance). It never returns identifiers, tokens, OTP values, addresses or customer details. Excessive lifetimes and unavailable inspection both exit nonzero. Expired retained rows are reported separately; their presence alone does not prove access remains possible. The checker does not delete records or replace route-level expiry tests.
+
+Run the command from an authorized private operator environment. Do not expose it as a public endpoint. Scheduling, operator ownership, alert delivery/recovery and retention decisions still require operational acceptance; a successful manual check does not establish those controls. Integration tests insert excessive, valid and expired fixture credentials inside a rollback-only transaction, verify detection and recovery, and verify no credentials were changed by inspection.

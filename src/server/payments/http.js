@@ -64,7 +64,7 @@ export async function handlePayment(request, action) {
         throw new PaymentError("Invalid origin.", 403);
       const session = await runtime.auth.api.getSession({
         headers: request.headers,
-        query: { disableCookieCache: true },
+        query: { disableCookieCache: true, disableRefresh: true },
       });
       const pendingOrderId = session?.user.emailVerified
         ? await checkoutRecoveryOrder(runtime.pool, session.user.id)

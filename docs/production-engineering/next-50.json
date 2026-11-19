@@ -135,7 +135,7 @@
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Actual HTTPS Secure cookie behavior, deployed domain/path and proxy configuration.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -149,7 +149,7 @@
     {
       "id": 422,
       "topic": "Session Revocation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Hosted revocation/renewal race and restoration tests across deployed instances.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -157,7 +157,7 @@
     {
       "id": 423,
       "topic": "Secure Logout",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Hosted HTTPS cookie deletion and back/forward-cache acceptance under production domain.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"

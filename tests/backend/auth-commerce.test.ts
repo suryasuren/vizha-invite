@@ -25,6 +25,7 @@ import { GET as cartGet, PUT as cartPut } from "../../src/app/api/cart/route";
 import { GET as ordersGet } from "../../src/app/api/orders/route";
 import { POST as profilePost } from "../../src/app/api/profile/route";
 import { GET as sessionGet } from "../../src/app/api/session/route";
+import { GET as paymentConfigGet } from "../../src/app/api/payments/config/route.js";
 import { responseSchemas } from "../../src/server/api/contracts.js";
 import { backend } from "../../src/server/runtime";
 if (
@@ -501,6 +502,31 @@ test("session renewal returns the renewed browser cookie with its server expiry"
     new Request(`${config.origin}/api/cart/`, { headers: { Cookie: cookie } }),
   );
   assert.equal(protectedResponse.status, 200);
+  const paymentEnvironment = {
+    RAZORPAY_MODE: "test",
+    RAZORPAY_KEY_ID: "rzp_test_sessionregression",
+    RAZORPAY_KEY_SECRET: "local-no-provider-access",
+    PAYMENT_DATA_KEY: "ab".repeat(32),
+    PAYMENT_STORE: "local",
+  };
+  const previousEnvironment = Object.fromEntries(
+    Object.keys(paymentEnvironment).map((key) => [key, process.env[key]]),
+  );
+  try {
+    Object.assign(process.env, paymentEnvironment);
+    const paymentResponse = await paymentConfigGet(
+      new Request(`${config.origin}/api/payments/config/`, {
+        headers: { Cookie: cookie },
+      }),
+    );
+    assert.equal(paymentResponse.status, 200);
+    assert.equal(paymentResponse.headers.getSetCookie().length, 0);
+  } finally {
+    for (const [key, value] of Object.entries(previousEnvironment)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
   const afterRead = await pool.query(
     'SELECT "expiresAt" FROM auth_sessions WHERE id=$1',
     [original.session.id],
