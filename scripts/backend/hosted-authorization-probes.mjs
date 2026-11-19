@@ -207,6 +207,53 @@ export async function hostedAuthorizationProbes(
       status: 415,
       headers: { "Content-Type": "text/plain" },
     });
+    for (const [path, method, limit] of [
+      ["/api/cart/", "PUT", 4 * 1024 * 1024],
+      ["/api/payments/orders/", "POST", 4 * 1024 * 1024],
+      ["/api/profile/", "POST", 16384],
+      ["/api/payments/status/", "POST", 16384],
+      ["/api/payments/verify/", "POST", 16384],
+    ])
+      await call(
+        owner,
+        path,
+        method,
+        JSON.stringify({ padding: "x".repeat(limit) }),
+        {
+          status: 413,
+          code: "INVALID_REQUEST",
+        },
+      );
+    await call(
+      owner,
+      "/api/cart/",
+      "PUT",
+      { revision: 1, items: [snapshot, snapshot] },
+      {
+        status: 400,
+        code: "INVALID_CART",
+      },
+    );
+    await call(
+      owner,
+      "/api/cart/",
+      "PUT",
+      { revision: 0, items: [snapshot] },
+      {
+        status: 409,
+        code: "CART_CONFLICT",
+      },
+    );
+    await call(
+      owner,
+      "/api/profile/",
+      "POST",
+      { ...profile, userId: "foreign-account" },
+      {
+        status: 400,
+        code: "INVALID_PROFILE",
+      },
+    );
     const unchanged = await call(owner, "/api/cart/", "GET", undefined, {
       schema: "cart",
     });

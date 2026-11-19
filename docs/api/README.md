@@ -43,7 +43,7 @@ retains the validation report. Job evidence is tracked per acceptance item.
 
 ## Data and retry rules
 
-On Netlify, a shared ingress rule limits `/api/*` to 600 requests per 60 seconds
+On Netlify, a shared ingress rule limits `/api/*` to 240 requests per 60 seconds
 per client IP and domain, before the existing account/action limits. Enforcement
 is asynchronous and can lag by up to 10 seconds; this is not an exact request
 counter. The host rewrites over-budget requests to `/_api/rate-limit/`, a

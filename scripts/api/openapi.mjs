@@ -347,7 +347,7 @@ for (const [
     "x-auth-policy": auth,
     "x-rate-policy": rate,
     "x-hosted-ingress-policy":
-      "Netlify: 600 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+      "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
     "x-idempotency-policy": replay,
     "x-body-limit-bytes": input ? bodyBytes : 0,
     "x-timeout-policy":
