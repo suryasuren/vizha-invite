@@ -42,12 +42,12 @@ export async function handlePayment(request, action) {
   try {
     if (process.env.APP_ENV === "production")
       throw new PaymentError("Production checkout is not enabled yet.", 503);
-    const { readyBackend } = await import("../runtime.ts");
+    const { backend, readyBackend } = await import("../runtime.ts");
     const { requireUser } = await import("../auth/authorization.ts");
     const { commerceHooks, checkoutRecoveryOrder } =
       await import("../commerce/orders.ts");
     const { checkoutProducts } = await import("../commerce/catalogue.ts");
-    const runtime = await readyBackend();
+    const runtime = action === "webhook" ? backend() : await readyBackend();
     const config = paymentConfig();
     if (
       config.storage === "local" &&
@@ -104,7 +104,7 @@ export async function handlePayment(request, action) {
       );
       return contractJSON(
         "webhook",
-        await enqueueWebhook(runtime.pool, event, raw),
+        await enqueueWebhook(runtime.pool, event, raw, runtime.config),
       );
     }
     sameOrigin(request);

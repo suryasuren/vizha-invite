@@ -35,30 +35,29 @@ export function createPool(config: BackendConfig, direct = false) {
   );
   return pool;
 }
+export const databaseIdentitySQL = `SELECT 1 FROM pg_roles r CROSS JOIN deployment_identity d
+  WHERE r.rolname=current_user AND r.rolname=$1
+    AND NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreatedb AND NOT r.rolcreaterole
+    AND d.singleton=true AND d.environment=$2 AND d.instance_id=$3`;
+
+export const databaseIdentityValues = (config: BackendConfig) => [
+  config.databaseRole,
+  config.environment,
+  config.databaseId,
+];
+
 export async function assertDatabaseIdentity(
   pool: Pool,
   config: BackendConfig,
 ) {
-  const role = await pool.query(
-    "SELECT current_user AS name, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname=current_user",
+  const result = await pool.query(
+    databaseIdentitySQL,
+    databaseIdentityValues(config),
   );
-  if (
-    role.rows[0]?.name !== config.databaseRole ||
-    role.rows[0]?.rolsuper ||
-    role.rows[0]?.rolbypassrls ||
-    role.rows[0]?.rolcreatedb ||
-    role.rows[0]?.rolcreaterole
-  )
-    throw new BackendError("Unsafe application database role.");
-  const { rows } = await pool.query(
-    "SELECT environment, instance_id FROM deployment_identity WHERE singleton = true",
-  );
-  if (
-    rows.length !== 1 ||
-    rows[0].environment !== config.environment ||
-    rows[0].instance_id !== config.databaseId
-  )
-    throw new BackendError("Database environment identity mismatch.");
+  if (result.rowCount !== 1)
+    throw new BackendError(
+      "Database environment identity mismatch or unsafe application role.",
+    );
 }
 export async function transaction<T>(
   pool: Pool,

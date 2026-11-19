@@ -35,6 +35,15 @@ test("durable webhook inbox rejects forgery and collisions, deduplicates concurr
   const signature = createHmac("sha256", secret).update(raw).digest("hex");
   const event = authenticateWebhook(raw, signature, prefix, [secret]);
   try {
+    for (const wrong of [
+      { ...config, databaseId: randomUUID() },
+      { ...config, environment: "production" as const },
+      { ...config, databaseRole: "vizha_staging_migrations" },
+    ])
+      await assert.rejects(
+        enqueueWebhook(pool, event, raw, wrong),
+        /identity mismatch/,
+      );
     assert.throws(() =>
       authenticateWebhook(
         Buffer.concat([raw, Buffer.from(" ")]),
@@ -53,7 +62,7 @@ test("durable webhook inbox rejects forgery and collisions, deduplicates concurr
       0,
     );
     const receipts = await Promise.all(
-      Array.from({ length: 8 }, () => enqueueWebhook(pool, event, raw)),
+      Array.from({ length: 8 }, () => enqueueWebhook(pool, event, raw, config)),
     );
     assert(receipts.every((r) => r.received));
     const row = (
@@ -67,7 +76,12 @@ test("durable webhook inbox rejects forgery and collisions, deduplicates concurr
     assert(!JSON.stringify(row).includes(secret));
     assert(!JSON.stringify(row).includes(signature));
     await assert.rejects(
-      enqueueWebhook(pool, event, Buffer.concat([raw, Buffer.from(" ")])),
+      enqueueWebhook(
+        pool,
+        event,
+        Buffer.concat([raw, Buffer.from(" ")]),
+        config,
+      ),
       /identity mismatch/,
     );
     const claims = await Promise.all([claimWebhook(pool), claimWebhook(pool)]);
@@ -95,7 +109,7 @@ test("durable webhook inbox rejects forgery and collisions, deduplicates concurr
     const final = await claimWebhook(pool);
     assert(final);
     assert.equal(await finishWebhook(pool, final, true), true);
-    await enqueueWebhook(pool, event, raw);
+    await enqueueWebhook(pool, event, raw, config);
     assert.equal(await claimWebhook(pool), null);
     assert.equal(
       (
@@ -128,7 +142,7 @@ test("webhook worker commits before acknowledgement, bounds retries and preserve
     requiresRecord: true,
   };
   try {
-    await enqueueWebhook(pool, event, raw);
+    await enqueueWebhook(pool, event, raw, config);
     let calls = 0;
     const aborted = new AbortController();
     aborted.abort();
@@ -187,7 +201,7 @@ test("webhook worker commits before acknowledgement, bounds retries and preserve
     assert(status.some((r) => r.state === "dead" && r.count === 1));
     assert(!JSON.stringify(status).includes(prefix));
     const interrupted = { ...event, eventId: prefix + "_interrupt" };
-    await enqueueWebhook(pool, interrupted, raw);
+    await enqueueWebhook(pool, interrupted, raw, config);
     const stop = new AbortController();
     const uncertain = await processWebhookBatch(
       pool,

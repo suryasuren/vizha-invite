@@ -1,6 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import { BackendError } from "../environment";
+import { BackendError, type BackendConfig } from "../environment";
+import {
+  databaseIdentitySQL,
+  databaseIdentityValues,
+  assertDatabaseIdentity,
+} from "../database/pool";
 import { supportedWebhook } from "./webhook.js";
 
 export type WebhookEvent = {
@@ -15,13 +20,15 @@ export async function enqueueWebhook(
   pool: Pool,
   event: WebhookEvent,
   raw: Uint8Array,
+  config: BackendConfig,
 ) {
   if (!supportedWebhook(event)) return { received: true };
   const result = await pool.query(
     `INSERT INTO payment_webhook_inbox(event_id,payload_sha256,event_type,provider_order_id,requires_record)
-     VALUES($1,$2,$3,$4,$5) ON CONFLICT(event_id) DO UPDATE SET event_id=excluded.event_id
+     SELECT $4,$5,$6,$7,$8 FROM (${databaseIdentitySQL}) identity ON CONFLICT(event_id) DO UPDATE SET event_id=excluded.event_id
      WHERE payment_webhook_inbox.payload_sha256=excluded.payload_sha256 RETURNING event_id`,
     [
+      ...databaseIdentityValues(config),
       event.eventId,
       createHash("sha256").update(raw).digest("hex"),
       event.type,
@@ -29,8 +36,10 @@ export async function enqueueWebhook(
       event.requiresRecord,
     ],
   );
-  if (!result.rowCount)
+  if (!result.rowCount) {
+    await assertDatabaseIdentity(pool, config);
     throw new BackendError("Webhook event identity mismatch.", 409);
+  }
   return { received: true };
 }
 
