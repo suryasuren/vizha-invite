@@ -281,6 +281,10 @@
     {
       "path": "performance-results/b29/responsive-isolated-pages.json",
       "sha256": "46e72b11b20fadfdbfd236d067a9f955c86983f0a11f382c37e5fd7dcac1b60c"
+    },
+    {
+      "path": "performance-results/b29/ci/frontend-b39/quality/suites.json",
+      "sha256": "64fe45e4bf9db34b9b204ce23763cd602dc20ba48bb5d3d4c4c2f0a51299cd83"
     }
   ],
   "responsiveHarness": {
@@ -295,5 +299,15 @@
     "sourceFiles": 227,
     "rulesVerified": 7,
     "scope": "Focused local rules; no cloud upload; not a comprehensive penetration test."
+  },
+  "frontendCI": {
+    "revision": "b39c533870b807519cfc20eb90ada1efa623e9fe",
+    "run": 44464561413,
+    "conclusion": "failure",
+    "passedSuites": 20,
+    "totalSuites": 22,
+    "failedSuites": ["motion", "lighthouse"],
+    "note": "WebKit Studio tool-switch completion observed one remaining animation after the fixed wait. No error or duration threshold was relaxed. The final responsive page-isolation change is validated locally and awaits its own clean CI.",
+    "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44464561413"
   }
 }
