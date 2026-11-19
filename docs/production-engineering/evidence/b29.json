@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "batch": "B29",
+  "productReleaseApproved": false,
+  "verifiedImplementationComplete": 20,
+  "applicationRevision": "574b466144443fa01699eabb23e69041ae73b551",
+  "editorFix": {
+    "behavior": "Coalesce resize-driven fitting in a scope-owned animation frame",
+    "localSuites": {
+      "navigation": "PASS",
+      "motion": "PASS",
+      "regression": "PASS"
+    },
+    "visibleDesignChanged": false
+  },
+  "ci": {
+    "backend": {
+      "run": 44461822958,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44461822958"
+    },
+    "frontend": {
+      "run": 44461823028,
+      "status": "in_progress",
+      "conclusion": "",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44461823028"
+    }
+  },
+  "rollbackTool": {
+    "localUnitTests": 143,
+    "passed": 143,
+    "newGuardTests": 3,
+    "cleanCIPending": true
+  },
+  "hostedRehearsal": {
+    "origin": "https://acceptance-b28-skew--vizhainvite.netlify.app",
+    "context": "branch-deploy",
+    "firstDeployment": "6afe81bb3fe202c1370014bc",
+    "secondDeployment": "6afe8234793eaa29ba53dfaa",
+    "failedUpload": "6afe82a17bbcf24a0dedf47a",
+    "runtimeRecoveredUpload": "6afe8396c90c3ab50df98a11",
+    "healthyRestoredUpload": "6afe844708eee08009b9c4ee",
+    "retainedFunctionSha256": "3027594344e02bc33ef6a007552ff7394f7edc8f492496994b63ddaa4a11ec6d",
+    "retainedFunctionRebuilt": false,
+    "initialFailure": "Expired CLI manifest causes fallback repackaging and missing runtime module (502).",
+    "fix": "Verify archive against prior deployment digest, relocate manifest paths, refresh CLI cache metadata, use adapter-generated static directory and routing configuration.",
+    "freshClientChecks": {
+      "status": "PASS",
+      "passed": 12,
+      "cache": "no-store"
+    },
+    "oldAssetNetworkStatus": 200,
+    "oldAssetRoutingAcceptance": "OPEN: cached initial passes are not network routing proof; branch previews bypass provider skew protection.",
+    "databaseVerification": {
+      "status": "PASS",
+      "checks": [
+        "Owner cart survives deployment and rollback unchanged",
+        "Logout revoked the server session",
+        "No orders created"
+      ],
+      "checkedAt": "2026-11-19T05:10:04.888Z",
+      "origin": "https://acceptance-b28-skew--vizhainvite.netlify.app"
+    },
+    "fixtureCleanup": {
+      "status": "PASS",
+      "removedFixtureUsers": 1,
+      "scope": "Only exact generated fixture accounts, their cascaded data, audit events, OTP identifiers and owned rate keys. Shared rate buckets expire normally.",
+      "checkedAt": "2026-11-19T05:10:18.988Z",
+      "origin": "https://acceptance-b28-skew--vizhainvite.netlify.app"
+    },
+    "failedDeployCleanup": [
+      {
+        "deployId": "6afe82a17bbcf24a0dedf47a",
+        "status": "DELETION_REQUESTED"
+      },
+      {
+        "deployId": "6afe8396c90c3ab50df98a11",
+        "status": "DELETION_REQUESTED"
+      }
+    ],
+    "providerLimitationSource": "https://docs.netlify.com/deploy/deploy-overview/#deploy-contexts",
+    "scope": "Application rollback, unchanged server archive, fresh clients and retained owner state; not whole-artifact byte identity, version-pinning acceptance or future incompatible migration proof."
+  },
+  "packageAudit": {
+    "status": "PASS",
+    "revision": "574b466144443fa01699eabb23e69041ae73b551",
+    "deployId": "6afe81bb3fe202c1370014bc",
+    "functionSha256": "3027594344e02bc33ef6a007552ff7394f7edc8f492496994b63ddaa4a11ec6d",
+    "archiveFiles": 1567,
+    "publicFiles": 456,
+    "privateSignaturesChecked": 9,
+    "findings": []
+  },
+  "artifacts": [
+    {
+      "path": "performance-results/b29/browser-suites.json",
+      "sha256": "5ee93d7ecb3bd5673325d97e4a5ffe4a27bb5b22b79357263f321e57657953dd"
+    },
+    {
+      "path": "performance-results/b29/rolling-first.json",
+      "sha256": "116e12600f17737c30ab500e93067fafeee9b30b1ba25b32185a86c4ea49cb37"
+    },
+    {
+      "path": "performance-results/b29/rolling-second.json",
+      "sha256": "759f287ef9c57cab70bdde3b6cb6b0fd380bf6ea5c199e40564e7006fbb54080"
+    },
+    {
+      "path": "performance-results/b29/rolling-rollback.json",
+      "sha256": "a5fb21c68a435ab2c27d16c1d100dd86420f66ae70362540506eae289ae6b786"
+    },
+    {
+      "path": "performance-results/b29/rolling-rollback-recovered.json",
+      "sha256": "7674328e128f380168bd6ad63b444362652a5b6dd45205d89e6745f093b37aa7"
+    },
+    {
+      "path": "performance-results/b29/rolling-final-history.json",
+      "sha256": "79eab1d19543b630f4bd882ae94c68163341027dbfecbde0cfca79186889281c"
+    },
+    {
+      "path": "performance-results/b29/recovered-preview-health.json",
+      "sha256": "56dd8b7c338b3733da2f6a52e0daba92c24e271f5e7a91ec40268672e0d3b4d3"
+    },
+    {
+      "path": "performance-results/b29/fresh-after-rollback-recovered.json",
+      "sha256": "1bd2621b1fa8e19c8be836c6e6cab03f56f005c6c0b2ceea587e5ab3b2796cd9"
+    },
+    {
+      "path": "performance-results/b29/retained-artifact.json",
+      "sha256": "f7ba55bb5f96dfed432de1274f6d793da20d0fa7ce9489f58496fedcf288240a"
+    },
+    {
+      "path": "performance-results/b29/hosted-skew-fixture-verify.json",
+      "sha256": "443dc62623ae415e105f2fd2b68cb1c09f622192f5667d79e9753fac7d521ed8"
+    },
+    {
+      "path": "performance-results/b29/hosted-skew-fixture-cleanup.json",
+      "sha256": "9fd0af6fa985c1b30248c252c1d86c17f3297cf0e3c945167725dddfc843e721"
+    },
+    {
+      "path": "performance-results/b29/failed-deploy-cleanup.json",
+      "sha256": "d652914ee6a4cdb8d94646d527d410780ac596eb870c103dbce2bec05d8301c1"
+    },
+    {
+      "path": "performance-results/b29/package-audit.json",
+      "sha256": "39dfcaff7b6dcbed52ceaca08b14397844b7eb955f4aa63f75d1dc1b10d04749"
+    }
+  ]
+}
