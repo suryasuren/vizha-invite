@@ -1,5 +1,5 @@
 {
-  "status": "LOCAL_AND_STORAGE_ACCEPTANCE_PASSED_HOSTED_PENDING",
+  "status": "SUPERSEDED_BY_B35_HOSTED_ACCEPTANCE",
   "checkedAt": "2026-11-19T17:30:20Z",
   "unitTests": 210,
   "databaseTests": 78,
@@ -123,5 +123,5 @@
     "remoteFixtureRemoved": true,
     "localFixtureRemoved": true
   },
-  "limitation": "Hosted application activation, ownership acceptance, scheduling and clean CI remain pending. No checklist completion is claimed."
+  "limitation": "Initial local checkpoint retained for history. Current item acceptance is recorded in evidence/b35.json and acceptance-records.json."
 }

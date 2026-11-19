@@ -1,5 +1,5 @@
 {
-  "state": "DEPLOYED TO ISOLATED STAGING \u2014 HOSTED ACCEPTANCE IN PROGRESS",
+  "state": "ITEM ACCEPTANCE PASSED \u2014 ISOLATED STAGING",
   "items": [
     286,
     287,
@@ -57,5 +57,7 @@
     "deployId": "6aff3353e6f67313e1221b7e",
     "databaseMigration": "010_customer_photo_uploads.sql",
     "backupRestore": "PASS: 24-table private pre-migration backup restored into an isolated local cluster; data/schema/permissions matched; rehearsal cluster removed."
-  }
+  },
+  "acceptanceEvidence": "docs/production-engineering/evidence/b35.json",
+  "releaseScope": "Items 286\u2013288 are accepted for both approved workflows. This does not authorize live product release."
 }
