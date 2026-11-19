@@ -304,6 +304,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           );
           await page.keyboard.press("Escape");
           await page.locator("[data-rail-open]").first().click();
+          await page
+            .locator('#content-dialog[open][data-view="preview"]')
+            .waitFor();
           const preview = await page.evaluate(() => {
             for (const language of ["ta", "ta", "ta"])
               document

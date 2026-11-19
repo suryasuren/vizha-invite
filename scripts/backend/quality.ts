@@ -22,9 +22,11 @@ const suites: Record<string, string[]> = {
   http: ["tests/performance/http.mjs"],
   load: ["tests/performance/load.mjs"],
   "api-contracts": ["tests/migration/api-contracts.mjs"],
+  "catalogue-templates": ["tests/migration/catalogue-templates.mjs"],
   "photo-uploads": ["tests/migration/photo-uploads.mjs"],
   "http-recovery": ["tests/migration/http-recovery.mjs"],
   "http-deadlines": ["tests/migration/http-deadlines.mjs"],
+  "download-network": ["tests/migration/download-network.mjs"],
   security: [
     "tests/migration/security.mjs",
     "tests/migration/browser-injection.mjs",

@@ -1,9 +1,48 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pageParameter, categoryParameter } from "../../src/server/query";
+import {
+  pageParameter,
+  categoryParameter,
+  storefrontParameters,
+} from "../../src/server/query";
 import { readJSON, apiError } from "../../src/server/http";
 import { BackendError } from "../../src/server/environment";
 import ingressRateLimit from "../../netlify/functions/api-rate-limit.mjs";
+
+test("storefront summary and document queries preserve legacy defaults and reject ambiguous selectors", () => {
+  assert.deepEqual(storefrontParameters(new URLSearchParams()), {
+    page: 1,
+    summary: false,
+    design: undefined,
+  });
+  assert.deepEqual(
+    storefrontParameters(new URLSearchParams("summary=true&page=2")),
+    { page: 2, summary: true, design: undefined },
+  );
+  assert.deepEqual(
+    storefrontParameters(new URLSearchParams("design=2147483647")),
+    { page: 1, summary: false, design: 2147483647 },
+  );
+  for (const query of [
+    "summary=1",
+    "summary=",
+    "summary=true&summary=true",
+    "design=1&design=2",
+    "design=1&summary=true",
+    "design=1&page=2",
+    "design=0",
+    "design=-1",
+    "design=01",
+    "design=1.0",
+    "design=2147483648",
+    "design=NaN",
+    "design=1%20OR%201=1",
+  ])
+    assert.throws(() => storefrontParameters(new URLSearchParams(query)), {
+      status: 400,
+      code: "INVALID_QUERY",
+    });
+});
 
 test("host ingress rejection preserves JSON, Retry-After and empty HEAD semantics without consuming input", async () => {
   for (const method of ["GET", "HEAD", "POST"]) {

@@ -499,7 +499,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             `${base}/e-invitations/?design=1&language=ta&occasion=wedding&source=kept#collection`,
           );
           await ready();
-          assert(await page.locator("#content-dialog").isVisible());
+          await page.locator("#content-dialog[open]").waitFor();
           const before = await page.evaluate(() => {
             history.replaceState(
               { ...history.state, closeAudit: "preserved" },

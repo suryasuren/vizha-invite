@@ -87,6 +87,16 @@ test("template replacement preserves saved wording and old layouts without expos
     );
     assert(!JSON.stringify(catalogue).includes("private-master"));
     assert(!JSON.stringify(catalogue).includes("secret-source.zip"));
+    const summary = await storefrontCatalogue(pool, 1, [design], false);
+    assert.equal(summary.products[0].templateDocument, null);
+    assert.equal(summary.products[0].templateRevision, "new-v2");
+    assert.deepEqual(summary.products[0], {
+      ...catalogue.products[0],
+      templateDocument: null,
+    });
+    assert(
+      JSON.stringify(summary).length < JSON.stringify(catalogue).length / 2,
+    );
     await assert.rejects(
       pool.query(
         "UPDATE product_template_revisions SET document=$1 WHERE product_id=$2",

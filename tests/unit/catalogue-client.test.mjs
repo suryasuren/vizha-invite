@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadCatalogue } from "../../src/features/storefront/catalogue-client.js";
+import {
+  loadCatalogue,
+  ensureTemplate,
+} from "../../src/features/storefront/catalogue-client.js";
 
 const product = (value) => ({
   id: 1,
@@ -61,10 +64,92 @@ test("catalogue reuses the server snapshot and fetches only subsequent pages", a
     { page: 2, products: [{ id: 2 }], hasMore: false },
   ]);
   assert.deepEqual((await loadCatalogue(many)).featuredIds, [1, 2]);
-  assert.deepEqual(many.requests, ["/api/storefront/catalogue/?page=2"]);
+  assert.deepEqual(many.requests, [
+    "/api/storefront/catalogue/?page=2&summary=true",
+  ]);
   const editor = fixture(null, [first]);
   await loadCatalogue(editor);
-  assert.deepEqual(editor.requests, ["/api/storefront/catalogue/?page=1"]);
+  assert.deepEqual(editor.requests, [
+    "/api/storefront/catalogue/?page=1&summary=true",
+  ]);
+  const single = fixture(null, [first]);
+  await loadCatalogue(single, 1);
+  assert.deepEqual(single.requests, ["/api/storefront/catalogue/?design=1"]);
+});
+
+test("template reads deduplicate, reject revision drift and bound retained documents", async () => {
+  const doc = { layers: [], pages: [] };
+  const summary = (id) =>
+    product({ id, template: "imported", templateRevision: "v1" });
+  let calls = 0,
+    drift = false;
+  const scope = {
+    disposed: false,
+    async fetch(url) {
+      calls++;
+      const id = Number(
+        new URL(url, "https://fixture.invalid").searchParams.get("design"),
+      );
+      return Response.json(
+        response({
+          page: 1,
+          hasMore: false,
+          products: [
+            {
+              ...summary(id),
+              templateRevision: drift ? "v2" : "v1",
+              templateDocument: doc,
+            },
+          ],
+        }),
+      );
+    },
+  };
+  const a = ensureTemplate(scope, summary(1));
+  assert.equal(a, ensureTemplate(scope, summary(1)));
+  assert.deepEqual((await a).templateDocument, doc);
+  await ensureTemplate(scope, summary(1));
+  assert.equal(calls, 1);
+  for (let id = 2; id <= 5; id++) await ensureTemplate(scope, summary(id));
+  await ensureTemplate(scope, summary(1));
+  assert.equal(calls, 6);
+  drift = true;
+  await assert.rejects(ensureTemplate(scope, summary(6)), /has changed/);
+  drift = false;
+  assert.deepEqual(
+    (await ensureTemplate(scope, summary(6))).templateDocument,
+    doc,
+  );
+});
+
+test("a newer design cancels the older read and disposal never populates the template cache", async () => {
+  let cleanup;
+  const controller = new AbortController();
+  const scope = {
+    disposed: false,
+    signal: controller.signal,
+    onDispose(fn) {
+      cleanup = fn;
+    },
+    fetch(url, { signal }) {
+      return new Promise((resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), {
+          once: true,
+        });
+      });
+    },
+  };
+  const p = product({ template: "imported", templateRevision: "v1" });
+  const first = assert.rejects(ensureTemplate(scope, p), {
+    name: "AbortError",
+  });
+  const second = assert.rejects(ensureTemplate(scope, { ...p, id: 2 }), {
+    name: "AbortError",
+  });
+  scope.disposed = true;
+  controller.abort();
+  cleanup();
+  await Promise.all([first, second]);
 });
 
 test("catalogue refuses repeated or empty continuation pages and stops on disposal", async () => {

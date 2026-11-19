@@ -6,6 +6,10 @@ import {
   importedLinkError,
 } from "./imported-template.js";
 import { createInvitation, textSnapshot, wording } from "./storage";
+import {
+  ensureTemplate,
+  cancelTemplateLoad,
+} from "../storefront/catalogue-client.js";
 
 export function initializeQuickEditor(
   scope,
@@ -25,6 +29,11 @@ export function initializeQuickEditor(
   let cartConfirmed = false;
   let committing = false;
   const drafts = new Map();
+  let openRequest = 0;
+  scope.listen(dialog, "close", () => {
+    openRequest++;
+    cancelTemplateLoad(scope);
+  });
   const sample = (p, language) =>
     services.InvitationPreview.content(p, language);
   const find = (id) => products.find((p) => p.id === Number(id));
@@ -47,7 +56,8 @@ export function initializeQuickEditor(
     if (active && content && product) return;
     // React refresh/effect replay can retain an open dialog while replacing its
     // controller. Reconnect it to the same working copy before accepting input.
-    product = find(dialog.dataset.productId);
+    if (!product || String(product.id) !== dialog.dataset.productId)
+      product = find(dialog.dataset.productId);
     const language = dialog.dataset.invitationLanguage;
     const initial = product && sample(product, language);
     if (!initial)
@@ -136,10 +146,18 @@ export function initializeQuickEditor(
       .join("");
     $("#personalize-form").scrollTop = 0;
   }
-  function open(p, language, item) {
+  async function open(p, language, item) {
     if (!p) return;
+    const request = ++openRequest;
     if (item?.document && isImportedTemplate(p))
       p = { ...p, templateDocument: item.document };
+    try {
+      p = await ensureTemplate(scope, p);
+    } catch (e) {
+      if (!scope.disposed && e.name !== "AbortError") error(e.message);
+      return;
+    }
+    if (scope.disposed || request !== openRequest) return;
     if (p.languages && !p.languages.includes(language))
       language = p.languages[0];
     cartConfirmed = false;
@@ -323,13 +341,21 @@ export function initializeQuickEditor(
       event.returnValue = "";
     }
   });
-  scope.queueMicrotask(() => {
+  scope.queueMicrotask(async () => {
     if (!dialog.open || dialog.dataset.view !== "personalize" || active) return;
     try {
+      product = await ensureTemplate(scope, find(dialog.dataset.productId));
+      if (
+        scope.disposed ||
+        !dialog.open ||
+        dialog.dataset.view !== "personalize" ||
+        active
+      )
+        return;
       ensureSession();
-      open(product, active.language, active);
+      await open(product, active.language, active);
     } catch (e) {
-      error(e.message);
+      if (!scope.disposed && e.name !== "AbortError") error(e.message);
     }
   });
   return {

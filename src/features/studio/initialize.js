@@ -32,7 +32,10 @@ export async function initialize(scope) {
   initializeText(scope, services);
   initializeAdvanced(scope, services);
   services.cart = createAccountCart(scope, services.VizhaStudio.validate);
-  services.catalogue = await loadCatalogue(scope);
+  const design = Number(
+    new URLSearchParams(location.search).get("design") || "1101",
+  );
+  services.catalogue = await loadCatalogue(scope, design);
   await services.cart.ready;
   if (scope.disposed) return;
   await mountStudio(scope, services);

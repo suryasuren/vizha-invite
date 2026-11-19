@@ -22,3 +22,24 @@ export function categoryParameter(params: URLSearchParams) {
     throw new BackendError("Invalid category.", 400, "INVALID_QUERY");
   return value;
 }
+
+export function storefrontParameters(params: URLSearchParams) {
+  const page = pageParameter(params);
+  const summary = singleParameter(params, "summary");
+  const design = singleParameter(params, "design");
+  if (summary !== undefined && summary !== "true" && summary !== "false")
+    throw new BackendError("Invalid summary mode.", 400, "INVALID_QUERY");
+  if (
+    design !== undefined &&
+    (!/^[1-9]\d{0,9}$/.test(design) ||
+      Number(design) > 2147483647 ||
+      page !== 1 ||
+      summary === "true")
+  )
+    throw new BackendError("Invalid design selection.", 400, "INVALID_QUERY");
+  return {
+    page,
+    summary: summary === "true",
+    design: design === undefined ? undefined : Number(design),
+  };
+}

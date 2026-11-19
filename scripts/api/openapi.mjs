@@ -93,6 +93,23 @@ for (const [
       description:
         "One active category slug; unknown valid slug returns an empty page.",
     });
+  if (operationId === "storefront")
+    parameters.push(
+      {
+        name: "summary",
+        in: "query",
+        schema: { type: "boolean", default: false },
+        description:
+          "Explicit true returns metadata with a null templateDocument; legacy requests retain full documents. Exactly one true/false value.",
+      },
+      {
+        name: "design",
+        in: "query",
+        schema: { type: "integer", minimum: 1, maximum: 2147483647 },
+        description:
+          "Fetch one editor design and its current document. Requires page 1 and cannot combine with summary=true. Unknown designs return an empty result. Availability is still checked at purchase.",
+      },
+    );
   if (auth === "webhook")
     parameters.push({
       name: "x-razorpay-event-id",

@@ -2390,6 +2390,25 @@
               "default": 1
             },
             "description": "Single decimal value only; no leading zero, sign, whitespace or duplicate parameter. Fixed page size: 50 catalogue, 20 orders. hasMore uses one lookahead row. Stable ordering within a read; offset pages can shift under concurrent changes."
+          },
+          {
+            "name": "summary",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Explicit true returns metadata with a null templateDocument; legacy requests retain full documents. Exactly one true/false value."
+          },
+          {
+            "name": "design",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "description": "Fetch one editor design and its current document. Requires page 1 and cannot combine with summary=true. Unknown designs return an empty result. Availability is still checked at purchase."
           }
         ],
         "responses": {

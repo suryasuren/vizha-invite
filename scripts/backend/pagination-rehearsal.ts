@@ -146,17 +146,19 @@ export async function rehearsePagination(
       ]).size,
       150,
     );
-    for (const page of [1, 20, 10000]) {
-      const plan = await client.query(
-        `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${sql}`,
-        [(page - 1) * 50, designIds],
-      );
-      plans.push({
-        query: "storefrontCatalogue",
-        page,
-        plan: plan.rows[0]["QUERY PLAN"],
-      });
-    }
+    for (const includeDocuments of [true, false])
+      for (const page of [1, 20, 10000]) {
+        const plan = await client.query(
+          `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${sql}`,
+          [(page - 1) * 50, designIds, includeDocuments],
+        );
+        plans.push({
+          query: "storefrontCatalogue",
+          page,
+          includeDocuments,
+          plan: plan.rows[0]["QUERY PLAN"],
+        });
+      }
 
     for (const owner of owners) {
       await client.query(

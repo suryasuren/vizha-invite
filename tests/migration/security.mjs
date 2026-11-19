@@ -34,6 +34,33 @@ const cart = async (context) => {
   return response.json();
 };
 try {
+  await check(
+    "image optimization accepts public artwork and rejects internal, external and query-bearing sources",
+    async () => {
+      const optimize = (source) =>
+        owner.request.get(
+          `${origin}/_next/image?${new URLSearchParams({ url: source, w: "640", q: "75" })}`,
+        );
+      const valid = await optimize(
+        "/assets/vow-and-bloom/silk-and-temple.webp",
+      );
+      assert.equal(valid.status(), 200);
+      assert.match(valid.headers()["content-type"], /^image\//);
+      for (const source of [
+        "/api/session/",
+        "/api/cart/",
+        "/assets/../api/session/",
+        "/assets/vow-and-bloom/silk-and-temple.webp?token=untrusted",
+        "http://127.0.0.1:55432/",
+        "http://169.254.169.254/latest/meta-data/",
+        "https://example.invalid/image.webp",
+        "//127.0.0.1/api/session/",
+      ]) {
+        const response = await optimize(source);
+        assert.equal(response.status(), 400, source);
+      }
+    },
+  );
   await authenticateTestContext(owner, origin);
   await authenticateTestContext(other, origin);
   const item = await seedTestCart(owner, origin);
@@ -198,7 +225,7 @@ try {
         scope:
           "targeted dynamic security probes against the isolated production build",
         status:
-          results.length === 6 && results.every((row) => row.status === "PASS")
+          results.length === 7 && results.every((row) => row.status === "PASS")
             ? "PASS"
             : "FAIL",
         results,
@@ -209,5 +236,5 @@ try {
   );
 }
 console.log(results);
-if (results.length !== 6 || results.some((row) => row.status !== "PASS"))
+if (results.length !== 7 || results.some((row) => row.status !== "PASS"))
   process.exitCode = 1;

@@ -2,7 +2,7 @@ import { contractJSON } from "@/server/api/contracts";
 import { observed } from "@/server/observability-next";
 import { readyBackend } from "@/server/runtime";
 import { storefrontCatalogue } from "@/server/commerce/catalogue";
-import { pageParameter } from "@/server/query";
+import { storefrontParameters } from "@/server/query";
 import { apiError } from "@/server/http";
 import { limitOperation, trustedClientAddress } from "@/server/request-limits";
 export const runtime = "nodejs";
@@ -11,7 +11,9 @@ export const GET = observed(
   "storefront.catalogue",
   async (request: Request) => {
     try {
-      const page = pageParameter(new URL(request.url).searchParams);
+      const { page, summary, design } = storefrontParameters(
+        new URL(request.url).searchParams,
+      );
       const { pool, config } = await readyBackend();
       await limitOperation(
         pool,
@@ -21,7 +23,12 @@ export const GET = observed(
       );
       return contractJSON(
         "storefront",
-        await storefrontCatalogue(pool, page),
+        await storefrontCatalogue(
+          pool,
+          page,
+          design === undefined ? undefined : [design],
+          !summary,
+        ),
         200,
         { "Cache-Control": "no-store" },
       );

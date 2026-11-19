@@ -10,7 +10,12 @@ import {
 import { initializeCatalogueTabs } from "../catalogue-tabs";
 import { initializeQuickEditor } from "../../personalization/quick-editor";
 import { wording } from "../../personalization/storage";
-import { loadCatalogue as fetchCatalogue, assetURL } from "../catalogue-client";
+import {
+  loadCatalogue as fetchCatalogue,
+  assetURL,
+  ensureTemplate,
+  cancelTemplateLoad,
+} from "../catalogue-client";
 export default function initialize(scope, services) {
   const catalogue = services.catalogue;
   document.documentElement.classList.add("js");
@@ -253,8 +258,23 @@ export default function initialize(scope, services) {
         )
       : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`;
   }
-  function showPreview(p, message, requestedLanguage, focusTab = false) {
+  let previewRequest = 0;
+  function cancelPreview() {
+    previewRequest++;
+    cancelTemplateLoad(scope);
+  }
+  scope.listen(dialog, "close", cancelPreview);
+  async function showPreview(p, message, requestedLanguage, focusTab = false) {
     if (!p) return;
+    const request = ++previewRequest;
+    try {
+      p = await ensureTemplate(scope, p);
+    } catch (error) {
+      if (!scope.disposed && error.name !== "AbortError")
+        showNotification(error.message, "error");
+      return;
+    }
+    if (scope.disposed || request !== previewRequest) return;
     const requested =
       requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
     const language =
@@ -325,6 +345,7 @@ export default function initialize(scope, services) {
   }
   function showPersonalize(p, language) {
     if (!p) return;
+    previewRequest++;
     language = language || previewLanguages.get(p.id) || catalogueLanguage();
     if (p.languages && !p.languages.includes(language))
       language = p.languages[0];
@@ -407,6 +428,7 @@ export default function initialize(scope, services) {
     true,
   );
   function showInfo(view) {
+    cancelPreview();
     if (view === "cart") {
       quickEditor.cart();
       return;
@@ -536,6 +558,7 @@ export default function initialize(scope, services) {
             : "Use your location or choose a state to find a language that feels like home.";
   }
   function showLanguageSettings() {
+    cancelPreview();
     languageReturnProduct =
       dialog.open && dialog.dataset.view === "preview"
         ? products.find((p) => String(p.id) === dialog.dataset.productId)
@@ -1092,6 +1115,7 @@ export default function initialize(scope, services) {
     showNotification(message, tone);
   }
   function openDialog(view) {
+    cancelPreview();
     dialog.dataset.view = view;
     if (view === "search") {
       searchLimit = 12;
@@ -1851,6 +1875,7 @@ export default function initialize(scope, services) {
       scope.getElementById(`${field.id}-trigger`).title = value;
     }
     function openPicker(field) {
+      cancelPreview();
       activeField = field;
       finderFields.forEach((item) =>
         scope
@@ -1950,6 +1975,7 @@ export default function initialize(scope, services) {
   })();
   let themePickerOpen = false;
   scope.listen($("#theme-filter-trigger"), "click", () => {
+    cancelPreview();
     themePickerOpen = true;
     dialog.dataset.view = "theme-picker";
     const options = Object.entries(designThemes)

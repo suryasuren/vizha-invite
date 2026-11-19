@@ -23,7 +23,7 @@ test("representative pagination rehearsal verifies real queries and leaves no fi
     assert.equal(result.cleanupVerified, true);
     assert.equal(result.fixtureOrders, 1000);
     assert.equal(result.measurements.length, 18);
-    assert.equal(result.plans.length, 9);
+    assert.equal(result.plans.length, 12);
     assert.deepEqual(
       new Set(result.measurements.map((row) => row.query)),
       new Set(["publicCatalogue", "storefrontCatalogue", "purchaseHistory"]),

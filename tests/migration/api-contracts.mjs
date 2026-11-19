@@ -48,6 +48,39 @@ try {
       await (await guest.request.get(`${base}/api/session/`)).json(),
       { user: null },
     );
+    const catalogueURL = `${base}/api/storefront/catalogue/`;
+    const legacy = await body(
+      await guest.request.get(catalogueURL),
+      "storefront",
+    );
+    const summary = await body(
+      await guest.request.get(`${catalogueURL}?summary=true`),
+      "storefront",
+    );
+    assert.deepEqual(summary, {
+      ...legacy,
+      products: legacy.products.map((p) => ({ ...p, templateDocument: null })),
+    });
+    assert(JSON.stringify(summary).length < JSON.stringify(legacy).length);
+    const template = legacy.products.find((p) => p.templateDocument);
+    assert(template, "The fixture must include a persisted editor document");
+    const detail = await body(
+      await guest.request.get(`${catalogueURL}?design=${template.id}`),
+      "storefront",
+    );
+    assert.deepEqual(detail.products, [template]);
+    assert.equal(detail.hasMore, false);
+    for (const query of [
+      "summary=true&summary=false",
+      "design=1&summary=true",
+      "design=2147483648",
+      "design=1&page=2",
+    ])
+      await body(
+        await guest.request.get(`${catalogueURL}?${query}`),
+        "error",
+        400,
+      );
   });
   await check(
     "protected routes reject guests and invalid origins with private errors",

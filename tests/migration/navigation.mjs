@@ -164,11 +164,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await ready();
           assert.equal(new URL(page.url()).pathname, "/e-invitations/");
           await page.locator("[data-preview]").first().click();
-          assert(
-            await page
-              .locator("#content-dialog")
-              .evaluate((dialog) => dialog.open),
-          );
+          // The selected template is fetched on demand before the preview opens.
+          await page.locator("#content-dialog[open]").waitFor();
           await page.keyboard.press("Escape");
           await page.locator(".brand").click();
           await page.waitForURL(base + "/");
