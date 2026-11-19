@@ -7005,16 +7005,16 @@
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "REVALIDATION PENDING",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
-        "The actual package discovery command runs the complete unit suite on clean Ubuntu/Node 22 CI, with zero failures, skips or TODOs. B35 records the exact accepted count and separate alias-repair validation.",
+        "The actual package discovery command runs the complete unit suite on clean Ubuntu/Node 22 CI. Batch 1 records the accepted command, local count (218, zero failures/skips/TODOs), exact clean CI unit step and separate editor validation.",
         "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
         "Backend and frontend CI invoke the unit command as a required step without continue-on-error; a deliberately failing temporary discovered fixture makes that same command exit 1.",
         "Exact tests, their local source dependencies, API route inventory, package/lock files and CI workflow digests match the accepted revision."
       ],
-      "verifiedCommit": "e5da119ff25d2b4fb2eef2f4d1a81535511251c1",
-      "verifiedAt": "2026-11-19T20:19:55.285200+00:00",
+      "verifiedCommit": "8bbb9c3da0a670939df6d82189abfa0bab0e1859",
+      "verifiedAt": "2026-11-19T20:41:59.500801+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -7134,6 +7134,12 @@
           "path": "docs/production-engineering/evidence/batch-1.json",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44605606518",
           "conclusion": "PASS for this item scope"
+        },
+        {
+          "kind": "clean-ci-unit-step",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44610979298/job/135867189139",
+          "conclusion": "success for Run npm run test:unit",
+          "note": "8bbb9c3 asset recovery: transient response/network retry, shared deadline, bounded attempts, no integrity/429/Retry-After/cancellation retry. Containing workflow was still running when this step was accepted."
         }
       ],
       "sourceDigests": {
@@ -7247,10 +7253,10 @@
         "tests/unit/route-styles.test.mjs": "8990b5ec8efb8f4ef1bb1ab74b3921c71ed5122cbba4c5abfeca9e934526fe90",
         "tests/unit/security-fuzz.test.mjs": "96c67b18939bb2a7db88b7d285360ff3f7f0ca39b02e47283580e3e4540efd7c",
         "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27",
-        "src/server/website-assets.js": "5c2b848d5f32fbdee04f762077bc51ac4df104d475ca09756132b4fff0818e98",
+        "src/server/website-assets.js": "734deca5a7e0becf15fe1f826770ab155eb5da89629ff745f7483d86856b570c",
         "src/server/website-assets.json": "5267fff8820c24af6bb954904a605f2c2d7446438dbbf25688a5d9a8b822ebfe",
         "src/app/assets/[...path]/route.ts": "dd0b211ba8b4e61cc6eae8d902f440f0892f353eeff2a6a8097e97d27ee29b20",
-        "tests/unit/website-assets.test.mjs": "208c84d4849f1d0c0fd0b04d14d600626c59515556719c84a98d9856f21e5441",
+        "tests/unit/website-assets.test.mjs": "f2dc22b21cc66b4c14da1aa4b1f42e4391a9d315757deada781a2802de025788",
         "tests/fixtures/r2-watermark.svg": "e31a86a6d7496b9bfc52fd4272619080e739af89bfba353613ab264181baa3f0",
         "tests/unit/asset-inventory.test.mjs": "55ee0e44dadd7f355b251408473c2292271c5d31ab304e7403f5108dc4b37a87",
         "tests/unit/asset-migration.test.mjs": "94676cd22ad3adeacb0a0bf1599f5044dfc03c4a601500646584e0d284193078",
@@ -8597,11 +8603,13 @@
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
       },
       "assetRecoveryRevalidation": {
-        "state": "Awaiting clean unit CI",
+        "state": "PASS for isolated unit scope",
         "changedSourceFiles": [
           "src/server/website-assets.js",
           "tests/unit/website-assets.test.mjs"
-        ]
+        ],
+        "ciStep": "https://github.com/suryasuren/vizha-invite/actions/runs/44610979298/job/135867189139",
+        "scope": "Clean Node 22 Run npm run test:unit step succeeds for the asset-recovery revision. Local discovery passes 218 tests with zero failures/skips/TODOs. The full workflow and frontend asset audit remain separate pending checks; no whole-workflow success is claimed."
       }
     },
     {

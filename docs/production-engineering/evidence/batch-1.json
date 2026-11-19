@@ -7740,11 +7740,18 @@
     397
   ],
   "assetRecoveryFollowup": {
-    "status": "LOCAL PASS; clean CI pending",
+    "status": "Local audit and clean CI unit step PASS; full clean CI pending",
     "unitTests": 218,
     "focusedAssetTests": 6,
     "auditPages": 24,
     "auditStatus": "PASS",
-    "scope": "At most two verified immutable GET attempts share one 20-second deadline. Cancellation, integrity failures, upstream 429 and Retry-After do not retry. No layout or export source changes."
+    "scope": "At most two verified immutable GET attempts share one 20-second deadline. Cancellation, integrity failures, upstream 429 and Retry-After do not retry. No layout or export source changes.",
+    "implementationCommit": "8bbb9c3da0a670939df6d82189abfa0bab0e1859",
+    "ciUnitStep": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44610979298/job/135867189139",
+      "conclusion": "success",
+      "workflowStatusAtAcceptance": "in_progress"
+    },
+    "ciRun": "https://github.com/suryasuren/vizha-invite/actions/runs/44610979294"
   }
 }
