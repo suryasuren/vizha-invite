@@ -76,6 +76,23 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             status: "FAIL",
             error: error.stack,
             errors: [...errors],
+            remainingMotion: await page.evaluate(() =>
+              document
+                .getAnimations()
+                .filter((a) =>
+                  ["vizha-view", "vizha-tab-indicator"].includes(a.id),
+                )
+                .map((a) => ({
+                  id: a.id,
+                  target: a.effect?.target?.id,
+                  playState: a.playState,
+                  pending: a.pending,
+                  startTime: a.startTime,
+                  currentTime: a.currentTime,
+                  timelineTime: a.timeline?.currentTime,
+                  timing: a.effect?.getComputedTiming(),
+                })),
+            ),
           });
         }
         console.log(results.at(-1).status, name, reducedMotion, title);

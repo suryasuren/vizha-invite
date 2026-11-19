@@ -484,6 +484,64 @@ test("request limits ignore forged proxy headers and reject writes before mutati
   await limitOperation(pool, config, "cart:write", userId);
   await clearRate();
 });
+test("session renewal returns the renewed browser cookie with its server expiry", async () => {
+  const original = await auth.api.getSession({
+    headers: new Headers({ cookie }),
+    query: { disableRefresh: true, disableCookieCache: true },
+  });
+  assert(original);
+  const aged = await pool.query(
+    `UPDATE auth_sessions SET "expiresAt"=now()+interval '5 days',
+      "updatedAt"=now()-interval '2 days'
+      WHERE "userId"=$1 AND id=$2 RETURNING id,"expiresAt"`,
+    [userId, original.session.id],
+  );
+  assert.equal(aged.rowCount, 1);
+  const protectedResponse = await cartGet(
+    new Request(`${config.origin}/api/cart/`, { headers: { Cookie: cookie } }),
+  );
+  assert.equal(protectedResponse.status, 200);
+  const afterRead = await pool.query(
+    'SELECT "expiresAt" FROM auth_sessions WHERE id=$1',
+    [original.session.id],
+  );
+  assert.deepEqual(
+    afterRead.rows[0].expiresAt,
+    aged.rows[0].expiresAt,
+    "Authorization reads must not renew a session without forwarding its cookie",
+  );
+  const response = await sessionGet(
+    new Request(`${config.origin}/api/session/`, {
+      headers: { Cookie: cookie },
+    }),
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("cache-control")!, /no-store/);
+  assert.equal((await response.json()).user.id, userId);
+  const renewed = await pool.query(
+    'SELECT "expiresAt" FROM auth_sessions WHERE id=$1',
+    [aged.rows[0].id],
+  );
+  assert(renewed.rows[0].expiresAt > aged.rows[0].expiresAt);
+  const sessionCookie = response.headers
+    .getSetCookie()
+    .find((value) => value.includes("session_token="));
+  assert(sessionCookie, "Server renewal must reach the browser cookie jar");
+  assert.match(sessionCookie, /max-age=604800/i);
+  assert.match(sessionCookie, /httponly/i);
+  assert.match(sessionCookie, /samesite=lax/i);
+  const repeated = await sessionGet(
+    new Request(`${config.origin}/api/session/`, {
+      headers: { Cookie: cookie },
+    }),
+  );
+  assert.equal(repeated.status, 200);
+  assert.equal(
+    repeated.headers.getSetCookie().length,
+    0,
+    "A fresh session must not refresh its cookie on every read",
+  );
+});
 test("logout revokes session and makes protected resources unavailable", async () => {
   const sessionResponse = await sessionGet(
     new Request(`${config.origin}/api/session/`, {
@@ -523,6 +581,59 @@ test("logout revokes session and makes protected resources unavailable", async (
   );
   assert.equal((await call("sign-out", {}, cookie)).status, 200);
 });
+test("concurrent session renewal cannot recreate a revoked database session", async () => {
+  await clearRate();
+  assert.equal(
+    (await call("email-otp/send-verification-otp", { email: testEmail }))
+      .status,
+    200,
+  );
+  const signed = await call("sign-in/email-otp", {
+    email: testEmail,
+    otp: deliveries.at(-1)!.otp,
+  });
+  assert.equal(signed.status, 200);
+  const raceCookie = signed.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const original = await auth.api.getSession({
+    headers: new Headers({ Cookie: raceCookie }),
+    query: { disableRefresh: true, disableCookieCache: true },
+  });
+  assert(original);
+  await pool.query(
+    "UPDATE auth_sessions SET \"expiresAt\"=now()+interval '5 days' WHERE id=$1",
+    [original.session.id],
+  );
+  const read = () =>
+    sessionGet(
+      new Request(`${config.origin}/api/session/`, {
+        headers: { Cookie: raceCookie },
+      }),
+    );
+  const pending = Array.from({ length: 8 }, read);
+  const logout = await call("sign-out", {}, raceCookie);
+  assert.equal(logout.status, 200);
+  for (const response of await Promise.all(pending)) {
+    assert.equal(
+      response.status,
+      200,
+      "Overlapping reads may finish signed in or guest, never as an infrastructure error",
+    );
+    assert(responseSchemas.session.safeParse(await response.json()).success);
+  }
+  for (let i = 0; i < 3; i++)
+    assert.deepEqual(await (await read()).json(), { user: null });
+  assert.equal(
+    (
+      await pool.query("SELECT 1 FROM auth_sessions WHERE id=$1", [
+        original.session.id,
+      ])
+    ).rowCount,
+    0,
+  );
+});
 test("expired database sessions are rejected on protected routes without cached-cookie access", async () => {
   await clearRate();
   assert.equal(
@@ -556,7 +667,15 @@ test("expired database sessions are rejected on protected routes without cached-
     });
   assert.equal((await cartGet(request("cart"))).status, 401);
   assert.equal((await ordersGet(request("orders"))).status, 401);
-  assert.deepEqual(await (await sessionGet(request("session"))).json(), {
+  const expired = await sessionGet(request("session"));
+  assert(
+    expired.headers
+      .getSetCookie()
+      .some(
+        (value) => value.includes("session_token=") && /max-age=0/i.test(value),
+      ),
+  );
+  assert.deepEqual(await expired.json(), {
     user: null,
   });
 });
