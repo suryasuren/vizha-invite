@@ -1,0 +1,48 @@
+{
+  "state": "IN PROGRESS",
+  "netlify": {
+    "checkedAt": "2026-11-19T23:24:09.787867+00:00",
+    "scope": "Read-only metadata for the isolated staging site owner account; no credentials or user email addresses retained.",
+    "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "accountSlug": "surya-36kgimw",
+    "members": [
+      {
+        "role": "Owner",
+        "pending": false,
+        "mfaEnabled": false
+      }
+    ],
+    "currentUserMFA": false,
+    "unknowns": "Missing MFA fields mean unverified, not disabled. No account authentication or collaborator settings changed."
+  },
+  "cloudflare": {
+    "checkedAt": "2026-11-19T23:26:47.946831+00:00",
+    "account": "Project Cloudflare account",
+    "source": "Signed-in account members dashboard and read-only members endpoint",
+    "dashboard": {
+      "activeMembers": 1,
+      "superAdministrators": 1,
+      "displayedTwoFactor": "\u2014; not an explicit enabled indicator"
+    },
+    "api": {
+      "status": "PASS",
+      "members": [
+        {
+          "status": "accepted",
+          "roles": [
+            "Super Administrator - All Privileges"
+          ],
+          "twoFactorEnabled": false
+        }
+      ]
+    }
+  },
+  "remaining": [
+    "Owner enrollment of Netlify MFA: account API explicitly returns false.",
+    "Owner enrollment of Cloudflare MFA: members API explicitly returns false.",
+    "GitHub owner MFA remains unverified because the authenticated API response omits its MFA field.",
+    "Supabase organization membership and MFA review is in progress.",
+    "Provider secret rotation and hosted primary acceptance remain separate checks; no credential values were exported."
+  ],
+  "ownerActionPolicy": "Do not enable mandatory organization MFA or revoke existing access before the owner enrolls and stores recovery methods. Owner participation is required; this cannot be replaced by selecting a recommended setting while the owner is asleep."
+}

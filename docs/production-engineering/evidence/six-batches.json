@@ -4252,7 +4252,7 @@
     },
     "frontend": {
       "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44634730179",
-      "conclusion": "in_progress",
+      "conclusion": "failure",
       "commit": "8adba845e04ccc91323745fde5c8323d7f1acd29"
     }
   },
@@ -4424,6 +4424,20 @@
         "existingDatabasesPreserved": true,
         "malformedTargetsRejected": 7,
         "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
+      }
+    },
+    "cleanFrontendCI": {
+      "commit": "8adba845e04ccc91323745fde5c8323d7f1acd29",
+      "functionalSuites": 24,
+      "failedSuites": [
+        "lighthouse"
+      ],
+      "qualityCleanup": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_bc4add79dae549ab8f49267095c84ab6",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
       }
     }
   },
