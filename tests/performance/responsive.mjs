@@ -60,10 +60,10 @@ for (const [name, engine] of [
       await context.addInitScript(() =>
         sessionStorage.setItem("vizha-nav-location-asked", "1"),
       );
-      const page = await context.newPage();
-      const errors = [];
-      const flushErrors = watchBrowserErrors(page, base, errors);
       for (const route of routes) {
+        const page = await context.newPage();
+        const errors = [];
+        const flushErrors = watchBrowserErrors(page, base, errors);
         let row = {
           browser: name,
           version: browser.version(),
@@ -73,7 +73,6 @@ for (const [name, engine] of [
           dpr: width === 430 ? 2 : 1,
         };
         try {
-          errors.length = 0;
           await page.goto(base + route);
           if (route === "/printing/") {
             await page.waitForURL("**/shipping/");
@@ -115,6 +114,7 @@ for (const [name, engine] of [
           "performance-results/responsive.json",
           JSON.stringify(results, null, 2),
         );
+        await page.close();
       }
       console.log(name, width, height, "done");
       await context.close();

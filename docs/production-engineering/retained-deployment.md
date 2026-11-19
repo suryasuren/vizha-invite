@@ -59,3 +59,30 @@ to publish the existing product, change its protection, or enable live payments.
 After setup, repeat different-version rollout and rollback using uncached old
 assets, actual application requests, session/cart state and fresh-client checks.
 Migration compatibility and real provider operations remain separate gates.
+
+
+## Verified isolated primary-context rehearsal
+
+With explicit user approval, the separate site
+`https://vizha-readiness-1a7b6313.netlify.app` uses `APP_ENV=staging`, the restricted
+staging application database role, test payment keys, fresh authentication and
+payment-encryption secrets, and no email-delivery credentials. Its primary URL
+is public and noindex; previews remain private. The saved Netlify setting is
+`sso_login=true` with `sso_login_context=non_production`. The existing product
+site and team defaults are unchanged.
+
+The different application revisions `d0ac093` and `b39c533` pass forward rollout
+and native rollback. Netlify's `restoreSiteDeploy` republishes the already
+successful deployment on this isolated site; it does not rebuild or repackage
+functions. Verify the target site ID, deployment ownership, ready state and
+context before restoring. Preserve both deployments for version routing.
+
+The original and newer tabs pass 128 assertions including uncached script
+requests, authenticated owner state and logout. Fresh clients receive the active
+build, and the real application sends its compiled deployment identifier. A
+reusable `hostedCookieProbes` module passes 19 HTTPS cookie assertions in an
+isolated generated-fixture browser; it reports attributes, never cookie values.
+Database verification and fixture cleanup pass. Evidence is retained in
+`evidence/b29-hosted.json`; controls 382, 406 and 413 now meet their recorded
+implementation criteria. Provider email/payment delivery, expiry monitoring,
+future breaking migrations and overall release acceptance remain separate.

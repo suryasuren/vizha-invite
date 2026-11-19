@@ -3241,6 +3241,211 @@
         779,
         780
       ]
+    },
+    {
+      "id": 382,
+      "topic": "API Versioning",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "Current compatibility-version-1 API policy and deployment routing for the tested additive release. Verified in an isolated primary-context staging site; future breaking API/schema changes still require their own acceptance.",
+      "criteria": [
+        "The documented v1 API preserves existing endpoints, methods, field types and error contracts; breaking changes require an explicitly versioned endpoint and migration period.",
+        "The compiled application sends its loaded deployment identifier on first-party API requests, with CI coverage for retries and caller header preservation.",
+        "Different application builds roll forward and roll back on an isolated primary-context HTTPS staging site. Old and new tabs retain sessions, owner carts and all prior script assets with browser cache bypassed.",
+        "Fresh clients receive the active build after both rollout and native rollback. Generated fixtures are verified and removed; clean backend CI passes on the deployed implementation."
+      ],
+      "verifiedCommit": "b39c533870b807519cfc20eb90ada1efa623e9fe",
+      "verifiedAt": "2026-11-19T05:42:51.258093+00:00",
+      "sourceDigests": {
+        "docs/api/README.md": "090a94726c98257c9dc5a80f20cf6b058ec6fe643408389ad3b27d4dde5d7c43",
+        "docs/api/openapi.json": "9d25847d709659b3fc65b2b395eb549d34819ec4c552027cdd38641092567a2e",
+        "src/lib/browser/http.js": "ab3caa829ad732c644e64c823e362742d98ccd994e38bc2f65543f66ecc09c9d",
+        "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+        "src/server/auth/factory.ts": "6dbc4852c274eb0b8db51dec7e813788e2785ae536a597e6a7a5f77e699d3a78",
+        "src/server/auth/authorization.ts": "d6dbd9e2195728f93f0a526a180fb55214436486345f55e285b60a47fb3a2897",
+        "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+        "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+        "netlify.toml": "2fa2bd6011b37e16283ec6fb48bbd280924941c0530201a9d8678255e086a275",
+        "next.config.ts": "1521c68d601a8948eec2a882099162e1445e781b9813842812ade5f1bbd21861",
+        "scripts/backend/assert-deployment.mjs": "fc7973219cdc68987ed471a1e9ae9e42f29a43aa813e7346f1d12f1510f18d9f",
+        "tests/unit/http-client.test.mjs": "507a1fb09ae76d9d1805d3838d8b33e0ffe231b8faf7db84603b660f4c6bfcbc",
+        "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+        "tests/backend/http-contracts.test.ts": "988eb42911da45ee2f9bf3f5ea939a44ee5092c6409e24e0804aeddb18b9dc50",
+        "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7"
+      },
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44464561256/job/135359091395",
+          "conclusion": "success"
+        },
+        {
+          "kind": "hosted-primary-context-acceptance",
+          "path": "docs/production-engineering/evidence/b29-hosted.json",
+          "conclusion": "PASS",
+          "note": "128 old/new-tab assertions, actual compiled-client routing header, fresh-client version selection, 19 real HTTPS cookie assertions and verified fixture cleanup. The cookie probe module is locally executed and fingerprinted separately from the deployed application commit."
+        }
+      ],
+      "sharedReleaseRequirementsRemainUnder": [
+        376,
+        381,
+        384,
+        385,
+        386,
+        400,
+        401,
+        407,
+        408,
+        409,
+        410,
+        411,
+        421,
+        422,
+        423,
+        759,
+        760,
+        773,
+        774,
+        776,
+        778,
+        779,
+        780
+      ]
+    },
+    {
+      "id": 406,
+      "topic": "Backward Compatibility",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "Current v1 browser/API and shared-database compatibility across two different application revisions, with uncached old/new-tab and native rollback acceptance. This does not certify arbitrary future migrations or external provider contracts.",
+      "criteria": [
+        "Existing session/cart/profile/logout contracts remain usable across the tested d0ac093 to b39c533 application rollout.",
+        "Both an original-version tab and a newer-version tab retain authenticated owner state and uncached script availability after rollback; their deployment identifiers match the recorded artifacts.",
+        "Rollback republishes the exact prior successful deployment without rebuilding. Fresh-page build selection and persisted database state are verified.",
+        "Existing authenticated desktop/mobile journeys and API contracts pass clean backend CI on the deployed implementation. Future breaking schemas and real provider operations remain separate release controls."
+      ],
+      "verifiedCommit": "b39c533870b807519cfc20eb90ada1efa623e9fe",
+      "verifiedAt": "2026-11-19T05:42:51.258093+00:00",
+      "sourceDigests": {
+        "docs/api/README.md": "090a94726c98257c9dc5a80f20cf6b058ec6fe643408389ad3b27d4dde5d7c43",
+        "docs/api/openapi.json": "9d25847d709659b3fc65b2b395eb549d34819ec4c552027cdd38641092567a2e",
+        "src/lib/browser/http.js": "ab3caa829ad732c644e64c823e362742d98ccd994e38bc2f65543f66ecc09c9d",
+        "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+        "src/server/auth/factory.ts": "6dbc4852c274eb0b8db51dec7e813788e2785ae536a597e6a7a5f77e699d3a78",
+        "src/server/auth/authorization.ts": "d6dbd9e2195728f93f0a526a180fb55214436486345f55e285b60a47fb3a2897",
+        "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+        "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+        "netlify.toml": "2fa2bd6011b37e16283ec6fb48bbd280924941c0530201a9d8678255e086a275",
+        "next.config.ts": "1521c68d601a8948eec2a882099162e1445e781b9813842812ade5f1bbd21861",
+        "scripts/backend/assert-deployment.mjs": "fc7973219cdc68987ed471a1e9ae9e42f29a43aa813e7346f1d12f1510f18d9f",
+        "tests/unit/http-client.test.mjs": "507a1fb09ae76d9d1805d3838d8b33e0ffe231b8faf7db84603b660f4c6bfcbc",
+        "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+        "tests/backend/http-contracts.test.ts": "988eb42911da45ee2f9bf3f5ea939a44ee5092c6409e24e0804aeddb18b9dc50",
+        "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7"
+      },
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44464561256/job/135359091395",
+          "conclusion": "success"
+        },
+        {
+          "kind": "hosted-primary-context-acceptance",
+          "path": "docs/production-engineering/evidence/b29-hosted.json",
+          "conclusion": "PASS",
+          "note": "128 old/new-tab assertions, actual compiled-client routing header, fresh-client version selection, 19 real HTTPS cookie assertions and verified fixture cleanup. The cookie probe module is locally executed and fingerprinted separately from the deployed application commit."
+        }
+      ],
+      "sharedReleaseRequirementsRemainUnder": [
+        376,
+        381,
+        384,
+        385,
+        386,
+        400,
+        401,
+        407,
+        408,
+        409,
+        410,
+        411,
+        421,
+        422,
+        423,
+        759,
+        760,
+        773,
+        774,
+        776,
+        778,
+        779,
+        780
+      ]
+    },
+    {
+      "id": 413,
+      "topic": "Session-Based Authentication",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "scope": "Database-backed first-party sessions and actual cookie behavior at the configured HTTPS origin. Provider email delivery, expiry/renewal monitoring, broad authentication testing and final product-domain rollout remain separate controls.",
+      "criteria": [
+        "Sessions are database-backed, bypass cookie cache for authorization and never return their session token in JSON.",
+        "A real HTTPS browser observes a host-only Secure, HttpOnly, SameSite=Lax session cookie at path / with the configured seven-day lifetime; page JavaScript cannot read it.",
+        "Forwarded HTTP/host hints do not change the configured HTTPS cookie policy; authenticated requests reach the actual hosted session endpoint.",
+        "Sign-out expires the same cookie, removes it from the browser and revokes the server session. Replaying the old cookie returns a guest response; fixture database verification and cleanup pass."
+      ],
+      "verifiedCommit": "b39c533870b807519cfc20eb90ada1efa623e9fe",
+      "verifiedAt": "2026-11-19T05:42:51.258093+00:00",
+      "sourceDigests": {
+        "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
+        "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+        "src/server/auth/factory.ts": "6dbc4852c274eb0b8db51dec7e813788e2785ae536a597e6a7a5f77e699d3a78",
+        "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+        "src/server/auth/authorization.ts": "d6dbd9e2195728f93f0a526a180fb55214436486345f55e285b60a47fb3a2897",
+        "src/app/api/session/route.ts": "418f15ee22cda884af35bd0482c7387957c5c89458636e79fc959ac702e5a2f4",
+        "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
+        "src/server/database/migrations/001_auth.sql": "a7aff10150b3fa8d7f585fd18413e43e9875794063402ede09bd40d943048997",
+        "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+        "tests/backend/auth-commerce.test.ts": "8a227404b043750b6b5bd9642e013c7865db95bcbcb921fed998571bdbccf1b6",
+        "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27",
+        "scripts/backend/hosted-cookie-probes.mjs": "4524e88962c60c381514da8442d9ecd077cfaf20cda96151a4b774ab18191798",
+        "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7"
+      },
+      "evidence": [
+        {
+          "kind": "clean-ci-job",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44464561256/job/135359091395",
+          "conclusion": "success"
+        },
+        {
+          "kind": "hosted-primary-context-acceptance",
+          "path": "docs/production-engineering/evidence/b29-hosted.json",
+          "conclusion": "PASS",
+          "note": "128 old/new-tab assertions, actual compiled-client routing header, fresh-client version selection, 19 real HTTPS cookie assertions and verified fixture cleanup. The cookie probe module is locally executed and fingerprinted separately from the deployed application commit."
+        }
+      ],
+      "sharedReleaseRequirementsRemainUnder": [
+        376,
+        381,
+        384,
+        385,
+        386,
+        400,
+        401,
+        407,
+        408,
+        409,
+        410,
+        411,
+        421,
+        422,
+        423,
+        759,
+        760,
+        773,
+        774,
+        776,
+        778,
+        779,
+        780
+      ]
     }
   ]
 }

@@ -11,7 +11,8 @@
       "motion": "PASS",
       "regression": "PASS"
     },
-    "visibleDesignChanged": false
+    "visibleDesignChanged": false,
+    "cleanCINavigation": "PASS"
   },
   "ci": {
     "backend": {
@@ -22,9 +23,15 @@
     },
     "frontend": {
       "run": 44461823028,
-      "status": "in_progress",
-      "conclusion": "",
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44461823028"
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44461823028",
+      "passedSuites": 20,
+      "totalSuites": 22,
+      "failedSuites": [
+        "responsive",
+        "lighthouse"
+      ]
     }
   },
   "rollbackTool": {
@@ -144,6 +151,10 @@
     {
       "path": "performance-results/b29/package-audit.json",
       "sha256": "39dfcaff7b6dcbed52ceaca08b14397844b7eb955f4aa63f75d1dc1b10d04749"
+    },
+    {
+      "path": "performance-results/b29/ci/frontend/quality/suites.json",
+      "sha256": "c20655b8d15029fab0efc41d5940f8f521a2803aeca63d90964f2e4cdd802bf2"
     }
   ]
 }

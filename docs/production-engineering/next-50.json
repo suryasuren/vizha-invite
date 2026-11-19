@@ -19,8 +19,10 @@
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
-      "requiredAcceptance": "Exercise rolling deployment with old browser tabs and rollback; policy does not substitute for rollout evidence."
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "requiredAcceptance": "Exercise rolling deployment with old browser tabs and rollback; policy does not substitute for rollout evidence.",
+      "acceptanceRecord": "acceptance-records.json",
+      "evidence": "evidence/b29-hosted.json"
     },
     {
       "id": 384,
@@ -89,8 +91,10 @@
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
-      "requiredAcceptance": "Old-tab/rolling-deployment and rollback acceptance against hosted release."
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "requiredAcceptance": "Old-tab/rolling-deployment and rollback acceptance against hosted release.",
+      "acceptanceRecord": "acceptance-records.json",
+      "evidence": "evidence/b29-hosted.json"
     },
     {
       "id": 407,
@@ -131,8 +135,10 @@
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
-      "requiredAcceptance": "Actual HTTPS Secure cookie behavior, deployed domain/path and proxy configuration."
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "requiredAcceptance": "Actual HTTPS Secure cookie behavior, deployed domain/path and proxy configuration.",
+      "acceptanceRecord": "acceptance-records.json",
+      "evidence": "evidence/b29-hosted.json"
     },
     {
       "id": 421,
@@ -309,5 +315,5 @@
       "requiredAcceptance": "Deployed HTTPS staging with matching provider, edge, secrets and resource configuration."
     }
   ],
-  "verifiedNewItems": 2
+  "verifiedNewItems": 5
 }
