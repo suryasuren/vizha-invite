@@ -43,14 +43,18 @@
     {
       "id": 393,
       "topic": "Pagination Strategies",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
-      "requiredAcceptance": "Hosted representative-volume latency/query-plan verification; no claim of cross-request snapshot consistency."
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "requiredAcceptance": "Hosted representative-volume latency/query-plan verification; no claim of cross-request snapshot consistency.",
+      "acceptanceRecord": "acceptance-records.json",
+      "evidence": "evidence/b28.json"
     },
     {
       "id": 394,
       "topic": "Offset Pagination",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
-      "requiredAcceptance": "Representative hosted data and high-offset performance; edge query forwarding."
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "requiredAcceptance": "Representative hosted data and high-offset performance; edge query forwarding.",
+      "acceptanceRecord": "acceptance-records.json",
+      "evidence": "evidence/b28.json"
     },
     {
       "id": 397,
@@ -304,5 +308,6 @@
       "state": "IN PROGRESS \u2014 B21 BATCH02",
       "requiredAcceptance": "Deployed HTTPS staging with matching provider, edge, secrets and resource configuration."
     }
-  ]
+  ],
+  "verifiedNewItems": 2
 }

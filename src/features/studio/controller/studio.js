@@ -1109,9 +1109,15 @@ export default function initialize(scope, services) {
       applyZoom();
     });
     scope.listen($("#zoom-fit"), "click", fit);
+    let resizeFrame = 0;
     scope
       .observe(ResizeObserver, () => {
-        if (doc && fitted) fit();
+        if (resizeFrame) return;
+        // Fitting changes layout; defer it until resize notification delivery ends.
+        resizeFrame = scope.requestAnimationFrame(() => {
+          resizeFrame = 0;
+          if (doc && fitted) fit();
+        });
       })
       .observe($("#stage"));
     scope.listen($("#preview-button"), "click", () => {
