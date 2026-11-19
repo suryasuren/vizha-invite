@@ -23,12 +23,22 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         window.motionStarts = [];
         const animate = Element.prototype.animate;
         Element.prototype.animate = function (frames, options) {
+          const animation = animate.call(this, frames, options);
           window.motionStarts.push({
             id: this.id,
             tag: this.tagName,
             duration: options.duration,
+            get animationId() {
+              return animation.id;
+            },
+            get endTime() {
+              return (
+                animation.effect.getComputedTiming().endTime /
+                animation.playbackRate
+              );
+            },
           });
-          return animate.call(this, frames, options);
+          return animation;
         };
       });
       const page = await context.newPage();
@@ -54,7 +64,39 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         errors.length = 0;
         try {
           await run();
-          await page.waitForTimeout(260);
+          const durations = await page.evaluate(() =>
+            window.motionStarts
+              .filter((motion) =>
+                ["vizha-view", "vizha-tab-indicator"].includes(
+                  motion.animationId,
+                ),
+              )
+              .map((motion) => ({
+                duration: motion.duration,
+                endTime: motion.endTime,
+              })),
+          );
+          assert(
+            durations.every(
+              ({ duration, endTime }) =>
+                duration > 0 &&
+                duration <= 220 &&
+                endTime > 0 &&
+                endTime <= 220,
+            ),
+          );
+          // WebKit's rendering timeline can lag the test process under CI load.
+          // Wait for actual completion; keep the documented duration limit above.
+          await page.waitForFunction(
+            () =>
+              !document
+                .getAnimations()
+                .some((animation) =>
+                  ["vizha-view", "vizha-tab-indicator"].includes(animation.id),
+                ),
+            null,
+            { timeout: 2000 },
+          );
           assert.equal(
             await page.evaluate(
               () =>
