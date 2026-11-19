@@ -117,6 +117,22 @@ export async function hostedSessionLifecycleProbes(
         "Protected read does not silently extend database expiry",
         (await sessionStore("inspect")).expiresAt === aged.expiresAt,
       );
+      const configuration = await call("/api/payments/config/");
+      check(
+        "Payment configuration preserves the test checkout contract",
+        configuration.status === 200 && configuration.body.mode === "test",
+      );
+      check(
+        "Payment configuration does not silently extend database expiry",
+        (await sessionStore("inspect")).expiresAt === aged.expiresAt,
+      );
+      const afterConfiguration = (await context.cookies()).find(
+        (value) => value.name === original.name,
+      );
+      check(
+        "Payment configuration does not change browser expiry",
+        Math.abs(afterConfiguration.expires * 1000 - aged.expiresAt) < 2000,
+      );
       const renewed = await call("/api/session/");
       check(
         "Session renewal preserves private response contract without a token",
