@@ -60,6 +60,7 @@ test(
     let restored: pg.Pool | undefined;
     let application: pg.Pool | undefined;
     let created = false;
+    let collationFixtureCreated = false;
     const started = performance.now();
     const commandEnv = {
       PATH: process.env.PATH,
@@ -70,6 +71,13 @@ test(
       PGSSLMODE: "disable",
     };
     try {
+      await original.query(
+        "CREATE TABLE snapshot_order_fixture(value text NOT NULL)",
+      );
+      collationFixtureCreated = true;
+      await original.query(
+        "INSERT INTO snapshot_order_fixture VALUES ('a'),('A'),('á'),('b'),('B'),('10'),('2')",
+      );
       const before = await transaction(original, async (client) => {
         await client.query(
           "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",
@@ -102,7 +110,7 @@ test(
       const size = (await stat(archive)).size;
       assert(size > 0);
       await admin.query(
-        `CREATE DATABASE "${databaseName}" OWNER vizha_staging_migrations`,
+        `CREATE DATABASE "${databaseName}" OWNER vizha_staging_migrations TEMPLATE template0 LOCALE_PROVIDER icu ICU_LOCALE 'en-US'`,
       );
       created = true;
       const restoreStarted = performance.now();
@@ -202,6 +210,8 @@ test(
     } finally {
       await application?.end();
       await restored?.end();
+      if (collationFixtureCreated)
+        await original.query("DROP TABLE snapshot_order_fixture");
       await original.end();
       try {
         if (created)

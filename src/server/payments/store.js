@@ -10,10 +10,15 @@ import { getStore } from "@netlify/blobs";
 
 // Immutable encrypted records: atomic insert prevents competing requests from
 // creating duplicate orders. No process-memory or ephemeral serverless storage.
+/**
+ * @param {object} config
+ * @param {string} [directory]
+ * @param {{timeoutMs?: number, fetcher?: typeof fetch, storeFactory?: typeof getStore, signal?: AbortSignal}} [options]
+ */
 export function paymentStore(
   config,
   directory = resolve(/*turbopackIgnore: true*/ process.cwd(), ".payment-data"),
-  { timeoutMs = 5000, fetcher = fetch, storeFactory = getStore } = {},
+  { timeoutMs = 5000, fetcher = fetch, storeFactory = getStore, signal } = {},
 ) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 5000)
     throw new TypeError("Invalid payment storage deadline.");
@@ -24,6 +29,9 @@ export function paymentStore(
   const hosted = config.storage === "netlify";
   async function remoteOperation(action) {
     const controller = new AbortController();
+    const cancellation = signal
+      ? AbortSignal.any([controller.signal, signal])
+      : controller.signal;
     let timer;
     const deadline = new Promise((_, reject) => {
       timer = setTimeout(() => {
@@ -40,16 +48,15 @@ export function paymentStore(
         fetch: async (url, options) => {
           // The SDK retries thrown network failures. A terminal 408 prevents
           // those retries from starting more network work after our deadline.
-          if (controller.signal.aborted)
-            return new Response(null, { status: 408 });
+          if (cancellation.aborted) return new Response(null, { status: 408 });
           try {
             return await fetcher(url, {
               ...options,
               cache: "no-store",
-              signal: controller.signal,
+              signal: cancellation,
             });
           } catch (error) {
-            if (controller.signal.aborted)
+            if (cancellation.aborted)
               return new Response(null, { status: 408 });
             throw error;
           }

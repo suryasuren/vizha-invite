@@ -119,3 +119,26 @@ test("payment storage rejects invalid deadlines before network access", () => {
       /deadline/,
     );
 });
+
+test("worker cancellation aborts hosted storage without scheduling SDK retries", async () => {
+  const controller = new AbortController();
+  let requests = 0;
+  const store = paymentStore(config, undefined, {
+    storeFactory,
+    signal: controller.signal,
+    fetcher: async (_url, options) => {
+      requests++;
+      return new Promise((_, reject) => {
+        options.signal.addEventListener(
+          "abort",
+          () => reject(options.signal.reason),
+          { once: true },
+        );
+        controller.abort();
+      });
+    },
+  });
+  await assert.rejects(store.get("cancelled-worker"));
+  await assert.rejects(store.get("cancelled-worker"));
+  assert.equal(requests, 1);
+});

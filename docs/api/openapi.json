@@ -1696,7 +1696,7 @@
         },
         "x-auth-policy": "webhook",
         "x-rate-policy": "Provider retries retained; ingress budget must be configured at the edge.",
-        "x-idempotency-policy": "Signature over exact raw bytes; durable event ID after reconciliation; duplicate and concurrent effects guarded by database constraints. No timestamp cutoff: delayed legitimate retries remain valid.",
+        "x-idempotency-policy": "Signature over exact raw bytes; acknowledge only after durable inbox insertion. A bounded scheduled worker reconciles authoritative provider state before marking the event processed. Duplicate IDs with changed bytes are rejected; concurrent effects remain guarded by database constraints. No timestamp cutoff: delayed legitimate retries remain valid.",
         "x-body-limit-bytes": 1048576,
         "x-timeout-policy": "Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. No application-wide deadline; deployment deadline remains an operational gate.",
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."

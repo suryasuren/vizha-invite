@@ -19,7 +19,7 @@
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Exercise rolling deployment with old browser tabs and rollback; policy does not substitute for rollout evidence.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -91,7 +91,7 @@
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Old-tab/rolling-deployment and rollback acceptance against hosted release.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -319,5 +319,8 @@
       "requiredAcceptance": "Deployed HTTPS staging with matching provider, edge, secrets and resource configuration."
     }
   ],
-  "verifiedNewItems": 7
+  "verifiedNewItems": [
+    393,
+    394
+  ]
 }

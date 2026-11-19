@@ -8,8 +8,7 @@ import {
 import { PaymentError } from "./config.js";
 import { validSignature } from "./razorpay.js";
 import { validatePersonalization } from "../../lib/invitation-document.js";
-import { decodeJSONBody } from "../request-body.js";
-import { requestSchemas } from "../api/contracts.js";
+import { authenticateWebhook, supportedWebhook } from "./webhook.js";
 
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
@@ -169,12 +168,17 @@ export function prepareOrder(payload, products = []) {
   };
 }
 
+/** @type {ReturnType<typeof import("../commerce/orders").commerceHooks>["onOrder"]} */
+const ignoreOrder = async () => {};
+/** @type {ReturnType<typeof import("../commerce/orders").commerceHooks>["onReconciled"]} */
+const ignoreReconciliation = async () => {};
+
 export function paymentService({
   config,
   store,
   api,
-  onOrder = async () => {},
-  onReconciled = async () => {},
+  onOrder = ignoreOrder,
+  onReconciled = ignoreReconciliation,
   loadProducts = async () => {
     throw new PaymentError("The product catalogue is unavailable.", 503);
   },
@@ -285,6 +289,27 @@ export function paymentService({
     await onReconciled(record, { status, payment: observed });
     return { status, orderId: record.orderId, mode: "test" };
   }
+  async function processWebhook(event) {
+    const eventKey = `event-${event.eventId}`;
+    if (await store.get(eventKey)) return { received: true };
+    if (!supportedWebhook(event)) return { received: true };
+    const orderId = event.orderId;
+    const record = await store.get(orderId);
+    if (!record) {
+      if (event.requiresRecord)
+        throw new PaymentError("Order is not persisted yet. Retry event.", 503);
+      return { received: true };
+    }
+    // Fetch current state; late failed/authorized events cannot overwrite paid.
+    const result = await reconcile(record);
+    await store.insert(eventKey, {
+      type: event.type,
+      orderId,
+      result,
+      processedAt: new Date().toISOString(),
+    });
+    return { received: true };
+  }
   return {
     async create(payload, owner, userId) {
       const prepared = prepareOrder(payload, await loadProducts(payload));
@@ -381,64 +406,10 @@ export function paymentService({
       return reconcile(await owned(orderId, owner));
     },
     async webhook(raw, signature, eventId) {
-      if (!config.webhookSecrets.length)
-        throw new PaymentError("Webhook is not configured.", 503);
-      if (
-        !config.webhookSecrets.some((secret) =>
-          validSignature(raw, signature, secret),
-        )
-      )
-        throw new PaymentError("Invalid webhook signature.", 400);
-      if (
-        typeof eventId !== "string" ||
-        !/^[A-Za-z0-9_-]{1,100}$/.test(eventId)
-      )
-        throw new PaymentError("Missing webhook event ID.");
-      const eventKey = `event-${eventId}`;
-      let event;
-      try {
-        event = decodeJSONBody(raw);
-      } catch {
-        throw new PaymentError("Invalid event.");
-      }
-      if (!requestSchemas.webhook.safeParse(event).success)
-        throw new PaymentError("Invalid event.");
-      if (await store.get(eventKey)) return { received: true };
-      if (
-        ![
-          "payment.captured",
-          "payment.failed",
-          "order.paid",
-          "refund.processed",
-        ].includes(event.event)
-      )
-        return { received: true };
-      const orderId =
-        event.payload?.payment?.entity?.order_id ||
-        event.payload?.order?.entity?.id;
-      if (typeof orderId !== "string" || !idPattern.test(orderId))
-        return { received: true };
-      const record = await store.get(orderId);
-      if (!record) {
-        if (
-          event.payload?.order?.entity?.notes?.integration === "vizha-test" ||
-          event.payload?.payment?.entity?.notes?.integration === "vizha-test"
-        )
-          throw new PaymentError(
-            "Order is not persisted yet. Retry event.",
-            503,
-          );
-        return { received: true };
-      }
-      // Fetch current state; late failed/authorized events cannot overwrite paid.
-      const result = await reconcile(record);
-      await store.insert(eventKey, {
-        type: event.event,
-        orderId,
-        result,
-        processedAt: new Date().toISOString(),
-      });
-      return { received: true };
+      return processWebhook(
+        authenticateWebhook(raw, signature, eventId, config.webhookSecrets),
+      );
     },
+    processWebhook,
   };
 }

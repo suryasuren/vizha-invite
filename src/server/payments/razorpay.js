@@ -13,16 +13,24 @@ export function validSignature(message, signature, secret) {
   return timingSafeEqual(expected, Buffer.from(signature, "hex"));
 }
 
+/**
+ * @param {object} config
+ * @param {typeof fetch} [fetcher]
+ * @param {{timeoutMs?: number, signal?: AbortSignal}} [options]
+ */
 export function razorpayClient(
   config,
   fetcher = fetch,
-  { timeoutMs = 12000 } = {},
+  { timeoutMs = 12000, signal } = {},
 ) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 12000)
     throw new TypeError("Invalid payment provider deadline.");
   return async (path, body) => {
     let response;
     const controller = new AbortController();
+    const cancellation = signal
+      ? AbortSignal.any([controller.signal, signal])
+      : controller.signal;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       response = await fetcher(`https://api.razorpay.com/v1/${path}`, {
@@ -32,7 +40,7 @@ export function razorpayClient(
           "Content-Type": "application/json",
         },
         body: body ? JSON.stringify(body) : undefined,
-        signal: controller.signal,
+        signal: cancellation,
         cache: "no-store",
         redirect: "error",
       });
@@ -41,7 +49,7 @@ export function razorpayClient(
         {
           headers: response.headers,
           body: response.body,
-          signal: controller.signal,
+          signal: cancellation,
         },
         1024 * 1024,
         timeoutMs,

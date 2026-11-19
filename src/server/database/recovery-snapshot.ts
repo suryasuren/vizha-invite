@@ -21,7 +21,7 @@ async function snapshot(client: PoolClient) {
   for (const { tablename } of tables) {
     assert.match(tablename, /^[a-z_][a-z0-9_]*$/);
     const result = await client.query(
-      `SELECT count(*)::text AS count,encode(sha256(convert_to(coalesce(string_agg(r::text,E'\\n' ORDER BY r::text),''),'UTF8')),'hex') AS digest FROM "${tablename}" r`,
+      `SELECT count(*)::text AS count,encode(sha256(convert_to(coalesce(string_agg(r::text,E'\\n' ORDER BY r::text COLLATE "C"),''),'UTF8')),'hex') AS digest FROM "${tablename}" r`,
     );
     data.push({ table: tablename, ...result.rows[0] });
   }

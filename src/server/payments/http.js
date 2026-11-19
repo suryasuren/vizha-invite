@@ -94,13 +94,17 @@ export async function handlePayment(request, action) {
     });
     if (action === "webhook") {
       const raw = await readBody(request, 1024 * 1024);
+      const { authenticateWebhook } = await import("./webhook.js");
+      const { enqueueWebhook } = await import("./inbox.ts");
+      const event = authenticateWebhook(
+        raw,
+        request.headers.get("x-razorpay-signature"),
+        request.headers.get("x-razorpay-event-id"),
+        config.webhookSecrets,
+      );
       return contractJSON(
         "webhook",
-        await service.webhook(
-          raw,
-          request.headers.get("x-razorpay-signature"),
-          request.headers.get("x-razorpay-event-id"),
-        ),
+        await enqueueWebhook(runtime.pool, event, raw),
       );
     }
     sameOrigin(request);
