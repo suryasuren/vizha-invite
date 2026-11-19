@@ -1,6 +1,6 @@
 # API validation, statuses and failure acceptance
 
-This work focuses on checklist items 376, 381, 384 and 385. Completion requires their existing acceptance criteria; local tests or a synthetic hosted fixture alone do not constitute complete production acceptance.
+Checklist items 376, 381, 384 and 385 have passed their recorded implementation and isolated-staging acceptance criteria. The deployed application revision is `c9cc5ca0ec3f78388f7c7916d585d8bcb46e6a94`; the final normal deployment is `6afecbe0d5c20d7ce0a9d2a3`. Item acceptance does not approve the whole product for release. [B32 evidence](evidence/b32.json) records the checks, artifact digests and remaining release boundaries.
 
 ## Boundary changes
 
@@ -24,6 +24,17 @@ Do not add an uncancellable `Promise.race` around writes to return an apparent t
 
 A follow-up bounded incomplete-upload probe received host HTTP 408 after 60,464 ms, before the 70-second client stop. The temporary edge experiment also received the body after upload buffering, so no ineffective edge wrapper was retained. The measured boundary is the host's idle-upload handling, not a guaranteed maximum duration for an upload that keeps making progress. Application byte limits, browser deadlines and host execution limits remain separate controls.
 
-The proposed global hosted ingress rule is 240 requests per 60 seconds per domain/client IP, in addition to account/action quotas. Over-budget traffic uses a stateless native function with the same validated JSON 429 and Retry-After contract. It requires actual hosted threshold, spoofing and recovery evidence before acceptance; a successful deploy alone does not prove the rule was applied.
+The deployed global ingress rule is 240 requests per 60 seconds per domain/client IP, in addition to account/action quotas. Provider postprocessing logs confirm the final rule. A bounded, paced probe passed 33 assertions: cross-path shared enforcement, validated JSON 429, Retry-After, empty HEAD responses, spoofed forwarding-header rejection and automatic healthy recovery. The threshold rehearsal used a temporary static target to avoid unnecessary database or rendering load; the normal deployment retains the identical rule/function and removes that target. Enforcement can lag, so this is not an exact request counter.
 
-Ingress enforcement, actual provider recovery acceptance and deployed log collection must be evidenced before closing their corresponding criteria. The post-deployment log check is not a configured continuous monitoring service; broader retention, alerting and availability objectives remain separate release work.
+Earlier 600-request experiments reached platform 403 or transport failure before a useful application 429. Those failures are retained. The final 240-request rule and slower probe passed without disabling or bypassing the platform controls. Arbitrary platform DDoS denials can still be non-JSON; the browser handles transport errors without replaying mutations.
+
+## Acceptance results
+
+- Clean backend CI: 156 unit tests, 72 PostgreSQL tests, desktop/mobile production journeys and all six HTTP, contract, recovery, deadline, security and bounded-load suites pass. OpenAPI and security CI pass.
+- Final hosted checks: 443 authorization/input assertions, 64 existing paid-test-order assertions, 21 edge, 20 rejection and 24 catalogue assertions pass. No new payment, refund or real email was sent.
+- Retained deployment compatibility: 152 assertions pass across rollout, native rollback and restoration, with browser cache disabled and fixture cleanup verified.
+- Hosted shared-module fault fixture: 26 assertions cover malformed/oversized/disconnected/stalled provider replies, safe failures, no automatic provider POST replay and recovery. All 25 expected function-log references were collected, including the three deliberate contract alarms. The temporary function was removed from the normal deployment.
+- Actual final session route: 19 assertions pass after temporarily invalidating the stored email of one generated account. The response becomes a safe correlated 503, the live provider log records exactly one response-contract failure without private values, and restoring the data returns 200 with a healthy log event. The generated account/session/OTP data was removed.
+- Existing B31 real Razorpay test recovery evidence remains applicable to unchanged payment service/provider/store code: seven assertions prove recovery of a lost real order-create response with one create attempt and no payment. That rehearsal used a private local encrypted store, not hosted storage; it is not relabelled as a new hosted failure test.
+
+The post-deployment log check is verified, including missing-reference rejection. It is not a configured continuous monitoring service. Historical exports omitted healthy events, so acceptance uses a live subscription started before the probes. Broader retention, alert delivery, sustained capacity, final-domain promotion and live-payment release remain separate release requirements. Existing mobile performance release failures are not waived by API acceptance.

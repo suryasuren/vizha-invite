@@ -1,0 +1,1211 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-11-19T10:41:27.818319+00:00",
+  "applicationRevision": "c9cc5ca0ec3f78388f7c7916d585d8bcb46e6a94",
+  "productReleaseApproved": false,
+  "acceptedItemIds": [
+    376,
+    381,
+    384,
+    385
+  ],
+  "revalidatedItemIds": [
+    391,
+    387,
+    389,
+    390,
+    392,
+    380,
+    748,
+    393,
+    394,
+    382,
+    406,
+    413,
+    412,
+    386,
+    750,
+    751
+  ],
+  "deployment": {
+    "status": "PASS",
+    "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+    "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+    "functions": [
+      "api-rate-limit",
+      "payment-webhook-ingress",
+      "payment-webhooks",
+      "___netlify-server-handler"
+    ],
+    "checkedAt": "2026-11-19T10:15:20.644Z",
+    "fixtureRemoved": [
+      {
+        "path": "/__acceptance/api-failure/?scenario=healthy",
+        "httpStatus": 404,
+        "status": "PASS"
+      },
+      {
+        "path": "/.netlify/functions/api-failure-acceptance?scenario=healthy",
+        "httpStatus": 404,
+        "status": "PASS"
+      },
+      {
+        "path": "/__acceptance/ingress/",
+        "httpStatus": 404,
+        "status": "PASS"
+      },
+      {
+        "path": "/api/__ingress_acceptance__.txt",
+        "httpStatus": 404,
+        "status": "PASS"
+      }
+    ]
+  },
+  "packageAudit": {
+    "status": "PASS",
+    "revision": "c9cc5ca0ec3f78388f7c7916d585d8bcb46e6a94",
+    "functions": [
+      {
+        "name": "payment-webhooks.zip",
+        "sha256": "66e69909c4603e781429fbe097f7362a5ef7d50a0b45d6369e49d81e9bd6e8cc",
+        "files": 304,
+        "bytes": 871521
+      },
+      {
+        "name": "api-rate-limit.zip",
+        "sha256": "e0ea22d37afb9c16e1859fff11f142f4982989f341475cea3005976f49c83cc8",
+        "files": 198,
+        "bytes": 644045
+      },
+      {
+        "name": "___netlify-server-handler.zip",
+        "sha256": "2d0ae56b99ab00256292d7862e189f41c7cfb0cb3672b72335e9040ac2886bc5",
+        "files": 1564,
+        "bytes": 6632543
+      },
+      {
+        "name": "payment-webhook-ingress.zip",
+        "sha256": "450ec0229fbb25e0eed1f9ef1ce403a0cbec2af62d65c2d3d4a4ceaa7c16e143",
+        "files": 253,
+        "bytes": 729844
+      }
+    ],
+    "publicFiles": 456,
+    "privateSignaturesChecked": 7,
+    "findings": []
+  },
+  "implementation": [
+    "Shared response serialization checks the schema, serialized body and matching success/error HTTP status; cyclic, bigint, getter, unknown/inherited schema and private-field failures become one safe typed contract error.",
+    "Finite response_contract_invalid events retain the server correlation reference without logging payloads or schema diagnostics.",
+    "Post-deployment log checker enforces time/size bounds, valid events, deduplication and expected probe references; missing evidence is INCOMPLETE, not a pass.",
+    "Shared 240-request/60-second domain/IP ingress budget invokes a stateless native validated JSON 429 response with Retry-After and empty HEAD body, before existing account/action quotas.",
+    "Hosted rejection/authorization harnesses cover authenticated size limits, invalid UTF-8, duplicate/stale/overposted/foreign requests, origin and forwarding-header abuse, with database preservation checks."
+  ],
+  "localValidation": {
+    "unitTests": 156,
+    "postgresIntegrationTests": 72,
+    "backendTypes": "PASS",
+    "lint": "PASS",
+    "format": "PASS",
+    "focusedSASTFiles": 245,
+    "scannerRegressionRules": 7
+  },
+  "ci": {
+    "backend": {
+      "runId": 44502977948,
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44502977948",
+      "conclusion": "success",
+      "unitTests": 156,
+      "postgresTests": 72,
+      "desktopMobileJourneys": "PASS",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        }
+      ]
+    },
+    "openAPI": {
+      "runId": 44502977972,
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44502977972",
+      "conclusion": "success",
+      "validation": {
+        "status": "PASS",
+        "artifactSha256": "c99fc21c039302b538884cf660f81cc0c341732929131e649b43106f19c5e05a",
+        "schema": "https://spec.openapis.org/oas/3.1/schema-base/2025-09-15",
+        "offline": true,
+        "formatValidation": true,
+        "negativeProbes": 3,
+        "operations": 18,
+        "schemas": 24
+      }
+    },
+    "security": {
+      "runId": 44502978241,
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44502978241",
+      "conclusion": "success",
+      "sourceFiles": 245,
+      "ruleFixtures": 7,
+      "publicFiles": 456
+    },
+    "frontend": {
+      "runId": 44497541168,
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44497541168",
+      "revision": "54f4e05bdbf4ff506dc7f4e69e247bee26f9b1f0",
+      "conclusion": "failure",
+      "passedSuites": 21,
+      "totalSuites": 22,
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "audit",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "page-initialization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart-navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "notifications",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "payments",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "personalization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "session-sync",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-worker",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "content-security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "motion",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "regression",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "responsive",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "loading",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "lighthouse",
+          "status": "FAIL",
+          "exitCode": 1
+        }
+      ],
+      "scope": "Same response serializer and browser application source as final c9cc5ca; subsequent edits add hosted ingress, expected-reference monitoring and test harness coverage. The Lighthouse failure remains a product-release blocker."
+    },
+    "finalFrontend": {
+      "runId": 44502978112,
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44502978112",
+      "conclusion": "failure",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "audit",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "page-initialization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart-navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "notifications",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "payments",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "personalization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "session-sync",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-worker",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "content-security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "motion",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "regression",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "responsive",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "loading",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "lighthouse",
+          "status": "FAIL",
+          "exitCode": 1
+        }
+      ],
+      "scope": "Final c9cc5ca: 21 of 22 suites pass; Lighthouse remains failed. Payment/cart/session-sync and all six API suites pass.",
+      "mobileLighthouse": [
+        {
+          "route": "/",
+          "score": 0.8,
+          "lcpMs": 5106
+        },
+        {
+          "route": "/e-invitations/",
+          "score": 0.77,
+          "lcpMs": 5494
+        },
+        {
+          "route": "/studio/?design=1&language=ta",
+          "score": 0.71,
+          "lcpMs": 9361
+        }
+      ],
+      "lcpBudgetMs": 2500,
+      "performanceScoreBudget": 0.9
+    },
+    "priorChecklistFailure": {
+      "runId": 44502978062,
+      "conclusion": "failure",
+      "reason": "Expanded hosted authorization harness changed the recorded item 412 source digest. Reopened the record, passed all 443 hosted checks and restored acceptance with current hashes. Final consistency check must pass."
+    }
+  },
+  "hosted": {
+    "hosted-edge": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:15:36.419Z",
+      "scope": "Application-guest GET/HEAD/OPTIONS contract and edge probes; deployment identity requires separate hosting evidence. No business-data mutation requests or provider actions; normal rate counters may update.",
+      "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+      "checks": 21
+    },
+    "hosted-rejections": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:15:47.281Z",
+      "scope": "Application-guest rejection probes: unsupported methods and invalid inputs rejected before email delivery, sign-in or commerce effects. This does not exercise valid provider operations.",
+      "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+      "checks": 20
+    },
+    "hosted-catalogue": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:16:01.884Z",
+      "scope": "Read-only hosted catalogue contracts, stable repeated reads, query forwarding and rejection. Uses current catalogue data; does not certify representative-volume capacity or cross-request snapshot isolation.",
+      "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+      "checks": 24
+    },
+    "hosted-authorization": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:15:47.742Z",
+      "scope": "Two generated accounts only. No real emails, provider orders or payments. Actual HTTPS routes, schemas, authorization, origin rejection and account-scoped rate recovery.",
+      "checks": 443
+    },
+    "hosted-payment-completion": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:25:17.107Z",
+      "scope": "Revalidation of an existing captured Razorpay test purchase: signatures, replay, ownership, history and empty cart. No new order creation, payment attempt, capture, refund or real email.",
+      "checks": 64
+    },
+    "hosted-native-webhook-contract": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:34:14.762Z",
+      "scope": "Final native webhook serializer, signature and malformed-body rejection; signed unknown event is intentionally ignored before enqueueing. No new job, order, provider operation or email. Durable inbox/retry evidence remains B31 with unchanged ingress/worker code.",
+      "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+      "checks": 17
+    },
+    "hosted-rolling": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:20:20.144Z",
+      "fixtureCleanup": "PASS",
+      "checks": 152
+    },
+    "hosted-failure-fixture": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T09:35:41.513Z",
+      "scope": "Temporary token-guarded hosted synthetic fixture using actual shared application boundary modules. Provider faults are injected; no real provider operations or database mutations.",
+      "deployId": "6afec28b9e654abb31a1fff9",
+      "checks": 26
+    },
+    "hosted-response-validation": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:30:28.141Z",
+      "scope": "Actual final Next.js session route with one generated staging-only account. Temporarily invalid stored email exercises output validation; restored before recovery, then the generated user/session/OTP data is removed. OTP delivery is captured locally; no real email, payment or customer data mutation.",
+      "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+      "fixtureCleanup": "PASS",
+      "checks": 19
+    }
+  },
+  "hostedRevisionScope": "Final normal c9cc5ca deployment is used for edge, rejection, catalogue, 443 authorization, 64 existing paid-order, 17 native webhook and actual-route output corruption checks. Rollout compares retained 54f4e05 and c9cc5ca artifacts. The provider fault fixture used 54f4e05 shared runtime modules, unchanged in c9cc5ca. The final rate rule was rehearsed on c9cc5ca plus a temporary static target, then verified in the normal deployment postprocessing log. Historical B31 evidence is explicitly scoped below.",
+  "ingress": {
+    "finalRule": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:31:56.119Z",
+      "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+      "source": "Final provider postprocessing deployment log; active published deployment verified",
+      "rule": {
+        "id": "6afecbf6a17b851abb16907d",
+        "action": {
+          "type": "rewrite",
+          "config": {
+            "rate_limit_config": {
+              "window_limit": 240,
+              "window_size": 60
+            },
+            "aggregate": {
+              "keys": [
+                {
+                  "type": "domain"
+                },
+                {
+                  "type": "ip"
+                }
+              ]
+            },
+            "to": "/_api/rate-limit/"
+          }
+        },
+        "target": {
+          "type": "and",
+          "config": {
+            "conditions": [
+              {
+                "type": "path",
+                "config": {
+                  "value": "/api/.*",
+                  "regex": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "boundedRehearsal": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:12:48.950Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "durationMs": 102019,
+      "scope": "At most 260 HEAD requests with four concurrent requests and at most eight starts per second, plus stateless rejection and read-only recovery probes. No emails, payment operations or valid business mutations. This verifies ingress enforcement, not representative user capacity.",
+      "probeTarget": "Temporary static asset under /api",
+      "burst": {
+        "requests": 249,
+        "statuses": {
+          "200": 248,
+          "429": 1
+        },
+        "firstLimitedAt": 249,
+        "durationMs": 35773
+      },
+      "recovery": {
+        "durationMs": 60620,
+        "httpStatus": 200
+      },
+      "checks": [
+        {
+          "name": "Ready before burst",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless GET: HTTP 429",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless GET: bounded Retry-After",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless GET: no-store and nosniff",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless GET: correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless GET: safe error contract",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless HEAD: HTTP 429",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless HEAD: bounded Retry-After",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless HEAD: no-store and nosniff",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless HEAD: correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless HEAD: empty HEAD",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless POST: HTTP 429",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless POST: bounded Retry-After",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless POST: no-store and nosniff",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless POST: correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Stateless POST: safe error contract",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted threshold enforced within bounded burst",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared anonymous session quota: HTTP 429",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared anonymous session quota: bounded Retry-After",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared anonymous session quota: no-store and nosniff",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared anonymous session quota: correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared anonymous session quota: safe error contract",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared health HEAD quota: HTTP 429",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared health HEAD quota: bounded Retry-After",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared health HEAD quota: no-store and nosniff",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared health HEAD quota: correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Shared health HEAD quota: empty HEAD",
+          "status": "PASS"
+        },
+        {
+          "name": "Forwarded address cannot bypass quota: HTTP 429",
+          "status": "PASS"
+        },
+        {
+          "name": "Forwarded address cannot bypass quota: bounded Retry-After",
+          "status": "PASS"
+        },
+        {
+          "name": "Forwarded address cannot bypass quota: no-store and nosniff",
+          "status": "PASS"
+        },
+        {
+          "name": "Forwarded address cannot bypass quota: correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Forwarded address cannot bypass quota: safe error contract",
+          "status": "PASS"
+        },
+        {
+          "name": "Quota recovers without configuration change",
+          "status": "PASS"
+        }
+      ],
+      "failures": [],
+      "deployId": "6afecad91312b317e0198615"
+    },
+    "hostIdleUpload": {
+      "checkedAt": "2026-11-19T09:51:59.317Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "scope": "One bounded unauthenticated incomplete upload, stopped by the client after 70 seconds unless the host responds first. No valid email or commerce payload; measures the host ingress timeout independently of application execution.",
+      "checks": [
+        {
+          "name": "pre-function-host-timeout",
+          "httpStatus": 408,
+          "cache": "no-store",
+          "durationMs": 60464
+        }
+      ]
+    },
+    "applicationBoundary": {
+      "checkedAt": "2026-11-19T09:37:37.431Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "scope": "Three bounded unauthenticated ingress probes; no valid email or commerce payload. The slow upload identifies whether the platform buffers before application timing.",
+      "checks": [
+        {
+          "name": "chunked-auth-oversize",
+          "httpStatus": 413,
+          "code": "INVALID_REQUEST",
+          "requestId": "d93db45c-1e9f-44a3-b1f6-4616947895da",
+          "cache": "no-store,private",
+          "durationMs": 3000
+        },
+        {
+          "name": "chunked-corrupt-utf8",
+          "httpStatus": 400,
+          "code": "INVALID_REQUEST",
+          "requestId": "bcd6bb9f-d6d5-492f-b883-628b63251641",
+          "cache": "no-store,private",
+          "durationMs": 625
+        },
+        {
+          "name": "pre-function-slow-upload",
+          "httpStatus": 400,
+          "code": "INVALID_EMAIL",
+          "requestId": "25502ad5-2ae1-4128-bed3-7c48773f28cb",
+          "cache": "no-store,private",
+          "durationMs": 17991
+        }
+      ]
+    },
+    "limits": {
+      "applicationBodyMs": 15000,
+      "providerHeadersAndBodyMs": 12000,
+      "databaseConnectMs": 5000,
+      "databaseStatementMs": 15000,
+      "hostSynchronousExecutionMs": 60000,
+      "browserRequestMs": 15000
+    },
+    "scope": "Per-operation limits, host idle-upload observation and documented host execution ceiling; not a strict end-to-end deadline or a bound for uploads that continuously make progress. Platform denials may be non-JSON. No uncancellable timeout race was added around mutations."
+  },
+  "responseMonitoring": {
+    "sharedFixture": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T09:43:29.195Z",
+      "deployId": "6afec28b9e654abb31a1fff9",
+      "expectedRequests": 25,
+      "matchedRequests": 25,
+      "monitor": {
+        "status": "FAIL",
+        "window": {
+          "since": "2026-11-19T09:35:03.379Z",
+          "until": "2026-11-19T09:43:24.579Z"
+        },
+        "observedRequests": 25,
+        "responseContractFailures": 3,
+        "malformedLines": 0,
+        "scope": "Response-contract events in the supplied log export only; log delivery completeness, continuous collection and other API failures require separate checks."
+      },
+      "scope": "Expected monitor alarm from three synthetic contract failures and matching provider-collected references for every hosted fixture response. Raw logs remain private. Export collected in five-second windows after the larger provider query omitted the final two references."
+    },
+    "healthyLiveStream": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T09:56:35.453Z",
+      "deployId": "6afec3cb85fd8231c3a09cee",
+      "checks": [
+        {
+          "path": "health",
+          "httpStatus": 200,
+          "requestId": "bdcc483e-c9fd-4bf5-ab12-5889a0fa7819",
+          "status": "PASS"
+        },
+        {
+          "path": "session",
+          "httpStatus": 200,
+          "requestId": "a43fdd98-a557-484d-9ca6-a5811d8b8888",
+          "status": "PASS"
+        },
+        {
+          "path": "payments/config",
+          "httpStatus": 200,
+          "requestId": "97a22e1f-aaac-44d3-9ad1-249eebf33f5e",
+          "status": "PASS"
+        },
+        {
+          "path": "cart",
+          "httpStatus": 401,
+          "requestId": "4f8e9917-68e0-4aff-b43b-146e2e91c866",
+          "status": "PASS"
+        },
+        {
+          "path": "orders",
+          "httpStatus": 401,
+          "requestId": "d5c5d806-5ab7-438a-b4cc-a5df22af7610",
+          "status": "PASS"
+        }
+      ],
+      "streamError": false,
+      "monitor": {
+        "status": "PASS",
+        "window": {
+          "since": "2026-11-19T09:56:13.392Z",
+          "until": "2026-11-19T09:56:35.452Z"
+        },
+        "observedRequests": 5,
+        "responseContractFailures": 0,
+        "malformedLines": 0,
+        "expectedRequests": 5,
+        "matchedRequests": 5,
+        "scope": "Response-contract events in the supplied log export only; log delivery completeness, continuous collection and other API failures require separate checks."
+      },
+      "scope": "Live provider log stream observed during five actual read-only API requests on the ordinary staging artifact; expected-reference validation prevents partial evidence from passing."
+    },
+    "actualFinalRoute": {
+      "status": "PASS",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "deployId": "6afecbe0d5c20d7ce0a9d2a3",
+      "checkedAt": "2026-11-19T10:30:28.141Z",
+      "checks": [
+        {
+          "name": "Session returns 200",
+          "status": "PASS"
+        },
+        {
+          "name": "Response matches current contract",
+          "status": "PASS"
+        },
+        {
+          "name": "Private response retains correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid internal value is not returned",
+          "status": "PASS"
+        },
+        {
+          "name": "Generated account is authenticated",
+          "status": "PASS"
+        },
+        {
+          "name": "Session returns 503",
+          "status": "PASS"
+        },
+        {
+          "name": "Response matches current contract",
+          "status": "PASS"
+        },
+        {
+          "name": "Private response retains correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid internal value is not returned",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid response becomes safe unavailable error",
+          "status": "PASS"
+        },
+        {
+          "name": "Session returns 200",
+          "status": "PASS"
+        },
+        {
+          "name": "Response matches current contract",
+          "status": "PASS"
+        },
+        {
+          "name": "Private response retains correlation",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid internal value is not returned",
+          "status": "PASS"
+        },
+        {
+          "name": "Corrected state recovers the same account",
+          "status": "PASS"
+        },
+        {
+          "name": "Live monitor sees exactly one actual route contract alarm",
+          "status": "PASS"
+        },
+        {
+          "name": "Recovered request has a healthy provider log event",
+          "status": "PASS"
+        },
+        {
+          "name": "Provider logs do not expose fixture email values",
+          "status": "PASS"
+        },
+        {
+          "name": "Log stream remained available",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Actual final Next.js session route with one generated staging-only account. Temporarily invalid stored email exercises output validation; restored before recovery, then the generated user/session/OTP data is removed. OTP delivery is captured locally; no real email, payment or customer data mutation.",
+      "monitor": {
+        "status": "FAIL",
+        "window": {
+          "since": "2026-11-19T10:30:18.141Z",
+          "until": "2026-11-19T10:30:58.115Z"
+        },
+        "observedRequests": 4,
+        "responseContractFailures": 1,
+        "malformedLines": 0,
+        "expectedRequests": 3,
+        "matchedRequests": 3,
+        "scope": "Response-contract events in the supplied log export only; log delivery completeness, continuous collection and other API failures require separate checks."
+      },
+      "recoveryMonitor": {
+        "status": "PASS",
+        "window": {
+          "since": "2026-11-19T10:30:18.141Z",
+          "until": "2026-11-19T10:30:58.115Z"
+        },
+        "observedRequests": 1,
+        "responseContractFailures": 0,
+        "malformedLines": 0,
+        "expectedRequests": 1,
+        "matchedRequests": 1,
+        "scope": "Response-contract events in the supplied log export only; log delivery completeness, continuous collection and other API failures require separate checks."
+      },
+      "fixtureCleanup": "PASS"
+    },
+    "scope": "Expected deliberate alarms make the log checker return FAIL, which is the correct outcome for those fault windows. Recovery checks pass. All expected references must be present; this is verified post-deployment checking, not continuous collection/alert delivery."
+  },
+  "priorUnchangedEvidence": {
+    "providerRecovery": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T07:29:25.063Z",
+      "mode": "test",
+      "checks": [
+        {
+          "name": "Lost real provider response returns safe failure",
+          "status": "PASS"
+        },
+        {
+          "name": "Exactly one test order-create attempt",
+          "status": "PASS"
+        },
+        {
+          "name": "Fresh service recovers the same order using its durable receipt",
+          "status": "PASS"
+        },
+        {
+          "name": "Three concurrent retries reuse the same real provider order",
+          "status": "PASS"
+        },
+        {
+          "name": "Recovery and retries never issue a second Orders POST",
+          "status": "PASS"
+        },
+        {
+          "name": "Provider receipt lookup contains exactly one matching order",
+          "status": "PASS"
+        },
+        {
+          "name": "No payment attempts or money movement",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Real Razorpay test Orders API and application payment service; simulated lost response after real provider acceptance. Private local encrypted durable store, not hosted storage. Exactly one order-create attempt, no payment attempt, capture, refund, customer email or application database order.",
+      "orderCreateAttempts": 1
+    },
+    "nativeWebhook": "B31 durable queue acknowledgement/retry/lease recovery evidence is retained for unchanged payment inbox, webhook and native worker code. B32 reruns native response/signature/body handling and all 72 PostgreSQL tests; it does not claim fresh provider-generated refunds or callbacks.",
+    "otherScopes": "Earlier database pagination query plans, secure-cookie lifecycle and user-confirmed real email delivery remain historical evidence for unchanged implementations, not newly repeated B32 tests.",
+    "unchangedComparedWith": "git diff de11c678a77b772a91607db1191af8ae97bcbe67 c9cc5ca0ec3f78388f7c7916d585d8bcb46e6a94 is empty for src/server/payments, auth, commerce, database and both native payment functions."
+  },
+  "temporaryDeploymentCleanup": {
+    "status": "PASS",
+    "checkedAt": "2026-11-19T10:39:05.190Z",
+    "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "scope": "Delete only the four inactive B32 synthetic-function/edge/static-target acceptance deployments. Preserve the final normal deployment and retained normal rollback baseline.",
+    "removed": [
+      "6afec28b9e654abb31a1fff9",
+      "6afec47540b04836e9464de1",
+      "6afec95c5360290d371ab7f9",
+      "6afecad91312b317e0198615"
+    ],
+    "retained": [
+      "6afecbe0d5c20d7ce0a9d2a3",
+      "6afec3cb85fd8231c3a09cee"
+    ]
+  },
+  "cleanup": {
+    "two-user-fixture-verify": {
+      "status": "PASS",
+      "checks": [
+        "Owner cart survives foreign removal unchanged",
+        "Foreign cart remains empty",
+        "Logout revoked both server sessions",
+        "No orders created"
+      ],
+      "checkedAt": "2026-11-19T10:18:48.102Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "two-user-fixture-cleanup": {
+      "status": "PASS",
+      "removedFixtureUsers": 2,
+      "scope": "Only exact generated fixture accounts, their cascaded data, audit events, OTP identifiers and owned rate keys. Shared rate buckets expire normally.",
+      "checkedAt": "2026-11-19T10:18:49.463Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "rolling-fixture-verify": {
+      "status": "PASS",
+      "checks": [
+        "Owner cart survives deployment and rollback unchanged",
+        "Logout revoked the server session",
+        "No orders created"
+      ],
+      "checkedAt": "2026-11-19T10:22:43.600Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "rolling-fixture-cleanup": {
+      "status": "PASS",
+      "removedFixtureUsers": 1,
+      "scope": "Only exact generated fixture accounts, their cascaded data, audit events, OTP identifiers and owned rate keys. Shared rate buckets expire normally.",
+      "checkedAt": "2026-11-19T10:22:46.048Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "payment-foreign-fixture-cleanup": {
+      "status": "PASS",
+      "removedFixtureUsers": 1,
+      "scope": "Only exact generated fixture accounts, their cascaded data, audit events, OTP identifiers and owned rate keys. Shared rate buckets expire normally.",
+      "checkedAt": "2026-11-19T10:26:10.302Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "payment-fixture-session-cleanup": {
+      "status": "PASS",
+      "removedGeneratedSessions": 1,
+      "remainingGeneratedSessions": 0,
+      "financialRecordsRetained": true,
+      "checkedAt": "2026-11-19T10:26:13.754Z"
+    }
+  },
+  "failedAttemptsRetained": [
+    {
+      "reports": [
+        "hosted-ingress-rate.json",
+        "hosted-ingress-rate-static.json",
+        "hosted-ingress-rate-paced.json"
+      ],
+      "reason": "600/minute experiments hit transport failure or broader host 403 before application 429. Tightened the actual rule to 240 and paced the bounded probe; 33 checks then passed without bypassing platform security."
+    },
+    {
+      "reports": [
+        "hosted-contract-monitor-initial.json",
+        "hosted-healthy-monitor-initial.json",
+        "hosted-healthy-monitor-unfiltered.json",
+        "hosted-healthy-monitor.json"
+      ],
+      "reason": "Historical exports omitted expected references without a pagination cursor. Narrow windows recovered all synthetic fault events; live subscription captured all ordinary/final-route events. Missing references remain an incomplete result."
+    },
+    {
+      "reports": [
+        "hosted-edge-ingress-experiment.json"
+      ],
+      "reason": "Temporary edge body reading also started after upload buffering. Removed the ineffective wrapper, measured host idle 408 and documented the actual boundary."
+    },
+    {
+      "reports": [
+        "hosted-native-webhook-contract-initial.json"
+      ],
+      "reason": "The extra probe incorrectly expected an ignored response field. The documented strict acknowledgement is received:true; corrected only the private harness, reran 17 checks and preserved application behavior."
+    },
+    {
+      "reason": "Local SAST startup lacked system trust roots in the sandbox. The same check passed with authorized normal OS trust; TLS verification was never disabled."
+    }
+  ],
+  "remainingReleaseRequirements": [
+    "Continuous log collection, retention, access and alert delivery.",
+    "Hosted durable-store ambiguity/multi-instance recovery, remaining real provider webhook/refund/rotation scenarios and operator acceptance.",
+    "Sustained capacity, soak/recovery objectives, mobile Lighthouse budgets, final-domain promotion and live-payment approval.",
+    "All other unaccepted items in the fixed 767-item checklist."
+  ],
+  "references": [
+    "https://docs.netlify.com/build/functions/configuration/",
+    "https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/"
+  ],
+  "artifactDigests": {
+    "performance-results/b32/before-ingress/final-deployment.json": "b3502fea21e153b01bf723caf33017af583d3e86779311a5bb77cf4b5e25643c",
+    "performance-results/b32/before-ingress/hosted-authorization.json": "a5a0729b057cb9cd74aceb6590bc8c5ea1987dacaaf2dc60f688c71bd0377aa3",
+    "performance-results/b32/before-ingress/hosted-catalogue.json": "d3a3eeebf394ad887963a82fe208aaa659c81804c8b776bb7b898daf09242698",
+    "performance-results/b32/before-ingress/hosted-edge.json": "271c85a0605353dac096077b57d1ad7bbef64c10cca5deed5931abbd2deb5849",
+    "performance-results/b32/before-ingress/hosted-rejections.json": "713eee1cdf7e30e5dcb35e44ac7e1fa0ded03fe729d04632b0e3f29cb78a40bc",
+    "performance-results/b32/before-ingress/two-user-fixture-cleanup.json": "56eb07340b0d811d37f7bff809749569b1b43332f8f1ce2df44d8f3aa18826f6",
+    "performance-results/b32/before-ingress/two-user-fixture-reset-rate.json": "e5cfec4ac1fb0edfaf271f56aea53a5c72dce168616afc2d1a8036e8ac6bcbf1",
+    "performance-results/b32/before-ingress/two-user-fixture-verify.json": "5eb73cb777ba05705703dcdc0a91df7fc668bbc155bc513c77629b66b9b59f2b",
+    "performance-results/b32/ci/backend/backend-browser-evidence/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b32/ci/backend/backend-browser-evidence/backend/restore.json": "32f01d7edc517b6a7e768782e0b14c1a51ff2b22f0112eb490b78ef17829c8ab",
+    "performance-results/b32/ci/backend/backend-browser-evidence/http-deadlines.json": "20f5eee5abf59dfbf85ef86cff2830e942bd96bcdd70da8b18c3ade28daf130d",
+    "performance-results/b32/ci/backend/backend-browser-evidence/http-recovery.json": "441d451f312485181b87577bc7a6ae9ef3ab8db7bef38ec94a631e2ed790ed9c",
+    "performance-results/b32/ci/backend/backend-browser-evidence/http.json": "4c0700e6adc4e46e4e88afeb725f245f5fd55ad96873452945af0d04c738c4e2",
+    "performance-results/b32/ci/backend/backend-browser-evidence/load.json": "bd45fe6a71c7133d1356786ad6e60740fdd10159829dd42b4a8fc4bdcc5f28d9",
+    "performance-results/b32/ci/backend/backend-browser-evidence/quality/suites.json": "6d0edc8df9333a56c4ebcd0f6f49af0fda65a99623ea4b3dd1fdd39cea652c4e",
+    "performance-results/b32/ci/backend/backend-browser-evidence/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/backend/restore.json": "15674dc3120f91efe616332b3498eca3ee58f811c26f69b19fe68f13a4d62f18",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/http-deadlines.json": "ddde5504c23c5396b0cd2fe41de7a8b20e294a3ca92b1ccc3b4605aa045fb931",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/http-recovery.json": "401d0bad49062b42af0d2eebf1222cd12fa030423cc85a0129024aca4d1f215f",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/http.json": "ae580c4c0149c5a986fc66102c0a3ddd62d27b36fea9b5cd72359b5109915b7e",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/load.json": "a205bea802de9de7ad690b2a1c4ff85d4c72d847c3061ffd76898e2774ca2be7",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/quality/suites.json": "6d0edc8df9333a56c4ebcd0f6f49af0fda65a99623ea4b3dd1fdd39cea652c4e",
+    "performance-results/b32/ci/backend-final/backend-browser-evidence/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b32/ci/contracts/openapi-evidence/openapi-validation.json": "ce62d3945233d09519e6e7b1b660e4ada83acccad750c4071af45af056c5e539",
+    "performance-results/b32/ci/contracts-final/openapi-evidence/openapi-validation.json": "b7bfb94a23468abdedc547b526795d064706ffecd7203de20911257dd882908c",
+    "performance-results/b32/ci/frontend-54/quality/suites.json": "416441ebc82ce96114c331b703d606cd0a77162f7a361c804481568b0dcbb20f",
+    "performance-results/b32/ci/frontend-final/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b32/ci/frontend-final/backend/restore.json": "149f79e741ca8c76d32221388a4a4aa45ecbc6c3c0fc29377dd4eb953bbcf207",
+    "performance-results/b32/ci/frontend-final/budgets.json": "5abf3f8dfa28e0cd850fa8933df7e47070be53b9f8a76c78042a3dda874223f8",
+    "performance-results/b32/ci/frontend-final/cart.json": "7b748dfd0b57ec8ac7af643d835e1eb2b9a810c02e9fe497f3468fc8650905bb",
+    "performance-results/b32/ci/frontend-final/content-security.json": "5d98f1e88d2f8af48c6e0eb0b8fec53397797800ac80c3c518b2cd7315808615",
+    "performance-results/b32/ci/frontend-final/delivery-worker.json": "d7a5f2999e89bef1b5e9acb7e9b465ee57e16ec6ce03e166cad2b83f9ed7b905",
+    "performance-results/b32/ci/frontend-final/http-deadlines.json": "d0046254623d48e4096509dede6583b8c3b9808def967e0271b14f52091284a1",
+    "performance-results/b32/ci/frontend-final/http-recovery.json": "daeaf319bbaeea90dd669065ba6656181f4adf5ac106effa9103df1a651b982e",
+    "performance-results/b32/ci/frontend-final/http.json": "a8dfa867764ac3990ca6b4366fe4579590757efc4130c6971c27575f882e6eb0",
+    "performance-results/b32/ci/frontend-final/load.json": "f53221ba9e48eb580b98f8f086f7c77bf7739742f0d92602bd10a2aabbfde2ea",
+    "performance-results/b32/ci/frontend-final/loading.json": "21c0378ae7d7de7442ecdeee410ad51bb167fe73f0d56f144db7e188c494ef00",
+    "performance-results/b32/ci/frontend-final/motion.json": "7db25f3ceaa2c9817c582f1205e9e8fb7649ea7d016cc785bcc7d9c86539197d",
+    "performance-results/b32/ci/frontend-final/next-navigation.json": "8c49b1ae0eaf3ed0b6c8ecb6076f8e38aecaa69daa3af54293dd7f95ad437e11",
+    "performance-results/b32/ci/frontend-final/optimized/lighthouse/_-desktop.json": "741b89126fa22a3c0a3c38060ab159aca3db5b5fd5c7415e3f812aeeaba7e452",
+    "performance-results/b32/ci/frontend-final/optimized/lighthouse/_-mobile.json": "900e992ae4fb516da47f21bc1c38e9fa8be5a937b1eb96aa8c8ed409e6f0bb7a",
+    "performance-results/b32/ci/frontend-final/optimized/lighthouse/_e-invitations_-desktop.json": "b42992e99b1d2bed2b500d864122d6c4beb99ad042e14692949e7a07fea0ff5e",
+    "performance-results/b32/ci/frontend-final/optimized/lighthouse/_e-invitations_-mobile.json": "70f3e0d2e4836bdc63bf9e3b79ee76cbd050cd63f1773ef4a9043b52b3682456",
+    "performance-results/b32/ci/frontend-final/optimized/lighthouse/_studio_-desktop.json": "9977e1a827a883b8cf49d8c289ad173fb00989228a8691b1aaf8655a38148bcc",
+    "performance-results/b32/ci/frontend-final/optimized/lighthouse/_studio_-mobile.json": "ac5435e742a3bb1881a9cdfab2191bb481d4f9fe7d73c41a0cf1830f87f104a5",
+    "performance-results/b32/ci/frontend-final/optimized/lighthouse/summary.json": "a352cccd6d8eab1caf8408d46213fb7d979644b4a6c162d4029938b471ac75b5",
+    "performance-results/b32/ci/frontend-final/optimized/report.json": "4efad8a5ab69c57c375c48dd98a6e7179335ee0a551f5d53399350ed851df897",
+    "performance-results/b32/ci/frontend-final/page-initialization.json": "46cbbb8c2cfd8376c04f26bbb1bdc476c4b62aada2d090a0f9d55bc9b54cf945",
+    "performance-results/b32/ci/frontend-final/personalization.json": "44365c3d7f8189d3802121a722417346d0b29fd99dc8e5f54227f26678e788f1",
+    "performance-results/b32/ci/frontend-final/quality/suites.json": "416441ebc82ce96114c331b703d606cd0a77162f7a361c804481568b0dcbb20f",
+    "performance-results/b32/ci/frontend-final/regression.json": "a51f1271df025fea93b599e962ca5b99d33ba5710b8b71eef9cda6db4b7da3be",
+    "performance-results/b32/ci/frontend-final/responsive.json": "7ef7ec24fb967d4cf5128dc6993b99477c8b26ef7efcc729dc7a84619a3ef6e5",
+    "performance-results/b32/ci/frontend-final/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b32/ci/frontend-final/session-sync.json": "e83b77693345bf8e41905a9c63e18c5d9cb4c987b84a0b8eef186c68a1bda2f4",
+    "performance-results/b32/ci/frontend-final/studio-domain.json": "c8ff54641a73a2b623820df37b070cdc9b5c977631c11dfeef8b66a87648e2fd",
+    "performance-results/b32/ci/security/dependency-evidence/dependencies.cdx.json": "c6e8634adbb1fbf367bbc5e3cfd629a5a4e7ee0c00f1452b217ba81f950e80d3",
+    "performance-results/b32/ci/security/dependency-evidence/dependencies.json": "a03d90ddaf0af686cd018954209abe1a2834e1a4682519e433805c74bc49db7f",
+    "performance-results/b32/ci/security/static-security-evidence/public-secrets.json": "9a83d43ef0e9499f00a700ed9699223a2a993e76b2391b084b81574d1d824ecf",
+    "performance-results/b32/ci/security/static-security-evidence/sast.json": "24e6fb4bf0fa5a3e9dbdb3ef41d537899cc26e65c275f407c2f45fe5173ed9e7",
+    "performance-results/b32/ci/security/static-security-evidence/scanner-regression.json": "aaff4e25e9b45347a2daeae25b951646b41bea08d850a21407d242e3b5526b44",
+    "performance-results/b32/ci/security-final/dependency-evidence/dependencies.cdx.json": "66306bea94de9b599198b4c06394e80ffab833f6f7bfe6d1e85f679753fb8563",
+    "performance-results/b32/ci/security-final/dependency-evidence/dependencies.json": "a03d90ddaf0af686cd018954209abe1a2834e1a4682519e433805c74bc49db7f",
+    "performance-results/b32/ci/security-final/static-security-evidence/public-secrets.json": "a165910dbde6f8db6c082d38f99b2f7140c5917fd5df9d91b46e44772b9da37e",
+    "performance-results/b32/ci/security-final/static-security-evidence/sast.json": "a7a480955aa572d19666742dccddc680e94903d64289144f60fafcad8d1ea220",
+    "performance-results/b32/ci/security-final/static-security-evidence/scanner-regression.json": "aaff4e25e9b45347a2daeae25b951646b41bea08d850a21407d242e3b5526b44",
+    "performance-results/b32/experiment-cleanup.json": "960c2a841709c847babe4fb40c7396a005e20a1d40b18a4787e0cc4664d290f6",
+    "performance-results/b32/final-deployment.json": "80fa1bc4fefdb66e65af6400b98ac1212d435fd16902fe1f7e4c75352e8adfde",
+    "performance-results/b32/final-package-audit.json": "2e61f3f7ce9854232eb616c6efe10f752f7e58effb6274caf2c393f1c31cedec",
+    "performance-results/b32/fixture-package-audit.json": "8293e19689361d887f084f83885d39149cfcaea9f94e14e1fabf80f9a6924fed",
+    "performance-results/b32/hosted-authorization.json": "3be3bead1629746026cd661fd1a2c17f22d4e8d10d0868374bb5a76c91e46cd2",
+    "performance-results/b32/hosted-catalogue.json": "75c27ae0474c52c0a48b5f47497c258295e42df92b8f8dde872cdb10d6d9e0dc",
+    "performance-results/b32/hosted-contract-monitor-initial.json": "30bc1ff9469ac45291a398f77aa787573257a7d281a3da3e19a75af27497df98",
+    "performance-results/b32/hosted-contract-monitor.json": "e4e761804bb959a2266e2983153f00d0110c3070657cb059c8a9b4d0265bd67f",
+    "performance-results/b32/hosted-edge-ingress-experiment.json": "c9221f1eafa3e731b0cbf90b27e8e62691219ba732457c81b2a71ee591d2590d",
+    "performance-results/b32/hosted-edge.json": "2b52258e15bc82d57e7fa9cc5cc7c9e7a9349e217aacf31a954378887c4ce962",
+    "performance-results/b32/hosted-failure-fixture.json": "64ae6de336195019e088eaf348de1b44e64787d9e60d6455b84feb065f1b678d",
+    "performance-results/b32/hosted-healthy-monitor-initial.json": "b5be881690ddd3ef542540e83b2c936bb19305718140c8d179a66591a789df16",
+    "performance-results/b32/hosted-healthy-monitor-unfiltered.json": "838a50d07ff6ac0c5d4c5763973441bb72bbb331ffff9e6b20f0763eae99a02a",
+    "performance-results/b32/hosted-healthy-monitor.json": "65af6bf3848167152f34a8d8328009025971859e6062fa3de387427e4d994331",
+    "performance-results/b32/hosted-ingress-host-timeout.json": "bf64b6bfbd8ffc705208c1b28f231fa44b40d77cb9bcbbc8a58886549d50c15f",
+    "performance-results/b32/hosted-ingress-rate-240.json": "c5cf7d2f9116be2acde8ce2179520d168c0856cb0515ab9e08a96e519296ccd1",
+    "performance-results/b32/hosted-ingress-rate-paced.json": "15d0642689bff78e12ab45a1717bc852bdc8c1c62fab31fedaa15c62500981c2",
+    "performance-results/b32/hosted-ingress-rate-static.json": "8d2470b1feb0948952a7839317fe591c2f4e8eaf078b2fc47611c35450939ad8",
+    "performance-results/b32/hosted-ingress-rate.json": "e4cdd70a6e46c9589dd43e7a0e207d50f3d7ab959f122458cc0b12d67c624e92",
+    "performance-results/b32/hosted-ingress.json": "707fe660004ccd846f66eeddf3e4bbb28ac814856e97e966c1e7d99ae667877a",
+    "performance-results/b32/hosted-live-monitor.json": "469da8a11bbf8a45a9720858770f4595dc0c80aad2b0151f4dd5d504d5a0f852",
+    "performance-results/b32/hosted-native-webhook-contract-initial.json": "caf5ee2128bc727dffcc3f094f5a26003a16e34cbcb40c401c0af96f87b5010d",
+    "performance-results/b32/hosted-native-webhook-contract.json": "a48687668f38d3b3af0041544af9b4c2d6c748cbf94a9138fb69589b49cca2e4",
+    "performance-results/b32/hosted-payment-completion.json": "455d6f0a97d1792a20d97019a0256a1e5a0a9996c1482f72e27d4fe21926fd3d",
+    "performance-results/b32/hosted-rate-configuration-600.json": "2863f8980be221782ea75c7f9139989cc0575080d64df0e4fd96ad11ab4c0980",
+    "performance-results/b32/hosted-rate-configuration.json": "f5ff30422bc500e434017f1f62f4dcff55c495c997411f0808b385d47e2f4116",
+    "performance-results/b32/hosted-rejections-before.json": "b91f1666d98e95b120d24cf637640b7cdfc5447c40b5d6940f04f30ade9e5ee2",
+    "performance-results/b32/hosted-rejections.json": "410141f26c2bdba9ce240047a536a4c5bec8dc2291c196671d7d2868fc16c97b",
+    "performance-results/b32/hosted-response-validation.json": "64f846ecaa95a7a9a5012c8d53ea67ee3a3d16d8d2ec33db2c05a42bc601bbfb",
+    "performance-results/b32/hosted-rolling.json": "f9facb2eec2a8cf1b781014c626f79e5b680926bddd1ebf330efb059be4a9c67",
+    "performance-results/b32/payment-fixture-session-cleanup.json": "27460b5a1e85d2777410fb529206bcdf8df56cbbbda1013f914e6c2c744e8c77",
+    "performance-results/b32/payment-foreign-fixture-cleanup.json": "523e7467c8d6f700705c55aee9b72462ac91092ef9cc6e7a2f993d6d9444a161",
+    "performance-results/b32/rolling-fixture-cleanup.json": "ea2f5548c5b9aa36abf426050d46776350b6d8063f944d4928796f44eedb11be",
+    "performance-results/b32/rolling-fixture-verify.json": "8baaa5a4eaf1f03c8a4f68d13fb298be09e5bc32f4d6a194c6ab8ba934234bc6",
+    "performance-results/b32/temporary-deployments-cleanup.json": "c4e3f3a419e1ecfe513e929165a20cbe0263f15d67eaa6caf6eeff54109ac381",
+    "performance-results/b32/two-user-fixture-cleanup.json": "42b559c0f29a853812e4e2b90d17be1ba8a14cb059c65740852ed86f36581c18",
+    "performance-results/b32/two-user-fixture-reset-rate.json": "569f2169396dfba80ba877bf8e4d5409c2ad8c85196de25a83cf750c9924dc1d",
+    "performance-results/b32/two-user-fixture-verify.json": "925dab17a53c0a7ea2fadae4f3c2d3666d289bf05fb6720f1989367fed97e69f"
+  },
+  "acceptanceCounts": {
+    "verifiedComplete": 33,
+    "target": 767,
+    "first35Complete": 22,
+    "first35Target": 35
+  }
+}

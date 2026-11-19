@@ -99,20 +99,24 @@ transactions protect purchase, financial and delivery effects. This does not
 promise exactly-once network delivery. Old valid retries are reconciled against
 current provider state instead of being rejected by an invented timestamp window.
 
-## Remaining release gates
+## Acceptance and remaining release gates
+
+B32 records hosted acceptance for API design, statuses, request validation and
+response validation on isolated HTTPS staging. The 240-request ingress rule,
+account/action quotas, application/provider deadlines, idle-upload behavior,
+strict response failure and recovery, and expected log-reference collection were
+verified. Migrations through 009, the restricted staging database role, secure
+cookies and retained rollout/rollback have separate recorded evidence. See the
+[API acceptance report](../production-engineering/api-failure-acceptance.md) for
+exact deployment, scope and limitations.
 
 The local production-server checks use isolated PostgreSQL, captured OTP delivery
-and fake payment credentials. They prove neither hosted deployment nor real
-provider operation. Production checkout remains explicitly disabled.
-
-Before production acceptance, apply forward migrations through 008, verify the
-application role and release-schema view, run these contracts over hosted HTTPS,
-verify actual Secure cookies and trusted proxy addresses, configure ingress limits
-and deployment timeouts, and exercise real provider test callbacks and recovery.
-Session, health, configuration and webhook ingress still require an explicit edge
-budget. Provider reconciliation/scheduling, hosted storage, alerting, clean CI,
-deployment rollback and live-payment release acceptance remain open.
+and fake payment credentials. Real provider and hosted evidence are recorded
+separately. Production checkout remains explicitly disabled. Continuous alerting,
+retention, sustained queue/capacity and recovery objectives, remaining webhook
+provider scenarios, mobile performance budgets, final-domain promotion and
+live-payment release acceptance remain open. Item acceptance does not waive these
+release requirements or approve the whole product for release.
 
 See [the first 30-topic acceptance batch](../production-engineering/batch-01.csv)
-for item-specific evidence and remaining work. This specification does not waive
-the original release checklist.
+for item-specific evidence and remaining work.
