@@ -191,6 +191,9 @@ export function createAccountCart(scope, validateDocument) {
     get authenticated() {
       return Boolean(owner);
     },
+    get userId() {
+      return owner;
+    },
     list() {
       if (failure) throw failure;
       return [...items.values()].map((item) => ({

@@ -32,12 +32,16 @@ test("OpenAPI references resolve and every production route has an operation or 
         assert(operation[field]);
       assert(operation.responses["200"].content["application/json"].schema);
     }
-  assert.equal(ids.size, 18);
+  assert.equal(ids.size, 26);
   const root = new URL("../../src/app/api/", import.meta.url);
   for (const path of await readdir(root, { recursive: true })) {
     if (!/route\.(ts|js)$/.test(path)) continue;
     const normalized =
-      "/api/" + path.replace(/route\.(ts|js)$/, "").replace("[id]", "{id}");
+      "/api/" +
+      path
+        .replace(/route\.(ts|js)$/, "")
+        .replace("[id]", "{id}")
+        .replace("[part]", "{part}");
     if (
       normalized === "/api/auth/[...all]/" ||
       normalized === "/api/dev/review-email/"

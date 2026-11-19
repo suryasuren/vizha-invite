@@ -4,6 +4,7 @@ import { webhookInboxStatus } from "../payments/inbox";
 import { transaction } from "../database/pool";
 import { cleanupOperationLogs, recentOperationFaults } from "./logs.js";
 import type { Store } from "@netlify/blobs";
+import { photoCredentialStatus } from "../uploads/credentials.js";
 
 export async function inspectOperations(pool: Pool, store: Store) {
   const failedChecks: string[] = [];
@@ -12,13 +13,14 @@ export async function inspectOperations(pool: Pool, store: Store) {
   let queue: Awaited<ReturnType<typeof webhookInboxStatus>> | undefined;
   let faults;
   let retention;
+  const photoStorage = photoCredentialStatus();
   try {
     await transaction(pool, async (client) => {
       await client.query("SET LOCAL statement_timeout='2000ms'");
       authentication = await authenticationLifetimeStatus(client);
       queue = await webhookInboxStatus(client);
     });
-    if (authentication!.status !== "PASS")
+    if (authentication!.status !== "PASS" || photoStorage.rotationDue)
       failedChecks.push("credential_lifetimes");
     if (
       queue!.some(
@@ -45,5 +47,6 @@ export async function inspectOperations(pool: Pool, store: Store) {
     queue,
     faults,
     retention,
+    photoStorage,
   };
 }

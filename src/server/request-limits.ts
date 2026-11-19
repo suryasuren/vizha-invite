@@ -4,6 +4,8 @@ import { BackendError, type BackendConfig } from "./environment";
 import { consumeRate, rateKey } from "./auth/rate-limit";
 
 export const requestPolicies = {
+  "photos:read": { seconds: 60, maximum: 180 },
+  "photos:write": { seconds: 60, maximum: 120 },
   "catalogue:read": { seconds: 60, maximum: 120 },
   "cart:read": { seconds: 60, maximum: 120 },
   "cart:write": { seconds: 60, maximum: 60 },

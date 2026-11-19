@@ -1,4 +1,6 @@
 const image = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const original = (value) =>
+  typeof value === "string" && /^photo-[a-f0-9-]{36}$/.test(value);
 
 export function readUploadGallery(raw) {
   if (typeof raw !== "string" || raw.length > 1500000) return [];
@@ -9,8 +11,10 @@ export function readUploadGallery(raw) {
       .filter(
         (photo) =>
           photo &&
-          typeof photo.src === "string" &&
-          image.test(photo.src) &&
+          ((typeof photo.src === "string" && image.test(photo.src)) ||
+            (photo.src === null &&
+              photo.localOriginal === true &&
+              original(photo.originalAsset))) &&
           typeof photo.name === "string" &&
           photo.name.length <= 70 &&
           (photo.collection === undefined ||
@@ -30,11 +34,9 @@ export function readUploadGallery(raw) {
         collection: photo.collection || "",
         w: photo.w,
         h: photo.h,
-        originalAsset:
-          typeof photo.originalAsset === "string" &&
-          /^photo-[a-f0-9-]{36}$/.test(photo.originalAsset)
-            ? photo.originalAsset
-            : null,
+        originalAsset: original(photo.originalAsset)
+          ? photo.originalAsset
+          : null,
       }));
   } catch {
     return [];

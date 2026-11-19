@@ -42,3 +42,23 @@ test("gallery restoration keeps supported photos and bounds persisted metadata a
     originalAsset: null,
   });
 });
+
+test("compact guest references require a known local original and cannot become arbitrary URLs", () => {
+  const reference = {
+    ...photo,
+    src: null,
+    localOriginal: true,
+    originalAsset: "photo-0691af40-5247-4634-b3f7-3d36c8dffdd4",
+  };
+  assert.equal(readUploadGallery(JSON.stringify([reference]))[0].src, null);
+  for (const patch of [
+    { originalAsset: "https://untrusted.invalid" },
+    { originalAsset: null },
+    { localOriginal: false },
+    { src: "javascript:alert(1)" },
+  ])
+    assert.deepEqual(
+      readUploadGallery(JSON.stringify([{ ...reference, ...patch }])),
+      [],
+    );
+});

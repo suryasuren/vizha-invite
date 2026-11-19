@@ -2,14 +2,99 @@
 const pattern0 = new RegExp(
   "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
 );
-const pattern1 = new RegExp(
-  "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-);
+const pattern1 = new RegExp("^[a-f0-9]{64}$");
 const pattern2 = new RegExp(
   "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
 );
-const pattern3 = new RegExp("^[a-zA-Z0-9-]{1,80}$");
+const pattern3 = new RegExp("^[A-Za-z0-9+/]+={0,2}$");
+const pattern4 = new RegExp(
+  "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+);
+const pattern5 = new RegExp("^[a-zA-Z0-9-]{1,80}$");
 const validators = {
+  photoUpload: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    value["upload"] !== null &&
+    typeof value["upload"] === "object" &&
+    !Array.isArray(value["upload"]) &&
+    typeof value["upload"]["id"] === "string" &&
+    pattern0.test(value["upload"]["id"]) &&
+    typeof value["upload"]["sha256"] === "string" &&
+    pattern1.test(value["upload"]["sha256"]) &&
+    Number.isSafeInteger(value["upload"]["bytes"]) &&
+    value["upload"]["bytes"] >= 1 &&
+    value["upload"]["bytes"] <= 5242880 &&
+    ["image/png", "image/jpeg", "image/webp"].includes(
+      value["upload"]["mimeType"],
+    ) &&
+    typeof value["upload"]["mimeType"] === "string" &&
+    typeof value["upload"]["name"] === "string" &&
+    value["upload"]["name"].length >= 1 &&
+    value["upload"]["name"].length <= 70 &&
+    typeof value["upload"]["collection"] === "string" &&
+    value["upload"]["collection"].length <= 40 &&
+    ["pending", "complete"].includes(value["upload"]["state"]) &&
+    typeof value["upload"]["state"] === "string" &&
+    value["upload"]["chunkBytes"] === 524288 &&
+    Number.isFinite(value["upload"]["chunkBytes"]) &&
+    Array.isArray(value["upload"]["parts"]) &&
+    value["upload"]["parts"].length <= 10 &&
+    value["upload"]["parts"].every(
+      (item2) => Number.isSafeInteger(item2) && item2 >= 0 && item2 <= 9,
+    ) &&
+    typeof value["upload"]["expiresAt"] === "string" &&
+    pattern2.test(value["upload"]["expiresAt"]),
+  photoUploads: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    typeof value["userId"] === "string" &&
+    value["userId"].length >= 1 &&
+    Array.isArray(value["uploads"]) &&
+    value["uploads"].length <= 12 &&
+    value["uploads"].every(
+      (item1) =>
+        item1 !== null &&
+        typeof item1 === "object" &&
+        !Array.isArray(item1) &&
+        typeof item1["id"] === "string" &&
+        pattern0.test(item1["id"]) &&
+        typeof item1["sha256"] === "string" &&
+        pattern1.test(item1["sha256"]) &&
+        Number.isSafeInteger(item1["bytes"]) &&
+        item1["bytes"] >= 1 &&
+        item1["bytes"] <= 5242880 &&
+        ["image/png", "image/jpeg", "image/webp"].includes(item1["mimeType"]) &&
+        typeof item1["mimeType"] === "string" &&
+        typeof item1["name"] === "string" &&
+        item1["name"].length >= 1 &&
+        item1["name"].length <= 70 &&
+        typeof item1["collection"] === "string" &&
+        item1["collection"].length <= 40 &&
+        ["pending", "complete"].includes(item1["state"]) &&
+        typeof item1["state"] === "string" &&
+        item1["chunkBytes"] === 524288 &&
+        Number.isFinite(item1["chunkBytes"]) &&
+        Array.isArray(item1["parts"]) &&
+        item1["parts"].length <= 10 &&
+        item1["parts"].every(
+          (item3) => Number.isSafeInteger(item3) && item3 >= 0 && item3 <= 9,
+        ) &&
+        typeof item1["expiresAt"] === "string" &&
+        pattern2.test(item1["expiresAt"]),
+    ),
+  photoChunk: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    typeof value["sha256"] === "string" &&
+    pattern1.test(value["sha256"]) &&
+    typeof value["base64"] === "string" &&
+    value["base64"].length >= 4 &&
+    value["base64"].length <= 699052 &&
+    pattern3.test(value["base64"]),
   error: (value) =>
     value !== null &&
     typeof value === "object" &&
@@ -74,7 +159,7 @@ const validators = {
       typeof value["user"]["id"] === "string" &&
       value["user"]["id"].length >= 1 &&
       typeof value["user"]["email"] === "string" &&
-      pattern1.test(value["user"]["email"]) &&
+      pattern4.test(value["user"]["email"]) &&
       typeof value["user"]["name"] === "string" &&
       ((value["profile"] !== null &&
         typeof value["profile"] === "object" &&
@@ -117,7 +202,7 @@ const validators = {
         item1["version"] === 1 &&
         Number.isFinite(item1["version"]) &&
         typeof item1["id"] === "string" &&
-        pattern3.test(item1["id"]) &&
+        pattern5.test(item1["id"]) &&
         Number.isSafeInteger(item1["design"]) &&
         item1["design"] <= 9007199254740991 &&
         item1["design"] > 0 &&
@@ -201,7 +286,7 @@ const validators = {
         item1["version"] === 1 &&
         Number.isFinite(item1["version"]) &&
         typeof item1["id"] === "string" &&
-        pattern3.test(item1["id"]) &&
+        pattern5.test(item1["id"]) &&
         Number.isSafeInteger(item1["design"]) &&
         item1["design"] <= 9007199254740991 &&
         item1["design"] > 0 &&
@@ -512,7 +597,7 @@ const validators = {
     !Array.isArray(value["prefill"]) &&
     typeof value["prefill"]["name"] === "string" &&
     typeof value["prefill"]["email"] === "string" &&
-    pattern1.test(value["prefill"]["email"]) &&
+    pattern4.test(value["prefill"]["email"]) &&
     typeof value["prefill"]["contact"] === "string",
   webhook: (value) =>
     value !== null &&
@@ -523,6 +608,44 @@ const validators = {
 };
 export function validateAPIResponse(path, method, data) {
   path = new URL(path, "https://first-party.invalid").pathname;
+  if (method === "GET" && path === "/api/photo-uploads/")
+    return validators.photoUploads(data);
+  if (method === "POST" && path === "/api/photo-uploads/")
+    return validators.photoUpload(data);
+  if (
+    method === "GET" &&
+    new RegExp("^/api/photo-uploads/[a-zA-Z0-9-]{1,80}/$").test(path)
+  )
+    return validators.photoUpload(data);
+  if (
+    method === "PATCH" &&
+    new RegExp("^/api/photo-uploads/[a-zA-Z0-9-]{1,80}/$").test(path)
+  )
+    return validators.photoUpload(data);
+  if (
+    method === "DELETE" &&
+    new RegExp("^/api/photo-uploads/[a-zA-Z0-9-]{1,80}/$").test(path)
+  )
+    return validators.auth(data);
+  if (
+    method === "GET" &&
+    new RegExp("^/api/photo-uploads/[a-zA-Z0-9-]{1,80}/chunks/[0-9]/$").test(
+      path,
+    )
+  )
+    return validators.photoChunk(data);
+  if (
+    method === "PUT" &&
+    new RegExp("^/api/photo-uploads/[a-zA-Z0-9-]{1,80}/chunks/[0-9]/$").test(
+      path,
+    )
+  )
+    return validators.photoUpload(data);
+  if (
+    method === "POST" &&
+    new RegExp("^/api/photo-uploads/[a-zA-Z0-9-]{1,80}/complete/$").test(path)
+  )
+    return validators.photoUpload(data);
   if (method === "GET" && path === "/api/health/")
     return validators.health(data);
   if (method === "GET" && path === "/api/session/")
@@ -543,12 +666,12 @@ export function validateAPIResponse(path, method, data) {
     return validators.cartWrite(data);
   if (
     method === "PUT" &&
-    /^\/api\/cart\/items\/[a-zA-Z0-9-]{1,80}\/$/.test(path)
+    new RegExp("^/api/cart/items/[a-zA-Z0-9-]{1,80}/$").test(path)
   )
     return validators.cart(data);
   if (
     method === "DELETE" &&
-    /^\/api\/cart\/items\/[a-zA-Z0-9-]{1,80}\/$/.test(path)
+    new RegExp("^/api/cart/items/[a-zA-Z0-9-]{1,80}/$").test(path)
   )
     return validators.cart(data);
   if (method === "GET" && path === "/api/catalogue/")

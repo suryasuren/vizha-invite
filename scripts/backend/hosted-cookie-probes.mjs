@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 
-export async function hostedCookieProbes(fixture, expectedOrigin) {
+export async function hostedCookieProbes(
+  fixture,
+  expectedOrigin,
+  engineName = "chromium",
+) {
+  const engine = { chromium, firefox, webkit }[engineName];
+  assert(engine, "Expected a supported browser engine");
   const target = new URL(expectedOrigin);
   const origin = expectedOrigin;
   assert.equal(target.protocol, "https:");
@@ -15,6 +21,7 @@ export async function hostedCookieProbes(fixture, expectedOrigin) {
   assert.match(fixture.itemId, /^[a-f0-9-]{36}$/);
   const report = {
     status: "RUNNING",
+    browser: engineName,
     origin,
     checks: [],
     scope:
@@ -24,7 +31,7 @@ export async function hostedCookieProbes(fixture, expectedOrigin) {
     report.checks.push({ name, status: value ? "PASS" : "FAIL" });
     assert.ok(value, name);
   };
-  const browser = await chromium.launch({ headless: true });
+  const browser = await engine.launch({ headless: true });
   try {
     const context = await browser.newContext();
     const page = await context.newPage();

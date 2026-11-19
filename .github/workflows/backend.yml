@@ -39,7 +39,7 @@ jobs:
         env:
           VIZHA_BROWSER_PRODUCTION: "true"
       - name: Verify HTTP and API contracts against an isolated production build
-        run: npm run test:quality -- http api-contracts http-recovery http-deadlines security load
+        run: npm run test:quality -- http api-contracts http-recovery http-deadlines photo-uploads security load
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -50,6 +50,7 @@ jobs:
             performance-results/api-contracts.json
             performance-results/http-recovery.json
             performance-results/http-deadlines.json
+            performance-results/photo-uploads.json
             performance-results/security-http.json
             performance-results/load.json
             performance-results/quality/

@@ -9,7 +9,10 @@ export async function probeHostedClientContracts(origin, request = fetch) {
   const checks = [];
   for (const [path, method] of operations) {
     const pathname =
-      "/api" + path.replace("{id}", "acceptance-nonexistent-item");
+      "/api" +
+      path
+        .replace("{id}", "acceptance-nonexistent-item")
+        .replace("{part}", "0");
     for (const [label, headers, expected, code] of [
       [
         "unsupported version",
@@ -95,8 +98,7 @@ export async function probeHostedClientContracts(origin, request = fetch) {
     status: checks.every((check) => check.status === "PASS") ? "PASS" : "FAIL",
     checkedAt: new Date().toISOString(),
     origin: base.origin,
-    scope:
-      "44 hosted checks: negative negotiation requests across all 18 operations; legacy and version-1 public reads validated by the generated browser contracts. No cookies, email delivery or payment calls.",
+    scope: `${checks.length} hosted checks: negative negotiation requests across all ${operations.length} operations; legacy and version-1 public reads validated by the generated browser contracts. No cookies, email delivery or payment calls.`,
     checks,
   };
 }

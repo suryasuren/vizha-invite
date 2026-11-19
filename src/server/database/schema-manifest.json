@@ -7,5 +7,6 @@
   "006_template_revisions.sql": "01633fec56d174b0f71978754c8eddd26817dd43c41e7cbed082f540ffe5699a",
   "007_delivery_jobs.sql": "025974ffe15354f535dda18d34ea939af403d419cb6bfca36681f36c22776368",
   "008_schema_readiness.sql": "5f0e09e27159263fc745828ca12a2a2d3d5a5bd53e375a87a06f3cd298df2b4a",
-  "009_payment_webhook_inbox.sql": "50e54154859c5269b7fbe971979bf62f626e03970dfc146229ddf6f5c3b86ef3"
+  "009_payment_webhook_inbox.sql": "50e54154859c5269b7fbe971979bf62f626e03970dfc146229ddf6f5c3b86ef3",
+  "010_customer_photo_uploads.sql": "558791d28dad60f527b709ec22bc4f8cf0b44891dacebb2ef8bbfdaaeace0a60"
 }

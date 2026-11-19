@@ -118,8 +118,18 @@ const validators = Object.entries(responseSchemas).map(
     `${name}: value => ${compile(z.toJSONSchema(schema, { io: "output" }))}`,
 );
 const routes = operations.map(([path, method, , , output]) => {
-  const check = path.includes("{id}")
-    ? `/^\\/api\\/cart\\/items\\/[a-zA-Z0-9-]{1,80}\\/$/.test(path)`
+  const pattern = ("/api" + path)
+    .split("/")
+    .map((part) =>
+      part === "{id}"
+        ? "[a-zA-Z0-9-]{1,80}"
+        : part === "{part}"
+          ? "[0-9]"
+          : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+    )
+    .join("/");
+  const check = path.includes("{")
+    ? `new RegExp(${JSON.stringify("^" + pattern + "$")}).test(path)`
     : `path === ${JSON.stringify("/api" + path)}`;
   return `if (method === ${JSON.stringify(method.toUpperCase())} && ${check}) return validators.${output}(data);`;
 });

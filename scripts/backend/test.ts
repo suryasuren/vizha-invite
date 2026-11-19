@@ -87,6 +87,7 @@ const test = spawnSync(
     "tests/backend/maintenance.test.ts",
     "tests/backend/webhook-inbox.test.ts",
     "tests/backend/recovery.test.ts",
+    "tests/backend/photo-uploads.test.ts",
   ],
   { env, stdio: "inherit" },
 );

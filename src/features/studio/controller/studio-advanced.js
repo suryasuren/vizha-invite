@@ -132,14 +132,27 @@ export default function initialize(scope, services) {
     });
     async function db(method, value, store = "projects") {
       const database = await dbPromise;
+      if (store === "assets" && method === "put")
+        value = await encodePhotoAsset(value);
       return new Promise((resolve, reject) => {
         const tx = database.transaction(
             store,
             ["getAll", "get"].includes(method) ? "readonly" : "readwrite",
           ),
           req = tx.objectStore(store)[method](value);
-        tx.oncomplete = () => resolve(req.result);
+        tx.oncomplete = () => {
+          let result = req.result;
+          if (store === "assets" && method === "get")
+            result = decodePhotoAsset(result, services.cart.userId);
+          if (store === "assets" && method === "getAll")
+            result = result
+              .map((record) => decodePhotoAsset(record, services.cart.userId))
+              .filter(Boolean);
+          resolve(result);
+        };
         tx.onerror = () => reject(tx.error);
+        tx.onabort = () =>
+          reject(tx.error || new Error("Local save was interrupted."));
       });
     }
     dbPromise.catch(() => {});
@@ -2492,3 +2505,4 @@ export default function initialize(scope, services) {
     };
   };
 }
+import { encodePhotoAsset, decodePhotoAsset } from "../photo-local.js";

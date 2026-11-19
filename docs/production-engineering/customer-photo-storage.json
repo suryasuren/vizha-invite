@@ -1,0 +1,44 @@
+{
+  "state": "IMPLEMENTED — ACCEPTANCE AND ACTIVATION PENDING",
+  "items": [286, 287, 288],
+  "approvedWorkflow": "Guests import locally; signed-in customers save originals privately to their account. Existing photo-panel layout is preserved; status and recovery wording describe the behavior.",
+  "account": "53adb7a91d7eea63eade9d192c0d908c",
+  "bucket": "vizha-customer-uploads-staging",
+  "visibility": "Private. No r2.dev URL, custom domain, public object access or browser-facing storage credentials. Browser requests use authenticated same-origin API routes.",
+  "credentials": {
+    "permission": "Object Read & Write, restricted to the customer staging bucket only",
+    "runtimeVariables": [
+      "PHOTO_R2_ACCESS_KEY_ID",
+      "PHOTO_R2_SECRET_ACCESS_KEY",
+      "PHOTO_R2_KEY_EXPIRES_AT"
+    ],
+    "rotation": "30-day bucket-scoped account key. Existing staging monitoring raises credential_lifetimes seven days before its conservatively recorded expiry. Replace both credentials in the isolated site's production context, deploy and verify owner access before revoking the prior key. No raw credentials appear in monitoring.",
+    "site": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+    "restriction": "Do not reuse the broader temporary operator key or configure the product site. Never record credential values in evidence, logs or Git. Prefer function-only secret scope where the hosting plan supports it."
+  },
+  "database": {
+    "migration": "010_customer_photo_uploads.sql",
+    "instance": "8f087c34-8382-4ac7-8dee-3f37e6c2c191",
+    "scope": "New owner-scoped metadata table only; existing migrations and customer/order records remain unchanged.",
+    "access": "RLS enabled; only the existing least-privilege backend role is granted table access. Browser Supabase roles receive no access. Every application operation checks user ownership."
+  },
+  "limits": {
+    "photoBytes": 5242880,
+    "chunkBytes": 524288,
+    "photosPerAccount": 12,
+    "readsPerMinute": 180,
+    "writesPerMinute": 120,
+    "pendingLifetimeDays": 7,
+    "cleanupSchedule": "Every 15 minutes; bounded batch; failed deletions retain tombstones for retry. Completed originals do not expire with unfinished uploads."
+  },
+  "acceptanceRequired": [
+    "Local database ownership, quota, immutable-chunk, integrity and cleanup tests",
+    "Guest import and signed-in save/resume/restore/rename/remove browser checks in Chromium, Firefox and WebKit",
+    "Real private R2 chunk transfer, lost acknowledgement recovery and checksum verification with generated raster fixtures",
+    "Two-user hosted API denial checks and missing/foreign-origin mutation rejection",
+    "Scheduled cleanup recovery, secret scope inspection, redacted source-linked evidence and clean CI",
+    "Update the 767-item ledger only after both customer and operator workflows pass"
+  ],
+  "rollback": "Retain the existing isolated staging deployment. Migration is additive and compatible with the retained application. Revoke only the new bucket-specific credential if activation is withdrawn; do not delete completed user photos."
+}

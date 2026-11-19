@@ -52,6 +52,29 @@ export const cartMutationSchema = object({
   item: cartItemSchema.optional(),
 });
 export const requestSchemas = {
+  photoStart: object({
+    sha256: text.regex(/^[a-f0-9]{64}$/),
+    bytes: z.number().int().min(1).max(5242880),
+    mimeType: z.enum(["image/png", "image/jpeg", "image/webp"]),
+    name: text
+      .min(1)
+      .max(70)
+      .regex(/^[^\x00-\x1f<>]+$/),
+  }),
+  photoChunk: object({
+    sha256: text.regex(/^[a-f0-9]{64}$/),
+    base64: text
+      .min(4)
+      .max(699052)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+  }),
+  photoLabels: object({
+    name: text
+      .min(1)
+      .max(70)
+      .regex(/^[^\x00-\x1f<>]+$/),
+    collection: text.max(40).regex(/^[^\x00-\x1f<>]*$/),
+  }),
   profile: profileInputSchema,
   cart: cartWriteSchema,
   cartItem: cartMutationSchema,
@@ -129,7 +152,28 @@ const paymentState = {
   amount: money.optional(),
 };
 const cart = { revision: money, items: z.array(cartItemSchema).max(5) };
+const photoUpload = object({
+  id: z.uuid(),
+  sha256: text.regex(/^[a-f0-9]{64}$/),
+  bytes: z.number().int().min(1).max(5242880),
+  mimeType: z.enum(["image/png", "image/jpeg", "image/webp"]),
+  name: text.min(1).max(70),
+  collection: text.max(40),
+  state: z.enum(["pending", "complete"]),
+  chunkBytes: z.literal(524288),
+  parts: z.array(z.number().int().min(0).max(9)).max(10),
+  expiresAt: timestamp,
+});
 export const responseSchemas = {
+  photoUpload: object({ upload: photoUpload }),
+  photoUploads: object({ userId: id, uploads: z.array(photoUpload).max(12) }),
+  photoChunk: object({
+    sha256: text.regex(/^[a-f0-9]{64}$/),
+    base64: text
+      .min(4)
+      .max(699052)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+  }),
   error: object({
     error: id,
     code: z.enum(Object.keys(errorCodes)),
