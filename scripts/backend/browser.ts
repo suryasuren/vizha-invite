@@ -1,5 +1,6 @@
 import { seedTestCatalogue } from "./seed-test-catalogue";
 import nextEnv from "@next/env";
+import { responseSchemas } from "../../src/server/api/contracts.js";
 import { readFile, mkdir, open } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -417,14 +418,25 @@ try {
       assert.equal(body.items.length, 1);
       assert.equal(body.expectedTotal, 29382);
       await route.fulfill({
-        json: {
+        json: responseSchemas.paymentOrder.parse({
           orderId: "order_checkout_fixture",
           keyId: "rzp_test_fixture",
           amount: providerAmount,
           currency: "INR",
           status: "created",
-          prefill: {},
-        },
+          mode: "test",
+          totals: {
+            subtotal: Math.round(providerAmount / 1.18),
+            discount: 0,
+            tax: providerAmount - Math.round(providerAmount / 1.18),
+            total: providerAmount,
+          },
+          prefill: {
+            name: "Checkout test customer",
+            email,
+            contact: "+919876543210",
+          },
+        }),
       });
     });
     await page.evaluate(`window.Razorpay = class {
@@ -522,11 +534,12 @@ try {
     assert.equal(await page.locator("#cart-pay").isDisabled(), true);
     await page.route("**/api/payments/status/", (route) =>
       route.fulfill({
-        json: {
+        json: responseSchemas.paymentStatus.parse({
           status: "paid",
+          mode: "test",
           paymentId: "pay_fixture",
           orderId: "order_checkout_fixture",
-        },
+        }),
       }),
     );
     await page.locator("#cart-check-payment").click();
