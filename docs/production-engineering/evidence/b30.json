@@ -553,9 +553,16 @@
         }
       ],
       "totalSendAttempts": 2,
-      "scope": "Real email provider delivery through the reviewed staging auth handler executed locally against the staging database. Hosted email sending remains disabled. No recipient account was signed in or modified. Inbox placement still requires recipient confirmation."
+      "scope": "Real email provider delivery through the reviewed staging auth handler executed locally against the staging database. Hosted email sending remains disabled. No recipient account was signed in or modified. The user confirms both messages arrived; Inbox versus Spam placement was not specified."
     },
-    "recipientInboxConfirmation": "PENDING",
+    "recipientInboxConfirmation": {
+      "status": "PASS",
+      "confirmedBy": "user",
+      "confirmedOn": "2026-11-19",
+      "recipientsConfirmed": 2,
+      "statement": "Both arrived",
+      "scope": "Receipt confirmed by both approved recipients; Inbox versus Spam placement was not specified."
+    },
     "hostedActivation": "Still disabled. Netlify rejected per-scope variables under the current plan. Automatic approval review rejected changing the credential to non-secret standard-scoped handling because the two-email approval did not authorize persistent exposure. The safer test executed the reviewed staging auth handler locally, used the existing credential only in memory and sent exactly the two approved messages. No hosted email credential was left configured."
   },
   "browserHistoryScope": "Real Back/Forward navigation in Chromium, Firefox and WebKit did not restore private account/cart documents. Chromium reports no-store/private-network cache exclusions. No forced restoration of a private BFcache document is claimed; persisted-page signal handling is also covered by existing unit regressions.",
@@ -622,5 +629,5 @@
     "performance-results/b30/two-user-fixture-cleanup.json": "b3141ecac9ccbc902a300a97dc87c04a981e05ea7daf96a61431dd74032be758",
     "performance-results/b30/two-user-fixture-verify.json": "0a37144025db16143a09a792bdfbf597d743b161036b81f0770f68a58da08ab9"
   },
-  "remaining": "Hosted email activation and inbox confirmation, operational expiry monitoring, broader provider/payment acceptance, capacity/soak/failover, final-domain rollout and failing mobile Lighthouse remain open. This is not product release approval."
+  "remaining": "Hosted email activation, operational expiry monitoring, broader provider/payment acceptance, capacity/soak/failover, final-domain rollout and failing mobile Lighthouse remain open. This is not product release approval."
 }
