@@ -1,0 +1,126 @@
+{
+  "checkedAt": "2026-11-19T19:09:51.953586+00:00",
+  "repository": "suryasuren/vizha-invite",
+  "target": "main",
+  "rehearsalBranch": "codex/protection-rehearsal-fcb9cd3a5a83",
+  "checks": [
+    {
+      "case": "failed required frontend check",
+      "passed": true,
+      "rejection": "remote: error: GH006: Protected branch update failed for refs/heads/codex/protection-rehearsal-fcb9cd3a5a83.        \nremote: \nremote: - Required status check \"frontend\" is failing.        \nTo https://github.com/suryasuren/vizha-invite.git\n ! [remote rejected] e850145ae8b19f73142e38ee3dae4edb8eb4bed3 -> codex/protection-rehearsal-fcb9cd3a5a83 (protected branch hook declined)\nerror: failed to push some refs to 'https://github.com/suryasuren/vizha-invite.git'",
+      "branchUnchanged": true
+    },
+    {
+      "case": "missing all required checks",
+      "passed": true,
+      "rejection": "remote: error: GH006: Protected branch update failed for refs/heads/codex/protection-rehearsal-fcb9cd3a5a83.        \nremote: \nremote: - 6 of 6 required status checks are expected.        \nTo https://github.com/suryasuren/vizha-invite.git\n ! [remote rejected] da8887267007aa5eab46a9153cfb72028e9c034b -> codex/protection-rehearsal-fcb9cd3a5a83 (protected branch hook declined)\nerror: failed to push some refs to 'https://github.com/suryasuren/vizha-invite.git'",
+      "branchUnchanged": true
+    }
+  ],
+  "cleanup": true,
+  "mainProtection": {
+    "url": "https://api.github.com/repos/suryasuren/vizha-invite/branches/main/protection",
+    "required_status_checks": {
+      "url": "https://api.github.com/repos/suryasuren/vizha-invite/branches/main/protection/required_status_checks",
+      "strict": true,
+      "contexts": [
+        "backend",
+        "frontend",
+        "specification",
+        "dependencies",
+        "static",
+        "evidence"
+      ],
+      "contexts_url": "https://api.github.com/repos/suryasuren/vizha-invite/branches/main/protection/required_status_checks/contexts",
+      "checks": [
+        {
+          "context": "backend",
+          "app_id": 15368
+        },
+        {
+          "context": "frontend",
+          "app_id": 15368
+        },
+        {
+          "context": "specification",
+          "app_id": 15368
+        },
+        {
+          "context": "dependencies",
+          "app_id": 15368
+        },
+        {
+          "context": "static",
+          "app_id": 15368
+        },
+        {
+          "context": "evidence",
+          "app_id": 15368
+        }
+      ]
+    },
+    "required_signatures": {
+      "url": "https://api.github.com/repos/suryasuren/vizha-invite/branches/main/protection/required_signatures",
+      "enabled": false
+    },
+    "enforce_admins": {
+      "url": "https://api.github.com/repos/suryasuren/vizha-invite/branches/main/protection/enforce_admins",
+      "enabled": true
+    },
+    "required_linear_history": {
+      "enabled": false
+    },
+    "allow_force_pushes": {
+      "enabled": false
+    },
+    "allow_deletions": {
+      "enabled": false
+    },
+    "block_creations": {
+      "enabled": false
+    },
+    "required_conversation_resolution": {
+      "enabled": true
+    },
+    "lock_branch": {
+      "enabled": false
+    },
+    "allow_fork_syncing": {
+      "enabled": false
+    }
+  },
+  "failedCommit": "e850145ae8b19f73142e38ee3dae4edb8eb4bed3",
+  "failedCommitChecks": [
+    {
+      "name": "frontend",
+      "conclusion": "failure",
+      "appId": 15368
+    },
+    {
+      "name": "backend",
+      "conclusion": "success",
+      "appId": 15368
+    },
+    {
+      "name": "dependencies",
+      "conclusion": "success",
+      "appId": 15368
+    },
+    {
+      "name": "static",
+      "conclusion": "success",
+      "appId": 15368
+    },
+    {
+      "name": "evidence",
+      "conclusion": "success",
+      "appId": 15368
+    },
+    {
+      "name": "specification",
+      "conclusion": "success",
+      "appId": 15368
+    }
+  ],
+  "missingChecksCommit": "da8887267007aa5eab46a9153cfb72028e9c034b"
+}
