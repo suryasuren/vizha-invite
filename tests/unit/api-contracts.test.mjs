@@ -8,6 +8,75 @@ import {
 import { authErrorCode, errorCodes } from "../../src/server/api/errors.js";
 import { PaymentError } from "../../src/server/payments/config.js";
 import { observed } from "../../src/server/observability.js";
+import { ResponseContractError } from "../../src/server/api/response-error.js";
+
+test("success and readiness payloads cannot contradict their HTTP status", () => {
+  for (const status of [201, 204, 301, 400, 429, 500, 503])
+    assert.throws(
+      () => contractJSON("auth", { ok: true }, status),
+      ResponseContractError,
+    );
+  for (const [state, correct] of [
+    ["ready", 200],
+    ["unavailable", 503],
+  ]) {
+    assert.equal(
+      contractJSON("health", { status: state }, correct).status,
+      correct,
+    );
+    for (const status of [200, 201, 302, 400, 500, 503]) {
+      if (status === correct) continue;
+      assert.throws(
+        () => contractJSON("health", { status: state }, status),
+        ResponseContractError,
+      );
+    }
+  }
+});
+
+test("serialization and schema failures are correlated, classified and redacted", async () => {
+  const circular = {};
+  circular.self = circular;
+  const throwing = {
+    toJSON() {
+      throw Error("private-provider-secret");
+    },
+  };
+  const logs = [];
+  const original = console.log;
+  console.log = (value) => logs.push(JSON.parse(value));
+  try {
+    for (const [name, value] of [
+      ["session", circular],
+      ["session", throwing],
+      ["session", undefined],
+      ["session", { user: null, secret: 1n }],
+      ["session", { user: null, secret: "private-provider-secret" }],
+      ["__proto__", {}],
+      ["toString", {}],
+      ["missing", {}],
+    ]) {
+      const response = await observed("contract.serialize", () =>
+        contractJSON(name, value),
+      )();
+      const body = await response.json();
+      const event = logs.at(-1);
+      assert.equal(response.status, 503);
+      assert(responseSchemas.error.safeParse(body).success);
+      assert.equal(event.failure, "response_contract_invalid");
+      assert.equal(event.requestId, body.requestId);
+      assert.equal(event.requestId, response.headers.get("x-request-id"));
+      assert.equal(event.outcome, "error");
+      assert.doesNotMatch(
+        JSON.stringify([body, event]),
+        /private-provider-secret|self|BigInt|toJSON/,
+      );
+    }
+    assert.equal(logs.length, 8);
+  } finally {
+    console.log = original;
+  }
+});
 
 test("invalid output fails closed without leaking data or validation diagnostics", async () => {
   for (const value of [

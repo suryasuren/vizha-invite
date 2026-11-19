@@ -19,7 +19,7 @@
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Exercise rolling deployment with old browser tabs and rollback; policy does not substitute for rollout evidence.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -39,13 +39,13 @@
     {
       "id": 386,
       "topic": "API Contract Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Run the contract gate on hosted staging and clean CI; production payment contracts remain test-mode only."
     },
     {
       "id": 393,
       "topic": "Pagination Strategies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Hosted representative-volume latency/query-plan verification; no claim of cross-request snapshot consistency.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b28.json"
@@ -53,7 +53,7 @@
     {
       "id": 394,
       "topic": "Offset Pagination",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Representative hosted data and high-offset performance; edge query forwarding.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b28.json"
@@ -91,7 +91,7 @@
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Old-tab/rolling-deployment and rollback acceptance against hosted release.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -135,7 +135,7 @@
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Actual HTTPS Secure cookie behavior, deployed domain/path and proxy configuration.",
       "acceptanceRecord": "acceptance-records.json",
       "evidence": "evidence/b30.json"
@@ -177,13 +177,13 @@
     {
       "id": 750,
       "topic": "API Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Hosted response parity and edge handling for the reviewed release."
     },
     {
       "id": 751,
       "topic": "Contract Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "requiredAcceptance": "Clean CI and deployed contract compatibility."
     },
     {
@@ -319,17 +319,5 @@
       "requiredAcceptance": "Deployed HTTPS staging with matching provider, edge, secrets and resource configuration."
     }
   ],
-  "verifiedNewItems": [
-    382,
-    386,
-    393,
-    394,
-    406,
-    412,
-    413,
-    422,
-    423,
-    750,
-    751
-  ]
+  "verifiedNewItems": 3
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { errorCodes, isErrorCodeForStatus } from "./errors.js";
 import { checkoutStates } from "../../features/cart/checkout-options.js";
+import { ResponseContractError } from "./response-error.js";
 
 const phone = z
   .string()
@@ -254,15 +255,25 @@ export const responseSchemas = {
 
 /** Validate the wire representation, including serialized PostgreSQL dates. */
 export function contractJSON(name, value, status = 200, extra = {}) {
-  const body = JSON.stringify(value);
-  const schema = responseSchemas[name];
-  const wire = JSON.parse(body);
-  if (
-    !schema ||
-    !schema.safeParse(wire).success ||
-    (name === "error" && !isErrorCodeForStatus(wire.code, status))
-  )
-    throw new Error("API response contract violation.");
+  let body;
+  try {
+    body = JSON.stringify(value);
+    const wire = JSON.parse(body);
+    const schema = Object.hasOwn(responseSchemas, name)
+      ? responseSchemas[name]
+      : undefined;
+    const validStatus =
+      name === "error"
+        ? isErrorCodeForStatus(wire?.code, status)
+        : name === "health"
+          ? status === (wire?.status === "ready" ? 200 : 503)
+          : status === 200;
+    if (!schema || !schema.safeParse(wire).success || !validStatus)
+      throw new ResponseContractError();
+  } catch {
+    // Serialization failures must not expose getters, values or schema issues.
+    throw new ResponseContractError();
+  }
   const headers = new Headers(extra);
   headers.set("Content-Type", "application/json");
   headers.set("X-Content-Type-Options", "nosniff");

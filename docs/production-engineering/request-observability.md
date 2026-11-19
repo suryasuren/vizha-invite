@@ -8,4 +8,14 @@ Never append customer details, URLs/query strings, headers, cookies, tokens, req
 
 For an incident, obtain the response reference and search the deployment's application logs for that exact `requestId`. Inspect the operation, status and duration. Correlate with aggregate database/provider health through authorized operator tooling. Do not ask customers to send session cookies or payment payloads. A reference is not authorization to view customer records.
 
+Serialization failures, invalid response DTOs and incompatible payload/status pairs produce the finite classification `response_contract_invalid`. The public response remains a safe correlated 503. No invalid payload, schema diagnostic or serialization exception is included in the log.
+
+After a deployment, export that deployment's function logs privately as JSON Lines and run:
+
+```sh
+node scripts/backend/api-contract-status.mjs <private-log-export> <start-ISO-time> <end-ISO-time>
+```
+
+The window must be at most 24 hours; exports are limited to 16 MiB. The check accepts application JSON events and Netlify JSON Lines records containing an application event in `message`. It deduplicates request references, prints aggregate counts only, and exits unsuccessfully for any response-contract failure or missing/malformed evidence. A passing result covers only events in that export; confirm the expected probe references appear in the provider logs separately. On failure, use the request reference privately to locate the operation, fix the serializer or DTO mapping, rerun contract tests, and verify a clean deployed request and log event. Do not suppress the category or relax a schema merely to clear the monitor.
+
 This code does not configure a hosted log sink, retention, access controls, dashboards or alerts. Before release, verify collection for the actual deployment, exercise denied requests and a dependency outage, confirm alert delivery/recovery, and record retention and access decisions. Group latency/error rates by the finite operation name; do not introduce user-level metric labels. Separate expected 4xx rejection/429 abuse limits from service 5xx failures. Thresholds require representative hosted traffic and an agreed service objective. Async-local correlation currently ends at the API boundary; durable job correlation and distributed provider tracing remain open.

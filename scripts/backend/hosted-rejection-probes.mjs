@@ -71,6 +71,51 @@ export async function probeHostedRejections(origin, request = fetch) {
       status: 413,
       code: "INVALID_REQUEST",
     },
+    {
+      name: "Foreign origin cannot be rescued by forwarded host headers",
+      body: "{}",
+      headers: {
+        Origin: "https://untrusted.invalid",
+        "X-Forwarded-Host": url.host,
+        "X-Forwarded-Proto": "https",
+        Forwarded: `host=${url.host};proto=https`,
+      },
+      status: 403,
+      code: "INVALID_ORIGIN",
+    },
+    {
+      name: "Cross-site request rejected despite matching origin",
+      body: "{}",
+      headers: { "Sec-Fetch-Site": "cross-site" },
+      status: 403,
+      code: "INVALID_ORIGIN",
+    },
+    {
+      name: "Forged session and client address cannot grant access",
+      path: "/api/orders/",
+      headers: {
+        Cookie: "better-auth.session_token=invalid.invalid",
+        "X-Forwarded-For": "127.0.0.1",
+        "X-Nf-Client-Connection-Ip": "127.0.0.1",
+        "X-Vizha-Client-Ip": "127.0.0.1",
+      },
+      status: 401,
+      code: "UNAUTHENTICATED",
+    },
+    {
+      name: "Unsigned webhook rejected before persistence",
+      path: "/api/payments/webhook/",
+      body: "{}",
+      status: 400,
+      code: "INVALID_REQUEST",
+    },
+    {
+      name: "Webhook byte budget enforced before signature verification",
+      path: "/api/payments/webhook/",
+      body: " ".repeat(1024 * 1024 + 1),
+      status: 413,
+      code: "INVALID_REQUEST",
+    },
   ];
 
   for (const scenario of cases) {
@@ -96,6 +141,7 @@ export async function probeHostedRejections(origin, request = fetch) {
                 "Content-Type": scenario.contentType || "application/json",
               }
             : {}),
+          ...scenario.headers,
         },
         ...(scenario.body ? { body: scenario.body } : {}),
       });

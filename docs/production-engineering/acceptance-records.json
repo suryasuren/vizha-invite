@@ -151,7 +151,7 @@
     {
       "id": 391,
       "topic": "Centralized Error Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Stable, immutable public error-code registry and runtime code/HTTP-status enforcement across handled first-party API responses. Framework method responses and disabled development endpoints remain documented exceptions.",
       "criteria": [
         "All 22 public codes and their 31 allowed status pairs are centralized and immutable.",
@@ -275,8 +275,81 @@
             779,
             780
           ]
+        },
+        {
+          "id": 391,
+          "topic": "Centralized Error Codes",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Stable, immutable public error-code registry and runtime code/HTTP-status enforcement across handled first-party API responses. Framework method responses and disabled development endpoints remain documented exceptions.",
+          "criteria": [
+            "All 22 public codes and their 31 allowed status pairs are centralized and immutable.",
+            "Every allowed pair serializes successfully; incompatible pairs are rejected at the response boundary.",
+            "Unknown provider authentication codes are sanitized; OTP aliases cannot force an incompatible status.",
+            "Invalid internal output becomes a safe correlated 503 without provider diagnostics or private content.",
+            "Clean Node 22 Linux unit, PostgreSQL, production-build browser and HTTP contract checks pass."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:00:44.876031+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts",
+              "path": "performance-results/b22/ci/final-backend/api-contracts.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "clean-ci-frontend-suites",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+              "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+              "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+              "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "The final deployment passes edge, invalid-request, catalogue, paid-order and native-webhook contracts. Earlier B31 session lifetime/renewal/revocation evidence covers unchanged session logic. Prior cross-browser logout/cookie evidence is retained; no overall frontend or release success is claimed."
+            }
+          ],
+          "sourceDigests": {
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
+            "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+            "src/server/payments/config.js": "ed3becd2021521549190c86aae85b63ca1f6e5ce9c073f3436a253eea342c8fa",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/observability.js": "2dcbb59001a2564f8e4a2d70f5cf36dee9ba26a9a440de2a6f215f8dd463f413",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/inbox.ts": "e57491e56ddf588ec3f4e02a39c8971db7c97f281b86ee63a4af926d9b9cbd1e",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            386,
+            403,
+            407,
+            408,
+            409,
+            410,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 387,
@@ -289,7 +362,7 @@
         "Invalid OpenAPI versions, invalid schema types and invalid URI formats are rejected by three negative probes.",
         "Clean Node 22/Python 3.12 CI passes generation, all 150 unit tests and offline validation."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
       "verifiedAt": "2026-11-19T08:53:39.696868+00:00",
       "evidence": [
@@ -394,8 +467,73 @@
             779,
             780
           ]
+        },
+        {
+          "id": 387,
+          "topic": "OpenAPI Specification",
+          "scope": "Executable OpenAPI 3.1 specification for all 18 supported first-party operations, with 24 resolvable schemas, authentication and operational policies. Hosted release parity and real provider callback acceptance remain separate controls.",
+          "criteria": [
+            "Generated specification matches runtime DTOs and route inventory without drift.",
+            "Every operation documents authentication, responses, cache, size, timeout, rate and retry/idempotency policies.",
+            "Pinned official OAS schema-base and JSON Schema dialect validate offline with URI/email format checks enabled.",
+            "Invalid OpenAPI versions, invalid schema types and invalid URI formats are rejected by three negative probes.",
+            "Clean Node 22/Python 3.12 CI passes generation, all 150 unit tests and offline validation."
+          ],
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T08:53:39.696868+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44328186488/job/134885063505",
+              "conclusion": "success"
+            },
+            {
+              "kind": "offline-openapi-validation",
+              "path": "performance-results/b22/ci/openapi/openapi-validation.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578696",
+              "conclusion": "success",
+              "note": "Deployed de11c67: OpenAPI generation/validation and 150 unit tests; focused 241-file SAST, seven scanner regressions, 456 public files, 697 dependency components and zero known audit findings. See B31 evidence for exact item-specific artifacts."
+            },
+            {
+              "kind": "redacted-acceptance-evidence",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope"
+            }
+          ],
+          "sourceDigests": {
+            "scripts/api/openapi.mjs": "04e96c918e567508015531a2a1752c3527dc58ab30d115308909265082602b14",
+            "scripts/api/validate.py": "e299ee991d5acf5c142881146e84b744f5af78e0308f78797b1d3645cb3270fa",
+            "scripts/api/requirements.txt": "293c30096386533788c47cbc9d66f60e1625b3e9b65fee475de21e1e1654026d",
+            ".github/workflows/contracts.yml": "83df46ddb27c8a162f9217ec2b31f9970a1959bd92302f361456608232032915",
+            "docs/api/openapi.json": "e6b84e624dbdae730ab1e5bf6f3ecd0ec4346d3c71ed7258f20347e38eff2918",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "scripts/api/vendor/LICENSE": "4948367c65e1ce06690e2cadc6e86fce1a6a6db55ef874ce4b78c0f472ce5f13",
+            "scripts/api/vendor/dialect.json": "647f32dfff64949d5020a28ecd1af4ffeffb1e9c695f861a52255a8004e07460",
+            "scripts/api/vendor/manifest.json": "0d821c7992e6c8a4cf46505aa20d03ad8ed0a47e58d5d905a462f90db214661f",
+            "scripts/api/vendor/schema-base.json": "740186b45574c93647b1ca6184a96310efd384fbeed16bebd07f572eedfbddd4",
+            "scripts/api/vendor/schema.json": "d0a3955182364c7b5fdebfd0583ecad259a870b4a2fe86a1b0fe8785f8224fed",
+            "scripts/api/vendor/vocabulary.json": "80706a9a404affedbf84ac4dc1328c9ce0d2a00804cdfc4d95c0ddd0053121dd"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            386,
+            389,
+            407,
+            408,
+            409,
+            410,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 277,
@@ -843,7 +981,7 @@
         "Output schemas reject unexpected private fields, invalid types and oversized public lists while preserving supported v1 shapes.",
         "Clean Node 22 Linux CI passes 143 unit tests, 67 PostgreSQL tests, mobile/desktop authenticated journeys and all eight production HTTP contract scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -1142,8 +1280,107 @@
               "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
             }
           ]
+        },
+        {
+          "id": 389,
+          "topic": "Request and Response DTOs",
+          "scope": "Shared runtime input/output DTOs for the 18 supported first-party operations, with bounded domain validation for invitation graphs. Live provider and deployed stored-data compatibility remain separate operational controls.",
+          "criteria": [
+            "Shared authentication email/OTP, profile, cart, checkout selection, payment and webhook schemas are used by their handlers.",
+            "Signed malformed webhook payloads and malformed replays fail before event state changes; authentication rejects malformed input before delivery, verification or rate-state writes.",
+            "Output schemas reject unexpected private fields, invalid types and oversized public lists while preserving supported v1 shapes.",
+            "Clean Node 22 Linux CI passes 143 unit tests, 67 PostgreSQL tests, mobile/desktop authenticated journeys and all eight production HTTP contract scenarios."
+          ],
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "sharedReleaseRequirementsRemainUnder": [
+            386,
+            403,
+            406,
+            407,
+            408,
+            409,
+            410,
+            776,
+            778,
+            779,
+            780
+          ],
+          "sourceDigests": {
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/payments/service.js": "a0e5a17b4ca21f7cd9a83f696825fbf5b0ecdd41f89092397a03f8222b4f2fef",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+            "tests/backend/auth-commerce.test.ts": "7d52deda36f4f9cd2ee40038f4ebfa37ecfe971a0d7ae4a597eec0714884663a",
+            "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/inbox.ts": "e57491e56ddf588ec3f4e02a39c8971db7c97f281b86ee63a4af926d9b9cbd1e",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de"
+          },
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:00:44.876031+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts",
+              "path": "performance-results/b22/ci/final-backend/api-contracts.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "clean-ci-frontend-suites",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+              "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+              "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+              "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+              "conclusion": "success",
+              "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "performance-results/b28/browser-edge-fixed.json",
+              "conclusion": "PASS",
+              "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "The final deployment passes edge, invalid-request, catalogue, paid-order and native-webhook contracts. Earlier B31 session lifetime/renewal/revocation evidence covers unchanged session logic. Prior cross-browser logout/cookie evidence is retained; no overall frontend or release success is claimed."
+            }
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 390,
@@ -1155,7 +1392,7 @@
         "Invalid output fails safely with a registered code instead of exposing server/provider fields.",
         "Clean Node 22 Linux CI passes schema tests, authenticated journeys and all eight HTTP contract scenarios; frontend payment/cart/session-sync suites also pass."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -1454,8 +1691,107 @@
               "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
             }
           ]
+        },
+        {
+          "id": 390,
+          "topic": "Consistent API Response Structure",
+          "scope": "Stable route-specific v1 success DTOs and a common safe error envelope for handled first-party responses. Framework-generated method responses and disabled development routes have documented exceptions.",
+          "criteria": [
+            "All supported success responses are validated at serialization against route-specific shared schemas.",
+            "Anonymous and authenticated session shapes, cart revisions, profile timestamps and multiple Set-Cookie headers remain compatible.",
+            "Invalid output fails safely with a registered code instead of exposing server/provider fields.",
+            "Clean Node 22 Linux CI passes schema tests, authenticated journeys and all eight HTTP contract scenarios; frontend payment/cart/session-sync suites also pass."
+          ],
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "sharedReleaseRequirementsRemainUnder": [
+            386,
+            403,
+            406,
+            407,
+            408,
+            409,
+            410,
+            776,
+            778,
+            779,
+            780
+          ],
+          "sourceDigests": {
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/payments/service.js": "a0e5a17b4ca21f7cd9a83f696825fbf5b0ecdd41f89092397a03f8222b4f2fef",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+            "tests/backend/auth-commerce.test.ts": "7d52deda36f4f9cd2ee40038f4ebfa37ecfe971a0d7ae4a597eec0714884663a",
+            "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/inbox.ts": "e57491e56ddf588ec3f4e02a39c8971db7c97f281b86ee63a4af926d9b9cbd1e",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de"
+          },
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:00:44.876031+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts",
+              "path": "performance-results/b22/ci/final-backend/api-contracts.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "clean-ci-frontend-suites",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+              "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+              "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+              "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+              "conclusion": "success",
+              "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "performance-results/b28/browser-edge-fixed.json",
+              "conclusion": "PASS",
+              "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "The final deployment passes edge, invalid-request, catalogue, paid-order and native-webhook contracts. Earlier B31 session lifetime/renewal/revocation evidence covers unchanged session logic. Prior cross-browser logout/cookie evidence is retained; no overall frontend or release success is claimed."
+            }
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 392,
@@ -1467,7 +1803,7 @@
         "Error responses preserve private caching, support references and applicable Retry-After headers.",
         "Clean Node 22 Linux CI passes error/status-pair unit tests, all eight HTTP contract scenarios and all five dynamic HTTP security scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -1766,8 +2102,107 @@
               "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
             }
           ]
+        },
+        {
+          "id": 392,
+          "topic": "Error Response Standardization",
+          "scope": "Common error text/code/reference format and private caching for handled first-party errors. Platform-generated CDN/proxy errors remain deployed operational verification.",
+          "criteria": [
+            "Handled errors use the strict shared envelope and a code compatible with their HTTP status.",
+            "Unexpected output and internal failures produce a safe correlated 503 without private diagnostics; invalid provider authentication codes are sanitized.",
+            "Error responses preserve private caching, support references and applicable Retry-After headers.",
+            "Clean Node 22 Linux CI passes error/status-pair unit tests, all eight HTTP contract scenarios and all five dynamic HTTP security scenarios."
+          ],
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "sharedReleaseRequirementsRemainUnder": [
+            386,
+            403,
+            406,
+            407,
+            408,
+            409,
+            410,
+            776,
+            778,
+            779,
+            780
+          ],
+          "sourceDigests": {
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/payments/service.js": "a0e5a17b4ca21f7cd9a83f696825fbf5b0ecdd41f89092397a03f8222b4f2fef",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+            "tests/backend/auth-commerce.test.ts": "7d52deda36f4f9cd2ee40038f4ebfa37ecfe971a0d7ae4a597eec0714884663a",
+            "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/inbox.ts": "e57491e56ddf588ec3f4e02a39c8971db7c97f281b86ee63a4af926d9b9cbd1e",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de"
+          },
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:00:44.876031+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426312/job/134917875089",
+              "conclusion": "success"
+            },
+            {
+              "kind": "production-http-contracts",
+              "path": "performance-results/b22/ci/final-backend/api-contracts.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "clean-ci-frontend-suites",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44334426395/job/134907138984",
+              "path": "performance-results/b22/ci/final-frontend/quality/suites.json",
+              "conclusion": "PASS for API contracts, payments, cart, session-sync and security",
+              "note": "19 of 21 suites passed; responsive and Lighthouse failures remain open. This is not an overall frontend success."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+              "conclusion": "success",
+              "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "performance-results/b28/browser-edge-fixed.json",
+              "conclusion": "PASS",
+              "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "The final deployment passes edge, invalid-request, catalogue, paid-order and native-webhook contracts. Earlier B31 session lifetime/renewal/revocation evidence covers unchanged session logic. Prior cross-browser logout/cookie evidence is retained; no overall frontend or release success is claimed."
+            }
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 267,
@@ -3690,7 +4125,7 @@
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
         "The actual package discovery command runs 143 unit tests on clean Ubuntu/Node 22 CI, with 143 passes, zero failures, zero skips and zero TODOs.",
@@ -4517,13 +4952,202 @@
             779,
             780
           ]
+        },
+        {
+          "id": 748,
+          "topic": "Unit Testing",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "criteria": [
+            "The actual package discovery command runs 143 unit tests on clean Ubuntu/Node 22 CI, with 143 passes, zero failures, zero skips and zero TODOs.",
+            "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
+            "Backend and frontend CI invoke the unit command as a required step without continue-on-error; a deliberately failing temporary discovered fixture makes that same command exit 1.",
+            "Exact tests, their local source dependencies, API route inventory, package/lock files and CI workflow digests match the accepted revision."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:00:44.876031+00:00",
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44384409359/job/135085144835",
+              "conclusion": "success"
+            },
+            {
+              "kind": "redacted-artifacts",
+              "path": "performance-results/b26/ci-final-backend-job.json",
+              "conclusion": "success"
+            },
+            {
+              "kind": "local-failure-injection",
+              "path": "performance-results/b26/unit-failure-probe.json",
+              "conclusion": "PASS"
+            },
+            {
+              "kind": "scope-map",
+              "path": "docs/production-engineering/unit-testing.md",
+              "conclusion": "Documented"
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44395440649/job/135123956663",
+              "conclusion": "success",
+              "note": "138 unit, 65 database tests, desktop/mobile account journeys and all six backend HTTP suites pass."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "performance-results/b28/browser-edge-fixed.json",
+              "conclusion": "PASS",
+              "note": "21 edge, 15 rejection and 24 catalogue checks on deployment 6afe10378fd83acc596a1db8."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44423619407/job/135222669548",
+              "path": "docs/production-engineering/evidence/b28.json",
+              "conclusion": "success",
+              "note": "Current shared transport, deadlines, cancellation, retries and unit gate pass. Hosted rollout and overall release remain separate open controls."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "The final deployment passes edge, invalid-request, catalogue, paid-order and native-webhook contracts. Earlier B31 session lifetime/renewal/revocation evidence covers unchanged session logic. Prior cross-browser logout/cookie evidence is retained; no overall frontend or release success is claimed."
+            }
+          ],
+          "sourceDigests": {
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4",
+            ".github/workflows/performance.yml": "55ecf6cc57e4e614b162934ef2763f907229b75a59ef678b65982b85ccd04415",
+            "docs/api/openapi.json": "e6b84e624dbdae730ab1e5bf6f3ecd0ec4346d3c71ed7258f20347e38eff2918",
+            "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7",
+            "package.json": "f19d7a39bc9fea8d5e5a3fc58ac13437a1e2d49b0de1b165f73311ab8a6e5a1a",
+            "scripts/backend/hosted-edge-probes.mjs": "c178a7357aebf084e38323018d96341fb3a32e6f2585627d161c636077b84a03",
+            "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
+            "scripts/lib/database-catalogue.mjs": "6e9046f39189831bda9a588dda20c64865d8a39f0c0c31926584e80863806535",
+            "scripts/lib/render-delivery.mjs": "2a9aafc99af127b96d4227136e8077a5b22607692ac18fa01b6e071792396341",
+            "scripts/lib/send-preview-once.mjs": "621b5eb8020eada549565c12c142943eb96275dc666a78802bb83e2d8302f7b2",
+            "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
+            "src/app/api/cart/items/[id]/route.ts": "bc6a324ea72f03f7b9e1fd8e2dc037616b9930bc89926ba5ea6dc31483958dad",
+            "src/app/api/cart/route.ts": "35501595f3edfb0c27f79a10a2c4312446195b48e34d8c41fa0b889d3478dcb2",
+            "src/app/api/catalogue/route.ts": "a168ee1ff14133c13f29d05bf454f8d6b22dfa8e8a3977960876d695c0492cb4",
+            "src/app/api/health/route.ts": "20ed6316b4dacc4d4ce7176b2cbad04e134607fd439614cd94cbd235b623d231",
+            "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
+            "src/app/api/profile/route.ts": "187929484c3b983be6fe21d0b6b0878074eba7a1f8d4d75284f2fd32613fe62c",
+            "src/app/api/session/route.ts": "6d2f10e8fcca6e5f388014c6c3c09aeb4d9d15b3fcf249990b7f2faf08ff5e9d",
+            "src/app/api/storefront/catalogue/route.ts": "b262a0957ce1e6faf35f3e09120bcd4c2b7d5f1161c926defa99595a00f86a68",
+            "src/features/cart/checkout-options.js": "4d97fe243a3070b286903fc961b3a0655dd847f368b3d3714a3b89dfae21262b",
+            "src/features/cart/checkout.js": "090b907694f7b5981a87f3db4d88f9a080ffaaf987306e06ec6d59e2bab8a3b5",
+            "src/features/personalization/account-cart.js": "db904d78ce9b33e08f7912b9c7f71483d1f4f50dd2ea3b79ab3f41422bd04eca",
+            "src/features/personalization/imported-template.js": "355bcb9ceba610b0ed5740d52317e5cfb63779e46d5d603208e2c1880ebbd667",
+            "src/features/personalization/storage.js": "a1f23fe6b7e865844f8cf7e405696907cd9cfb3fbb1a0369f990f7ec8a1ca31d",
+            "src/features/storefront/catalogue-client.js": "a4fe45cc92d7c37153f3803d9541c577f81833cbeff2ed8af520f598548da0d2",
+            "src/features/studio/controller/studio-document.js": "fe9edbbbc5e08d31215dce795b50b1abed0410187ce71b2d3bf44f281117ffd6",
+            "src/features/studio/controller/studio-qr.js": "631262debde74fe35384ae2cc22091c059942a9547e8a2ad790f42fa6cbd8009",
+            "src/features/studio/vendor/jsQR.cjs": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+            "src/features/studio/vendor/qrcode-generator.cjs": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+            "src/lib/browser/http.js": "ab3caa829ad732c644e64c823e362742d98ccd994e38bc2f65543f66ecc09c9d",
+            "src/lib/browser/network.js": "8ed6490799db464463dc47ded0fc0f7876e2f7f467f7d925fc9e284a104a89f7",
+            "src/lib/browser/session-sync.js": "2d2f9479f5c848b1f6d6d7e2f82762e8bbfa4a31a973d9cf3b0dcaf250db42bd",
+            "src/lib/browser-scope.ts": "982e5868ef145e5b3475c10e2b2d2d706c8d550046c55f1eb90b77de2b3e85af",
+            "src/lib/invitation-document.js": "78a416c4269bcca36905aa5f6ab933edc61d500a08d0d2668a3bced4ba81748b",
+            "src/lib/page-initialization.ts": "7ed24048287b1cbf5eeb0f6b0f1a9025fe8fa1891b77973ab4f92dbf29bd291f",
+            "src/lib/responsive-image.js": "647733c16beea35a25292ebf79a73c8a94d02a30e36aea515809a4859a27d7b7",
+            "src/lib/route-styles.ts": "cd24c4c586bb04af810b79b8f92b4462f94ca89947ff499c46710a01e327756a",
+            "src/lib/view-motion.ts": "c0f9606743c8f301ef6476f63294c621703f4c8f1219c237c411bc8fc186ae50",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/auth/authorization.ts": "9af2f5529340d555d0f3cbc903b988e450eec8a449f11784c154e2b6d36e7963",
+            "src/server/auth/rate-limit.ts": "bbcc0a9d90f5ceefb091af1f5ad9b56d2acd9918029ebb7f9d1ca5d3d71f956a",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "src/server/commerce/catalogue.ts": "be5a6f3ad25f313eb25f002dc9a36002729f50712030d82b25e627bc30a54b0c",
+            "src/server/commerce/orders.ts": "1230ffcef51c8a9cb0ec794c4192dacdcdd7aafc68c8f4e40b13c493ec770108",
+            "src/server/content-security.js": "e0f36d9355bb306ed0542ba48d582a8eea6de04c04d2dec6309ddbdbefbf69d8",
+            "src/server/database/pool.ts": "55606ce8350410533ebeb6444869431cced236f15f83026689fe2c8ac0413f03",
+            "src/server/database/project-url.js": "21e38b822c23df66dfaec9faaf24e06bf0c7e45990124921fe475f543d1e3700",
+            "src/server/delivery/config.js": "4094ae08c1183c465a319fa90126ba5a14de03d097268f947bfc16e100b955d4",
+            "src/server/delivery/email.js": "facd7117958f2961e75b9051667a8fb85f6653398beebb32d0fbd9a169589112",
+            "src/server/delivery/payload-store.js": "d30e936c21520e58e64d07b868593abbc8c0bb3eea153d4bc22e0b091f07e475",
+            "src/server/delivery/prepare.js": "15e987eaccd77e4f340c61c2ad090193cd844ef2ca33b91a016aaf5f2277e73f",
+            "src/server/delivery/render-assets.js": "f3ddc598ada5ede36edee490271a3346c9b8a0cd36a13d5966e022eac4735c79",
+            "src/server/delivery/resend.js": "14921708acc95bc0179e2c81e7a87587aa5da7773a9b81eab6e054af200a9929",
+            "src/server/delivery/review-test.js": "b7fbc590682a1609c5ab6e3bd49d9f52e35b9b16d532850dfe546ebeb5cea4be",
+            "src/server/delivery/worker-config.js": "07fa47ef19846afc8b6c5cc69ab52b83245fb04e7cde5aed72f7c9fcd9378560",
+            "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
+            "src/server/observability.js": "2dcbb59001a2564f8e4a2d70f5cf36dee9ba26a9a440de2a6f215f8dd463f413",
+            "src/server/payments/config.js": "ed3becd2021521549190c86aae85b63ca1f6e5ce9c073f3436a253eea342c8fa",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/payments/razorpay.js": "990a5887884a01f9b4664ea2c7dada83ae0ce29a6196ee400566abf015716425",
+            "src/server/payments/service.js": "a0e5a17b4ca21f7cd9a83f696825fbf5b0ecdd41f89092397a03f8222b4f2fef",
+            "src/server/payments/store.js": "af03b03ba44f4c099887fa27e215e0123fa23fa924bd54bb58facfee65781148",
+            "src/server/request-body.js": "9896f700460b17f87c1f4a509874275f46415b0d725c62f8ba397e32094eb66f",
+            "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+            "tests/fixtures/imported-product.mjs": "9747d7b064d02b20d2cd4605007c8a6fc0724cfba7b4a64adb7a7b4159642bb2",
+            "tests/fixtures/invitation-legacy/template.json": "d7ae2959a60de2710fc2d41f98b5c8648445e431a89c659485f3ce64a4417d5c",
+            "tests/performance/checks.mjs": "1fbdfc36f2ce272185eae3272a2e0c87f76b5b5722a69ce451928889d39b93e4",
+            "tests/unit/account-cart-count.test.mjs": "b58130d21c343f876a112c4019a49028e5a5a5c718c7dbf4134ba3493990ba9c",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "tests/unit/browser-scope.test.mjs": "f59ac25bd89ae8a3ff3ad2803470e9aa6311d1764655dd5a2fd147068e9f1296",
+            "tests/unit/catalogue-client.test.mjs": "d635405c0798f4ac2a018d41e9442000813374e6aceef5a33bfeba9e7d9ac3d5",
+            "tests/unit/checkout.test.mjs": "8f00e8381a8d7f755b364e7cc55a5d6c898df924710e351436a477f56d06ba11",
+            "tests/unit/content-security.test.mjs": "dd5e5959dda1664142dd8500f2fc9adb53e2066bc86143d340e50e6f93ade9e4",
+            "tests/unit/delivery-payload-store.test.mjs": "b0f939241b39ee900e210a800f068e4b10dbde693db1dbcf30a3c5426a27a1db",
+            "tests/unit/delivery-render-cancellation.test.mjs": "6b57b4931f8c307ee438eef8eb00f4f6ccad2ca96505e28a626c22130392e873",
+            "tests/unit/delivery-worker-config.test.mjs": "c62473b83e25fb0b1f4ea90c4a4f8a2d5661af90d83823d49b5147a440a837dd",
+            "tests/unit/email-configuration.test.mjs": "41eb3a0786817a0dfbfedb2af13df7690df2d38b7a06a4d449210a9a7b6c0ff2",
+            "tests/unit/hosted-edge-probes.test.mjs": "a728ff6df7015f46e935a24f224a52b02fea918471326b86732dad28c0cb559c",
+            "tests/unit/http-client.test.mjs": "507a1fb09ae76d9d1805d3838d8b33e0ffe231b8faf7db84603b660f4c6bfcbc",
+            "tests/unit/imported-template.test.mjs": "e715bd31cb1208b895a5a88929d715753b90583a67a5c80430ad7af862153320",
+            "tests/unit/invitation-delivery.test.mjs": "6ceae5769b0887c5a1435d4193df59f828ad38c2ed8eafc68074c7f6a653751f",
+            "tests/unit/local-test-environment.test.mjs": "5b14f436b22156bc563dbf37d011e3d5bdbc28e75925cd36686389141ba5784d",
+            "tests/unit/network.test.mjs": "3102ba6f1ccd2e5f8acfd1fddb99d8f80e7bfe3aee312e7350729d4f10471ef3",
+            "tests/unit/observability.test.mjs": "6e0443392a40aa7caac40aacca576d22060abb0b25cb8c2c1d07e3e14a214a5b",
+            "tests/unit/openapi.test.mjs": "a2a65ffd9d28d14253de63855513f78a117a4b29f6cd3469e42292b50cdfc4b5",
+            "tests/unit/page-initialization.test.mjs": "3adf2ff9579e26c1da8a15958e524e270f30d8268886a8e92c4f9a2488605cd1",
+            "tests/unit/payment-provider.test.mjs": "471bfdbbd6830fd9207a7205399dffb58122e686c4122414be5c71dcecf1852d",
+            "tests/unit/payments.test.mjs": "cfd31d612454e1644a71f79845d0e4137d908da433f26443e78978952c8de49b",
+            "tests/unit/performance-gates.test.mjs": "59f9e7db33d087876ddbc64020d5cee0244ad2f442232e20679c06f83116d598",
+            "tests/unit/personalization.test.mjs": "e16e6dd93d1684d8dc3989740c5aadb925b68ab9812e25675c54ad5e5fc64ec9",
+            "tests/unit/request-body.test.mjs": "0b4e5f2fd302c2dff38907497e34506b6960bc91b9b92b4aae1079440725d9ce",
+            "tests/unit/review-email-test.test.mjs": "b0d55bd5e029bf74953b2886d37bc9b662931d184e4896b3383ada53a2bccf18",
+            "tests/unit/route-styles.test.mjs": "8990b5ec8efb8f4ef1bb1ab74b3921c71ed5122cbba4c5abfeca9e934526fe90",
+            "tests/unit/security-fuzz.test.mjs": "96c67b18939bb2a7db88b7d285360ff3f7f0ca39b02e47283580e3e4540efd7c",
+            "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27",
+            "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+            "tests/unit/hosted-catalogue-probes.test.mjs": "ede400a6768f9bc3bec41bb303a6edc80e6b029ab3e3b107521bc9b67d010cfd"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            749,
+            750,
+            751,
+            759,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 393,
       "topic": "Pagination Strategies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -4576,12 +5200,73 @@
         778,
         779,
         780
-      ]
+      ],
+      "priorAcceptance": [
+        {
+          "id": 393,
+          "topic": "Pagination Strategies",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
+          "criteria": [
+            "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
+            "Malformed, out-of-range and duplicate query parameters are rejected, including behind the hosted catalogue cache.",
+            "The actual application queries pass hosted first, second, last, empty-tail and maximum-offset rehearsals; nine real query plans and all fixture rollback checks are retained.",
+            "Clean Node 22 CI passes the database pagination and adapter cache regressions and the production HTTP suites."
+          ],
+          "verifiedCommit": "d0ac093b64fe061072835d9a9f30168d2b97d707",
+          "verifiedAt": "2026-11-19T04:52:30.566265+00:00",
+          "sourceDigests": {
+            "src/server/query.ts": "ae0fcfce34dedcb922f52e171f4f6c23671f4485a6914881c28b4495c5236cc1",
+            "src/server/commerce/catalogue.ts": "be5a6f3ad25f313eb25f002dc9a36002729f50712030d82b25e627bc30a54b0c",
+            "src/server/commerce/orders.ts": "1230ffcef51c8a9cb0ec794c4192dacdcdd7aafc68c8f4e40b13c493ec770108",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/app/api/catalogue/route.ts": "a168ee1ff14133c13f29d05bf454f8d6b22dfa8e8a3977960876d695c0492cb4",
+            "src/app/api/storefront/catalogue/route.ts": "b262a0957ce1e6faf35f3e09120bcd4c2b7d5f1161c926defa99595a00f86a68",
+            "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
+            "src/server/database/migrations/002_commerce.sql": "2ac145ef9153acefb062ea85deafa2684c5f09a697554de8c82f0e4c3d99b7e1",
+            "src/server/database/migrations/004_product_catalogue.sql": "6d98e319b7471cc8eec134bc2397aca22b916de4a062271eebb4b928f5777282",
+            "scripts/backend/pagination-rehearsal.ts": "d24c7f004fc11f69b0da10c45f634e64b8451ba4e471c3ec78fa8eace23f971e",
+            "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+            "tests/backend/pagination.test.ts": "bede1eee1b2aee94dee8ed737357d9c4ea3d325c41ed400bc52d4cc45a592658",
+            "tests/backend/pagination-rehearsal.test.ts": "599ded24fd3540e48159196b8dea3eccb7d282f47818ad2cad7e2c173349535e",
+            "tests/backend/catalogue-cache.test.ts": "5089459da4ac54bebb4077eafe2983add17d00f6981d8a8306afc5032b2dfaf7",
+            "tests/backend/http-contracts.test.ts": "988eb42911da45ee2f9bf3f5ea939a44ee5092c6409e24e0804aeddb18b9dc50"
+          },
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44423619407/job/135222669548",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-query-and-edge-acceptance",
+              "path": "docs/production-engineering/evidence/b28.json",
+              "conclusion": "PASS"
+            }
+          ],
+          "sharedReleaseRequirementsRemainUnder": [
+            382,
+            397,
+            406,
+            753,
+            766,
+            767,
+            768,
+            769,
+            774,
+            776,
+            778,
+            779,
+            780
+          ]
+        }
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 394,
       "topic": "Offset Pagination",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -4634,12 +5319,73 @@
         778,
         779,
         780
-      ]
+      ],
+      "priorAcceptance": [
+        {
+          "id": 394,
+          "topic": "Offset Pagination",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
+          "criteria": [
+            "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
+            "Malformed, out-of-range and duplicate query parameters are rejected, including behind the hosted catalogue cache.",
+            "The actual application queries pass hosted first, second, last, empty-tail and maximum-offset rehearsals; nine real query plans and all fixture rollback checks are retained.",
+            "Clean Node 22 CI passes the database pagination and adapter cache regressions and the production HTTP suites."
+          ],
+          "verifiedCommit": "d0ac093b64fe061072835d9a9f30168d2b97d707",
+          "verifiedAt": "2026-11-19T04:52:30.566265+00:00",
+          "sourceDigests": {
+            "src/server/query.ts": "ae0fcfce34dedcb922f52e171f4f6c23671f4485a6914881c28b4495c5236cc1",
+            "src/server/commerce/catalogue.ts": "be5a6f3ad25f313eb25f002dc9a36002729f50712030d82b25e627bc30a54b0c",
+            "src/server/commerce/orders.ts": "1230ffcef51c8a9cb0ec794c4192dacdcdd7aafc68c8f4e40b13c493ec770108",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/app/api/catalogue/route.ts": "a168ee1ff14133c13f29d05bf454f8d6b22dfa8e8a3977960876d695c0492cb4",
+            "src/app/api/storefront/catalogue/route.ts": "b262a0957ce1e6faf35f3e09120bcd4c2b7d5f1161c926defa99595a00f86a68",
+            "src/app/api/orders/route.ts": "c68017c642243426b643cee9dd5070cb92cce4c4a8cbd02e2d50d8155a47f56e",
+            "src/server/database/migrations/002_commerce.sql": "2ac145ef9153acefb062ea85deafa2684c5f09a697554de8c82f0e4c3d99b7e1",
+            "src/server/database/migrations/004_product_catalogue.sql": "6d98e319b7471cc8eec134bc2397aca22b916de4a062271eebb4b928f5777282",
+            "scripts/backend/pagination-rehearsal.ts": "d24c7f004fc11f69b0da10c45f634e64b8451ba4e471c3ec78fa8eace23f971e",
+            "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+            "tests/backend/pagination.test.ts": "bede1eee1b2aee94dee8ed737357d9c4ea3d325c41ed400bc52d4cc45a592658",
+            "tests/backend/pagination-rehearsal.test.ts": "599ded24fd3540e48159196b8dea3eccb7d282f47818ad2cad7e2c173349535e",
+            "tests/backend/catalogue-cache.test.ts": "5089459da4ac54bebb4077eafe2983add17d00f6981d8a8306afc5032b2dfaf7",
+            "tests/backend/http-contracts.test.ts": "988eb42911da45ee2f9bf3f5ea939a44ee5092c6409e24e0804aeddb18b9dc50"
+          },
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44423619407/job/135222669548",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-query-and-edge-acceptance",
+              "path": "docs/production-engineering/evidence/b28.json",
+              "conclusion": "PASS"
+            }
+          ],
+          "sharedReleaseRequirementsRemainUnder": [
+            382,
+            397,
+            406,
+            753,
+            766,
+            767,
+            768,
+            769,
+            774,
+            776,
+            778,
+            779,
+            780
+          ]
+        }
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current compatibility-version-1 API policy and deployment routing for the tested additive release. Verified in an isolated primary-context staging site; future breaking API/schema changes still require their own acceptance.",
       "criteria": [
         "The documented v1 API preserves existing endpoints, methods, field types and error contracts; breaking changes require an explicitly versioned endpoint and migration period.",
@@ -4876,13 +5622,106 @@
             779,
             780
           ]
+        },
+        {
+          "id": 382,
+          "topic": "API Versioning",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Current compatibility-version-1 API policy and deployment routing for the tested additive release. Verified in an isolated primary-context staging site; future breaking API/schema changes still require their own acceptance.",
+          "criteria": [
+            "The documented v1 API preserves existing endpoints, methods, field types and error contracts; breaking changes require an explicitly versioned endpoint and migration period.",
+            "The compiled application sends its loaded deployment identifier on first-party API requests, with CI coverage for retries and caller header preservation.",
+            "Different application builds roll forward and roll back on an isolated primary-context HTTPS staging site. Old and new tabs retain sessions, owner carts and all prior script assets with browser cache bypassed.",
+            "Fresh clients receive the active build after both rollout and native rollback. Generated fixtures are verified and removed; clean backend CI passes on the deployed implementation."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:06:27.375969+00:00",
+          "sourceDigests": {
+            "docs/api/README.md": "090a94726c98257c9dc5a80f20cf6b058ec6fe643408389ad3b27d4dde5d7c43",
+            "docs/api/openapi.json": "e6b84e624dbdae730ab1e5bf6f3ecd0ec4346d3c71ed7258f20347e38eff2918",
+            "src/lib/browser/http.js": "ab3caa829ad732c644e64c823e362742d98ccd994e38bc2f65543f66ecc09c9d",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/auth/factory.ts": "6dbc4852c274eb0b8db51dec7e813788e2785ae536a597e6a7a5f77e699d3a78",
+            "src/server/auth/authorization.ts": "9af2f5529340d555d0f3cbc903b988e450eec8a449f11784c154e2b6d36e7963",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+            "netlify.toml": "2fa2bd6011b37e16283ec6fb48bbd280924941c0530201a9d8678255e086a275",
+            "next.config.ts": "1521c68d601a8948eec2a882099162e1445e781b9813842812ade5f1bbd21861",
+            "scripts/backend/assert-deployment.mjs": "fc7973219cdc68987ed471a1e9ae9e42f29a43aa813e7346f1d12f1510f18d9f",
+            "tests/unit/http-client.test.mjs": "507a1fb09ae76d9d1805d3838d8b33e0ffe231b8faf7db84603b660f4c6bfcbc",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "tests/backend/http-contracts.test.ts": "988eb42911da45ee2f9bf3f5ea939a44ee5092c6409e24e0804aeddb18b9dc50",
+            "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7"
+          },
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44464561256/job/135359091395",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-primary-context-acceptance",
+              "path": "docs/production-engineering/evidence/b29-hosted.json",
+              "conclusion": "PASS",
+              "note": "128 old/new-tab assertions, actual compiled-client routing header, fresh-client version selection, 19 real HTTPS cookie assertions and verified fixture cleanup. The cookie probe module is locally executed and fingerprinted separately from the deployed application commit."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "152 checks pass across retained 4ce85d5/de11c67 rollout, rollback and restore with migration 009 installed: old/new documents, uncached prior scripts, actual client deployment headers, owner session/cart, fresh-client build selection, logout and exact fixture cleanup. Queue had zero unfinished jobs before the rehearsal. Final deployment restored without rebuild."
+            }
+          ],
+          "sharedReleaseRequirementsRemainUnder": [
+            376,
+            381,
+            384,
+            385,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            411,
+            421,
+            422,
+            423,
+            759,
+            760,
+            773,
+            774,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 browser/API and shared-database compatibility across two different application revisions, with uncached old/new-tab and native rollback acceptance. This does not certify arbitrary future migrations or external provider contracts.",
       "criteria": [
         "Existing session/cart/profile/logout contracts remain usable across the tested b39c533 to 09f9153 application rollout.",
@@ -5119,13 +5958,106 @@
             779,
             780
           ]
+        },
+        {
+          "id": 406,
+          "topic": "Backward Compatibility",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Current v1 browser/API and shared-database compatibility across two different application revisions, with uncached old/new-tab and native rollback acceptance. This does not certify arbitrary future migrations or external provider contracts.",
+          "criteria": [
+            "Existing session/cart/profile/logout contracts remain usable across the tested b39c533 to 09f9153 application rollout.",
+            "Both an original-version tab and a newer-version tab retain authenticated owner state and uncached script availability after rollback; their deployment identifiers match the recorded artifacts.",
+            "Rollback republishes the exact prior successful deployment without rebuilding. Fresh-page build selection and persisted database state are verified.",
+            "Existing authenticated desktop/mobile journeys and API contracts pass clean backend CI on the deployed implementation. Future breaking schemas and real provider operations remain separate release controls."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:06:27.375969+00:00",
+          "sourceDigests": {
+            "docs/api/README.md": "090a94726c98257c9dc5a80f20cf6b058ec6fe643408389ad3b27d4dde5d7c43",
+            "docs/api/openapi.json": "e6b84e624dbdae730ab1e5bf6f3ecd0ec4346d3c71ed7258f20347e38eff2918",
+            "src/lib/browser/http.js": "ab3caa829ad732c644e64c823e362742d98ccd994e38bc2f65543f66ecc09c9d",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/auth/factory.ts": "6dbc4852c274eb0b8db51dec7e813788e2785ae536a597e6a7a5f77e699d3a78",
+            "src/server/auth/authorization.ts": "9af2f5529340d555d0f3cbc903b988e450eec8a449f11784c154e2b6d36e7963",
+            "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
+            "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+            "netlify.toml": "2fa2bd6011b37e16283ec6fb48bbd280924941c0530201a9d8678255e086a275",
+            "next.config.ts": "1521c68d601a8948eec2a882099162e1445e781b9813842812ade5f1bbd21861",
+            "scripts/backend/assert-deployment.mjs": "fc7973219cdc68987ed471a1e9ae9e42f29a43aa813e7346f1d12f1510f18d9f",
+            "tests/unit/http-client.test.mjs": "507a1fb09ae76d9d1805d3838d8b33e0ffe231b8faf7db84603b660f4c6bfcbc",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2",
+            "tests/backend/http-contracts.test.ts": "988eb42911da45ee2f9bf3f5ea939a44ee5092c6409e24e0804aeddb18b9dc50",
+            "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7"
+          },
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44464561256/job/135359091395",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-primary-context-acceptance",
+              "path": "docs/production-engineering/evidence/b29-hosted.json",
+              "conclusion": "PASS",
+              "note": "128 old/new-tab assertions, actual compiled-client routing header, fresh-client version selection, 19 real HTTPS cookie assertions and verified fixture cleanup. The cookie probe module is locally executed and fingerprinted separately from the deployed application commit."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "152 checks pass across retained 4ce85d5/de11c67 rollout, rollback and restore with migration 009 installed: old/new documents, uncached prior scripts, actual client deployment headers, owner session/cart, fresh-client build selection, logout and exact fixture cleanup. Queue had zero unfinished jobs before the rehearsal. Final deployment restored without rebuild."
+            }
+          ],
+          "sharedReleaseRequirementsRemainUnder": [
+            376,
+            381,
+            384,
+            385,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            411,
+            421,
+            422,
+            423,
+            759,
+            760,
+            773,
+            774,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed first-party sessions and actual cookie behavior at the configured HTTPS origin. Provider email delivery, expiry/renewal monitoring, broad authentication testing and final product-domain rollout remain separate controls.",
       "criteria": [
         "Sessions are database-backed, bypass cookie cache for authorization and never return their session token in JSON.",
@@ -5358,8 +6290,100 @@
             779,
             780
           ]
+        },
+        {
+          "id": 413,
+          "topic": "Session-Based Authentication",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Database-backed first-party sessions and actual cookie behavior at the configured HTTPS origin. Provider email delivery, expiry/renewal monitoring, broad authentication testing and final product-domain rollout remain separate controls.",
+          "criteria": [
+            "Sessions are database-backed, bypass cookie cache for authorization and never return their session token in JSON.",
+            "A real HTTPS browser observes a host-only Secure, HttpOnly, SameSite=Lax session cookie at path / with the configured seven-day lifetime; page JavaScript cannot read it.",
+            "Forwarded HTTP/host hints do not change the configured HTTPS cookie policy; authenticated requests reach the actual hosted session endpoint.",
+            "Sign-out expires the same cookie, removes it from the browser and revokes the server session. Replaying the old cookie returns a guest response; fixture database verification and cleanup pass.",
+            "Aged-session renewal aligns browser and server expiry; read-only authorization cannot silently extend the database session, and expired cookies are deleted."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:00:44.876031+00:00",
+          "sourceDigests": {
+            "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
+            "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
+            "src/server/auth/factory.ts": "6dbc4852c274eb0b8db51dec7e813788e2785ae536a597e6a7a5f77e699d3a78",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/auth/authorization.ts": "9af2f5529340d555d0f3cbc903b988e450eec8a449f11784c154e2b6d36e7963",
+            "src/app/api/session/route.ts": "6d2f10e8fcca6e5f388014c6c3c09aeb4d9d15b3fcf249990b7f2faf08ff5e9d",
+            "src/app/api/auth/[...all]/route.ts": "8b55a6e1fda9e03d0ef81cb85e8e84007d64f3704f01eebce02acddb2313a678",
+            "src/server/database/migrations/001_auth.sql": "a7aff10150b3fa8d7f585fd18413e43e9875794063402ede09bd40d943048997",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "tests/backend/auth-commerce.test.ts": "7d52deda36f4f9cd2ee40038f4ebfa37ecfe971a0d7ae4a597eec0714884663a",
+            "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27",
+            "scripts/backend/hosted-cookie-probes.mjs": "4524e88962c60c381514da8442d9ecd077cfaf20cda96151a4b774ab18191798",
+            "package-lock.json": "58cb6850a4855ee66691ea83df8e6515e541a10af108de15ed909aa658a0e6a7"
+          },
+          "evidence": [
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44464561256/job/135359091395",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-primary-context-acceptance",
+              "path": "docs/production-engineering/evidence/b29-hosted.json",
+              "conclusion": "PASS",
+              "note": "128 old/new-tab assertions, actual compiled-client routing header, fresh-client version selection, 19 real HTTPS cookie assertions and verified fixture cleanup. The cookie probe module is locally executed and fingerprinted separately from the deployed application commit."
+            },
+            {
+              "kind": "clean-ci-job",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-acceptance-and-revalidation",
+              "path": "docs/production-engineering/evidence/b30.json",
+              "conclusion": "PASS",
+              "note": "Relevant hosted/API/database and browser controls pass on the fixed application. Overall frontend CI still fails motion and Lighthouse; the motion harness follow-up passes locally."
+            },
+            {
+              "kind": "clean-ci-revalidation",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success",
+              "note": "150 unit tests, 71 PostgreSQL integration tests, production desktop/mobile journeys and all six HTTP, contract, recovery, deadline, security and load suites pass on deployed de11c67."
+            },
+            {
+              "kind": "hosted-revalidation",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "The final deployment passes edge, invalid-request, catalogue, paid-order and native-webhook contracts. Earlier B31 session lifetime/renewal/revocation evidence covers unchanged session logic. Prior cross-browser logout/cookie evidence is retained; no overall frontend or release success is claimed."
+            }
+          ],
+          "sharedReleaseRequirementsRemainUnder": [
+            376,
+            381,
+            384,
+            385,
+            386,
+            400,
+            401,
+            407,
+            408,
+            409,
+            410,
+            411,
+            421,
+            422,
+            423,
+            759,
+            760,
+            773,
+            774,
+            776,
+            778,
+            779,
+            780
+          ]
         }
-      ]
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 422,
@@ -5688,7 +6712,7 @@
     {
       "id": 386,
       "topic": "API Contract Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Executable v1 contracts for all current first-party API operations, including asynchronous durable webhook acknowledgement. Real provider refund behavior and overall release acceptance remain separate.",
       "criteria": [
         "All 18 supported operations have shared runtime DTOs and an OpenAPI specification that agrees with their methods, authentication and response policies.",
@@ -5753,12 +6777,85 @@
         778,
         779,
         780
-      ]
+      ],
+      "priorAcceptance": [
+        {
+          "id": 386,
+          "topic": "API Contract Design",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Executable v1 contracts for all current first-party API operations, including asynchronous durable webhook acknowledgement. Real provider refund behavior and overall release acceptance remain separate.",
+          "criteria": [
+            "All 18 supported operations have shared runtime DTOs and an OpenAPI specification that agrees with their methods, authentication and response policies.",
+            "Clean Node 22 CI passes production HTTP contracts, malformed input/output, status-code compatibility and provider-boundary validation; offline OpenAPI validation rejects three invalid specifications.",
+            "Hosted HTTPS probes validate public/private responses, methods, cache policies, authorization, paid-order responses and durable webhook acknowledgement without changing client-facing DTOs.",
+            "Old and new application documents retain session/cart behavior and uncached assets during the 4ce85d5/de11c67 rollout, native rollback and restoration; generated fixtures are removed."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:08:12.630516+00:00",
+          "evidence": [
+            {
+              "kind": "clean-backend-ci",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success"
+            },
+            {
+              "kind": "clean-openapi-ci",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578696",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-contract-and-compatibility-acceptance",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "Frontend CI passes 21/22 suites, including API contracts; mobile Lighthouse remains failed. Live checkout is disabled and real refund callbacks remain unverified."
+            }
+          ],
+          "sourceDigests": {
+            "docs/api/openapi.json": "e6b84e624dbdae730ab1e5bf6f3ecd0ec4346d3c71ed7258f20347e38eff2918",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de",
+            "scripts/api/openapi.mjs": "04e96c918e567508015531a2a1752c3527dc58ab30d115308909265082602b14",
+            "scripts/api/validate.py": "e299ee991d5acf5c142881146e84b744f5af78e0308f78797b1d3645cb3270fa",
+            "scripts/backend/hosted-authorization-probes.mjs": "4b0258325ab8ef1f0fcb6801d973ef488b4f9df7b7118cc42d0db8e4c81c4131",
+            "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+            "scripts/backend/hosted-edge-probes.mjs": "c178a7357aebf084e38323018d96341fb3a32e6f2585627d161c636077b84a03",
+            "scripts/backend/hosted-payment-completion-probes.mjs": "b0566289eff8be818d8c10b60b40587337598f6bf39d0d8138077784e7b2b694",
+            "scripts/backend/hosted-rejection-probes.mjs": "1602d4e37be8bed7419cb32a492ff234d5772ad706d6bde052276c6c1a78bf49",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/webhook.js": "6fd522639af51eb5ac70ac3e6f3159d15eec6b63131ad919a9152fdadfa28b77",
+            "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            376,
+            381,
+            384,
+            385,
+            403,
+            407,
+            408,
+            409,
+            410,
+            749,
+            776,
+            778,
+            779,
+            780
+          ]
+        }
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 750,
       "topic": "API Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repeatable tests of current HTTP API behavior on an isolated production build and the deployed staging origin. This does not close unresolved provider integration or release-performance requirements.",
       "criteria": [
         "The critical sign-in/session/profile/cart/checkout/order/webhook API workflows have explicit success and failure assertions; missing infrastructure or invalid results cannot silently pass.",
@@ -5822,12 +6919,84 @@
         778,
         779,
         780
-      ]
+      ],
+      "priorAcceptance": [
+        {
+          "id": 750,
+          "topic": "API Testing",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Repeatable tests of current HTTP API behavior on an isolated production build and the deployed staging origin. This does not close unresolved provider integration or release-performance requirements.",
+          "criteria": [
+            "The critical sign-in/session/profile/cart/checkout/order/webhook API workflows have explicit success and failure assertions; missing infrastructure or invalid results cannot silently pass.",
+            "Clean backend CI passes all six HTTP, API contract, recovery, deadline, security and bounded load suites, plus 150 unit and 71 PostgreSQL tests and desktop/mobile production journeys.",
+            "Hosted checks cover 403 authorization assertions, 64 paid-order assertions, edge/rejection/catalogue behavior and native webhook method/signature/deduplication contracts.",
+            "The rate probe measures a fresh generated-account bucket within the unchanged one-minute limit, verifies 429 and Retry-After, waits for recovery and checks data preservation. Failed setup evidence and exact fixture cleanup are retained."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:08:12.633121+00:00",
+          "evidence": [
+            {
+              "kind": "clean-backend-ci",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success"
+            },
+            {
+              "kind": "clean-openapi-ci",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578696",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-contract-and-compatibility-acceptance",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "Frontend CI passes 21/22 suites, including API contracts; mobile Lighthouse remains failed. Live checkout is disabled and real refund callbacks remain unverified."
+            }
+          ],
+          "sourceDigests": {
+            ".github/workflows/backend.yml": "381bb3907bbd1e757b8a4cd9bba8b336152a62703606203a1917923eaf4fe5d4",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de",
+            "scripts/backend/browser.ts": "a2d69c6d68c2ec795caa7c4a9a6b8bda8ebaff47f309c3d38fb20d719784b3b5",
+            "scripts/backend/hosted-authorization-probes.mjs": "4b0258325ab8ef1f0fcb6801d973ef488b4f9df7b7118cc42d0db8e4c81c4131",
+            "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+            "scripts/backend/hosted-edge-probes.mjs": "c178a7357aebf084e38323018d96341fb3a32e6f2585627d161c636077b84a03",
+            "scripts/backend/hosted-payment-completion-probes.mjs": "b0566289eff8be818d8c10b60b40587337598f6bf39d0d8138077784e7b2b694",
+            "scripts/backend/hosted-rejection-probes.mjs": "1602d4e37be8bed7419cb32a492ff234d5772ad706d6bde052276c6c1a78bf49",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/webhook.js": "6fd522639af51eb5ac70ac3e6f3159d15eec6b63131ad919a9152fdadfa28b77",
+            "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            376,
+            381,
+            384,
+            385,
+            403,
+            407,
+            408,
+            409,
+            410,
+            749,
+            776,
+            778,
+            779,
+            780
+          ]
+        }
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     },
     {
       "id": 751,
       "topic": "Contract Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Automated request/response and deployed v1 compatibility checks. External provider service availability, future breaking schemas and product release approval remain separate.",
       "criteria": [
         "Strict shared schemas validate request and response envelopes, private-field rejection and error/status pairs; runtime output validation fails closed.",
@@ -5893,7 +7062,81 @@
         778,
         779,
         780
-      ]
+      ],
+      "priorAcceptance": [
+        {
+          "id": 751,
+          "topic": "Contract Testing",
+          "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+          "scope": "Automated request/response and deployed v1 compatibility checks. External provider service availability, future breaking schemas and product release approval remain separate.",
+          "criteria": [
+            "Strict shared schemas validate request and response envelopes, private-field rejection and error/status pairs; runtime output validation fails closed.",
+            "CI verifies generated OpenAPI drift, the official offline schema/dialect, valid formats and three negative specification probes; production HTTP contract tests pass.",
+            "Final hosted public/private, paid-order and webhook responses validate against the same executable schemas, including rejections and retry behavior.",
+            "The retained old/new deployment rehearsal passes 152 checks with cache disabled, preserved owner state, fresh-client build selection and logout across rollback."
+          ],
+          "verifiedCommit": "de11c678a77b772a91607db1191af8ae97bcbe67",
+          "verifiedAt": "2026-11-19T09:08:12.633769+00:00",
+          "evidence": [
+            {
+              "kind": "clean-backend-ci",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578687",
+              "conclusion": "success"
+            },
+            {
+              "kind": "clean-openapi-ci",
+              "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44489578696",
+              "conclusion": "success"
+            },
+            {
+              "kind": "hosted-contract-and-compatibility-acceptance",
+              "path": "docs/production-engineering/evidence/b31.json",
+              "conclusion": "PASS for this item scope",
+              "note": "Frontend CI passes 21/22 suites, including API contracts; mobile Lighthouse remains failed. Live checkout is disabled and real refund callbacks remain unverified."
+            }
+          ],
+          "sourceDigests": {
+            ".github/workflows/contracts.yml": "83df46ddb27c8a162f9217ec2b31f9970a1959bd92302f361456608232032915",
+            "docs/api/openapi.json": "e6b84e624dbdae730ab1e5bf6f3ecd0ec4346d3c71ed7258f20347e38eff2918",
+            "netlify/functions/payment-webhook-ingress.mts": "582ecbddd72dcfb006f173c78d076161924d25bbe74593fd92afaaae6344d5de",
+            "scripts/api/openapi.mjs": "04e96c918e567508015531a2a1752c3527dc58ab30d115308909265082602b14",
+            "scripts/api/validate.py": "e299ee991d5acf5c142881146e84b744f5af78e0308f78797b1d3645cb3270fa",
+            "scripts/backend/hosted-authorization-probes.mjs": "4b0258325ab8ef1f0fcb6801d973ef488b4f9df7b7118cc42d0db8e4c81c4131",
+            "scripts/backend/hosted-catalogue-probes.mjs": "46bb49b75c9deec4fb96badc18cd8ad2c53feccc0d8037507d6a911bd09af184",
+            "scripts/backend/hosted-edge-probes.mjs": "c178a7357aebf084e38323018d96341fb3a32e6f2585627d161c636077b84a03",
+            "scripts/backend/hosted-payment-completion-probes.mjs": "b0566289eff8be818d8c10b60b40587337598f6bf39d0d8138077784e7b2b694",
+            "scripts/backend/hosted-rejection-probes.mjs": "1602d4e37be8bed7419cb32a492ff234d5772ad706d6bde052276c6c1a78bf49",
+            "scripts/backend/quality.ts": "c9314b4e3b5dd00fb2a061f097d27fc2aa8c826e1ffd3e975c1730ff021ac650",
+            "src/server/api/contracts.js": "606ff7004ef455ab84ceef547518d712ed06115ef306a0e00021ebc0d5721e25",
+            "src/server/api/errors.js": "4d29a828921755a9af90bfe12abe1101ffd785303d3276a3c79ffb4483f20d4c",
+            "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
+            "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
+            "src/server/payments/failure.js": "75e6299365c7c3ba78079769211988e36fca84d27dd51d827fae974dbf432c4b",
+            "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
+            "src/server/payments/webhook-http.ts": "e8071a154ddf5ecb5534b44e0fdc5bbf43c28e19a691df181a681f05204962bd",
+            "src/server/payments/webhook.js": "6fd522639af51eb5ac70ac3e6f3159d15eec6b63131ad919a9152fdadfa28b77",
+            "tests/migration/api-contracts.mjs": "cad15bfb98c7cdbc23fc9cd23953a595c17da582610c7044191312ce613d5ceb",
+            "tests/unit/api-contracts.test.mjs": "a79885b179b6ff6dfb90ea2723c6f414608f2fe96854dc44dedb532a949bd5e2"
+          },
+          "sharedReleaseRequirementsRemainUnder": [
+            376,
+            381,
+            384,
+            385,
+            403,
+            407,
+            408,
+            409,
+            410,
+            749,
+            776,
+            778,
+            779,
+            780
+          ]
+        }
+      ],
+      "revalidationReason": "B32 tightens response status validation and classifies serialization/DTO failures; prior acceptance remains historical until the changed boundary passes regression and hosted checks."
     }
   ]
 }

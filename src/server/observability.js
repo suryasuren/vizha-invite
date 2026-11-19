@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import { ResponseContractError } from "./api/response-error.js";
 
 const requests = new AsyncLocalStorage();
 const databaseCodes = new Set([
@@ -13,6 +14,8 @@ const databaseCodes = new Set([
 ]);
 const timeoutCodes = new Set(["57014", "ETIMEDOUT", "ECONNABORTED"]);
 function failureKind(error) {
+  if (error instanceof ResponseContractError)
+    return "response_contract_invalid";
   // Error messages, stacks, query text and arbitrary codes may contain secrets.
   let code;
   try {
