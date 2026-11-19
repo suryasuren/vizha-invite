@@ -827,3 +827,48 @@ test("checkout recovery uses the signed-in account and exact current cart, exclu
   });
   assert.equal(await checkoutRecoveryOrder(pool, owner), null);
 });
+
+test("OTP delivery requires a bounded valid provider acknowledgement", async () => {
+  const email = `ack-${randomUUID()}@example.com`;
+  const deliveryConfig = { ...config, emailAllowlist: [email] };
+  const replies = [
+    () => new Response("private provider response", { status: 200 }),
+    () => Response.json({}),
+    () => Response.json({ id: 123 }),
+    () => Response.json({ id: "x".repeat(129) }),
+    () => Response.json(null),
+    () =>
+      new Response('{"id":', {
+        headers: { "Content-Type": "application/json" },
+      }),
+    () =>
+      new Response(new Uint8Array([0xff, 0xfe]), {
+        headers: { "Content-Type": "application/json" },
+      }),
+    () => Response.json({ id: "ok", private: "x".repeat(65536) }),
+    () =>
+      Response.json({ message: "private provider rejection" }, { status: 503 }),
+  ];
+  for (const reply of replies) {
+    let calls = 0;
+    const sender = otpSender(deliveryConfig, async () => {
+      calls++;
+      return reply();
+    });
+    await assert.rejects(sender({ email, otp: "123456" }), (error: unknown) => {
+      assert(error instanceof Error);
+      assert.equal((error as { code?: string }).code, "EMAIL_UNAVAILABLE");
+      assert(!error.message.includes("private"));
+      return true;
+    });
+    assert.equal(
+      calls,
+      1,
+      "uncertain email delivery is not retried automatically",
+    );
+  }
+  const accepted = otpSender(deliveryConfig, async () =>
+    Response.json({ id: "valid-provider-ack" }),
+  );
+  await accepted({ email, otp: "123456" });
+});

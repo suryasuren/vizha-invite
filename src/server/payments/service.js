@@ -209,6 +209,62 @@ export function paymentService({
       },
     };
   }
+  async function findClaimedOrder(receipt) {
+    const existing = await api(
+      `orders?receipt=${encodeURIComponent(receipt)}&count=100`,
+    );
+    const matches = providerItems(existing).filter(
+      (entry) => recordObject(entry) && entry.receipt === receipt,
+    );
+    if (matches.length !== 1)
+      throw new PaymentError(
+        `Order creation is pending. Please retry shortly; if it persists, contact support with reference ${receipt}.`,
+        409,
+      );
+    return matches[0];
+  }
+  async function persistOrder(fingerprint, prepared, owner, userId, order) {
+    const receipt = `vzt_${fingerprint.slice(0, 32)}`;
+    if (
+      !recordObject(order) ||
+      typeof order.id !== "string" ||
+      !idPattern.test(order.id) ||
+      order.amount !== prepared.totals.total ||
+      order.currency !== prepared.currency ||
+      order.receipt !== receipt
+    )
+      throw new PaymentError(
+        "Razorpay returned an unexpected order. Please contact support.",
+        502,
+      );
+    const identity = {
+      ...prepared,
+      ...(userId ? { userId } : {}),
+      receipt,
+      orderId: order.id,
+      owner,
+      mode: "test",
+    };
+    let record = { ...identity, createdAt: new Date().toISOString() };
+    if (!(await store.insert(order.id, record))) {
+      record = await store.get(order.id);
+      const existing = { ...record };
+      delete existing.createdAt;
+      if (
+        JSON.stringify(canonical(existing)) !==
+        JSON.stringify(canonical(identity))
+      )
+        throw new PaymentError("Persisted order identity mismatch.", 409);
+    }
+    const requestKey = `request-${fingerprint}`;
+    if (!(await store.insert(requestKey, { orderId: order.id }))) {
+      const existing = await store.get(requestKey);
+      if (existing?.orderId !== order.id)
+        throw new PaymentError("Persisted request identity mismatch.", 409);
+    }
+    await onOrder(record);
+    return record;
+  }
   async function reconcile(record, paymentId) {
     await onOrder(record);
     const order = await api(`orders/${record.orderId}`);
@@ -336,56 +392,57 @@ export function paymentService({
         owner: digest(owner),
         createdAt: new Date().toISOString(),
       });
-      let order;
-      if (!claimed) {
-        const existing = await api(
-          `orders?receipt=${encodeURIComponent(receipt)}&count=100`,
-        );
-        const matches = providerItems(existing).filter(
-          (entry) => recordObject(entry) && entry.receipt === receipt,
-        );
-        if (matches.length !== 1)
-          throw new PaymentError(
-            `Order creation is pending. Please retry shortly; if it persists, contact support with reference ${receipt}.`,
-            409,
-          );
-        order = matches[0];
-      } else
-        order = await api("orders", {
-          amount: prepared.totals.total,
-          currency: prepared.currency,
-          receipt,
-          partial_payment: false,
-          notes: { integration: "vizha-test", reference: receipt },
-        });
-      if (
-        !recordObject(order) ||
-        typeof order.id !== "string" ||
-        !idPattern.test(order.id) ||
-        order.amount !== prepared.totals.total ||
-        order.currency !== prepared.currency ||
-        order.receipt !== receipt
-      )
-        throw new PaymentError(
-          "Razorpay returned an unexpected order. Please contact support.",
-          502,
-        );
-      const record = {
-        ...prepared,
-        ...(userId ? { userId } : {}),
-        receipt,
-        orderId: order.id,
-        owner: digest(owner),
-        createdAt: new Date().toISOString(),
-        mode: "test",
-      };
-      await store.insert(order.id, record);
-      await store.insert(requestKey, { orderId: order.id });
-      await onOrder(record);
+      const order = claimed
+        ? await api("orders", {
+            amount: prepared.totals.total,
+            currency: prepared.currency,
+            receipt,
+            partial_payment: false,
+            notes: { integration: "vizha-test", reference: receipt },
+          })
+        : await findClaimedOrder(receipt);
+      const record = await persistOrder(
+        fingerprint,
+        prepared,
+        digest(owner),
+        userId,
+        order,
+      );
       return {
         ...publicOrder(record),
         ...(claimed ? { status: "created" } : await reconcile(record)),
       };
+    },
+    async recoverClaim(fingerprint, owner, userId) {
+      if (
+        typeof fingerprint !== "string" ||
+        !/^[a-f0-9]{64}$/.test(fingerprint)
+      )
+        throw new PaymentError("Invalid recovery reference.");
+      const claim = await store.get(`claim-${fingerprint}`);
+      if (!claim || claim.owner !== digest(owner))
+        throw new PaymentError(
+          "Recovery is unavailable for this account.",
+          404,
+        );
+      if (
+        !recordObject(claim.prepared) ||
+        claim.receipt !== `vzt_${fingerprint.slice(0, 32)}` ||
+        digest(
+          JSON.stringify(canonical({ owner: claim.owner, ...claim.prepared })),
+        ) !== fingerprint
+      )
+        throw new PaymentError("Recovery claim could not be verified.", 503);
+      // Recovery never creates a provider order or releases the immutable claim.
+      const order = await findClaimedOrder(claim.receipt);
+      const record = await persistOrder(
+        fingerprint,
+        claim.prepared,
+        claim.owner,
+        userId,
+        order,
+      );
+      return { ...publicOrder(record), ...(await reconcile(record)) };
     },
     async verify(payload, owner) {
       const record = await owned(payload.orderId, owner);

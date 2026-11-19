@@ -196,3 +196,44 @@ test("authentication monitoring detects excessive lifetimes without exposing or 
     await pool.end();
   }
 });
+
+test("expiry monitoring detects excessive original lifetimes even after time has passed", async () => {
+  const { authenticationLifetimeStatus } =
+    await import("../../src/server/maintenance/authentication");
+  const config = backendConfig();
+  assert(process.env.VIZHA_BACKEND_TEST === "true" && config.local);
+  const pool = createPool(config),
+    client = await pool.connect(),
+    id = randomUUID();
+  try {
+    await client.query("BEGIN");
+    const before = await authenticationLifetimeStatus(client);
+    await client.query(
+      'INSERT INTO users(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',
+      [id, "Elapsed lifetime fixture", `${id}@example.invalid`],
+    );
+    await client.query(
+      `INSERT INTO auth_sessions(id,"userId",token,"expiresAt","updatedAt") VALUES($1,$1,$1,now()+interval '2 days',now()-interval '6 days')`,
+      [id],
+    );
+    await client.query(
+      `INSERT INTO auth_verifications(id,identifier,value,"expiresAt","createdAt") VALUES($1,$2,$1,now()+interval '5 minutes',now()-interval '5 minutes')`,
+      [id, `sign-in-otp-${id}@example.invalid`],
+    );
+    const result = await authenticationLifetimeStatus(client);
+    assert.equal(
+      result.sessions.beyondMaximumLifetime,
+      before.sessions.beyondMaximumLifetime + 1,
+    );
+    assert.equal(
+      result.signInOtps.beyondMaximumLifetime,
+      before.signInOtps.beyondMaximumLifetime + 1,
+    );
+    assert.equal(result.status, "FAIL");
+    assert(!JSON.stringify(result).includes(id));
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+    await pool.end();
+  }
+});

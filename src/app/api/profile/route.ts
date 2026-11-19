@@ -1,5 +1,5 @@
 import { contractJSON } from "@/server/api/contracts";
-import { observed } from "@/server/observability";
+import { observed } from "@/server/observability-next";
 import { requireUser } from "@/server/auth/authorization";
 import { saveProfile } from "@/server/auth/profile";
 import { apiError, requireOrigin, readJSON } from "@/server/http";

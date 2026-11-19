@@ -16,13 +16,13 @@ export async function authenticationLifetimeStatus(db: Pool | PoolClient) {
     sessions AS (
       SELECT count(*) FILTER (WHERE "expiresAt">at)::integer AS active_sessions,
         count(*) FILTER (WHERE "expiresAt"<=at)::integer AS expired_sessions,
-        count(*) FILTER (WHERE "expiresAt">at+interval '7 days 1 minute')::integer AS excessive_sessions,
+        count(*) FILTER (WHERE "expiresAt">least(at,"updatedAt")+interval '7 days 1 minute')::integer AS excessive_sessions,
         coalesce(greatest(0,extract(epoch FROM at-min("expiresAt"))),0)::double precision AS oldest_expired_session_seconds
       FROM auth_sessions CROSS JOIN observed GROUP BY at
     ), otps AS (
       SELECT count(*) FILTER (WHERE "expiresAt">at)::integer AS active_otps,
         count(*) FILTER (WHERE "expiresAt"<=at)::integer AS expired_otps,
-        count(*) FILTER (WHERE "expiresAt">at+interval '6 minutes')::integer AS excessive_otps,
+        count(*) FILTER (WHERE "expiresAt">least(at,"createdAt")+interval '6 minutes')::integer AS excessive_otps,
         coalesce(greatest(0,extract(epoch FROM at-min("expiresAt"))),0)::double precision AS oldest_expired_otp_seconds
       FROM auth_verifications CROSS JOIN observed
       WHERE identifier LIKE 'sign-in-otp-%' GROUP BY at

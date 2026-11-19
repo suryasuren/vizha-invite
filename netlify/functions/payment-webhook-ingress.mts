@@ -1,9 +1,12 @@
-import { observed } from "../../src/server/observability.js";
+import { observedNative } from "../../src/server/operations/native";
 import { handlePaymentWebhook } from "../../src/server/payments/webhook-http";
 
-const ingress = observed("payments.webhook", handlePaymentWebhook);
-export default async function paymentWebhookIngress(request: Request) {
-  const response = await ingress(request);
+const ingress = observedNative("payments.webhook", handlePaymentWebhook);
+export default async function paymentWebhookIngress(
+  request: Request,
+  context?: Parameters<ReturnType<typeof observedNative>>[1],
+) {
+  const response = await ingress(request, context);
   response.headers.set(
     "Content-Security-Policy",
     "default-src 'none'; frame-ancestors 'none'",

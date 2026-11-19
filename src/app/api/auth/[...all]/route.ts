@@ -1,4 +1,4 @@
-import { observed } from "@/server/observability";
+import { observed } from "@/server/observability-next";
 import { handleAuth } from "@/server/auth/handler";
 import { readyBackend } from "@/server/runtime";
 export const runtime = "nodejs";

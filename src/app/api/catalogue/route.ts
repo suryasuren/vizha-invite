@@ -1,5 +1,5 @@
 import { contractJSON } from "@/server/api/contracts";
-import { observed } from "@/server/observability";
+import { observed } from "@/server/observability-next";
 import { readyBackend } from "@/server/runtime";
 import { publicCatalogue } from "@/server/commerce/catalogue";
 import { pageParameter, categoryParameter } from "@/server/query";

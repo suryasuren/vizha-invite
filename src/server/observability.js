@@ -54,9 +54,10 @@ export function reportFailure(error) {
  * @template {unknown[]} Args
  * @param {string} operation Static operation name; never a URL or customer value.
  * @param {(...args: Args) => Response | Promise<Response>} handler
+ * @param {{onComplete?: (event: unknown) => void}} [options]
  * @returns {(...args: Args) => Promise<Response>}
  */
-export function observed(operation, handler) {
+export function observed(operation, handler, { onComplete = () => {} } = {}) {
   if (
     typeof operation !== "string" ||
     !/^[a-z][a-z0-9_.]{0,63}$/.test(operation)
@@ -96,8 +97,9 @@ export function observed(operation, handler) {
         statusText: response.statusText,
         headers,
       });
-      emit({
+      const event = {
         event: "request.completed",
+        timestamp: new Date().toISOString(),
         requestId: context.id,
         operation,
         status: response.status,
@@ -109,7 +111,13 @@ export function observed(operation, handler) {
               ? "rejected"
               : "success",
         ...(context.failure ? { failure: context.failure } : {}),
-      });
+      };
+      emit(event);
+      try {
+        onComplete(event);
+      } catch {
+        /* Logging cannot change commerce outcomes. */
+      }
       return result;
     });
   };

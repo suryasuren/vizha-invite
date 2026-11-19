@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { BackendError, type BackendConfig } from "../environment";
 import {
   databaseIdentitySQL,
@@ -84,8 +84,12 @@ export async function finishWebhook(
   return result.rowCount === 1;
 }
 
-export async function webhookInboxStatus(pool: Pool) {
-  const { rows } = await pool.query(`SELECT state,count(*)::integer AS count,
+export async function webhookInboxStatus(pool: Pool | PoolClient) {
+  const { rows } = await pool.query<{
+    state: "queued" | "leased" | "processed" | "dead";
+    count: number;
+    oldest_seconds: number;
+  }>(`SELECT state,count(*)::integer AS count,
     coalesce(max(extract(epoch FROM now()-received_at)),0)::double precision AS oldest_seconds
     FROM payment_webhook_inbox GROUP BY state ORDER BY state`);
   return rows;

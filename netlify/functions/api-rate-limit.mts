@@ -1,7 +1,7 @@
 import { contractJSON } from "../../src/server/api/contracts.js";
-import { observed } from "../../src/server/observability.js";
+import { observedNative } from "../../src/server/operations/native";
 
-export default observed("ingress.rate", (request: Request) => {
+export default observedNative("ingress.rate", (request: Request) => {
   const response = contractJSON(
     "error",
     {

@@ -630,3 +630,130 @@ test("HTTP guards reject cross-origin requests and oversized bodies", async () =
     /large/,
   );
 });
+
+test("operator recovery repairs partial persistence without another provider POST", async (t) => {
+  for (const stage of ["provider", "order", "request", "database"]) {
+    const f = await setup(t);
+    let failed = false;
+    let fingerprint;
+    const store = {
+      get: (key) => f.store.get(key),
+      async insert(key, value) {
+        if (key.startsWith("claim-")) fingerprint = key.slice(6);
+        const inserted = await f.store.insert(key, value);
+        if (
+          !failed &&
+          ((stage === "order" && key.startsWith("order_")) ||
+            (stage === "request" && key.startsWith("request-")))
+        ) {
+          failed = true;
+          throw Error("Injected lost storage acknowledgement");
+        }
+        return inserted;
+      },
+    };
+    const api = async (path, body) => {
+      const result = await f.api(path, body);
+      if (!failed && stage === "provider" && body) {
+        failed = true;
+        throw Error("Injected lost provider acknowledgement");
+      }
+      return result;
+    };
+    const initial = paymentService({
+      config,
+      store,
+      api,
+      onOrder: async () => {
+        if (stage === "database" && !failed) {
+          failed = true;
+          throw Error("Injected database outage");
+        }
+      },
+    });
+    await assert.rejects(initial.create(payload(), "owner"), /Injected/);
+    assert.equal(f.posts(), 1);
+    const recovered = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        paymentService({ config, store: f.store, api: f.api }).recoverClaim(
+          fingerprint,
+          "owner",
+        ),
+      ),
+    );
+    assert(recovered.every((order) => order.orderId === "order_fixture"));
+    assert.equal(f.posts(), 1);
+    assert.equal(
+      (await f.store.get(`request-${fingerprint}`)).orderId,
+      "order_fixture",
+    );
+    await assert.rejects(f.service.recoverClaim(fingerprint, "foreign"), {
+      status: 404,
+    });
+    assert.equal(f.posts(), 1);
+  }
+});
+
+test("operator recovery refuses absent, ambiguous and corrupted claims without creating orders", async (t) => {
+  const f = await setup(t);
+  let fingerprint;
+  const service = paymentService({
+    config,
+    store: {
+      get: (key) => f.store.get(key),
+      async insert(key, value) {
+        const result = await f.store.insert(key, value);
+        if (key.startsWith("claim-")) {
+          fingerprint = key.slice(6);
+          throw Error("Stopped before provider request");
+        }
+        return result;
+      },
+    },
+    api: f.api,
+  });
+  await assert.rejects(service.create(payload(), "owner"), /Stopped/);
+  await assert.rejects(f.service.recoverClaim(fingerprint, "owner"), {
+    status: 409,
+  });
+  for (const invalid of ["", "../claim", "a".repeat(63), null])
+    await assert.rejects(f.service.recoverClaim(invalid, "owner"), {
+      status: 400,
+    });
+  await assert.rejects(f.service.recoverClaim("0".repeat(64), "owner"), {
+    status: 404,
+  });
+  const claim = await f.store.get(`claim-${fingerprint}`);
+  const broken = paymentService({
+    config,
+    store: { ...f.store, get: async () => ({ ...claim, receipt: "changed" }) },
+    api: async () => {
+      throw Error("Must reject before provider access");
+    },
+  });
+  await assert.rejects(broken.recoverClaim(fingerprint, "owner"), {
+    status: 503,
+  });
+  const ambiguous = paymentService({
+    config,
+    store: f.store,
+    api: async () => ({
+      items: [{ receipt: claim.receipt }, { receipt: claim.receipt }],
+    }),
+  });
+  await assert.rejects(ambiguous.recoverClaim(fingerprint, "owner"), {
+    status: 409,
+  });
+  assert.equal(f.posts(), 0);
+  assert.deepEqual(await f.store.get(`claim-${fingerprint}`), claim);
+});
+
+test("concurrent persistence cannot attach a provider ID already owned by different content", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  const before = await f.store.get("order_fixture");
+  const changed = payload();
+  changed.items[0].basic.people = ["Different", "Content"];
+  await assert.rejects(f.service.create(changed, "owner"), { status: 409 });
+  assert.deepEqual(await f.store.get("order_fixture"), before);
+});

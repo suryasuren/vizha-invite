@@ -1,5 +1,5 @@
 import { contractJSON } from "@/server/api/contracts";
-import { observed } from "@/server/observability";
+import { observed } from "@/server/observability-next";
 import { readUserSession } from "@/server/auth/authorization";
 import { apiError } from "@/server/http";
 export const runtime = "nodejs";
