@@ -1,15 +1,21 @@
+import { websiteAssetResponse } from "@/server/website-assets.js";
 import { readyBackend } from "@/server/runtime";
 import { apiError } from "@/server/http";
 
 export const runtime = "nodejs";
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ path: string[] }> },
 ) {
   try {
     const { path } = await context.params;
     if (path.some((part) => !/^[\w.-]+$/.test(part)))
       return new Response(null, { status: 404 });
+    const stored = await websiteAssetResponse(
+      "/assets/" + path.join("/"),
+      request,
+    );
+    if (stored) return stored;
     const { pool, config } = await readyBackend();
     const result = await pool.query(
       "SELECT target_url FROM catalogue_asset_aliases WHERE path=$1",

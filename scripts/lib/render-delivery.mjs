@@ -1,3 +1,7 @@
+import {
+  websiteAsset,
+  readWebsiteAsset,
+} from "../../src/server/website-assets.js";
 import { readFile, realpath } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import sharp from "sharp";
@@ -111,6 +115,15 @@ export async function renderDelivery(
           !url.pathname.startsWith("/assets/")
         )
           throw Error();
+        const shared = websiteAsset(url.pathname);
+        if (shared) {
+          await route.fulfill({
+            status: 200,
+            body: await readWebsiteAsset(url.pathname, { signal }),
+            contentType: shared.mimeType,
+          });
+          return;
+        }
         const path = await realpath(
           resolve(root, "." + decodeURIComponent(url.pathname)),
         );

@@ -1,12 +1,20 @@
+import archivedImages from "../../src/server/website-assets.json" with { type: "json" };
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { inventoryAssets } from "./inventory.mjs";
 
 const origin = "https://assets.vizhainvites.com";
 const inventory = await inventoryAssets(process.cwd());
-const objects = inventory.objects.filter(
-  (object) => object.visibility === "public",
-);
+const objects = [
+  ...Object.entries(archivedImages).map(([url, object]) => ({
+    ...object,
+    source: `public${url}`,
+  })),
+  ...inventory.objects.filter(
+    (object) =>
+      object.visibility === "public" && !archivedImages[object.originalURL],
+  ),
+];
 const results = [];
 let next = 0;
 await Promise.all(
