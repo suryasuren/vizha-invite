@@ -12,17 +12,9 @@ import { paymentConfig } from "../../src/server/payments/config.js";
 import { paymentStore } from "../../src/server/payments/store.js";
 import { paymentService } from "../../src/server/payments/service.js";
 import { razorpayClient } from "../../src/server/payments/razorpay.js";
+import { recoveryArguments } from "./recover-payment-args.mjs";
 
-const [mode, fingerprint, userId] = process.argv.slice(2);
-if (
-  process.argv.length !== 5 ||
-  mode !== "--reconcile" ||
-  !/^[a-f0-9]{64}$/.test(fingerprint || "") ||
-  !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
-    userId || "",
-  )
-)
-  throw Error("Use --reconcile <claim fingerprint> <verified user UUID>.");
+const { fingerprint, userId } = recoveryArguments(process.argv.slice(2));
 nextEnv.loadEnvConfig(process.cwd(), true);
 const environment = backendConfig();
 const payments = paymentConfig();
