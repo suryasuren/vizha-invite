@@ -1,57 +1,42 @@
-# Cloudflare R2 asset migration
+# Cloudflare R2 asset cutover
 
-Requested by the owner for the project Cloudflare account `53adb7a91d7eea63eade9d192c0d908c`. The owner confirmed R2 subscription activation. This is asset storage setup; the product UI, live checkout and database provider remain unchanged.
+The application cutover, bundled-file cleanup and isolated staging acceptance completed on 2026-11-19. Runtime revision `2b83a51ac8ae7d0830c94cfed2fe91e94310a0e1` is deployed at https://vizha-readiness-1a7b6313.netlify.app (deployment `6afefeeafc887f681c78b0f3`). The product site's deployment was not changed. Detailed results are in [r2-cutover-evidence.json](r2-cutover-evidence.json).
 
-## Inventory and destinations
+## Storage and delivery
 
-The read-only inventory command is `node scripts/assets/inventory.mjs`. It records byte counts and SHA-256 values without changing files. The generated inventory is private at `.local/assets/r2-inventory.json`.
+- `vizha-assets-staging`: immutable website images and font copies, served through `assets.vizhainvites.com` with minimum TLS 1.2. Read-only public CORS supports GET/HEAD. The development URL is disabled.
+- `vizha-sources-staging`: private design sources and references. No custom domain or public development URL. Original paths, object keys, byte counts and SHA-256 values are retained in [r2-source-archive.json](r2-source-archive.json).
+- 233 image files now load through the existing `/assets/...` route. Its checked-in manifest pins each R2 object and checksum. No arbitrary upstream URL, client cookie, credential or redirect is forwarded. Unknown paths retain the existing invitation-alias behavior.
+- Images retain their original bytes and URLs. Responses support ETag validation and browser/CDN caching; Netlify Durable cache hits were verified. Upstream errors and corrupted objects return a non-cacheable 503 rather than broken or substituted artwork.
+- 56 shared WOFF2 fonts remain bundled for offline rendering and stable typography. Stylesheets, licensing and application files remain local. Published invitation layers and private PSD archives already hosted in Supabase retain their immutable references.
+- The export renderer resolves manifest-listed shared images through the same checksum-verified R2 reader. Existing database artwork allowlists remain unchanged.
 
-- `vizha-assets-staging`: public website images and fonts; 289 candidate files, 52,201,898 bytes. Standard storage, automatic Asia Pacific location. Public access is enabled only after upload verification and hostname setup.
-- `vizha-sources-staging`: private retained design sources/references; 229 candidate files, 203,883,683 bytes. Standard storage, automatic Asia Pacific location. Never enable public access.
-- Existing published invitation artwork/private PSD archives in Supabase remain retained. Migrating these needs a separate inventory of active and historical database references so saved invitations and orders continue to work.
-- Application styles/scripts, manifests, licence files and hidden entries are excluded from public media migration. Symlinks are rejected rather than followed outside the inventory roots.
+## Acceptance
 
-## Cutover requirements
+- 233/233 images pass hosted status, provenance, byte count, SHA-256 and MIME checks at their original staging URLs.
+- Eight desktop/mobile home, catalogue, help and studio checks pass with no browser errors, broken images or dimension changes. Seven screenshots are pixel-exact. Desktop home has browser rasterization differences only: zero differences at pixelmatch threshold 0.1; source bytes, layout and UI code are unchanged.
+- Both 1440×1920 export pages, including a migrated image at native resolution, are byte-identical to baseline.
+- 179/179 local unit tests pass. The full clean Ubuntu/Node 22 backend CI run passes, including database tests, production browser journeys and backend HTTP suites. Security and OpenAPI CI pass. Type checking and focused ESLint pass. This is not a claim of overall product release readiness.
+- One private source was restored from R2 and independently checksum verified.
+- 462 bundled files were removed: 233 images and 229 private sources, totaling 253,508,249 bytes (241.8 MiB). The generated static deployment fell from 56,786,599 to 7,162,033 bytes: **87.39% smaller**. Git history was not rewritten.
 
-1. Create the two scoped buckets and verify visibility.
-2. Use bucket-scoped operator credentials stored in an ignored file with restrictive permissions, never browser code or Git.
-3. Upload immutable content-addressed object keys. Verify each downloaded object's bytes against its SHA-256 before accepting migration.
-4. Connect a public asset hostname and configure required cache/CORS behaviour. `r2.dev` is for development, not the production asset hostname.
-5. Preserve existing asset URLs or update their callers consistently. Review browser CSP, canvas/font CORS and the server renderer's explicit allowlist; do not permit arbitrary remote URLs.
-6. Verify desktop/mobile rendering and export parity. Only after successful cutover remove redundant local runtime files and confirm the deployment is smaller. Preserve master files and referenced historical objects.
-7. Keep an exact manifest and rollback route. Git history is not rewritten by this migration; deleting tracked files does not erase previous commits.
+## Operator tools and restoration
 
-No repository files or Supabase objects have been removed. No production asset cutover is claimed until the external hostname, access and verification steps pass.
+Install the isolated operator dependencies with `npm ci --prefix scripts/assets --ignore-scripts`. They do not change application dependencies.
 
-Sources: [R2 activation](https://developers.cloudflare.com/r2/get-started/), [bucket-scoped access](https://developers.cloudflare.com/r2/api/tokens/), [public domains and caching](https://developers.cloudflare.com/r2/buckets/public-buckets/), [pricing](https://developers.cloudflare.com/r2/pricing/).
+- `node scripts/assets/inventory.mjs`: inventory current local assets; no uploads or deletions.
+- `node scripts/assets/migrate.mjs --upload-staging`: upload current inventory to the two fixed staging buckets with conditional object creation and download/checksum verification.
+- `node scripts/assets/verify-public.mjs`: verify all manifest-listed images plus retained local media through the R2 hostname, including MIME, CORS and immutable caching.
+- `node scripts/assets/restore.mjs 'design-assets/path/from/archive.json'`: restore an exact private source path. Multiple explicit paths are supported. The command verifies SHA-256, rejects directory symlinks, writes with restrictive permissions and never overwrites an existing file.
 
-## Applied DNS connection (2026-11-19)
+Private credentials belong only in ignored `.local/assets/r2-credentials.json` with mode 0600. The initial operator token expires after 24 hours; obtain fresh bucket-scoped access when needed. Browser and application runtime delivery require no R2 credentials. Preserve the private bucket and archive manifest. Restored source files are operator inputs; do not recommit large originals without a specific need.
 
-The owner identified Hostinger as the DNS provider and opened its records page for inspection. The owner approved the exact nameserver switch. Hostinger confirmed the update; Cloudflare Free DNS is now delegated to the assigned nameservers.
+For rollback, restore the retained previous staging deployment `6afee379a08c6187ab93c844`, which contains the prior bundled artwork. Keep immutable R2 objects referenced by existing manifests. Adding or changing an image requires uploading and verifying its new content-addressed object, updating the manifest, checking the caller/export behavior and removing the redundant local image only after verification.
 
-| Record | Existing target preserved |
-| --- | --- |
-| A `@` | `2.57.91.91` |
-| CNAME `www` | `vizhainvites.com` |
-| TXT `resend._domainkey.staging-mail` | Exact existing public DKIM key |
-| CNAME `rsend.staging-mail` | `send.forge.rmta.net` |
-| TXT `send.staging-mail` | `v=spf1 include:amazonses.com ~all` |
-| MX `send.staging-mail` | Priority 10, `feedback-smtp.ap-northeast-1.amazonses.com` |
+## Approved DNS connection
 
-All six target values match on direct DNS queries to **both** assigned Cloudflare nameservers: `malcolm.ns.cloudflare.com` and `ophelia.ns.cloudflare.com`. The initial scanner missed all four staging email records; they were imported from the inspected Hostinger table. All records are DNS-only. Website TTL is Cloudflare Auto; imported email TTLs remain 3600 seconds. Public DNS returned no DS record at preparation time. The exact original records are retained at `.local/assets/hostinger-dns-before.json`.
+The owner approved replacing Hostinger nameservers with `malcolm.ns.cloudflare.com` and `ophelia.ns.cloudflare.com`; registration remains at Hostinger. Both 1.1.1.1 and 8.8.8.8 returned the new delegation and all six original website/email values (12/12 checks). Apex and www HTTPS returned 200. No test email was sent.
 
-The approved activation replaced `byte.dns-parking.com` and `pixel.dns-parking.com` at Hostinger with the two assigned Cloudflare nameservers. Registration remains at Hostinger. The owner explicitly approved this change of authoritative DNS provider for the whole domain. Keep Hostinger records intact for rollback. Both public resolvers (1.1.1.1 and 8.8.8.8) returned the Cloudflare nameservers and all six original record values (12/12 value checks). HTTPS checks for both the apex and www returned 200. No email was sent. Rollback restores the original two nameservers; propagation is not instantaneous.
+The existing A record (`2.57.91.91`), www CNAME, staging DKIM, staging SPF, return-path MX and tracking CNAME were preserved as DNS-only records. The automatic scan missed the four email records, which were imported from the inspected Hostinger table. Website TTL is Cloudflare Auto; email TTLs remain 3600. No DS record was present at change time. The original record snapshot is retained privately at `.local/assets/hostinger-dns-before.json`.
 
-`assets.vizhainvites.com` is connected to `vizha-assets-staging`, with minimum TLS 1.2. Read-only CORS allows GET/HEAD for public media, with Range support and exposed ETag/content-size headers. The public development URL stays disabled. The source bucket must retain disabled public development URL and no custom domains. Its private settings were verified in the dashboard.
-
-## Migration execution
-
-Install operator dependencies with `npm ci --prefix scripts/assets --ignore-scripts`. They are isolated from the application package so storage administration does not change runtime dependencies or invalidate unrelated acceptance records.
-
-`node scripts/assets/migrate.mjs --upload-staging` uses the official AWS S3 SDK with the exact account endpoint and two fixed staging buckets. A fresh inventory is generated for each run. Existing objects are downloaded and verified rather than overwritten; new uploads use conditional creation and are downloaded for byte-count/SHA-256 verification. Failures stop the run without deleting local files. The resumable verification report is `.local/assets/r2-verified.json`.
-
-The operator credential is restricted to object read/write in these two buckets, expires after 24 hours, and is stored only in ignored `.local/assets/r2-credentials.json` with mode 0600. No runtime credential has been added. Five focused tests pass, covering inventory isolation, symlink rejection, immutable retries, corrupt downloads and upload failures. The full unit suite passes 176/176 with the localhost socket permission required by its payment-network test. ESLint passes for both new test files. All 518 source files completed authenticated upload/download SHA-256 verification: 289 public media files (52,201,898 bytes) and 229 private source files (203,883,683 bytes). Website routing, bundled assets, Supabase publication assets and Git history remain unchanged; application cutover and repository cleanup are not complete.
-
-Public delivery verification: `node scripts/assets/verify-public.mjs` checks every inventoried public asset through HTTPS for decoded-byte SHA-256, MIME type, immutable caching and CORS. Cloudflare can compress SVG transfer bodies, so compressed Content-Length is not compared with decoded source size. Results are retained in `.local/assets/r2-public-verification.json`.
-
-Public HTTPS verification passed **289/289** files. The storage-only evidence is recorded in `r2-storage-evidence.json`; this does not change the 767-item production-readiness ledger.
+Historical storage-only setup evidence is in [r2-storage-evidence.json](r2-storage-evidence.json). The current application acceptance is in [r2-cutover-evidence.json](r2-cutover-evidence.json). This work refreshes affected acceptance evidence without adding unverified completions to the 767-item ledger.

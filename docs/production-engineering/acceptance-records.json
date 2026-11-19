@@ -4994,13 +4994,13 @@
       "state": "PRODUCTION IMPLEMENTATION COMPLETE",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
-        "The actual package discovery command runs 156 unit tests on clean Ubuntu/Node 22 CI, with 156 passes, zero failures, zero skips and zero TODOs.",
+        "The actual package discovery command runs 179 unit tests locally with zero failures, skips or TODOs, and its clean Ubuntu/Node 22 CI step passes for the R2 cutover revision.",
         "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
         "Backend and frontend CI invoke the unit command as a required step without continue-on-error; a deliberately failing temporary discovered fixture makes that same command exit 1.",
         "Exact tests, their local source dependencies, API route inventory, package/lock files and CI workflow digests match the accepted revision."
       ],
-      "verifiedCommit": "5baa82cf317130d43d9cf36b333de61c8fb4af9a",
-      "verifiedAt": "2026-11-19T12:02:02.050817+00:00",
+      "verifiedCommit": "2b83a51ac8ae7d0830c94cfed2fe91e94310a0e1",
+      "verifiedAt": "2026-11-19T13:59:01.528710+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -5096,6 +5096,13 @@
           "path": "docs/production-engineering/evidence/b33.json",
           "conclusion": "PASS for recorded item-specific scope",
           "note": "Full-product release remains blocked; see the explicit remaining first-35 and frontend failures."
+        },
+        {
+          "kind": "clean-ci-and-hosted-revalidation",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44537859385/job/135607987591",
+          "path": "docs/production-engineering/r2-cutover-evidence.json",
+          "conclusion": "success",
+          "note": "179 local unit tests and clean backend CI pass for the R2 cutover revision, including database tests, production browser journeys and all backend HTTP suites. R2 corruption/outage/cache behavior and byte-identical native-resolution exports are verified. Overall frontend/release acceptance remains separate."
         }
       ],
       "sourceDigests": {
@@ -5111,7 +5118,7 @@
         "scripts/backend/hosted-ingress-probes.mjs": "71f66991d794e4e7495de4a30a60ae1805c4159eae39a7508fe23c2804edee93",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
         "scripts/lib/database-catalogue.mjs": "6e9046f39189831bda9a588dda20c64865d8a39f0c0c31926584e80863806535",
-        "scripts/lib/render-delivery.mjs": "2a9aafc99af127b96d4227136e8077a5b22607692ac18fa01b6e071792396341",
+        "scripts/lib/render-delivery.mjs": "17d03871ec75722764488655d8b7d032c3cdde39b1b6931c1883fb9694e3c1c9",
         "scripts/lib/send-preview-once.mjs": "621b5eb8020eada549565c12c142943eb96275dc666a78802bb83e2d8302f7b2",
         "src/app/api/auth/[...all]/route.ts": "2661011cb9cb22bd8e925af0f994c1a12886449d31e8d130e1046ef9820ff2aa",
         "src/app/api/cart/items/[id]/route.ts": "a7e26abdc4696cf17c339535b0e5a36007e47330c6005e73f36746d82a605232",
@@ -5208,7 +5215,16 @@
         "tests/unit/review-email-test.test.mjs": "b0d55bd5e029bf74953b2886d37bc9b662931d184e4896b3383ada53a2bccf18",
         "tests/unit/route-styles.test.mjs": "8990b5ec8efb8f4ef1bb1ab74b3921c71ed5122cbba4c5abfeca9e934526fe90",
         "tests/unit/security-fuzz.test.mjs": "96c67b18939bb2a7db88b7d285360ff3f7f0ca39b02e47283580e3e4540efd7c",
-        "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27"
+        "tests/unit/session-sync.test.mjs": "25ca21f6e7b295d4d0eae44bd648a4a6dd6642e0336957e6c6bf5713dc169a27",
+        "src/server/website-assets.js": "5c2b848d5f32fbdee04f762077bc51ac4df104d475ca09756132b4fff0818e98",
+        "src/server/website-assets.json": "5267fff8820c24af6bb954904a605f2c2d7446438dbbf25688a5d9a8b822ebfe",
+        "src/app/assets/[...path]/route.ts": "547cbf9decf2a76236e4655c82d6cf3af8dfca2ab5c18d0dbb2856c89632d8a1",
+        "tests/unit/website-assets.test.mjs": "208c84d4849f1d0c0fd0b04d14d600626c59515556719c84a98d9856f21e5441",
+        "tests/fixtures/r2-watermark.svg": "e31a86a6d7496b9bfc52fd4272619080e739af89bfba353613ab264181baa3f0",
+        "tests/unit/asset-inventory.test.mjs": "55ee0e44dadd7f355b251408473c2292271c5d31ab304e7403f5108dc4b37a87",
+        "tests/unit/asset-migration.test.mjs": "94676cd22ad3adeacb0a0bf1599f5044dfc03c4a601500646584e0d284193078",
+        "scripts/assets/inventory.mjs": "223dca03d5608a30a66fdf364b4410633d9d32dc1ac6ddd10d0ac6bea3deb216",
+        "scripts/assets/migrate.mjs": "c2464ee9078aaa017000b6d2d51fd56512f788268d1abeac2b98029525733580"
       },
       "sharedReleaseRequirementsRemainUnder": [
         749,
@@ -10822,7 +10838,7 @@
       "criteria": [
         "Authenticate callbacks before parsing, reconcile authoritative state, commit durable effects before event acknowledgement.",
         "The native handler authenticates raw bytes before parsing and commits the durable inbox before acknowledging receipt. The acknowledgement means durable acceptance; the scheduled worker separately records completed authoritative business reconciliation.",
-        "Genuine captured/paid callbacks completed once through the deployed inbox in about 56\u201363 seconds before any browser verify/status recovery call. Purchase and cart effects are correct, while test delivery is absent. Prior lease/retry/backoff evidence remains applicable to unchanged worker behavior."
+        "Genuine captured/paid callbacks completed once through the deployed inbox in about 56–63 seconds before any browser verify/status recovery call. Purchase and cart effects are correct, while test delivery is absent. Prior lease/retry/backoff evidence remains applicable to unchanged worker behavior."
       ],
       "verifiedCommit": "5baa82cf317130d43d9cf36b333de61c8fb4af9a",
       "verifiedAt": "2026-11-19T12:02:02.050817+00:00",
