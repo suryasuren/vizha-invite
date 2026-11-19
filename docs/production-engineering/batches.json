@@ -1,7 +1,7 @@
 {
   "target": 767,
   "batchSize": 30,
-  "activeBatch": 1,
+  "activeBatch": 2,
   "rule": "Acceptance requires each item's implementation and production verification evidence. A blocked item stays open; no batch is declared complete on local tests alone.",
   "batches": [
     {
@@ -38,7 +38,7 @@
         422,
         423
       ],
-      "state": "active"
+      "state": "complete"
     },
     {
       "batch": 2,

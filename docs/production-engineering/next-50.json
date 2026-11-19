@@ -121,8 +121,10 @@
     {
       "id": 409,
       "topic": "Webhook Replay Protection",
-      "state": "IN PROGRESS \u2014 B20 BATCH 01",
-      "requiredAcceptance": "Real provider delayed/duplicate/out-of-order callbacks and retention policy acceptance."
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "requiredAcceptance": "Real provider delayed/duplicate/out-of-order callbacks and retention policy acceptance.",
+      "acceptanceRecord": "acceptance-records.json",
+      "evidence": "evidence/b34.json"
     },
     {
       "id": 410,
@@ -335,5 +337,5 @@
       "requiredAcceptance": "Deployed HTTPS staging with matching provider, edge, secrets and resource configuration."
     }
   ],
-  "verifiedNewItems": 25
+  "verifiedNewItems": 26
 }

@@ -1,0 +1,750 @@
+{
+  "batch": "B34",
+  "item": 409,
+  "checkedAt": "2026-11-19T12:53:19.024737+00:00",
+  "implementationRevision": "5baa82cf317130d43d9cf36b333de61c8fb4af9a",
+  "acceptanceHarnessRevision": "86d7239867871578d061634b7bd237190c784002",
+  "productReleaseApproved": false,
+  "uiChanged": false,
+  "scope": "Current v1 webhook replay protection with genuine Razorpay Test Mode retries and one explicitly approved INR 1 partial refund. No live payment, full-refund transport claim, full 24-hour endurance claim, product deployment, merge or billing change.",
+  "ci": {
+    "backend": {
+      "runId": 44526336286,
+      "conclusion": "success"
+    },
+    "openapi": {
+      "runId": 44526336387,
+      "conclusion": "success"
+    },
+    "security": {
+      "runId": 44526336157,
+      "conclusion": "success"
+    },
+    "checklistBeforeAcceptance": {
+      "runId": 44526336056,
+      "conclusion": "success"
+    },
+    "releaseFrontend": {
+      "lastVerifiedRunId": 44516895302,
+      "conclusion": "failure",
+      "failedSuite": "lighthouse",
+      "note": "B34 changes acceptance fixtures only. Full-product frontend gates remain open under 65 and 749."
+    }
+  },
+  "localValidation": {
+    "unitTestsPassed": 171,
+    "lint": "PASS",
+    "typecheck": "PASS"
+  },
+  "deployment": {
+    "restoredBaseline": "6afee379a08c6187ab93c844",
+    "excludedNoBuildArtifact": "6afeec4b83c7d1d79ce090c5",
+    "verifiedFaultArtifact": "6afeed54f224b7096778c16e",
+    "faultBundleSha256": "095fcb6c37748f8d123836b6b2da94682f550d5f278daa8a89f91814856cb699",
+    "faultControlRemoved": true,
+    "cachedFaultBundleRemoved": true
+  },
+  "reports": {
+    "deploymentProbe": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T12:39:03.334Z",
+      "scope": "Harmless unsupported signed probe proves the temporary harness is active. It is excluded from genuine provider delivery evidence."
+    },
+    "negativeReplayGuards": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T12:43:22.982Z",
+      "checks": [
+        {
+          "name": "Previously accepted provider event ID rejects a different authenticated payload",
+          "status": "PASS",
+          "httpStatus": 409
+        },
+        {
+          "name": "Tampered signature cannot claim an event",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "name": "Missing event identity is rejected even with an authentic body",
+          "status": "PASS",
+          "httpStatus": 400
+        }
+      ],
+      "scope": "Synthetic negative probes against deployed native ingress, distinct from genuine provider retry evidence. No valid new event is enqueued."
+    },
+    "singleRefundRequest": {
+      "status": "ACCEPTED",
+      "checkedAt": "2026-11-19T12:44:12.717Z",
+      "mode": "test",
+      "amount": 100,
+      "currency": "INR",
+      "attempts": 1,
+      "httpStatus": 200,
+      "refundStatus": "pending",
+      "scope": "One INR 1 partial refund of the new generated test-card payment. No repeated earlier refund request, live funds, customer account or automatic retry. Provider callback and business effects verified separately."
+    },
+    "refundProviderState": {
+      "checkedAt": "2026-11-19T12:44:43.116Z",
+      "status": "processed",
+      "amount": 100,
+      "currency": "INR",
+      "scope": "GET-only check of the single approved sandbox refund; no second refund request."
+    },
+    "beforeRestore": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T12:48:19.981Z",
+      "phase": "before-restore",
+      "checks": [
+        {
+          "name": "order.paid: one provider event identity and unmodified payload across retries",
+          "status": "PASS"
+        },
+        {
+          "name": "refund.processed: one provider event identity and unmodified payload across retries",
+          "status": "PASS"
+        },
+        {
+          "name": "payment.captured: one provider event identity and unmodified payload across retries",
+          "status": "PASS"
+        },
+        {
+          "name": "order.paid: accepted callback loses one acknowledgement then receives provider retry",
+          "status": "PASS"
+        },
+        {
+          "name": "refund.processed: accepted callback loses one acknowledgement then receives provider retry",
+          "status": "PASS"
+        },
+        {
+          "name": "Refund is applied before the older captured event is accepted",
+          "status": "PASS"
+        },
+        {
+          "name": "Real provider capture delivery is delayed for more than one minute",
+          "status": "PASS"
+        },
+        {
+          "name": "Late capture does not reverse the authoritative partial refund",
+          "status": "PASS"
+        },
+        {
+          "name": "Repeated callbacks preserve one payment, one item and one financial record",
+          "status": "PASS"
+        },
+        {
+          "name": "No test fulfilment is created and the paid item stays removed from cart",
+          "status": "PASS"
+        },
+        {
+          "name": "Exactly three genuine inbox events complete once each",
+          "status": "PASS"
+        },
+        {
+          "name": "order.paid: immutable receipt retains the reconciled state",
+          "status": "PASS"
+        },
+        {
+          "name": "refund.processed: immutable receipt retains the reconciled state",
+          "status": "PASS"
+        },
+        {
+          "name": "payment.captured: immutable receipt retains the reconciled state",
+          "status": "PASS"
+        },
+        {
+          "name": "Collision, bad signature and missing identity fail closed",
+          "status": "PASS"
+        },
+        {
+          "name": "Exactly one approved refund request succeeds and is processed",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Genuine Razorpay Test Mode retries caused by bounded transport faults. Raw callback bytes are authenticated and passed unchanged to the existing native handler. No app verify/status recovery calls, invented provider payloads or direct business-state writes. One approved INR 1 partial refund; no claim of a full 24-hour retry endurance test.",
+      "captureDelaySeconds": 330.82,
+      "purchase": {
+        "status": "refunded",
+        "mode": "test",
+        "amount": 29382,
+        "payments": 1,
+        "refunded_amount": 100,
+        "items": 1,
+        "financials": 1,
+        "deliveries": 0,
+        "original_cart_items": 0
+      },
+      "receipts": [
+        {
+          "type": "order.paid",
+          "digest": "ed991d742302357a9e3470e66beb9acffbfdd6b15fd4b277a7c25322e6e1db05",
+          "result": "paid",
+          "processedAt": "2026-11-19T12:42:14.189Z"
+        },
+        {
+          "type": "refund.processed",
+          "digest": "2fe2ab8b3150084305b4b2ec9db30bc83795f16e4f48f98ae07d5c34be65d687",
+          "result": "refunded",
+          "processedAt": "2026-11-19T12:45:14.557Z"
+        },
+        {
+          "type": "payment.captured",
+          "digest": "85c4ef84396d12ef9d7b858d5f7fde21d0112f580b69c38306ad582504a46e82",
+          "result": "refunded",
+          "processedAt": "2026-11-19T12:47:14.624Z"
+        }
+      ],
+      "inbox": [
+        {
+          "event_type": "order.paid",
+          "state": "processed",
+          "attempts": 1,
+          "received_at": "2026-11-19T12:41:24.164Z",
+          "processed_at": "2026-11-19T12:42:14.317Z",
+          "eventRef": "02f1e85d3be460addc9e4cec26a7f43ea5a31e903a0fc5fe6723b0f8fd4588cb"
+        },
+        {
+          "event_type": "refund.processed",
+          "state": "processed",
+          "attempts": 1,
+          "received_at": "2026-11-19T12:44:51.168Z",
+          "processed_at": "2026-11-19T12:45:14.691Z",
+          "eventRef": "0bc51c57417da2fbaf47faf532d35a69b41f1aa1493283f53cb58d960f36c5f3"
+        },
+        {
+          "event_type": "payment.captured",
+          "state": "processed",
+          "attempts": 1,
+          "received_at": "2026-11-19T12:46:54.931Z",
+          "processed_at": "2026-11-19T12:47:14.778Z",
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        }
+      ],
+      "attempts": [
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:22.715Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "order.paid",
+          "payloadSha256": "291dc4d894c4711e4aba20012cae314df3e88595ba912cf723b3008921614b02",
+          "receivedAt": "2026-11-19T12:41:22.856Z",
+          "action": "lose-acknowledgement",
+          "applicationStatus": 200,
+          "transportStatus": 503,
+          "eventRef": "02f1e85d3be460addc9e4cec26a7f43ea5a31e903a0fc5fe6723b0f8fd4588cb"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:24.118Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "order.paid",
+          "payloadSha256": "291dc4d894c4711e4aba20012cae314df3e88595ba912cf723b3008921614b02",
+          "receivedAt": "2026-11-19T12:41:24.721Z",
+          "action": "forward",
+          "applicationStatus": 200,
+          "transportStatus": 200,
+          "eventRef": "02f1e85d3be460addc9e4cec26a7f43ea5a31e903a0fc5fe6723b0f8fd4588cb"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:31.421Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:43.371Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:42:07.707Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:42:48.599Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:44:11.321Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "refund.processed",
+          "payloadSha256": "09ec0912a29f5fde84bcf098b0d70d6fd2f82a6f15bebb0d929166923ff54d35",
+          "receivedAt": "2026-11-19T12:44:49.772Z",
+          "action": "lose-acknowledgement",
+          "applicationStatus": 200,
+          "transportStatus": 503,
+          "eventRef": "0bc51c57417da2fbaf47faf532d35a69b41f1aa1493283f53cb58d960f36c5f3"
+        },
+        {
+          "type": "refund.processed",
+          "payloadSha256": "09ec0912a29f5fde84bcf098b0d70d6fd2f82a6f15bebb0d929166923ff54d35",
+          "receivedAt": "2026-11-19T12:44:51.686Z",
+          "action": "forward",
+          "applicationStatus": 200,
+          "transportStatus": 200,
+          "eventRef": "0bc51c57417da2fbaf47faf532d35a69b41f1aa1493283f53cb58d960f36c5f3"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:46:53.535Z",
+          "action": "forward",
+          "applicationStatus": 200,
+          "transportStatus": 200,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        }
+      ]
+    },
+    "afterRestore": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T12:48:58.056Z",
+      "phase": "after-restore",
+      "checks": [
+        {
+          "name": "order.paid: one provider event identity and unmodified payload across retries",
+          "status": "PASS"
+        },
+        {
+          "name": "refund.processed: one provider event identity and unmodified payload across retries",
+          "status": "PASS"
+        },
+        {
+          "name": "payment.captured: one provider event identity and unmodified payload across retries",
+          "status": "PASS"
+        },
+        {
+          "name": "order.paid: accepted callback loses one acknowledgement then receives provider retry",
+          "status": "PASS"
+        },
+        {
+          "name": "refund.processed: accepted callback loses one acknowledgement then receives provider retry",
+          "status": "PASS"
+        },
+        {
+          "name": "Refund is applied before the older captured event is accepted",
+          "status": "PASS"
+        },
+        {
+          "name": "Real provider capture delivery is delayed for more than one minute",
+          "status": "PASS"
+        },
+        {
+          "name": "Late capture does not reverse the authoritative partial refund",
+          "status": "PASS"
+        },
+        {
+          "name": "Repeated callbacks preserve one payment, one item and one financial record",
+          "status": "PASS"
+        },
+        {
+          "name": "No test fulfilment is created and the paid item stays removed from cart",
+          "status": "PASS"
+        },
+        {
+          "name": "Exactly three genuine inbox events complete once each",
+          "status": "PASS"
+        },
+        {
+          "name": "order.paid: immutable receipt retains the reconciled state",
+          "status": "PASS"
+        },
+        {
+          "name": "refund.processed: immutable receipt retains the reconciled state",
+          "status": "PASS"
+        },
+        {
+          "name": "payment.captured: immutable receipt retains the reconciled state",
+          "status": "PASS"
+        },
+        {
+          "name": "Collision, bad signature and missing identity fail closed",
+          "status": "PASS"
+        },
+        {
+          "name": "Exactly one approved refund request succeeds and is processed",
+          "status": "PASS"
+        },
+        {
+          "name": "Financial state and immutable receipts survive restoring the original artifact",
+          "status": "PASS"
+        },
+        {
+          "name": "Temporary fault control has been removed",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Genuine Razorpay Test Mode retries caused by bounded transport faults. Raw callback bytes are authenticated and passed unchanged to the existing native handler. No app verify/status recovery calls, invented provider payloads or direct business-state writes. One approved INR 1 partial refund; no claim of a full 24-hour retry endurance test.",
+      "captureDelaySeconds": 330.82,
+      "purchase": {
+        "status": "refunded",
+        "mode": "test",
+        "amount": 29382,
+        "payments": 1,
+        "refunded_amount": 100,
+        "items": 1,
+        "financials": 1,
+        "deliveries": 0,
+        "original_cart_items": 0
+      },
+      "receipts": [
+        {
+          "type": "order.paid",
+          "digest": "ed991d742302357a9e3470e66beb9acffbfdd6b15fd4b277a7c25322e6e1db05",
+          "result": "paid",
+          "processedAt": "2026-11-19T12:42:14.189Z"
+        },
+        {
+          "type": "refund.processed",
+          "digest": "2fe2ab8b3150084305b4b2ec9db30bc83795f16e4f48f98ae07d5c34be65d687",
+          "result": "refunded",
+          "processedAt": "2026-11-19T12:45:14.557Z"
+        },
+        {
+          "type": "payment.captured",
+          "digest": "85c4ef84396d12ef9d7b858d5f7fde21d0112f580b69c38306ad582504a46e82",
+          "result": "refunded",
+          "processedAt": "2026-11-19T12:47:14.624Z"
+        }
+      ],
+      "inbox": [
+        {
+          "event_type": "order.paid",
+          "state": "processed",
+          "attempts": 1,
+          "received_at": "2026-11-19T12:41:24.164Z",
+          "processed_at": "2026-11-19T12:42:14.317Z",
+          "eventRef": "02f1e85d3be460addc9e4cec26a7f43ea5a31e903a0fc5fe6723b0f8fd4588cb"
+        },
+        {
+          "event_type": "refund.processed",
+          "state": "processed",
+          "attempts": 1,
+          "received_at": "2026-11-19T12:44:51.168Z",
+          "processed_at": "2026-11-19T12:45:14.691Z",
+          "eventRef": "0bc51c57417da2fbaf47faf532d35a69b41f1aa1493283f53cb58d960f36c5f3"
+        },
+        {
+          "event_type": "payment.captured",
+          "state": "processed",
+          "attempts": 1,
+          "received_at": "2026-11-19T12:46:54.931Z",
+          "processed_at": "2026-11-19T12:47:14.778Z",
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        }
+      ],
+      "attempts": [
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:22.715Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "order.paid",
+          "payloadSha256": "291dc4d894c4711e4aba20012cae314df3e88595ba912cf723b3008921614b02",
+          "receivedAt": "2026-11-19T12:41:22.856Z",
+          "action": "lose-acknowledgement",
+          "applicationStatus": 200,
+          "transportStatus": 503,
+          "eventRef": "02f1e85d3be460addc9e4cec26a7f43ea5a31e903a0fc5fe6723b0f8fd4588cb"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:24.118Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "order.paid",
+          "payloadSha256": "291dc4d894c4711e4aba20012cae314df3e88595ba912cf723b3008921614b02",
+          "receivedAt": "2026-11-19T12:41:24.721Z",
+          "action": "forward",
+          "applicationStatus": 200,
+          "transportStatus": 200,
+          "eventRef": "02f1e85d3be460addc9e4cec26a7f43ea5a31e903a0fc5fe6723b0f8fd4588cb"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:31.421Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:41:43.371Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:42:07.707Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:42:48.599Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:44:11.321Z",
+          "action": "hold-captured",
+          "applicationStatus": null,
+          "transportStatus": 503,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        },
+        {
+          "type": "refund.processed",
+          "payloadSha256": "09ec0912a29f5fde84bcf098b0d70d6fd2f82a6f15bebb0d929166923ff54d35",
+          "receivedAt": "2026-11-19T12:44:49.772Z",
+          "action": "lose-acknowledgement",
+          "applicationStatus": 200,
+          "transportStatus": 503,
+          "eventRef": "0bc51c57417da2fbaf47faf532d35a69b41f1aa1493283f53cb58d960f36c5f3"
+        },
+        {
+          "type": "refund.processed",
+          "payloadSha256": "09ec0912a29f5fde84bcf098b0d70d6fd2f82a6f15bebb0d929166923ff54d35",
+          "receivedAt": "2026-11-19T12:44:51.686Z",
+          "action": "forward",
+          "applicationStatus": 200,
+          "transportStatus": 200,
+          "eventRef": "0bc51c57417da2fbaf47faf532d35a69b41f1aa1493283f53cb58d960f36c5f3"
+        },
+        {
+          "type": "payment.captured",
+          "payloadSha256": "360e736f4394e2eed6083001ab8f1925f3dc1a30fdf936c92301e8f84ae6e554",
+          "receivedAt": "2026-11-19T12:46:53.535Z",
+          "action": "forward",
+          "applicationStatus": 200,
+          "transportStatus": 200,
+          "eventRef": "43d8ab9eafd457ca6af47a9b2f00efb3aa57870d9601818e8da596e3bcd1c990"
+        }
+      ]
+    },
+    "restoredDeployment": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T12:49:50.454Z",
+      "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+      "deployId": "6afee379a08c6187ab93c844",
+      "checks": [
+        {
+          "name": "Original retained staging artifact is restored",
+          "status": "PASS"
+        },
+        {
+          "name": "Only the five original production implementation functions remain",
+          "status": "PASS"
+        },
+        {
+          "name": "Restored hosted application is ready",
+          "status": "PASS"
+        },
+        {
+          "name": "Scheduled monitoring remains healthy and recent",
+          "status": "PASS"
+        },
+        {
+          "name": "No operational notification is pending",
+          "status": "PASS"
+        }
+      ]
+    },
+    "initialFixtureCleanup": {
+      "status": "PASS",
+      "removedGeneratedSessions": 1,
+      "remainingGeneratedSessions": 0,
+      "financialRecordsRetained": true,
+      "checkedAt": "2026-11-19T12:37:23.123Z"
+    },
+    "replayFixtureCleanup": {
+      "status": "PASS",
+      "removedGeneratedSessions": 1,
+      "remainingGeneratedSessions": 0,
+      "financialRecordsRetained": true,
+      "checkedAt": "2026-11-19T12:49:48.972Z"
+    },
+    "paidBeforeRefund": {
+      "inbox": [
+        {
+          "event_type": "order.paid",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 50.153381
+        }
+      ],
+      "checkedAt": "2026-11-19T12:42:15.089Z",
+      "source": "read-only database query; no browser verification or status reconciliation",
+      "status": "paid",
+      "mode": "test",
+      "amount": 29382,
+      "paid": true,
+      "payments": 1,
+      "refunded_amount": 0,
+      "captured": 1,
+      "items": 1,
+      "financials": 1,
+      "deliveries": 0,
+      "original_cart_items": 0
+    },
+    "refundedBeforeLateCapture": {
+      "inbox": [
+        {
+          "event_type": "order.paid",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 50.153381
+        },
+        {
+          "event_type": "refund.processed",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 23.523457
+        }
+      ],
+      "checkedAt": "2026-11-19T12:45:27.766Z",
+      "source": "read-only database query; no browser verification or status reconciliation",
+      "status": "refunded",
+      "mode": "test",
+      "amount": 29382,
+      "paid": true,
+      "payments": 1,
+      "refunded_amount": 100,
+      "captured": 0,
+      "items": 1,
+      "financials": 1,
+      "deliveries": 0,
+      "original_cart_items": 0
+    },
+    "lateCaptureDatabase": {
+      "inbox": [
+        {
+          "event_type": "order.paid",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 50.153381
+        },
+        {
+          "event_type": "refund.processed",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 23.523457
+        },
+        {
+          "event_type": "payment.captured",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 19.846981
+        }
+      ],
+      "checkedAt": "2026-11-19T12:47:58.231Z",
+      "source": "read-only database query; no browser verification or status reconciliation",
+      "status": "refunded",
+      "mode": "test",
+      "amount": 29382,
+      "paid": true,
+      "payments": 1,
+      "refunded_amount": 100,
+      "captured": 0,
+      "items": 1,
+      "financials": 1,
+      "deliveries": 0,
+      "original_cart_items": 0
+    }
+  },
+  "reportDigests": {
+    "performance-results/b34/harness-deployment-probe.json": "b33363f678be09bc9760ef0c2c5cc22aa8c3136408cbf74fc124d06ada446cd8",
+    "performance-results/b34/replay-guards.json": "6ea54512f079b9d4067951823ec4fe3f2c98a804dd77ec467d7656e7791ce98f",
+    "performance-results/b34-replay/provider-refund.json": "02894486f275f2408e36668a2324108b198efd36caa44f7f5036a50548ab47fe",
+    "performance-results/b34/provider-refund-status.json": "334f4ac98e0f6bb3bba0c64c00747ac74a2b75281f96ca06334086c2af70e2d6",
+    "performance-results/b34/provider-replay-before-restore.json": "122fbdc85679bf7d80662400e41569382aa00bf09627634a558250a93d99f70f",
+    "performance-results/b34/provider-replay-after-restore.json": "d13969784f7801fc36808cec554024fd538f1ffda59fe87b02303364396289b2",
+    "performance-results/b34/final-deployment.json": "425fea19f221c4626be90fd810859db00edb558fb9c1bce3738ecac8083e3374",
+    "performance-results/b34/payment-fixture-session-cleanup.json": "5349396772cbdc94b1c7d8fb8d3d5634febe300bb435676cce11db7a07c6dded",
+    "performance-results/b34-replay/payment-fixture-session-cleanup.json": "f02376366aed665dbebd32c580962226f71a82e9acdec2b9c6ecca0b15e8d47a",
+    "performance-results/b34-replay/database-paid-before-refund.json": "8bb4b0c0f32b3e614fdfe184c96bbade0e1e638206682a084aaf8793d1a78e1f",
+    "performance-results/b34-replay/database-refunded-before-late-capture.json": "5b4593351803629e8d01fcb0c7f72a0743e7e3f32709dd08095b476d84a8d0f4",
+    "performance-results/b34-replay/database-late-capture.json": "1715e9e1bc160e535f0a573fd126b185f4e4447c3ad8108394ff7284672def3c"
+  },
+  "retention": "Processed inbox descriptors and encrypted immutable event receipts have no expiry/cleanup deletion in the implementation. They remain with retained test financial records, independent of the separate seven-day operational log policy. Receipt digests and financial state match across artifact restoration. Raw provider payloads/signatures are not retained by the harness.",
+  "attemptHistory": [
+    "The first CLI invocation rejected incompatible no-build/context flags before deployment.",
+    "The following no-build artifact reused the older function bundle. Its purchase processed normally and is excluded from fault evidence. Its session was revoked; financial records retained.",
+    "The rebuilt archive contained the harness; a harmless unsupported signed probe verified its actual operation before the fresh payment.",
+    "Sandbox permissions initially blocked an existing local loopback network test. The permitted rerun passed all 171 unit tests.",
+    "Automatic approval review rejected the refund under the prior no-further-refund restriction. The user explicitly approved one INR 1 sandbox refund. Exactly one provider POST then succeeded; no automatic retry occurred.",
+    "The generated-session cleanup initially required a paid order and stopped before deletion after the successful refund. Its exact-fixture guard was corrected to require refunded state; cleanup passed."
+  ],
+  "remainingFirst35": [
+    {
+      "id": 65,
+      "reason": "Required GitHub branch enforcement is unavailable on the current private-repository plan; mobile release performance remains unresolved."
+    },
+    {
+      "id": 749,
+      "reason": "Complete integration/release acceptance remains open while required release gates fail. B34 closes the specific missing provider retry/refund cases, not this broader item."
+    }
+  ]
+}

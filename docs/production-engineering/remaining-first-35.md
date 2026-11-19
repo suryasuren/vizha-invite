@@ -1,19 +1,18 @@
-# First-35 acceptance after B33
+# First-35 acceptance after B34
 
-**32 of the first 35 items** and **43 of 767 overall** have verified item-specific production implementation completion. Whole-product release remains unapproved. The UI is unchanged.
+**33 of the first 35 items** and **44 of 767 overall** have verified item-specific production implementation completion. Batch 1 is complete at **30/30**. The first 50 in batch order are **35/50** complete. Whole-product release remains unapproved. The UI is unchanged.
 
-B33 completed 397, 400, 401, 402, 403, 407, 408, 410, 411 and 421, and revalidated 19 earlier records affected by changed code. Acceptance is recorded in `acceptance-records.json`; redacted evidence is in `evidence/b33.json`. No estimated partial percentages or waived budgets are used.
+B34 completes **409 — Webhook Replay Protection**. Genuine Razorpay retries repeated the same paid/refund events after deliberately lost acknowledgements. A captured event accepted 330.82 seconds late, after a real INR 1 partial refund, did not reverse the refund or duplicate business effects. Immutable receipts and financial state survived restoration of the original staging artifact. See [acceptance details](webhook-replay-acceptance.md), [item records](acceptance-records.json) and [redacted evidence](evidence/b34.json).
 
 | Remaining item | Unmet acceptance |
 | --- | --- |
-| 409 — Webhook Replay Protection | Genuine provider delayed/duplicate/out-of-order transport delivery and refund callback acceptance. The provider rejected the earlier refund attempt. Six-process races and actual captured/paid callbacks are recorded separately and do not substitute for these cases. |
-| 65 — CI/CD | GitHub returned HTTP 403 for required checks on this private repository's current plan. The exact proposed protection is prepared but unapplied. Full mobile Lighthouse release budgets also remain open; no gate was relaxed. |
-| 749 — Integration Testing | Missing provider retry/refund acceptance and the unresolved full-release suite prevent complete integration acceptance. Unavailable infrastructure is not counted as success. |
+| 65 — CI/CD | GitHub returned HTTP 403 for required checks on this private repository's current plan. The proposed protection is prepared but unapplied. Mobile Lighthouse release budgets remain unmet; no gate was relaxed. |
+| 749 — Integration Testing | Full integration/release acceptance remains open while required release gates are unresolved. B34 closes the specific missing provider retry/refund cases; it does not certify the entire release suite or wider remaining acceptance. |
 
-## Completed evidence
+## Verification and operational state
 
-The final implementation revision is `5baa82cf317130d43d9cf36b333de61c8fb4af9a`. Relevant clean CI passes 168 unit tests, 74 PostgreSQL tests, production browser journeys and all six HTTP/contract/recovery/deadline/security/load suites. Hosted checks include 443 authorization assertions, 64 retained-purchase assertions, 40 catalogue checks with 24 API query probes, real provider callbacks, independent-process storage/reconciliation races and failure recovery.
+Relevant clean CI on acceptance-harness revision `86d7239867871578d061634b7bd237190c784002` passes 171 unit tests, 74 PostgreSQL tests, production browser journeys and HTTP/contract/recovery/deadline/security/load suites. OpenAPI and security checks pass. Product runtime remains the B33 implementation at `5baa82cf317130d43d9cf36b333de61c8fb4af9a`.
 
-Private structured logs and the five-minute operational monitor are active. The owner confirmed four incident/recovery emails and one separately approved sign-in email in the project Inbox at `vizhainvites2026@gmail.com`. No new monitoring subscription was added; existing service usage applies. Complete hosting-outage detection requires separate external availability monitoring.
+The original staging artifact `6afee379a08c6187ab93c844` is restored and healthy. Temporary fault controls are removed; both generated purchaser sessions are revoked. Financial records and immutable receipts remain retained. Private structured logs and the five-minute operational monitor remain active for `vizhainvites2026@gmail.com`.
 
-Financial records and immutable event receipts remain retained. Generated nonfinancial fixtures were removed, purchaser test sessions revoked, and the final staging artifact restored after the rollback rehearsal. Live checkout remains disabled. GitHub billing, repository visibility, the product site and PR merge state are unchanged.
+The single newly approved INR 1 sandbox refund was submitted once and processed. No further refund allowance is implied. No new deliberate test email was sent. Live checkout remains disabled. GitHub billing, repository visibility, the product site and PR merge state are unchanged. Complete hosting-outage detection and the broader capacity/recovery checklist remain separate requirements.
