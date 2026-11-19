@@ -1,6 +1,6 @@
 {
   "state": "IN PROGRESS \u2014 item-specific evidence; full production release not approved",
-  "checkedAt": "2026-11-19T22:46:03.596051+00:00",
+  "checkedAt": "2026-11-19T23:17:59.807456+00:00",
   "baseCommit": "cbdd35aeef8b543fb5092d920c7b8e23ddf2706c",
   "scope": "Original batch-order rows 31\u2013100. Recorded acceptance is item-specific; full product release remains unapproved. No real provider emails, payments or refunds were initiated in this pass.",
   "localValidation": {
@@ -704,11 +704,49 @@
     "browserTiming": "Initial selector failure, followed by WebKit navigation interrupted before session fetch completed; fixed by waiting for the actual session response. Final 21 checks pass.",
     "transport": "First report had a status-key collision, corrected. HTTP/3 still fails with ERR_DNS_NO_MATCHING_SUPPORTED_ALPN; zone HTTP/3 setting is enabled but DNS ALPN advertises h2.",
     "assetHttps": "First dashboard API write returned HTML and created no rule; native form created and read back one restricted rule. Node readiness probes timed out; a subsequent curl probe returned 200 and status ready. Redirect and checksum probes passed independently.",
-    "browserDownloadLifecycle": "First run failed only on the WebKit pageerror emitted for a deliberately forbidden redirect. The final test records that exact diagnostic, still asserts the fetch rejects and the redirect destination is never contacted, and fails on every other pageerror."
+    "browserDownloadLifecycle": "First run failed only on the WebKit pageerror emitted for a deliberately forbidden redirect. The final test records that exact diagnostic, still asserts the fetch rejects and the redirect destination is never contacted, and fails on every other pageerror.",
+    "stylesheetBundling": {
+      "state": "Both local experiments reverted; no runtime change",
+      "reason": "Both exact-order stylesheet bundles remained above mobile budgets and worsened home LCP. Shared 404 boundary styles were retained once in the second experiment. Mobile-only diagnostic intentionally lacks desktop coverage and cannot satisfy the six-profile release check.",
+      "firstMobileResults": [
+        {
+          "route": "/",
+          "lcpMs": 4069.4307499999995,
+          "score": 0.87
+        },
+        {
+          "route": "/e-invitations/",
+          "lcpMs": 3687.4862499999995,
+          "score": 0.89
+        },
+        {
+          "route": "/studio/?design=1&language=ta",
+          "lcpMs": 4657.356,
+          "score": 0.83
+        }
+      ],
+      "secondMobileResults": [
+        {
+          "route": "/",
+          "lcpMs": 4070.144,
+          "score": 0.87
+        },
+        {
+          "route": "/e-invitations/",
+          "lcpMs": 3764.424,
+          "score": 0.88
+        },
+        {
+          "route": "/studio/?design=1&language=ta",
+          "lcpMs": 4887.21585,
+          "score": 0.82
+        }
+      ]
+    }
   },
   "remaining": [
     "Primary Netlify deployments await the billing-cycle reset chosen by the owner; no paid upgrade requested.",
-    "Mobile Lighthouse remains above 2500ms LCP and below 0.90 performance in the existing clean CI run 44611807474; desktop checks pass. Budgets are unchanged.",
+    "Mobile Lighthouse on clean CI 40a0678 remains above the unchanged 2500ms LCP budget: 3299ms home, 3992ms catalogue and 5667ms studio. Desktop checks and 24 functional suites pass.",
     "New runtime certificate-monitor and email redirect protections require matching hosted artifact acceptance.",
     "Load/stress/spike/soak launch capacity and production RPO/RTO are not certified by short local tests or the restore rehearsal.",
     "HTTP/3 asset-edge negotiation is not passing despite the enabled account setting.",
@@ -782,7 +820,7 @@
     "result": "FileVault is On."
   },
   "onDemandTemplates": {
-    "state": "LOCAL PASS; clean CI and hosted preview pending",
+    "state": "PASS: clean backend/frontend functional checks and protected hosted preview on 40a0678; full product release remains open",
     "checkedAt": "2026-11-19T21:52:09.135972+00:00",
     "implementation": [
       "Listing snapshots omit document bodies; legacy full response stays compatible and single-design fetches validate revision.",
@@ -2102,33 +2140,32 @@
     ]
   },
   "latestRevalidated": [
-    387,
-    277,
-    278,
+    762,
     389,
     390,
     392,
-    267,
-    272,
-    273,
-    274,
-    275,
-    276,
-    279,
-    380,
+    764,
     748,
     393,
     394,
-    382,
-    406,
-    386,
-    750,
-    751,
-    376,
-    381,
-    384,
-    385,
+    413,
+    422,
+    423,
+    412,
     397,
+    400,
+    401,
+    402,
+    403,
+    407,
+    408,
+    410,
+    411,
+    421,
+    409,
+    286,
+    287,
+    288,
     753,
     754,
     755,
@@ -2136,7 +2173,13 @@
     757,
     758,
     759,
-    760
+    760,
+    50,
+    765,
+    42,
+    43,
+    44,
+    268
   ],
   "cleanBackendSuites": [
     {
@@ -2860,7 +2903,945 @@
           "server-response-time": 7
         }
       }
-    ]
+    ],
+    "cleanFrontendCI": {
+      "commit": "40a067896c56eadbd6342900938bdbb680f62b34",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633922",
+      "functionalSuites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "catalogue-templates",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "photo-uploads",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "download-network",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "audit",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "page-initialization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart-navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "notifications",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "payments",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "personalization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "session-sync",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-worker",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "content-security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "motion",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "regression",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "responsive",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "loading",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "lighthouse",
+          "status": "FAIL",
+          "exitCode": 1
+        }
+      ],
+      "lighthouse": [
+        {
+          "route": "/",
+          "formFactor": "mobile",
+          "version": "13.6.0",
+          "environment": "staging",
+          "seoScope": "technical SEO; staging intentionally noindex",
+          "indexingPolicyValid": true,
+          "config": {
+            "output": "json",
+            "maxWaitForFcp": 30000,
+            "maxWaitForLoad": 45000,
+            "pauseAfterFcpMs": 1000,
+            "pauseAfterLoadMs": 1000,
+            "networkQuietThresholdMs": 1000,
+            "cpuQuietThresholdMs": 1000,
+            "formFactor": "mobile",
+            "throttling": {
+              "rttMs": 150,
+              "throughputKbps": 1638.4,
+              "requestLatencyMs": 562.5,
+              "downloadThroughputKbps": 1474.5600000000002,
+              "uploadThroughputKbps": 675,
+              "cpuSlowdownMultiplier": 4
+            },
+            "throttlingMethod": "simulate",
+            "screenEmulation": {
+              "mobile": true,
+              "width": 412,
+              "height": 823,
+              "deviceScaleFactor": 1.75,
+              "disabled": false
+            },
+            "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+            "auditMode": false,
+            "gatherMode": false,
+            "clearStorageTypes": [
+              "file_systems",
+              "shader_cache",
+              "service_workers",
+              "cache_storage"
+            ],
+            "disableStorageReset": false,
+            "debugNavigation": false,
+            "channel": "node",
+            "usePassiveGathering": false,
+            "disableFullPageScreenshot": false,
+            "skipAboutBlank": false,
+            "blankPage": "about:blank",
+            "ignoreStatusCode": false,
+            "locale": "en-US",
+            "blockedUrlPatterns": null,
+            "additionalTraceCategories": null,
+            "extraHeaders": null,
+            "precomputedLanternData": null,
+            "onlyAudits": null,
+            "onlyCategories": [
+              "performance",
+              "accessibility",
+              "best-practices",
+              "seo"
+            ],
+            "skipAudits": [
+              "is-crawlable"
+            ]
+          },
+          "score": 0.91,
+          "scores": {
+            "performance": 0.91,
+            "accessibility": 1,
+            "best-practices": 1,
+            "seo": 1
+          },
+          "contentValid": true,
+          "metrics": {
+            "first-contentful-paint": 1425.1003,
+            "largest-contentful-paint": 3299.3009,
+            "cumulative-layout-shift": 0.0001179845627428595,
+            "total-blocking-time": 112.5,
+            "speed-index": 1728.0189743553008,
+            "server-response-time": 22
+          },
+          "diagnostics": [
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "value": "3.3\u00a0s"
+            },
+            {
+              "id": "max-potential-fid",
+              "title": "Max Potential First Input Delay",
+              "value": "170\u00a0ms"
+            },
+            {
+              "id": "interactive",
+              "title": "Time to Interactive",
+              "value": "4.5\u00a0s"
+            },
+            {
+              "id": "mainthread-work-breakdown",
+              "title": "Minimize main-thread work",
+              "value": "2.5\u00a0s"
+            },
+            {
+              "id": "unused-css-rules",
+              "title": "Reduce unused CSS",
+              "value": "Est savings of 28\u00a0KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "value": "Est savings of 28\u00a0KiB"
+            },
+            {
+              "id": "bf-cache",
+              "title": "Page prevented back/forward cache restoration",
+              "value": "2 failure reasons"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "value": "Est savings of 14\u00a0KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree"
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render-blocking requests",
+              "value": "Est savings of 750\u00a0ms"
+            }
+          ]
+        },
+        {
+          "route": "/e-invitations/",
+          "formFactor": "mobile",
+          "version": "13.6.0",
+          "environment": "staging",
+          "seoScope": "technical SEO; staging intentionally noindex",
+          "indexingPolicyValid": true,
+          "config": {
+            "output": "json",
+            "maxWaitForFcp": 30000,
+            "maxWaitForLoad": 45000,
+            "pauseAfterFcpMs": 1000,
+            "pauseAfterLoadMs": 1000,
+            "networkQuietThresholdMs": 1000,
+            "cpuQuietThresholdMs": 1000,
+            "formFactor": "mobile",
+            "throttling": {
+              "rttMs": 150,
+              "throughputKbps": 1638.4,
+              "requestLatencyMs": 562.5,
+              "downloadThroughputKbps": 1474.5600000000002,
+              "uploadThroughputKbps": 675,
+              "cpuSlowdownMultiplier": 4
+            },
+            "throttlingMethod": "simulate",
+            "screenEmulation": {
+              "mobile": true,
+              "width": 412,
+              "height": 823,
+              "deviceScaleFactor": 1.75,
+              "disabled": false
+            },
+            "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+            "auditMode": false,
+            "gatherMode": false,
+            "clearStorageTypes": [
+              "file_systems",
+              "shader_cache",
+              "service_workers",
+              "cache_storage"
+            ],
+            "disableStorageReset": false,
+            "debugNavigation": false,
+            "channel": "node",
+            "usePassiveGathering": false,
+            "disableFullPageScreenshot": false,
+            "skipAboutBlank": false,
+            "blankPage": "about:blank",
+            "ignoreStatusCode": false,
+            "locale": "en-US",
+            "blockedUrlPatterns": null,
+            "additionalTraceCategories": null,
+            "extraHeaders": null,
+            "precomputedLanternData": null,
+            "onlyAudits": null,
+            "onlyCategories": [
+              "performance",
+              "accessibility",
+              "best-practices",
+              "seo"
+            ],
+            "skipAudits": [
+              "is-crawlable"
+            ]
+          },
+          "score": 0.8,
+          "scores": {
+            "performance": 0.8,
+            "accessibility": 1,
+            "best-practices": 1,
+            "seo": 1
+          },
+          "contentValid": true,
+          "metrics": {
+            "first-contentful-paint": 1287.5701,
+            "largest-contentful-paint": 3991.7102999999997,
+            "cumulative-layout-shift": 0.0001166652878689533,
+            "total-blocking-time": 329.5,
+            "speed-index": 1443.5848397577415,
+            "server-response-time": 17
+          },
+          "diagnostics": [
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "value": "4.0\u00a0s"
+            },
+            {
+              "id": "total-blocking-time",
+              "title": "Total Blocking Time",
+              "value": "330\u00a0ms"
+            },
+            {
+              "id": "max-potential-fid",
+              "title": "Max Potential First Input Delay",
+              "value": "350\u00a0ms"
+            },
+            {
+              "id": "interactive",
+              "title": "Time to Interactive",
+              "value": "4.6\u00a0s"
+            },
+            {
+              "id": "mainthread-work-breakdown",
+              "title": "Minimize main-thread work",
+              "value": "2.3\u00a0s"
+            },
+            {
+              "id": "unused-css-rules",
+              "title": "Reduce unused CSS",
+              "value": "Est savings of 29\u00a0KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "value": "Est savings of 29\u00a0KiB"
+            },
+            {
+              "id": "bf-cache",
+              "title": "Page prevented back/forward cache restoration",
+              "value": "2 failure reasons"
+            },
+            {
+              "id": "forced-reflow-insight",
+              "title": "Forced reflow"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "value": "Est savings of 14\u00a0KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree"
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render-blocking requests",
+              "value": "Est savings of 810\u00a0ms"
+            }
+          ]
+        },
+        {
+          "route": "/studio/?design=1&language=ta",
+          "formFactor": "mobile",
+          "version": "13.6.0",
+          "environment": "staging",
+          "seoScope": "technical SEO; staging intentionally noindex",
+          "indexingPolicyValid": true,
+          "config": {
+            "output": "json",
+            "maxWaitForFcp": 30000,
+            "maxWaitForLoad": 45000,
+            "pauseAfterFcpMs": 1000,
+            "pauseAfterLoadMs": 1000,
+            "networkQuietThresholdMs": 1000,
+            "cpuQuietThresholdMs": 1000,
+            "formFactor": "mobile",
+            "throttling": {
+              "rttMs": 150,
+              "throughputKbps": 1638.4,
+              "requestLatencyMs": 562.5,
+              "downloadThroughputKbps": 1474.5600000000002,
+              "uploadThroughputKbps": 675,
+              "cpuSlowdownMultiplier": 4
+            },
+            "throttlingMethod": "simulate",
+            "screenEmulation": {
+              "mobile": true,
+              "width": 412,
+              "height": 823,
+              "deviceScaleFactor": 1.75,
+              "disabled": false
+            },
+            "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+            "auditMode": false,
+            "gatherMode": false,
+            "clearStorageTypes": [
+              "file_systems",
+              "shader_cache",
+              "service_workers",
+              "cache_storage"
+            ],
+            "disableStorageReset": false,
+            "debugNavigation": false,
+            "channel": "node",
+            "usePassiveGathering": false,
+            "disableFullPageScreenshot": false,
+            "skipAboutBlank": false,
+            "blankPage": "about:blank",
+            "ignoreStatusCode": false,
+            "locale": "en-US",
+            "blockedUrlPatterns": null,
+            "additionalTraceCategories": null,
+            "extraHeaders": null,
+            "precomputedLanternData": null,
+            "onlyAudits": null,
+            "onlyCategories": [
+              "performance",
+              "accessibility",
+              "best-practices",
+              "seo"
+            ],
+            "skipAudits": [
+              "is-crawlable"
+            ]
+          },
+          "score": 0.74,
+          "scores": {
+            "performance": 0.74,
+            "accessibility": 0.96,
+            "best-practices": 0.96,
+            "seo": 1
+          },
+          "contentValid": true,
+          "metrics": {
+            "first-contentful-paint": 1436.6489,
+            "largest-contentful-paint": 5666.858925,
+            "cumulative-layout-shift": 0,
+            "total-blocking-time": 233.32445000000143,
+            "speed-index": 2654.9883196432575,
+            "server-response-time": 17
+          },
+          "diagnostics": [
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "value": "5.7\u00a0s"
+            },
+            {
+              "id": "total-blocking-time",
+              "title": "Total Blocking Time",
+              "value": "230\u00a0ms"
+            },
+            {
+              "id": "max-potential-fid",
+              "title": "Max Potential First Input Delay",
+              "value": "190\u00a0ms"
+            },
+            {
+              "id": "interactive",
+              "title": "Time to Interactive",
+              "value": "6.3\u00a0s"
+            },
+            {
+              "id": "image-size-responsive",
+              "title": "Serves images with low resolution"
+            },
+            {
+              "id": "mainthread-work-breakdown",
+              "title": "Minimize main-thread work",
+              "value": "3.3\u00a0s"
+            },
+            {
+              "id": "target-size",
+              "title": "Touch targets do not have sufficient size or spacing."
+            },
+            {
+              "id": "unused-css-rules",
+              "title": "Reduce unused CSS",
+              "value": "Est savings of 16\u00a0KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "value": "Est savings of 58\u00a0KiB"
+            },
+            {
+              "id": "bf-cache",
+              "title": "Page prevented back/forward cache restoration",
+              "value": "2 failure reasons"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "value": "Est savings of 1\u00a0KiB"
+            },
+            {
+              "id": "forced-reflow-insight",
+              "title": "Forced reflow"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "value": "Est savings of 14\u00a0KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree"
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render-blocking requests",
+              "value": "Est savings of 750\u00a0ms"
+            }
+          ]
+        },
+        {
+          "route": "/",
+          "formFactor": "desktop",
+          "version": "13.6.0",
+          "environment": "staging",
+          "seoScope": "technical SEO; staging intentionally noindex",
+          "indexingPolicyValid": true,
+          "config": {
+            "output": "json",
+            "maxWaitForFcp": 30000,
+            "maxWaitForLoad": 45000,
+            "pauseAfterFcpMs": 1000,
+            "pauseAfterLoadMs": 1000,
+            "networkQuietThresholdMs": 1000,
+            "cpuQuietThresholdMs": 1000,
+            "formFactor": "desktop",
+            "throttling": {
+              "rttMs": 40,
+              "throughputKbps": 10240,
+              "requestLatencyMs": 0,
+              "downloadThroughputKbps": 0,
+              "uploadThroughputKbps": 0,
+              "cpuSlowdownMultiplier": 1
+            },
+            "throttlingMethod": "simulate",
+            "screenEmulation": {
+              "mobile": false,
+              "width": 1440,
+              "height": 900,
+              "deviceScaleFactor": 1,
+              "disabled": false
+            },
+            "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+            "auditMode": false,
+            "gatherMode": false,
+            "clearStorageTypes": [
+              "file_systems",
+              "shader_cache",
+              "service_workers",
+              "cache_storage"
+            ],
+            "disableStorageReset": false,
+            "debugNavigation": false,
+            "channel": "node",
+            "usePassiveGathering": false,
+            "disableFullPageScreenshot": false,
+            "skipAboutBlank": false,
+            "blankPage": "about:blank",
+            "ignoreStatusCode": false,
+            "locale": "en-US",
+            "blockedUrlPatterns": null,
+            "additionalTraceCategories": null,
+            "extraHeaders": null,
+            "precomputedLanternData": null,
+            "onlyAudits": null,
+            "onlyCategories": [
+              "performance",
+              "accessibility",
+              "best-practices",
+              "seo"
+            ],
+            "skipAudits": [
+              "is-crawlable"
+            ]
+          },
+          "score": 0.98,
+          "scores": {
+            "performance": 0.98,
+            "accessibility": 1,
+            "best-practices": 1,
+            "seo": 1
+          },
+          "contentValid": true,
+          "metrics": {
+            "first-contentful-paint": 406.8119,
+            "largest-contentful-paint": 1115.5297499999997,
+            "cumulative-layout-shift": 0.0023036753531000993,
+            "total-blocking-time": 19,
+            "speed-index": 700.3277414914205,
+            "server-response-time": 28
+          },
+          "diagnostics": [
+            {
+              "id": "unused-css-rules",
+              "title": "Reduce unused CSS",
+              "value": "Est savings of 29\u00a0KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "value": "Est savings of 29\u00a0KiB"
+            },
+            {
+              "id": "bf-cache",
+              "title": "Page prevented back/forward cache restoration",
+              "value": "2 failure reasons"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "value": "Est savings of 130\u00a0KiB"
+            },
+            {
+              "id": "image-delivery-insight",
+              "title": "Improve image delivery",
+              "value": "Est savings of 23\u00a0KiB"
+            },
+            {
+              "id": "lcp-discovery-insight",
+              "title": "LCP request discovery"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "value": "Est savings of 14\u00a0KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree"
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render-blocking requests",
+              "value": "Est savings of 180\u00a0ms"
+            }
+          ]
+        },
+        {
+          "route": "/e-invitations/",
+          "formFactor": "desktop",
+          "version": "13.6.0",
+          "environment": "staging",
+          "seoScope": "technical SEO; staging intentionally noindex",
+          "indexingPolicyValid": true,
+          "config": {
+            "output": "json",
+            "maxWaitForFcp": 30000,
+            "maxWaitForLoad": 45000,
+            "pauseAfterFcpMs": 1000,
+            "pauseAfterLoadMs": 1000,
+            "networkQuietThresholdMs": 1000,
+            "cpuQuietThresholdMs": 1000,
+            "formFactor": "desktop",
+            "throttling": {
+              "rttMs": 40,
+              "throughputKbps": 10240,
+              "requestLatencyMs": 0,
+              "downloadThroughputKbps": 0,
+              "uploadThroughputKbps": 0,
+              "cpuSlowdownMultiplier": 1
+            },
+            "throttlingMethod": "simulate",
+            "screenEmulation": {
+              "mobile": false,
+              "width": 1440,
+              "height": 900,
+              "deviceScaleFactor": 1,
+              "disabled": false
+            },
+            "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+            "auditMode": false,
+            "gatherMode": false,
+            "clearStorageTypes": [
+              "file_systems",
+              "shader_cache",
+              "service_workers",
+              "cache_storage"
+            ],
+            "disableStorageReset": false,
+            "debugNavigation": false,
+            "channel": "node",
+            "usePassiveGathering": false,
+            "disableFullPageScreenshot": false,
+            "skipAboutBlank": false,
+            "blankPage": "about:blank",
+            "ignoreStatusCode": false,
+            "locale": "en-US",
+            "blockedUrlPatterns": null,
+            "additionalTraceCategories": null,
+            "extraHeaders": null,
+            "precomputedLanternData": null,
+            "onlyAudits": null,
+            "onlyCategories": [
+              "performance",
+              "accessibility",
+              "best-practices",
+              "seo"
+            ],
+            "skipAudits": [
+              "is-crawlable"
+            ]
+          },
+          "score": 0.99,
+          "scores": {
+            "performance": 0.99,
+            "accessibility": 1,
+            "best-practices": 1,
+            "seo": 1
+          },
+          "contentValid": true,
+          "metrics": {
+            "first-contentful-paint": 362.8111,
+            "largest-contentful-paint": 866.5277499999999,
+            "cumulative-layout-shift": 0.04425190129441538,
+            "total-blocking-time": 8.5,
+            "speed-index": 471.5775349711418,
+            "server-response-time": 22
+          },
+          "diagnostics": [
+            {
+              "id": "unused-css-rules",
+              "title": "Reduce unused CSS",
+              "value": "Est savings of 30\u00a0KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "value": "Est savings of 29\u00a0KiB"
+            },
+            {
+              "id": "bf-cache",
+              "title": "Page prevented back/forward cache restoration",
+              "value": "2 failure reasons"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "value": "Est savings of 14\u00a0KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree"
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render-blocking requests",
+              "value": "Est savings of 170\u00a0ms"
+            }
+          ]
+        },
+        {
+          "route": "/studio/?design=1&language=ta",
+          "formFactor": "desktop",
+          "version": "13.6.0",
+          "environment": "staging",
+          "seoScope": "technical SEO; staging intentionally noindex",
+          "indexingPolicyValid": true,
+          "config": {
+            "output": "json",
+            "maxWaitForFcp": 30000,
+            "maxWaitForLoad": 45000,
+            "pauseAfterFcpMs": 1000,
+            "pauseAfterLoadMs": 1000,
+            "networkQuietThresholdMs": 1000,
+            "cpuQuietThresholdMs": 1000,
+            "formFactor": "desktop",
+            "throttling": {
+              "rttMs": 40,
+              "throughputKbps": 10240,
+              "requestLatencyMs": 0,
+              "downloadThroughputKbps": 0,
+              "uploadThroughputKbps": 0,
+              "cpuSlowdownMultiplier": 1
+            },
+            "throttlingMethod": "simulate",
+            "screenEmulation": {
+              "mobile": false,
+              "width": 1440,
+              "height": 900,
+              "deviceScaleFactor": 1,
+              "disabled": false
+            },
+            "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+            "auditMode": false,
+            "gatherMode": false,
+            "clearStorageTypes": [
+              "file_systems",
+              "shader_cache",
+              "service_workers",
+              "cache_storage"
+            ],
+            "disableStorageReset": false,
+            "debugNavigation": false,
+            "channel": "node",
+            "usePassiveGathering": false,
+            "disableFullPageScreenshot": false,
+            "skipAboutBlank": false,
+            "blankPage": "about:blank",
+            "ignoreStatusCode": false,
+            "locale": "en-US",
+            "blockedUrlPatterns": null,
+            "additionalTraceCategories": null,
+            "extraHeaders": null,
+            "precomputedLanternData": null,
+            "onlyAudits": null,
+            "onlyCategories": [
+              "performance",
+              "accessibility",
+              "best-practices",
+              "seo"
+            ],
+            "skipAudits": [
+              "is-crawlable"
+            ]
+          },
+          "score": 0.96,
+          "scores": {
+            "performance": 0.96,
+            "accessibility": 1,
+            "best-practices": 0.96,
+            "seo": 1
+          },
+          "contentValid": true,
+          "metrics": {
+            "first-contentful-paint": 334.7906,
+            "largest-contentful-paint": 1377.46475,
+            "cumulative-layout-shift": 0.051451919166345166,
+            "total-blocking-time": 0,
+            "speed-index": 790.2395859725742,
+            "server-response-time": 23
+          },
+          "diagnostics": [
+            {
+              "id": "largest-contentful-paint",
+              "title": "Largest Contentful Paint",
+              "value": "1.4\u00a0s"
+            },
+            {
+              "id": "image-size-responsive",
+              "title": "Serves images with low resolution"
+            },
+            {
+              "id": "label-content-name-mismatch",
+              "title": "Elements with visible text labels do not have matching accessible names."
+            },
+            {
+              "id": "unused-css-rules",
+              "title": "Reduce unused CSS",
+              "value": "Est savings of 16\u00a0KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "title": "Reduce unused JavaScript",
+              "value": "Est savings of 58\u00a0KiB"
+            },
+            {
+              "id": "bf-cache",
+              "title": "Page prevented back/forward cache restoration",
+              "value": "2 failure reasons"
+            },
+            {
+              "id": "cache-insight",
+              "title": "Use efficient cache lifetimes",
+              "value": "Est savings of 1\u00a0KiB"
+            },
+            {
+              "id": "forced-reflow-insight",
+              "title": "Forced reflow"
+            },
+            {
+              "id": "legacy-javascript-insight",
+              "title": "Legacy JavaScript",
+              "value": "Est savings of 14\u00a0KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "title": "Network dependency tree"
+            },
+            {
+              "id": "render-blocking-insight",
+              "title": "Render-blocking requests",
+              "value": "Est savings of 180\u00a0ms"
+            }
+          ]
+        }
+      ]
+    }
   },
   "imageSourceGuard": {
     "state": "PASS: actual hosted acceptance and clean backend/security CI on 40a0678",
@@ -3250,33 +4231,33 @@
   },
   "currentCI": {
     "backend": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630634010",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44634730239",
       "conclusion": "success",
-      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
-    },
-    "frontend": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633922",
-      "conclusion": "in_progress",
-      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+      "commit": "8adba845e04ccc91323745fde5c8323d7f1acd29"
     },
     "security": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633577",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44634730050",
       "conclusion": "success",
-      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+      "commit": "8adba845e04ccc91323745fde5c8323d7f1acd29"
     },
     "specification": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633852",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44634730074",
       "conclusion": "success",
-      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+      "commit": "8adba845e04ccc91323745fde5c8323d7f1acd29"
     },
     "evidence": {
-      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44630633947",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44634730068",
       "conclusion": "success",
-      "commit": "40a067896c56eadbd6342900938bdbb680f62b34"
+      "commit": "8adba845e04ccc91323745fde5c8323d7f1acd29"
+    },
+    "frontend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44634730179",
+      "conclusion": "in_progress",
+      "commit": "8adba845e04ccc91323745fde5c8323d7f1acd29"
     }
   },
   "testDataIsolation": {
-    "state": "Local implementation verified: all runners own fresh migrated databases; stopped registered runs are reclaimed on the next run. Clean CI pending.",
+    "state": "Backend/browser/quality isolation passes exact-source clean CI. New optional capacity runner is under local acceptance; item 775 remains open until that addition is validated.",
     "databaseRehearsal": {
       "status": "PASS",
       "generatedDatabases": 5,
@@ -3360,6 +4341,292 @@
       "status": "PASS",
       "removedUsers": 12,
       "scope": "Exact generated quality-run accounts, cascaded records, OTP identifiers and owned rate keys in the isolated local test database."
+    },
+    "cleanCI": {
+      "state": "PASS on 8adba84",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "catalogue-templates",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "download-network",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "photo-uploads",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        }
+      ],
+      "cleanup": [
+        {
+          "state": "REMOVED",
+          "status": "PASS",
+          "database": "vizha_test_86e0a75685414ec5ae3a96fd24534503",
+          "removed": true,
+          "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+        },
+        {
+          "state": "REMOVED",
+          "status": "PASS",
+          "database": "vizha_test_4307b2905a4242309dfe57311452d443",
+          "removed": true,
+          "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+        },
+        {
+          "state": "REMOVED",
+          "status": "PASS",
+          "database": "vizha_test_a0dc4cd615dd42f1b4aeaf1f0890a221",
+          "removed": true,
+          "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+        }
+      ],
+      "rehearsal": {
+        "status": "PASS",
+        "generatedDatabases": 5,
+        "cleanupAfterSuccess": true,
+        "cleanupAfterFailure": true,
+        "cleanupAfterForcedProcessExit": true,
+        "activeConcurrentRunPreserved": true,
+        "existingDatabasesPreserved": true,
+        "malformedTargetsRejected": 7,
+        "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
+      }
     }
+  },
+  "branchProtectionRecheck": {
+    "strict": true,
+    "checks": [
+      "backend",
+      "frontend",
+      "specification",
+      "dependencies",
+      "static",
+      "evidence"
+    ],
+    "enforceAdmins": true,
+    "requiredReviews": 0,
+    "source": "GitHub branch protection API, read-only"
+  },
+  "capacityRehearsal": {
+    "state": "Harness under validation; no launch capacity claim",
+    "firstSmoke": {
+      "status": "FAIL",
+      "profile": "smoke",
+      "scope": "Synthetic local application capacity only; not hosted capacity, availability, login throughput or provider acceptance. Shared-IP catalogue throttling remains enforced.",
+      "targets": {
+        "readP95Ms": 300,
+        "writeP95Ms": 500,
+        "maximum5xxRate": 0.001
+      },
+      "phases": [
+        {
+          "name": "smoke",
+          "users": 5,
+          "seconds": 60,
+          "status": "FAIL",
+          "requests": 82,
+          "successful": 82,
+          "unexpected": 0,
+          "serverErrors": 0,
+          "throttled": 0,
+          "transportErrors": 0,
+          "elapsedSeconds": 63,
+          "readP95Ms": 763,
+          "writeP95Ms": 135,
+          "statuses": {
+            "200": 82
+          },
+          "failures": []
+        }
+      ]
+    },
+    "diagnosticSmoke": {
+      "status": "FAIL",
+      "profile": "smoke",
+      "scope": "Synthetic local application capacity only; not hosted capacity, availability, login throughput or provider acceptance. Shared-IP catalogue throttling remains enforced.",
+      "targets": {
+        "readP95Ms": 300,
+        "writeP95Ms": 500,
+        "maximum5xxRate": 0.001
+      },
+      "phases": [
+        {
+          "name": "smoke",
+          "users": 5,
+          "seconds": 60,
+          "status": "FAIL",
+          "requests": 83,
+          "successful": 83,
+          "unexpected": 0,
+          "serverErrors": 0,
+          "throttled": 0,
+          "transportErrors": 0,
+          "elapsedSeconds": 63,
+          "readP95Ms": 736,
+          "writeP95Ms": 438,
+          "statuses": {
+            "200": 83
+          },
+          "failures": [],
+          "slowSamples": [
+            {
+              "operation": "/api/orders/",
+              "durationMs": 572,
+              "phaseElapsedSeconds": 6,
+              "requestId": "ca75b0e5-d9f5-4098-bb25-beb6f4dda28f"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 369,
+              "phaseElapsedSeconds": 8,
+              "requestId": "fad09122-3991-4318-94e8-03c8990fdd76"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 763,
+              "phaseElapsedSeconds": 9,
+              "requestId": "947d11e1-71a9-44f8-ad7f-2910cb46fc88"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 312,
+              "phaseElapsedSeconds": 11,
+              "requestId": "60a563a3-dcd1-40dc-95e3-a5340ea35d28"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 736,
+              "phaseElapsedSeconds": 12,
+              "requestId": "5f880a28-c21a-4c3e-a27c-80b1e1919a19"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 878,
+              "phaseElapsedSeconds": 13,
+              "requestId": "4217091a-5927-41f4-a48c-50eec50bfdf7"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 463,
+              "phaseElapsedSeconds": 16,
+              "requestId": "16fffb57-fe86-4536-99a8-d36a36a651e1"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 314,
+              "phaseElapsedSeconds": 16,
+              "requestId": "43641dfb-ab85-4388-8eaa-da91a403b8e0"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 685,
+              "phaseElapsedSeconds": 17,
+              "requestId": "3352ad6f-336a-4b1b-ab30-133219ea2be2"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 327,
+              "phaseElapsedSeconds": 20,
+              "requestId": "d5533a81-36bc-4f15-a463-8f92b8a2ddb2"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 384,
+              "phaseElapsedSeconds": 22,
+              "requestId": "b97236bf-d96b-42b7-b451-0ce98e4a5c3d"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 433,
+              "phaseElapsedSeconds": 25,
+              "requestId": "24230a3e-8401-4afe-a1af-f9235de16490"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 618,
+              "phaseElapsedSeconds": 31,
+              "requestId": "8b7626fe-99ef-44c8-b988-730b87b112a0"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 326,
+              "phaseElapsedSeconds": 34,
+              "requestId": "e458944f-f3a1-4fdc-b66d-e74103e1b5da"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 327,
+              "phaseElapsedSeconds": 34,
+              "requestId": "941bf7d2-37a4-4321-aec2-f9ad3a684a39"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 564,
+              "phaseElapsedSeconds": 36,
+              "requestId": "dd16fdcd-7f8a-4a6b-b95b-6745f0387532"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 324,
+              "phaseElapsedSeconds": 40,
+              "requestId": "faf8e966-5b5d-4e83-8fb0-57c0a03eb1ff"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 492,
+              "phaseElapsedSeconds": 49,
+              "requestId": "b60f5a0b-c8f5-4bef-829d-f8af98398d3a"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 1221,
+              "phaseElapsedSeconds": 53,
+              "requestId": "5e68e43f-f484-41bc-acbd-253a9eb2d28f"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 314,
+              "phaseElapsedSeconds": 55,
+              "requestId": "fc3dcec6-0cad-48ca-8f37-88fdfa08509a"
+            }
+          ]
+        }
+      ]
+    },
+    "interpretation": "All 83 requests return 200 with valid responses and isolated cart ownership. Read p95 736ms fails 300ms; write p95 438ms passes 500ms. Slow reads occur beyond startup; matched server handler durations are 1\u201314ms, so the additional latency is outside the measured handler. No attribution to hosted database or production capacity is inferred."
   }
 }

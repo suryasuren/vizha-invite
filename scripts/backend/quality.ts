@@ -45,7 +45,23 @@ const suites: Record<string, string[]> = {
 };
 const selected = process.argv.slice(2);
 if (!selected.length) selected.push(...Object.keys(suites));
-if (selected.some((name) => !Object.hasOwn(suites, name)))
+const availableSuites = {
+  ...suites,
+  capacity: ["tests/performance/capacity.mjs"],
+};
+const capacityDurations: Record<string, number> = {
+  smoke: 60,
+  sustained: 1800,
+  spike: 540,
+  soak: 28800,
+};
+const capacityProfile = process.env.VIZHA_CAPACITY_PROFILE || "smoke";
+if (
+  selected.includes("capacity") &&
+  !Object.hasOwn(capacityDurations, capacityProfile)
+)
+  throw Error("Unknown capacity profile.");
+if (selected.some((name) => !Object.hasOwn(availableSuites, name)))
   throw Error("Unknown quality suite.");
 const port = await new Promise<number>((resolve, reject) => {
   const socket = createServer();
@@ -71,6 +87,8 @@ await withIsolatedTestDatabase(async (env) => {
     STAGING_APP_ORIGIN: origin,
     STAGING_RESEND_API_KEY: "",
     STAGING_EMAIL_ALLOWLIST: "",
+    VIZHA_OPERATIONS_ENABLED: "false",
+    VIZHA_OPERATIONS_ALERTS_ENABLED: "false",
     RAZORPAY_MODE: "test",
     RAZORPAY_KEY_ID: "rzp_test_qualityfixture",
     RAZORPAY_KEY_SECRET: "quality-fixture-no-provider-access",
@@ -184,8 +202,15 @@ await withIsolatedTestDatabase(async (env) => {
     for (const suite of selected) {
       if (interrupted) break;
       let code = 0;
-      for (const script of suites[suite]) {
-        code = await run(["--import", "tsx", script]);
+      for (const script of availableSuites[
+        suite as keyof typeof availableSuites
+      ]) {
+        code = await run(
+          ["--import", "tsx", script],
+          suite === "capacity"
+            ? (capacityDurations[capacityProfile] + 600) * 1000
+            : 600000,
+        );
         if (code || interrupted) break;
       }
       results.push({ suite, status: code ? "FAIL" : "PASS", exitCode: code });
