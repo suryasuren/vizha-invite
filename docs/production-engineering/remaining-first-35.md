@@ -1,22 +1,19 @@
-# Remaining first-35 acceptance
+# First-35 acceptance after B33
 
-The fixed scope is 13 items: 397, 400, 401, 402, 403, 407, 408, 409, 410, 411, 421, 65 and 749. B32 accepted 22 of the first 35 and 33 of 767 overall. UI and production checkout remain unchanged.
+**32 of the first 35 items** and **43 of 767 overall** have verified item-specific production implementation completion. Whole-product release remains unapproved. The UI is unchanged.
 
-## Work order
+B33 completed 397, 400, 401, 402, 403, 407, 408, 410, 411 and 421, and revalidated 19 earlier records affected by changed code. Acceptance is recorded in `acceptance-records.json`; redacted evidence is in `evidence/b33.json`. No estimated partial percentages or waived budgets are used.
 
-1. Hosted immutable payment-store races, real test-provider response-loss recovery, identity/content separation and a safe operator recovery procedure (400–402).
-2. Durable webhook acceptance, multiple worker processes, failure/lease recovery, real test callbacks, replay/order handling and secret rotation (407–410).
-3. Authentication access policy, expiry inspection scheduling, private correlated logs, retention and verified alert/recovery delivery (411, 421, 403).
-4. Hosted catalogue search/filter/sort behavior, required release checks, reviewed artifact promotion and integration coverage (397, 65, 749).
+| Remaining item | Unmet acceptance |
+| --- | --- |
+| 409 — Webhook Replay Protection | Genuine provider delayed/duplicate/out-of-order transport delivery and refund callback acceptance. The provider rejected the earlier refund attempt. Six-process races and actual captured/paid callbacks are recorded separately and do not substitute for these cases. |
+| 65 — CI/CD | GitHub returned HTTP 403 for required checks on this private repository's current plan. The exact proposed protection is prepared but unapplied. Full mobile Lighthouse release budgets also remain open; no gate was relaxed. |
+| 749 — Integration Testing | Missing provider retry/refund acceptance and the unresolved full-release suite prevent complete integration acceptance. Unavailable infrastructure is not counted as success. |
 
-Each item retains its original criteria in `first-35.json`. Local tests, synthetic provider fixtures and actual provider/hosted exercises are recorded separately. Do not label unperformed operational requirements complete.
+## Completed evidence
 
-## Confirmed external constraint
+The final implementation revision is `5baa82cf317130d43d9cf36b333de61c8fb4af9a`. Relevant clean CI passes 168 unit tests, 74 PostgreSQL tests, production browser journeys and all six HTTP/contract/recovery/deadline/security/load suites. Hosted checks include 443 authorization assertions, 64 retained-purchase assertions, 40 catalogue checks with 24 API query probes, real provider callbacks, independent-process storage/reconciliation races and failure recovery.
 
-On 2026-11-19 GitHub returned HTTP 403 for both repository rulesets and branch protection: this private repository needs an eligible plan before required branch checks can be enforced. The current account has repository admin permission; the failure is a plan restriction. Do not make the repository public or change billing without explicit user approval. A release-gate script is useful but does not replace this requirement.
+Private structured logs and the five-minute operational monitor are active. The owner confirmed four incident/recovery emails and one separately approved sign-in email in the project Inbox at `vizhainvites2026@gmail.com`. No new monitoring subscription was added; existing service usage applies. Complete hosting-outage detection requires separate external availability monitoring.
 
-## Operational decisions to implement and verify
-
-Use the existing private staging infrastructure and least-privilege credentials. Retain no raw request bodies, OTPs, cookies, email addresses or payment secrets in operational logs. Alert messages should contain only the isolated environment, finite check names, timestamps and counts. Alert recipient, message allowance and activation must be confirmed before sending any new email; earlier sign-in message approvals are exhausted. Prepare and test delivery with a captured sender first.
-
-Financial records and immutable payment/event receipts must not be deleted as test cleanup. Generated nonfinancial fixtures can be removed after exact identity checks. Never reset a pending payment claim to retry a provider POST blindly.
+Financial records and immutable event receipts remain retained. Generated nonfinancial fixtures were removed, purchaser test sessions revoked, and the final staging artifact restored after the rollback rehearsal. Live checkout remains disabled. GitHub billing, repository visibility, the product site and PR merge state are unchanged.
