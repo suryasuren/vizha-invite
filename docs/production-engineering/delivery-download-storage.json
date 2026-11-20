@@ -105,8 +105,16 @@
     ]
   },
   "activationAttempt": {
-    "checkedAt": "2026-11-20T00:08:35.484661+00:00",
-    "state": "No bucket created by the initial direct dashboard request. Read-only API lookup confirms it is absent; proceeding through the native dashboard controls.",
+    "checkedAt": "2026-11-20T00:13:39.915540+00:00",
+    "state": "Private staging bucket created through native Cloudflare dashboard. Independent API readback confirms managed public access disabled, no custom domains, and the enabled invitations/ expiration rule at2592000 seconds while retaining the default604800-second multipart-abort rule. No objects or credentials created yet.",
     "secretsCreated": false
+  },
+  "ci": {
+    "baseline": "51eb4c3df6061b2ca982227b01dc1af915b0638f",
+    "backend": "https://github.com/suryasuren/vizha-invite/actions/runs/44641578305",
+    "status": "CANCELLED AT OVERALL JOB TIMEOUT",
+    "startedAt": "2026-11-19T23:55:10Z",
+    "completedAt": "2026-11-20T00:15:26Z",
+    "followup": "Increase overall backend job allowance from20 to35minutes for installation/build/full suite. Individual test deadlines and product performance assertions remain unchanged. New private-download implementation still requires its own clean CI run."
   }
 }
