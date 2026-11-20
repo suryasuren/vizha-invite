@@ -742,6 +742,11 @@
           "score": 0.82
         }
       ]
+    },
+    "editorFirstPaint": {
+      "state": "NOT ADOPTED",
+      "evidence": "docs/production-engineering/studio-firstpaint-experiment.json",
+      "reason": "Paired mobile editor LCP: 4,230 ms baseline versus 4,299 ms prototype; application source unchanged."
     }
   },
   "remaining": [
