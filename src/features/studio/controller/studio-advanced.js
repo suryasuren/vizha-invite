@@ -2464,11 +2464,13 @@ export default function initialize(scope, services) {
         } catch {
           if (api.getDoc() === opening) original = copy(opening);
         }
+        if (scope.disposed) return;
         if (api.getDoc() === opening) {
           render();
           const projectId = new URLSearchParams(location.search).get("project");
           if (projectId) {
             const p = await db("get", projectId);
+            if (scope.disposed) return;
             if (
               p?.doc.design === opening.design &&
               p?.doc.language === opening.language

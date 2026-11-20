@@ -22,6 +22,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       "navigate-away",
       "module-failure",
       "timeout",
+      "font-timeout",
     ]) {
       const context = await browser.newContext({
         viewport: { width: 390, height: 844 },
@@ -68,7 +69,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.route("**/_next/static/chunks/*.js", async (route) => {
           const response = await route.fetch();
           const body = await response.text();
-          if (body.includes("Your design, your way")) {
+          if (
+            body.includes("Your design, your way") &&
+            test !== "font-timeout"
+          ) {
             held = true;
             await gate;
             if (test === "module-failure" && !recovering) {
@@ -77,6 +81,16 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           }
           await route.fulfill({ response, body });
         });
+        if (test === "font-timeout") {
+          await page.route(
+            /\/assets\/[^?]*\/tamil-(400|600|700)\.woff2(?:\?.*)?$/,
+            async (route) => {
+              held = true;
+              await gate;
+              await route.continue();
+            },
+          );
+        }
         const start = Date.now();
         await page.goto(
           origin +
@@ -94,7 +108,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             document.querySelector("#workspace"),
         );
         for (let i = 0; i < 100 && !held; i++) await page.waitForTimeout(50);
-        assert(held, "Actual editor chunk must be delayed");
+        assert(held, "The intended editor or font resource must be delayed");
         if (
           [
             "fresh",
@@ -102,6 +116,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             "navigate-away",
             "module-failure",
             "timeout",
+            "font-timeout",
           ].includes(test)
         ) {
           await page.locator("#canvas-wrap .studio-card img").first().waitFor();
@@ -146,7 +161,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.locator('[data-ready="true"]').waitFor();
           assert.equal(await page.locator("#canvas-wrap").count(), 0);
         } else {
-          if (test === "timeout") {
+          if (test === "timeout" || test === "font-timeout") {
             await page
               .getByRole("button", { name: "Try again", exact: true })
               .waitFor({ timeout: 22000 });
@@ -156,7 +171,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             );
           }
           release();
-          if (test === "module-failure" || test === "timeout") {
+          if (["module-failure", "timeout", "font-timeout"].includes(test)) {
             await page
               .getByRole("button", { name: "Try again", exact: true })
               .waitFor();
@@ -165,6 +180,18 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
               0,
             );
             assert.equal(await page.locator('[data-ready="true"]').count(), 0);
+            await page.waitForTimeout(200);
+            assert.equal(
+              await page.locator("#canvas-wrap .studio-card").count(),
+              0,
+            );
+            assert.equal(
+              await page.evaluate(() =>
+                localStorage.getItem("vizha-studio-v1:1:ta"),
+              ),
+              null,
+              "Disposed startup must not persist a late draft",
+            );
             recovering = true;
             await page
               .getByRole("button", { name: "Try again", exact: true })

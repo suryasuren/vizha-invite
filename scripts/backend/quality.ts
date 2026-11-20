@@ -26,6 +26,7 @@ const suites: Record<string, string[]> = {
   "studio-startup": [
     "tests/migration/studio-startup.mjs",
     "tests/migration/studio-render-parity.mjs",
+    "tests/migration/studio-resize.mjs",
   ],
   "page-initialization": ["tests/migration/page-initialization.mjs"],
   "cart-navigation": ["tests/migration/cart-mobile-navigation.mjs"],

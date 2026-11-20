@@ -319,15 +319,20 @@ export default function initialize(scope, services) {
       historyButtons();
       enhanced?.render();
     }
+    function fittedZoom() {
+      const stage = $("#stage");
+      return Math.max(
+        0.2,
+        Math.min(
+          (stage.clientWidth - 64) / doc.width,
+          (stage.clientHeight - 48) / doc.height,
+          1.2,
+        ),
+      );
+    }
     function fit() {
       if (!doc) return;
-      const stage = $("#stage");
-      zoom = Math.min(
-        (stage.clientWidth - 64) / doc.width,
-        (stage.clientHeight - 48) / doc.height,
-        1.2,
-      );
-      zoom = Math.max(0.2, zoom);
+      zoom = fittedZoom();
       fitted = true;
       applyZoom();
     }
@@ -1113,17 +1118,20 @@ export default function initialize(scope, services) {
       applyZoom();
     });
     scope.listen($("#zoom-fit"), "click", fit);
-    let resizeFrame = 0;
-    scope
-      .observe(ResizeObserver, () => {
-        if (resizeFrame) return;
-        // Fitting changes layout; defer it until resize notification delivery ends.
-        resizeFrame = scope.requestAnimationFrame(() => {
-          resizeFrame = 0;
-          if (doc && fitted) fit();
-        });
-      })
-      .observe($("#stage"));
+    function observeStage() {
+      if (scope.disposed) return;
+      let resizeFrame = 0;
+      scope
+        .observe(ResizeObserver, () => {
+          if (resizeFrame) return;
+          // Avoid layout writes during delivery and redundant fitting notifications.
+          resizeFrame = scope.requestAnimationFrame(() => {
+            resizeFrame = 0;
+            if (doc && fitted && fittedZoom() !== zoom) fit();
+          });
+        })
+        .observe($("#stage"));
+    }
     scope.listen($("#preview-button"), "click", () => {
       persist();
       $("#preview-content").innerHTML = core.markup(doc);
@@ -1351,7 +1359,9 @@ export default function initialize(scope, services) {
           textSnapshot(services.InvitationPreview.content(product, language)),
         );
       }
+      if (scope.disposed) return;
       await enhanced.opened();
+      if (scope.disposed) return;
       switchTab("details");
       syncRoute();
       refresh({ canvas: false });
@@ -1363,8 +1373,10 @@ export default function initialize(scope, services) {
         ? "Update cart"
         : "Add to cart";
       $("#workspace").setAttribute("aria-busy", "false");
+      scope.requestAnimationFrame(observeStage);
     } catch (error) {
-      if (!scope.disposed) notify(error.message);
+      if (scope.disposed) return;
+      notify(error.message);
       $("#canvas-wrap").innerHTML =
         `<div class="studio-loading"><h2>We couldn’t open this design</h2><p>${esc(error.message)}</p><a href="/e-invitations/">Back to invitations</a></div>`;
       $("#save-status").textContent = "Design unavailable";
