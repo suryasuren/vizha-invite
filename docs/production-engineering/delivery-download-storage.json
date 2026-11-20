@@ -1,5 +1,5 @@
 {
-  "state": "LOCAL AND HOSTED FUNCTIONAL ACCEPTANCE PASS; CLEAN CI REVALIDATION PENDING",
+  "state": "LOCAL AND HOSTED FUNCTIONAL ACCEPTANCE PASS; EXACT-SOURCE BACKEND CI PASS",
   "itemId": 289,
   "problem": "Oversized invitations previously stopped at the encoded 18 MiB attachment limit. The worker now has an optional private ZIP publisher and a same-origin authenticated download route. Actual private R2 and protected-preview functional acceptance pass; primary promotion remains deferred.",
   "constraints": {
@@ -57,7 +57,7 @@
   },
   "localEvidence": {
     "unitTests": 246,
-    "backendTests": 84,
+    "backendTests": 83,
     "downloadHTTP": {
       "status": "PASS",
       "checks": [
@@ -75,7 +75,7 @@
       "removed": true,
       "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
     },
-    "limits": "Local functional regressions, real private R2 and protected-preview owner download/isolation checks pass. The initial hosted session timeout remains recorded. Clean CI revalidation and whole-product performance/capacity/primary-release acceptance remain pending.",
+    "limits": "Local functional regressions, real private R2 and protected-preview owner download/isolation checks pass. Exact 35e3776 backend CI passes all ten suites and owned-database cleanup. Initial failed attempts remain recorded. Operational archive-worker activation, whole-product performance/capacity and primary release acceptance remain pending.",
     "focusedSAST": {
       "status": "PASS",
       "sourceFiles": 307,
@@ -124,6 +124,17 @@
       "revision": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
       "backend": "https://github.com/suryasuren/vizha-invite/actions/runs/44644902769",
       "status": "FAIL: injection response waiter; unit, database, build, customer journeys and private download route passed. Corrected response waiter passes three-engine local security suite; clean CI remains required."
+    },
+    "current": {
+      "revision": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "backend": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
+      "status": "PASS",
+      "tests": {
+        "unit": 246,
+        "postgresql": 83,
+        "qualitySuites": 10
+      },
+      "cleanup": "PASS: generated database removed after immutable fixture tests"
     }
   },
   "storageAcceptance": {
@@ -177,10 +188,7 @@
       "bytes": 16622452,
       "sha256": "a45043d003bdfdeaae301e9bfab9900ae95e17f1572b89b95e9c55242404d2e1",
       "pages": 2,
-      "dimensions": [
-        1440,
-        1920
-      ],
+      "dimensions": [1440, 1920],
       "allOriginalPNGHashesMatch": true,
       "sourceCommit": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
       "deployId": "6aff9576c1c45a32850a963d"
@@ -244,10 +252,7 @@
         "bytes": 16622452,
         "sha256": "a45043d003bdfdeaae301e9bfab9900ae95e17f1572b89b95e9c55242404d2e1",
         "pages": 2,
-        "dimensions": [
-          1440,
-          1920
-        ],
+        "dimensions": [1440, 1920],
         "allOriginalPNGHashesMatch": true,
         "sourceCommit": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
         "deployId": "6aff9576c1c45a32850a963d"

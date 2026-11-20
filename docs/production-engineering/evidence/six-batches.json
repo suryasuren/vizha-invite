@@ -6265,5 +6265,11 @@
       775
     ],
     "productReleaseApproved": false
+  },
+  "hostedSecurityBoundaries35": {
+    "status": "PASS FOR 38 BOUNDED GUEST PROBES",
+    "sourceCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+    "evidence": "docs/production-engineering/hosted-security-boundaries.json",
+    "scope": "Actual protected preview, no provider sends or customer mutations. Corrected canonical hidden-file path; initial redirect rejection retained. Full release-domain/edge and wider security acceptance remain open."
   }
 }
