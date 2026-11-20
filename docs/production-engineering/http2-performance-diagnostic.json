@@ -1,0 +1,93 @@
+{
+  "state": "DIAGNOSTIC ONLY \u2014 NOT A COMPLETED PERFORMANCE GATE",
+  "checkedAt": "2026-11-20T03:23:33.071722+00:00",
+  "sourceCommit": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+  "purpose": "Compare HTTP/1.1 and HTTP/2 against the same local production build before further application changes.",
+  "setup": {
+    "backend": "Isolated loopback Next production server and synthetic database; captured email/payment providers.",
+    "http2": "Temporary loopback-only Node TLS HTTP/2 proxy. Browser trusts only the generated certificate SPKI for this process; system trust is unchanged. Key and certificate removed in finally.",
+    "network": "Standard Lighthouse mobile simulation, same device/CPU/bandwidth settings for both transports.",
+    "limits": "This is not hosted TLS/latency/capacity evidence and does not replace the existing HTTP/1.1 gate. No budget relaxed.",
+    "documentation": "https://nodejs.org/api/http2.html#http2createsecureserveroptions-onrequesthandler"
+  },
+  "results": {
+    "summary": [
+      {
+        "transport": "http1",
+        "route": "/",
+        "lcp": 4153.928,
+        "score": 0.86,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1"],
+        "bytes": 554352
+      },
+      {
+        "transport": "http1",
+        "route": "/e-invitations/",
+        "lcp": 3691.2562500000004,
+        "score": 0.88,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1"],
+        "bytes": 457764
+      },
+      {
+        "transport": "http1",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 4590.215525,
+        "score": 0.84,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1", "data"],
+        "bytes": 599816
+      },
+      {
+        "transport": "http2",
+        "route": "/",
+        "lcp": 2404.878,
+        "score": 0.98,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 524685
+      },
+      {
+        "transport": "http2",
+        "route": "/e-invitations/",
+        "lcp": 2556.1799,
+        "score": 0.96,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 429666
+      },
+      {
+        "transport": "http2",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 3048.0603,
+        "score": 0.94,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2", "data"],
+        "bytes": 538466
+      }
+    ],
+    "proxyProtocols": {
+      "2.0": 274
+    }
+  },
+  "interpretation": "Transport materially affects simulated LCP. HTTP/2 home meets 2500ms in this sample; catalogue and editor remain above target. No item promoted.",
+  "artifacts": {
+    "directory": "/private/tmp/vizha-studio-firstpaint/performance-results/http2-diagnostic",
+    "script": "/private/tmp/vizha-studio-firstpaint/performance-results/http2-diagnostic.mjs",
+    "scriptSHA256": "27e36d03c42e66bffd2f943c21b17869fdccb088b51636fb7fc65a8730392678"
+  },
+  "cleanup": {
+    "state": "REMOVED",
+    "status": "PASS",
+    "database": "vizha_test_b9ac47b66ced4517a25c94ef6eecb73d",
+    "removed": true,
+    "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+  }
+}

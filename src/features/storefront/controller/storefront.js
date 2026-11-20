@@ -1,0 +1,2021 @@
+import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
+import { notify as showNotification } from "@/lib/notifications";
+import { initializeInvitationDialog } from "../../personalization/invitation-dialog";
+import { fitInvitationWording } from "../../personalization/fit-wording";
+import {
+  catalogueCardMarkup,
+  formatPrice,
+  emptyCatalogueMarkup,
+} from "../cards";
+import { initializeCatalogueTabs } from "../catalogue-tabs";
+import { initializeQuickEditor } from "../../personalization/quick-editor";
+import { wording } from "../../personalization/storage";
+import {
+  loadCatalogue as fetchCatalogue,
+  assetURL,
+  ensureTemplate,
+  cancelTemplateLoad,
+} from "../catalogue-client";
+export default function initialize(scope, services) {
+  const catalogue = services.catalogue;
+  document.documentElement.classList.add("js");
+  const $ = (selector) => scope.querySelector(selector);
+  const updateTabIndicator = initializeCatalogueTabs(scope);
+  const icon = (name) =>
+    `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const escapeHTML = (value) =>
+    String(value).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  const locale = services.InvitationLocale;
+  const priceFormatter = new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  });
+  const productSearchCache = new WeakMap();
+  function searchText(p, description = false) {
+    let text = productSearchCache.get(p);
+    if (!text) {
+      text =
+        `${p.name} ${p.languageLabel} ${p.searchTerms || ""} ${p.categories.join(" ")} ${p.categories.map((c) => occasionSearchTerms[c] || "").join(" ")}`.toLocaleLowerCase();
+      productSearchCache.set(p, text);
+    }
+    return description
+      ? text + " " + (p.description || "").toLocaleLowerCase()
+      : text;
+  }
+  const restoredCatalogue = history.state?.vizhaCatalogue;
+  const lastMarkup = new WeakMap();
+  function replaceChangedMarkup(element, markup) {
+    if (lastMarkup.get(element) === markup) return false;
+    element.innerHTML = markup;
+    lastMarkup.set(element, markup);
+    return true;
+  }
+  const isHome = document.body.dataset.page === "home";
+  let homeOccasion = "all";
+  let homeFeaturedIds = [1101, 1105, 1107, 1201];
+  function openCollection(parameters = {}) {
+    const query = new URLSearchParams(parameters).toString();
+    scope.navigate(`/e-invitations/${query ? "?" + query : ""}`, false);
+  }
+  let languageReturnProduct = null;
+  const normalizeProducts = (records) =>
+    records.map((product) => ({
+      ...product,
+      image: assetURL(product.image),
+    }));
+  const featured = normalizeProducts(catalogue.products);
+  let products = featured;
+  const cardNodes = new Map(
+    [...scope.querySelectorAll("#product-grid [data-product]")].map(
+      (element) => {
+        const id = Number(element.dataset.product);
+        return [
+          id,
+          {
+            element,
+            signature: JSON.stringify(products.find((p) => p.id === id)),
+          },
+        ];
+      },
+    ),
+  );
+  let catalogueRendered = false;
+  let featuredIds = featured.map((p) => p.id);
+  let currentFilter = "all";
+  let currentTheme = "all";
+  const designThemes = {
+    all: "All themes",
+    murugan: "Murugan",
+    "murugan-valli": "Murugan & Valli",
+    shiva: "Shiva",
+    "shiva-parvati": "Shiva & Parvati",
+    "little-murugan": "Little Murugan",
+    "little-shiva-parvati": "Little Shiva & Parvati",
+    temple: "Temple exteriors",
+    krishna: "Krishna",
+    christian: "Christian",
+    muslim: "Muslim / Nikah",
+  };
+  const occasionLabels = {
+    all: "All occasions",
+    wedding: "Wedding",
+    engagement: "Engagement",
+    celebrations: "Celebrations",
+    reception: "Reception",
+    "save-the-date": "Save the date",
+    "baby-shower": "Baby shower",
+    "ear-piercing": "Kaathani Vizha",
+    housewarming: "Housewarming",
+    naming: "Naming ceremony",
+    birthday: "Birthday",
+    "manjal-neerattu-vizha": "Manjal Neerattu Vizha",
+  };
+  const occasionSearchTerms = {
+    wedding:
+      "muhurtham muhurtam kalyanam thirumanam pelli vivaham maduve shaadi திருமணம்",
+    engagement:
+      "nichayam nichayathartham nischayathartham nischitartham நிச்சயதார்த்தம்",
+    "baby-shower": "seemantham seemantham valaikappu வளைகாப்பு சீமந்தம்",
+    housewarming:
+      "griha pravesh grihapravesh gruhapravesam puthumanai puguvizha புதுமனை",
+    "ear-piercing": "kaathani kathani kadhani vizha காதணி",
+    naming: "namakaranam namakarana பெயர் சூட்டு",
+    birthday: "pirandhanal பிறந்தநாள்",
+  };
+  let loading = false;
+  const storageKey = "vow-and-bloom-saved-v1";
+  let saved;
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    saved = new Set(
+      Array.isArray(stored) ? stored.filter(Number.isInteger) : [],
+    );
+  } catch {
+    saved = new Set();
+  }
+  const dialog = $("#content-dialog");
+  const invitationDialog = initializeInvitationDialog(scope, {
+    languageLabel: (language) => locale.labels[language],
+    fit: fitEditorWording,
+  });
+  const menu = $("#menu-dialog");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  scope.listen(
+    document,
+    "error",
+    (event) => {
+      if (!(event.target instanceof HTMLImageElement)) return;
+      const link = event.target.closest(".product-art>a,.ec-art");
+      if (!link || link.querySelector(".image-fallback")) return;
+      event.target.hidden = true;
+      const message = document.createElement("span");
+      message.className = "image-fallback";
+      message.textContent =
+        "Artwork preview unavailable. Open the design to take a closer look.";
+      link.append(message);
+    },
+    true,
+  );
+  function productPrice(p) {
+    return typeof p.price === "number" &&
+      Number.isFinite(p.price) &&
+      p.price >= 0
+      ? `<span class="product-price"><small>Price</small><strong>${priceFormatter.format(p.price).replace(/\.00$/, "")}</strong></span>`
+      : '<span class="product-price price-pending"><small>Price</small><span>Coming soon</span></span>';
+  }
+  function catalogueLanguage() {
+    const context = locale.context();
+    return services.InvitationPreview.languages.includes(context.language)
+      ? context.language
+      : locale.stateLanguages[context.state] || "ta";
+  }
+  const scenes = Object.fromEntries(
+    [
+      [
+        "temple-dawn",
+        "Temple at Dawn",
+        "A warm temple courtyard, imagined for a cinematic celebration.",
+      ],
+      [
+        "jasmine-garden",
+        "The Jasmine Garden",
+        "An intimate floral world for a beautiful beginning.",
+      ],
+      [
+        "lotus-lake",
+        "Lotus Lake",
+        "A quiet lakeside setting for a celebration of your own.",
+      ],
+      [
+        "tamil-paper-keepsake",
+        "Tamil Blessings on Paper",
+        "Tamil wedding stationery with jasmine, traditional lamps, and a maroon envelope.",
+      ],
+      [
+        "paper-maroon",
+        "The Mandap Paper Collection",
+        "A rich maroon keepsake with delicate architectural detail.",
+      ],
+    ].map(([key, name, description]) => [
+      key,
+      {
+        name,
+        description,
+        image: `/assets/vow-and-bloom/${key}.webp`,
+      },
+    ]),
+  );
+  function languageOptions(selected, includeAll = true) {
+    return Object.entries(locale.labels)
+      .filter(([key]) => includeAll || key !== "all")
+      .map(
+        ([key, label]) =>
+          `<option value="${key}"${key === selected ? " selected" : ""}>${label}</option>`,
+      )
+      .join("");
+  }
+  const previewLanguages = new Map();
+  const nativeLanguageLabels = {
+    ta: "தமிழ்",
+    te: "తెలుగు",
+    kn: "ಕನ್ನಡ",
+    ml: "മലയാളം",
+    hi: "हिन्दी",
+    en: "Aa",
+  };
+  function previewLanguageMarkup(language, message, product) {
+    return `<div class="preview-language"><span class="preview-language-label" id="preview-language-label">Invitation language</span><div class="preview-language-tabs" role="tablist" aria-labelledby="preview-language-label">${Object.entries(
+      nativeLanguageLabels,
+    )
+      .filter(([key]) => !product?.languages || product.languages.includes(key))
+      .map(
+        ([key, label]) =>
+          `<button type="button" role="tab" id="preview-tab-${key}" data-preview-language="${key}" aria-controls="preview-invitation" aria-selected="${key === language}" tabindex="${key === language ? "0" : "-1"}"><span lang="${key}">${label}</span>${key !== "en" ? `<small>${locale.labels[key]}</small>` : "<small>English</small>"}</button>`,
+      )
+      .join(
+        "",
+      )}</div><p id="preview-language-note" role="status">${escapeHTML(message || `Previewing in ${locale.labels[language]}. Same design, your preferred language.`)}</p>${product?.languages?.length === 1 ? "" : `<button class="text-link" data-info="language">Suggest a language from my state ${icon("pin")}</button>`}</div>`;
+  }
+  function invitationMarkup(p, language, pageIndex = 0) {
+    const sample = services.InvitationPreview.content(p, language);
+    return sample
+      ? services.VizhaStudio.template(
+          p,
+          language,
+          wording(sample, quickEditor.previewDraft(p.id, language)),
+          pageIndex,
+        )
+      : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`;
+  }
+  let previewRequest = 0;
+  function cancelPreview() {
+    previewRequest++;
+    cancelTemplateLoad(scope);
+  }
+  scope.listen(dialog, "close", cancelPreview);
+  async function showPreview(p, message, requestedLanguage, focusTab = false) {
+    if (!p) return;
+    const request = ++previewRequest;
+    try {
+      p = await ensureTemplate(scope, p);
+    } catch (error) {
+      if (!scope.disposed && error.name !== "AbortError")
+        showNotification(error.message, "error");
+      return;
+    }
+    if (scope.disposed || request !== previewRequest) return;
+    const requested =
+      requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
+    const language =
+      p.languages && !p.languages.includes(requested)
+        ? p.languages[0]
+        : requested;
+    if (p.id) previewLanguages.set(p.id, language);
+    const copy = `<span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}${p.pageCount ? `<span class="preview-page-count">${p.pageCount} pages included</span>` : ""}</div>${previewLanguageMarkup(language, p.languages?.length === 1 ? "Tamil wording · Personalize both pages." : message, p)}<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalizing ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}`;
+    if (p.id) {
+      invitationDialog.show({
+        product: p,
+        language,
+        art: invitationMarkup(p, language),
+        panel: copy,
+        view: "preview",
+        focusTab,
+        renderPage:
+          p.pageCount > 1
+            ? (index) => invitationMarkup(p, language, index)
+            : undefined,
+      });
+      return;
+    }
+    dialog.dataset.view = "preview";
+    $("#dialog-content").innerHTML =
+      `<div class="design-preview"><div class="preview-art"><img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}"></div><div class="preview-copy">${copy}</div></div>`;
+    if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
+    document.body.classList.add("dialog-open");
+    $(".dialog-close").focus({ preventScroll: true });
+  }
+
+  const invitationDrafts = new Map();
+  const draftFields = [
+    "kicker",
+    "heading",
+    "date",
+    "time",
+    "place",
+    "closing",
+    "age",
+  ];
+  function invitationDraftKey(id, language) {
+    return `vizha-invitation-draft-v1:${id}:${language}`;
+  }
+  function readInvitationDraft(id, language) {
+    const key = invitationDraftKey(id, language);
+    if (invitationDrafts.has(key)) return invitationDrafts.get(key);
+    try {
+      const raw = JSON.parse(localStorage.getItem(key));
+      if (!raw || typeof raw !== "object") return null;
+      const draft = {};
+      for (const field of draftFields)
+        if (typeof raw[field] === "string")
+          draft[field] = raw[field].slice(0, 180);
+      if (
+        Array.isArray(raw.people) &&
+        raw.people.length > 0 &&
+        raw.people.length <= 2 &&
+        raw.people.every((name) => typeof name === "string")
+      )
+        draft.people = raw.people.map((name) => name.slice(0, 60));
+      invitationDrafts.set(key, draft);
+      return draft;
+    } catch {
+      return null;
+    }
+  }
+  function showPersonalize(p, language) {
+    if (!p) return;
+    previewRequest++;
+    language = language || previewLanguages.get(p.id) || catalogueLanguage();
+    if (p.languages && !p.languages.includes(language))
+      language = p.languages[0];
+    quickEditor.open(p, language);
+  }
+  function fitEditorWording(card = $("#editor-art .live-invitation")) {
+    const overflow = fitInvitationWording(card);
+    if ($("#editor-fit"))
+      $("#editor-fit").textContent = overflow
+        ? "Some wording is too long for this design. Shorten it or adjust the layout in the studio."
+        : "";
+  }
+  const quickEditor = initializeQuickEditor(scope, services, {
+    products,
+    escapeHTML,
+    formatPrice: (amount) => formatPrice({ price: amount }),
+    fit: fitEditorWording,
+    readDraft: readInvitationDraft,
+    invitationDialog,
+    onBack: (product, language) => showPreview(product, undefined, language),
+  });
+  services.VizhaPersonalization = quickEditor;
+  scope.listen(document, "click", (event) => {
+    const button = event.target.closest("[data-personalize]");
+    if (button)
+      showPersonalize(
+        products.find((p) => String(p.id) === button.dataset.personalize),
+        button.dataset.personalizeLanguage || dialog.dataset.invitationLanguage,
+      );
+  });
+  function switchPreviewLanguage(language) {
+    if (dialog.dataset.invitationLanguage === language) return;
+    const current = products.find(
+      (p) => String(p.id) === dialog.dataset.productId,
+    );
+    if (!current || !services.InvitationPreview.languages.includes(language))
+      return;
+    showPreview(
+      current,
+      `${locale.labels[language]} wording · Each language keeps its own draft.`,
+      language,
+      true,
+    );
+  }
+  scope.listen(document, "click", (event) => {
+    const tab = event.target.closest("[data-preview-language]");
+    if (tab) switchPreviewLanguage(tab.dataset.previewLanguage);
+  });
+  scope.listen(document, "keydown", (event) => {
+    const tab = event.target.closest("[data-preview-language]");
+    if (!tab) return;
+    const tabs = [
+      ...$(".preview-language-tabs").querySelectorAll("[role=tab]"),
+    ];
+    const index = tabs.indexOf(tab);
+    const next =
+      event.key === "ArrowRight"
+        ? (index + 1) % tabs.length
+        : event.key === "ArrowLeft"
+          ? (index - 1 + tabs.length) % tabs.length
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? tabs.length - 1
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    switchPreviewLanguage(tabs[next].dataset.previewLanguage);
+  });
+  scope.listen(
+    document,
+    "error",
+    (event) => {
+      if (!event.target.matches?.(".invitation-background")) return;
+      event.target.hidden = true;
+      event.target
+        .closest(".live-invitation")
+        .querySelector(".invitation-art-error").hidden = false;
+    },
+    true,
+  );
+  function showInfo(view) {
+    cancelPreview();
+    if (view === "cart") {
+      quickEditor.cart();
+      return;
+    }
+    if (view === "language") {
+      showLanguageSettings();
+      return;
+    }
+    if (view === "account") {
+      scope.navigate("/account/", false);
+      return;
+    }
+    if (view === "formats") {
+      const formats = [
+        [
+          "E-invitation cards",
+          "A single-image invitation for a clear, familiar announcement.",
+          `${products.length} original image designs · Filter by occasion and language`,
+          "digital",
+          "Browse image designs",
+        ],
+        [
+          "Video invites",
+          "An invitation film for couples who want their announcement to tell a story.",
+          "Choose this for a celebration in motion",
+          "videos",
+          "Explore video styles",
+        ],
+        [
+          "Web invites",
+          "A website that brings your story and celebration details together in one link.",
+          "Choose this for an organised home for your celebration",
+          "web-invites",
+          "Explore website styles",
+        ],
+        [
+          "3D video invites",
+          "A cinematic invitation film set in a three-dimensional world.",
+          "Choose this for a 3D film your guests watch",
+          "video-3d",
+          "Explore 3D video styles",
+        ],
+        [
+          "3D walk-in invitations",
+          "An immersive invitation world for your guests to explore.",
+          "Choose this for an interactive sense of place",
+          "walk-in",
+          "Explore walk-in themes",
+        ],
+      ];
+      dialog.dataset.view = "info";
+      $("#dialog-content").innerHTML =
+        `<div class="format-comparison"><span class="eyebrow">FIVE WAYS TO BEGIN BEAUTIFULLY</span><h2 id="dialog-title">Which invitation is right for you?</h2><p>Choose how you would like your guests to receive your invitation. You can explore every format before deciding.</p><div class="comparison-grid">${formats.map(([name, copy, status, section, action]) => `<article><h3>${name}</h3><p>${copy}</p><small>${status}</small><a href="#${section}" data-close>${action} ${icon("arrow")}</a></article>`).join("")}</div></div>`;
+      if (!dialog.open) dialog.showModal();
+      scope.motion.enter($("#dialog-content"), "dialog");
+      document.body.classList.add("dialog-open");
+      return;
+    }
+    const messages = {
+      printed: [
+        "Something worth keeping.",
+        "Printed cards are planned for a future launch. Explore the digital collection for now; printing, delivery and physical orders are not available on this preview.",
+      ],
+      videos: [
+        "Video invitations",
+        "A celebration announcement told through film. This homepage currently showcases our e-invitation card collection.",
+      ],
+      "video-3d": [
+        "3D video invitations",
+        "A cinematic invitation film with three-dimensional settings. This homepage currently showcases our e-invitation card collection.",
+      ],
+      "web-invites": [
+        "Web invitations",
+        "Your story and celebration details together in one invitation website. This homepage currently showcases our e-invitation card collection.",
+      ],
+      "walk-in": [
+        "3D walk-in invitations",
+        "An invitation world your guests can explore. This homepage currently showcases our e-invitation card collection.",
+      ],
+      "how-it-works": [
+        "Find an invitation that feels like you.",
+        "Choose an occasion, language or design theme. Open a full preview and switch the invitation language. Select Personalize to edit names, wording and event details with a live preview. Your drafts and favourites stay in this browser.",
+      ],
+      questions: [
+        "A little clarity before you choose.",
+        "Preview the designs in six languages and save your favourites without an account. Saved designs stay in this browser. Personalize the wording and save a draft in this browser. Online checkout is not enabled yet.",
+      ],
+      about: [
+        "Rooted in our traditions.",
+        "Vizha Invites is an invitation boutique with South Indian roots, made for families celebrating across India. From weddings and engagements to Seemantham and housewarming, explore original designs that feel close to home.",
+      ],
+      privacy: [
+        "Your preferences stay with you.",
+        "Saved designs, your chosen language and an optional state suggestion are stored in this browser. State suggestions are used for up to seven days. Precise coordinates are used only for the state lookup and are not saved or sent to a geocoding service. No account is needed.",
+      ],
+    };
+    const [title, copy] = messages[view] || messages.about;
+    dialog.dataset.view = "info";
+    $("#dialog-content").innerHTML =
+      `<div class="dialog-empty">${icon("lotus")}<h2 id="dialog-title">${title}</h2><p>${copy}</p><a class="button button-primary" href="#collection" data-close>Explore the collection ${icon("arrow")}</a></div>`;
+    if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
+    document.body.classList.add("dialog-open");
+  }
+  function emptyState(
+    title,
+    copy,
+    action = '<button class="button button-outline" data-reset>Clear filters</button>',
+  ) {
+    return `<div class="empty-state"><h3>${title}</h3><p>${copy}</p>${action}</div>`;
+  }
+  function updateLanguagePriority() {
+    if (!$("#language-priority-title")) return;
+    const context = locale.context();
+    const label = locale.labels[context.language];
+    $("#language-priority-title").textContent =
+      context.language === "all"
+        ? "Every language, equally welcome."
+        : `${label} invitations, shown first.`;
+    $("#language-priority-copy").textContent =
+      context.source === "choice"
+        ? `Your choice${context.state ? ` · ${context.state}` : ""}. You can switch anytime.`
+        : context.state
+          ? `${context.state} · ${context.language === "all" ? "Choose the language you prefer." : "A state-based suggestion. All other languages are still available."}`
+          : context.source === "browser"
+            ? "Suggested from your browser language. You can switch anytime."
+            : "Use your location or choose a state to find a language that feels like home.";
+  }
+  function showLanguageSettings() {
+    cancelPreview();
+    languageReturnProduct =
+      dialog.open && dialog.dataset.view === "preview"
+        ? products.find((p) => String(p.id) === dialog.dataset.productId)
+        : null;
+    const context = locale.context();
+    dialog.dataset.view = "language";
+    $("#dialog-content").innerHTML =
+      `<div class="language-settings"><span class="eyebrow">YOUR PLACE. YOUR LANGUAGE.</span><h2 id="dialog-title">Make yourself at home.</h2><p>We can suggest a language from your state. Your own choice always comes first.</p><div class="locate-box"><div>${icon("pin")}<span><strong>Find my state</strong><small>Allow location access when your browser asks.</small></span></div><button type="button" class="button button-outline" id="locate-state">Use my location ${icon("arrow")}</button><small>Your coordinates stay in this browser. We only remember the state suggestion.</small></div><form id="language-settings-form"><label for="visitor-state">State / union territory <span>optional</span></label><select id="visitor-state"><option value="">Choose your state</option>${locale.states.map((state) => `<option${state === context.state ? " selected" : ""}>${state}</option>`).join("")}</select><p class="state-suggestion" id="state-suggestion"></p><button type="button" class="text-link" id="use-state-suggestion" hidden>Use this suggestion ${icon("arrow")}</button><label for="preferred-invitation-language">Invitation language</label><select id="preferred-invitation-language">${languageOptions(catalogueLanguage(), false)}</select><p class="language-choice-note">All designs use this language. You can switch to another language inside any invitation preview.</p><button type="submit" class="button button-primary">Apply preference ${icon("arrow")}</button></form><p class="location-status" id="location-status" role="status" aria-live="polite"></p>${languageReturnProduct ? '<button class="text-link" data-back-to-preview>Back to invitation preview</button>' : ""}<details class="location-details"><summary>About location suggestions</summary><p>State-level suggestions can be approximate, especially near borders. Location is optional; you can always choose a language yourself. No district or address is collected.</p><p>Boundary data: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a> / DataMeet India community / Election Commission of India. Simplified for this lookup. <a href="https://creativecommons.org/licenses/by/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY 2.5 IN</a>.</p></details></div>`;
+    updateStateSuggestion();
+    if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
+    document.body.classList.add("dialog-open");
+    $(".dialog-close").focus();
+  }
+  function updateStateSuggestion() {
+    const state = $("#visitor-state").value;
+    const suggested = locale.stateLanguages[state];
+    $("#state-suggestion").textContent = !state
+      ? "Or choose a language directly below."
+      : suggested
+        ? `${locale.labels[suggested]} is suggested for ${state}.`
+        : "Choose the language you prefer from our available collections.";
+    $("#use-state-suggestion").hidden = !suggested;
+  }
+  scope.listen(document, "change", (event) => {
+    if (event.target.id === "visitor-state") {
+      updateStateSuggestion();
+      if (locale.context().source !== "choice")
+        $("#preferred-invitation-language").value =
+          locale.stateLanguages[event.target.value] || catalogueLanguage();
+    }
+  });
+  scope.listen(document, "submit", (event) => {
+    if (event.target.id !== "language-settings-form") return;
+    event.preventDefault();
+    const state = $("#visitor-state").value;
+    if (state) locale.chooseState(state);
+    else locale.clearState();
+    const language = $("#preferred-invitation-language").value;
+    const stored = locale.choose(language);
+    renderProducts();
+    if (languageReturnProduct) {
+      const selected = catalogueLanguage();
+      showPreview(
+        languageReturnProduct,
+        `Previewing this invitation in ${locale.labels[selected]}.`,
+        selected,
+        true,
+      );
+      languageReturnProduct = null;
+    } else {
+      dialog.close();
+      (
+        $(".language-personalisation [data-info]") || $(".site-header .brand")
+      ).focus();
+    }
+    notify(
+      stored
+        ? "Language preference updated."
+        : "Preference kept for this visit. Browser storage is unavailable.",
+      stored ? "info" : "error",
+    );
+  });
+  scope.listen(document, "click", async (event) => {
+    if (event.target.closest("#use-state-suggestion"))
+      $("#preferred-invitation-language").value =
+        locale.stateLanguages[$("#visitor-state").value] || catalogueLanguage();
+    if (
+      event.target.closest("[data-back-to-preview]") &&
+      languageReturnProduct
+    ) {
+      showPreview(languageReturnProduct);
+      languageReturnProduct = null;
+    }
+    const button = event.target.closest("#locate-state");
+    if (!button) return;
+    button.disabled = true;
+    button.textContent = "Finding your state…";
+    const status = $("#location-status");
+    const draftState = $("#visitor-state").value;
+    const draftLanguage = $("#preferred-invitation-language").value;
+    status.textContent = "Waiting for your browser’s location permission…";
+    const result = await locale.locate();
+    if (!button.isConnected) return;
+    button.disabled = false;
+    button.innerHTML = `Use my location ${icon("arrow")}`;
+    if (result.error) {
+      status.textContent = result.error;
+      notify(result.error, "error");
+      return;
+    }
+    const draftChanged =
+      $("#visitor-state").value !== draftState ||
+      $("#preferred-invitation-language").value !== draftLanguage;
+    if (!draftChanged) $("#visitor-state").value = result.state;
+    updateStateSuggestion();
+    if (!result.keptChoice && !draftChanged)
+      $("#preferred-invitation-language").value = catalogueLanguage();
+    status.textContent = `Your approximate state is ${result.state}.${draftChanged ? " Your selection below has been kept." : result.keptChoice ? " Your chosen language has been kept." : result.language === "all" ? " Choose your preferred language below." : ` All invitation previews now use ${locale.labels[result.language]}.`}${result.stored ? "" : " This suggestion is only kept for this visit."}`;
+  });
+  scope.listen(window, "invitation-language-change", () => {
+    previewLanguages.clear();
+    updateLanguagePriority();
+    renderProducts();
+  });
+  function renderProducts() {
+    if (!isHome && !$("#product-grid")) return;
+    if (isHome) {
+      renderFeaturedRail();
+      return;
+    }
+    const language = catalogueLanguage();
+    const celebrations = [
+      "birthday",
+      "ear-piercing",
+      "housewarming",
+      "naming",
+      "baby-shower",
+      "manjal-neerattu-vizha",
+    ];
+    let selected = products.filter(
+      (p) =>
+        currentFilter === "all" ||
+        (currentFilter === "celebrations"
+          ? p.categories.some((c) => celebrations.includes(c))
+          : p.categories.includes(currentFilter)),
+    );
+    const recommended = [
+      ...new Set([
+        1101,
+        1105,
+        1107,
+        1201,
+        ...homeFeaturedIds,
+        ...featuredIds,
+        ...products.map((p) => p.id),
+      ]),
+    ];
+    const rank = new Map(recommended.map((id, index) => [id, index]));
+    selected.sort((a, b) => rank.get(a.id) - rank.get(b.id));
+    selected = selected.filter(
+      (p) => currentTheme === "all" || p.collection === currentTheme,
+    );
+    const query = ($("#catalogue-search")?.value || "").trim();
+    const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    selected = selected.filter((p) => {
+      const text = searchText(p, true);
+      return terms.every((term) => text.includes(term));
+    });
+    const themeLabel = $("#theme-filter-value");
+    if (themeLabel) themeLabel.textContent = designThemes[currentTheme];
+    const sort = $("#catalogue-sort")?.value || "price-high";
+    if (sort !== "recommended")
+      selected.sort((a, b) => {
+        const aPrice = Number.isFinite(a.price) ? a.price : null,
+          bPrice = Number.isFinite(b.price) ? b.price : null;
+        if (aPrice === null) return bPrice === null ? 0 : 1;
+        if (bPrice === null) return -1;
+        return sort === "price-low" ? aPrice - bPrice : bPrice - aPrice;
+      });
+    const grid = $("#product-grid");
+    let changed;
+    if (selected.length) {
+      const cards = selected.map((product, index) => {
+        const signature = JSON.stringify(product);
+        let cached = cardNodes.get(product.id);
+        if (!cached || cached.signature !== signature) {
+          const template = document.createElement("template");
+          template.innerHTML = catalogueCardMarkup(
+            product,
+            index,
+            saved.has(product.id),
+          );
+          cached = { element: template.content.firstElementChild, signature };
+          cardNodes.set(product.id, cached);
+        }
+        const image = cached.element.querySelector("img");
+        if (index < 5) image.loading = "eager";
+        return cached.element;
+      });
+      changed =
+        cards.length !== grid.children.length ||
+        cards.some((card, index) => grid.children[index] !== card);
+      if (changed) grid.replaceChildren(...cards);
+      lastMarkup.delete(grid);
+      refreshSaved();
+    } else {
+      changed = replaceChangedMarkup(
+        grid,
+        !products.length
+          ? emptyCatalogueMarkup
+          : emptyState(
+              "Let’s find another match.",
+              "Try another occasion or language to find your invitation.",
+            ),
+      );
+    }
+    if (changed && catalogueRendered) scope.motion.enter(grid, "catalogue");
+    catalogueRendered = true;
+    scope
+      .querySelectorAll("[data-catalogue-count]")
+      .forEach((label) => (label.textContent = products.length));
+    const languageLabel = locale.labels[language] || "All languages";
+    $("#collection-summary").textContent =
+      `${selected.length} invitation${selected.length === 1 ? "" : "s"}${query ? ` for “${query}”` : ""}${currentFilter !== "all" ? ` · ${occasionLabels[currentFilter] || currentFilter}` : ""}${language !== "all" ? ` · ${languageLabel}` : ""}${currentTheme !== "all" ? ` · ${designThemes[currentTheme]}` : ""}`;
+    const clearFilters = $("[data-clear-filters]");
+    if (clearFilters)
+      clearFilters.hidden =
+        currentFilter === "all" && currentTheme === "all" && !query;
+    scope.querySelectorAll("[data-collection-count]").forEach((label) => {
+      label.textContent = products.filter((p) =>
+        matchesOccasion(p, label.dataset.collectionCount),
+      ).length;
+    });
+    updateTabIndicator();
+    scope.querySelectorAll("[data-occasion-count]").forEach((label) => {
+      const count = products.filter((p) =>
+        p.categories.includes(label.dataset.occasionCount),
+      ).length;
+      label.textContent = count
+        ? `${count} design${count === 1 ? "" : "s"}`
+        : "Coming soon";
+    });
+    const navigationState = {
+      filter: currentFilter,
+      theme: currentTheme,
+      query: $("#catalogue-search")?.value || "",
+      sort: $("#catalogue-sort")?.value || "price-high",
+    };
+    try {
+      if (
+        JSON.stringify(history.state?.vizhaCatalogue) !==
+        JSON.stringify(navigationState)
+      )
+        history.replaceState(
+          {
+            ...history.state,
+            vizhaCatalogue: navigationState,
+          },
+          "",
+        );
+    } catch {}
+  }
+  const celebrationOccasions = [
+    "birthday",
+    "ear-piercing",
+    "housewarming",
+    "naming",
+    "baby-shower",
+    "manjal-neerattu-vizha",
+  ];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let railItems = [],
+    railActive = 0,
+    railTotal = 0,
+    railHref = "/e-invitations/",
+    railLabel = "";
+  let railRendered = false;
+  function matchesOccasion(p, occasion) {
+    if (occasion === "all") return true;
+    if (occasion === "celebrations")
+      return p.categories.some((c) => celebrationOccasions.includes(c));
+    return p.categories.includes(occasion);
+  }
+  function renderFeaturedRail() {
+    const rail = $("#featured-rail");
+    if (!rail) return;
+    const matching = products.filter((p) => matchesOccasion(p, homeOccasion));
+    const picked = homeFeaturedIds
+      .map((id) => products.find((p) => p.id === id))
+      .filter((p) => p && matchesOccasion(p, homeOccasion));
+    railItems = [...new Set([...picked, ...matching])].slice(0, 10);
+    const preferred = locale.context().language;
+    if (preferred !== "all")
+      railItems.sort(
+        (a, b) =>
+          Number(b.language === preferred) - Number(a.language === preferred),
+      );
+    railTotal = matching.length;
+    railLabel =
+      homeOccasion === "all"
+        ? ""
+        : homeOccasion === "celebrations"
+          ? " celebration"
+          : ` ${occasionLabels[homeOccasion].toLowerCase()}`;
+    railHref = `/e-invitations/${homeOccasion === "all" ? "" : `?occasion=${homeOccasion}`}`;
+    scope
+      .querySelectorAll("[data-home-occasion]")
+      .forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.homeOccasion === homeOccasion),
+        ),
+      );
+    scope
+      .querySelectorAll("[data-occasion-total]")
+      .forEach(
+        (label) =>
+          (label.textContent = products.filter((p) =>
+            matchesOccasion(p, label.dataset.occasionTotal),
+          ).length),
+      );
+    const seeAll = $("#featured-see-all");
+    seeAll.href = railHref;
+    seeAll.querySelector("span").innerHTML =
+      `See all<span class="fs-see-all-more"> <span data-featured-total>${railTotal}</span>${railLabel} designs</span>`;
+    seeAll.setAttribute(
+      "aria-label",
+      `See all ${railTotal}${railLabel} designs`,
+    );
+    const extras = matching
+      .filter((p) => !railItems.includes(p))
+      .concat(railItems)
+      .slice(0, 3);
+    if (!matching.length) {
+      replaceChangedMarkup(
+        rail,
+        `<li class="fs-slide">${emptyCatalogueMarkup}</li>`,
+      );
+      $("[data-rail-prev]").disabled = true;
+      $("[data-rail-next]").disabled = true;
+      $("#featured-position").textContent = "No invitations available";
+      $("#home-results").textContent = "No invitations available";
+      railRendered = true;
+      return;
+    }
+    const markup =
+      railItems
+        .map(
+          (p, i) =>
+            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px")} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span> <span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
+        )
+        .join("") +
+      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
+    if (replaceChangedMarkup(rail, markup)) {
+      railActive = -1;
+      goToSlide(0, true);
+      if (railRendered) scope.motion.enter(rail);
+    }
+    railRendered = true;
+  }
+  function slideOffset(index) {
+    const rail = $("#featured-rail"),
+      slide = rail.children[index];
+    return slide ? slide.offsetLeft - rail.children[0].offsetLeft : 0;
+  }
+  function goToSlide(index, instant = false) {
+    const rail = $("#featured-rail");
+    if (!rail || !rail.children.length) return;
+    index = Math.max(0, Math.min(rail.children.length - 1, index));
+    rail.scrollTo({
+      left: slideOffset(index),
+      behavior: instant || reduceMotion.matches ? "instant" : "smooth",
+    });
+    if (instant) updateRail();
+  }
+  function updateRail() {
+    const rail = $("#featured-rail");
+    if (!rail || !rail.children.length) return;
+    if (!railItems.length) return;
+    const start = rail.scrollLeft,
+      width = rail.clientWidth,
+      end = rail.scrollWidth - width;
+    const origin = rail.children[0].offsetLeft;
+    const boxes = [...rail.children].map((slide, i) => ({
+      index: i,
+      left: slide.offsetLeft - origin,
+      width: slide.offsetWidth,
+    }));
+    let nearest = 0,
+      best = Infinity;
+    for (const box of boxes) {
+      const distance = Math.abs(box.left - start);
+      if (distance < best) {
+        best = distance;
+        nearest = box.index;
+      }
+    }
+    const visible = boxes.filter(
+      (box) => box.left + box.width > start + 4 && box.left < start + width - 4,
+    );
+    const first = visible[0]?.index || 0,
+      last = visible.at(-1)?.index || 0;
+    const label =
+      first >= railItems.length
+        ? "Full collection"
+        : `${first + 1}–${Math.min(last + 1, railItems.length)} of ${railItems.length} featured`;
+    $("[data-rail-prev]").disabled = start <= 2;
+    $("[data-rail-next]").disabled = start >= end - 2;
+    railActive = nearest;
+    if ($("#featured-position").textContent !== label) {
+      $("#featured-position").textContent = label;
+      $("#home-results").textContent = label;
+    }
+  }
+  function updateTabsFade() {
+    const tabs = $(".fs-tabs");
+    if (!tabs) return;
+    const end = tabs.scrollWidth - tabs.clientWidth,
+      left = tabs.scrollLeft,
+      overflow = end > 2;
+    tabs.classList.toggle("fade-end", overflow && left < end - 2);
+    tabs.classList.toggle("fade-start", overflow && left > 2);
+  }
+  if (isHome) {
+    const rail = $("#featured-rail");
+    let frame = 0;
+    const schedule = () => {
+      scope.cancelAnimationFrame(frame);
+      frame = scope.requestAnimationFrame(updateRail);
+    };
+    scope.listen(rail, "scroll", schedule, {
+      passive: true,
+    });
+    let railWidth = innerWidth;
+    scope.listen(window, "resize", () => {
+      if (innerWidth === railWidth) return;
+      railWidth = innerWidth;
+      if (railActive >= 0) goToSlide(railActive, true);
+      updateTabsFade();
+    });
+    scope.listen(scope.querySelector("[data-rail-prev]"), "click", () =>
+      goToSlide(railActive - 1),
+    );
+    scope.listen(scope.querySelector("[data-rail-next]"), "click", () =>
+      goToSlide(railActive + 1),
+    );
+    scope.listen(rail, "keydown", (event) => {
+      const moves = {
+        ArrowLeft: railActive - 1,
+        ArrowRight: railActive + 1,
+        Home: 0,
+        End: rail.children.length - 1,
+      };
+      if (event.key in moves) {
+        event.preventDefault();
+        goToSlide(moves[event.key]);
+      }
+    });
+    scope.listen(rail, "focusin", (event) => {
+      const slide = event.target.closest(".fs-slide");
+      if (
+        slide &&
+        event.target.matches(":focus-visible") &&
+        Number(slide.dataset.index) !== railActive
+      )
+        goToSlide(Number(slide.dataset.index));
+    });
+    scope.listen(
+      rail,
+      "click",
+      (event) => {
+        if (dragMoved) {
+          event.preventDefault();
+          event.stopPropagation();
+          dragMoved = false;
+          return;
+        }
+        const slide = event.target.closest(".fs-slide");
+        if (!slide) return;
+        const card = event.target.closest("[data-rail-open]");
+        if (card)
+          showPreview(
+            products.find((p) => p.id === Number(card.dataset.railOpen)),
+          );
+      },
+      true,
+    );
+    let drag = null,
+      dragMoved = false;
+    scope.listen(rail, "pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      drag = {
+        x: event.clientX,
+        left: rail.scrollLeft,
+        id: event.pointerId,
+      };
+      dragMoved = false;
+    });
+    scope.listen(rail, "pointermove", (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.x;
+      if (!dragMoved && Math.abs(dx) < 6) return;
+      if (!dragMoved) {
+        dragMoved = true;
+        rail.setPointerCapture(drag.id);
+        rail.classList.add("is-dragging");
+      }
+      rail.scrollLeft = drag.left - dx;
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      drag = null;
+      if (!dragMoved) return;
+      rail.classList.remove("is-dragging");
+      updateRail();
+      goToSlide(railActive);
+    };
+    scope.listen(rail, "pointerup", endDrag);
+    scope.listen(rail, "pointercancel", endDrag);
+    scope.listen(rail, "dragstart", (event) => event.preventDefault());
+    const tabs = $(".fs-tabs");
+    scope.listen(tabs, "scroll", updateTabsFade, {
+      passive: true,
+    });
+    scope.listen(tabs, "click", (event) => {
+      const tab = event.target.closest("button");
+      if (tab)
+        tab.scrollIntoView({
+          inline: "nearest",
+          block: "nearest",
+          behavior: reduceMotion.matches ? "instant" : "smooth",
+        });
+    });
+    updateTabsFade();
+  }
+  function refreshSaved() {
+    scope.querySelectorAll("[data-save]").forEach((button) => {
+      const id = Number(button.dataset.save);
+      button.setAttribute("aria-pressed", String(saved.has(id)));
+      const p = products.find((item) => item.id === id);
+      if (p && !button.classList.contains("sv-remove"))
+        button.setAttribute(
+          "aria-label",
+          `${saved.has(id) ? "Unsave" : "Save"} ${p.name}`,
+        );
+      if (button.classList.contains("fs-save"))
+        button.querySelector("span").textContent = saved.has(id)
+          ? "Saved"
+          : "Save";
+      if (button.closest(".preview-copy"))
+        button.querySelector("span").textContent = saved.has(id)
+          ? "Saved to favourites"
+          : "Save this design";
+    });
+    scope
+      .querySelectorAll(".saved-count,[data-saved-count]")
+      .forEach((badge) => {
+        badge.textContent = saved.size;
+        badge.hidden = !saved.size;
+      });
+    scope.querySelectorAll('[data-open="saved"]').forEach((button) => {
+      const label =
+        (button.querySelector(".sidebar-action-label") || button).textContent
+          .replace(/\s+/g, " ")
+          .trim() || "Saved invitations";
+      button.setAttribute(
+        "aria-label",
+        `${label}${saved.size ? `, ${saved.size} saved` : ""}`,
+      );
+    });
+  }
+  function notify(message, tone = "info") {
+    showNotification(message, tone);
+  }
+  function openDialog(view) {
+    cancelPreview();
+    dialog.dataset.view = view;
+    if (view === "search") {
+      searchLimit = 12;
+      $("#dialog-content").innerHTML =
+        `<div class="dialog-content-panel sx-panel"><h2 id="dialog-title">Find an invitation</h2><label class="search-field sx-field">${icon("search")}<input id="invitation-search" type="search" placeholder="Wedding, Tamil, Seemantham…" aria-label="Search invitation designs" autocomplete="off"></label><div class="sx-chips" role="group" aria-label="Quick searches"><button type="button" data-search-chip="wedding" aria-pressed="false">Wedding</button><button type="button" data-search-chip="engagement" aria-pressed="false">Engagement</button><button type="button" data-search-chip="birthday" aria-pressed="false">Birthday</button><button type="button" data-search-chip="housewarming" aria-pressed="false">Housewarming</button><button type="button" data-search-chip="baby shower" aria-pressed="false">Baby shower</button><button type="button" data-search-chip="tamil" aria-pressed="false">Tamil</button><button type="button" data-search-chip="telugu" aria-pressed="false">Telugu</button><button type="button" data-search-chip="hindi" aria-pressed="false">Hindi</button><button type="button" data-search-chip="english" aria-pressed="false">English</button></div><div class="sx-body"></div><p class="fs-sr" id="sx-status" role="status" aria-live="polite"></p></div>`;
+      scope.cancelAnimationFrame(searchFrame);
+      renderSearch();
+    } else if (view === "saved") renderSaved();
+    if (!dialog.open) dialog.showModal();
+    scope.motion.enter($("#dialog-content"), "dialog");
+    document.body.classList.add("dialog-open");
+    if (view === "search") $("#invitation-search").focus();
+  }
+  let searchLimit = 12;
+  let searchFrame = 0;
+  scope.listen($("#dialog-content"), "input", (event) => {
+    if (
+      dialog.dataset.view !== "search" ||
+      !event.target.matches("#invitation-search")
+    )
+      return;
+    searchLimit = 12;
+    scope.cancelAnimationFrame(searchFrame);
+    searchFrame = scope.requestAnimationFrame(() => {
+      if (dialog.open && dialog.dataset.view === "search") renderSearch();
+    });
+  });
+  scope.listen($("#dialog-content"), "click", (event) => {
+    if (dialog.dataset.view !== "search") return;
+    const chip = event.target.closest("[data-search-chip],[data-search-term]");
+    const input = $("#invitation-search");
+    if (chip) {
+      const term = chip.dataset.searchChip || chip.dataset.searchTerm;
+      input.value = input.value.trim().toLocaleLowerCase() === term ? "" : term;
+      searchLimit = 12;
+      renderSearch();
+      const box = $(".sx-panel").closest("dialog");
+      if (box) box.scrollTop = 0;
+      return;
+    }
+    if (event.target.closest("[data-search-more]")) {
+      searchLimit += 12;
+      renderSearch();
+      return;
+    }
+    if (event.target.closest("[data-search-clear]")) {
+      input.value = "";
+      searchLimit = 12;
+      renderSearch();
+      input.focus();
+    }
+  });
+  function compactCard(p) {
+    const name = escapeHTML(p.name);
+    const occasion = escapeHTML(
+      occasionLabels[p.categories?.[0]] || "Celebration",
+    );
+    const price =
+      typeof p.price === "number" && Number.isFinite(p.price) && p.price >= 0
+        ? priceFormatter.format(p.price).replace(/\.00$/, "")
+        : "Coming soon";
+    return `<li class="sx-card"><button type="button" class="sx-open" data-preview="${p.id}" aria-label="Preview ${name}, ${occasion}, ${escapeHTML(p.languageLabel)}, ${price}"><span class="sx-art"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" loading="lazy" decoding="async"></span><span class="sx-info"><span class="sx-name">${name}</span><span class="sx-meta"><span>${occasion} · ${escapeHTML(p.languageLabel)}</span><b>${price}</b></span></span></button><button type="button" class="sx-save save-button" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${name}">${icon("heart")}</button></li>`;
+  }
+  const searchOccasions = [
+    ["wedding", "Wedding", "wedding"],
+    ["engagement", "Engagement", "engagement"],
+    ["birthday", "Birthday", "birthday"],
+    ["housewarming", "Housewarming", "housewarming"],
+    ["baby-shower", "Baby shower", "baby shower"],
+    ["reception", "Reception", "reception"],
+    ["naming", "Naming ceremony", "naming"],
+    ["ear-piercing", "Kaathani Vizha", "ear-piercing"],
+  ];
+  function renderSearch() {
+    const raw = $("#invitation-search").value.trim();
+    const query = raw.toLocaleLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const matches = products.filter((p) => {
+      const text = searchText(p);
+      return terms.every((term) => text.includes(term));
+    });
+    scope
+      .querySelectorAll("[data-search-chip]")
+      .forEach((chip) =>
+        chip.setAttribute(
+          "aria-pressed",
+          String(chip.dataset.searchChip === query),
+        ),
+      );
+    const body = $(".sx-body");
+    if (!raw) {
+      const popular = homeFeaturedIds
+        .map((id) => products.find((p) => p.id === id))
+        .filter(Boolean);
+      const tiles = searchOccasions
+        .map(([key, label, term]) => {
+          const list = products.filter((p) => p.categories.includes(key));
+          return list.length
+            ? `<li><button type="button" class="sx-occ" data-search-term="${term}"><span class="sx-occ-stack" aria-hidden="true">${list
+                .slice(0, 3)
+                .map(
+                  (p) =>
+                    `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`,
+                )
+                .join(
+                  "",
+                )}</span><span class="sx-occ-copy"><b>${label}</b><small>${list.length} design${list.length === 1 ? "" : "s"}</small></span></button></li>`
+            : "";
+        })
+        .join("");
+      body.innerHTML = `<section class="sx-block" aria-labelledby="sx-popular"><div class="sx-block-head"><h3 id="sx-popular">Popular right now</h3><button type="button" class="sx-link" data-search-term="all">See all ${products.length}</button></div><ul class="sx-results sx-row" role="list">${popular.map(compactCard).join("")}</ul></section><section class="sx-block" aria-labelledby="sx-occasions"><div class="sx-block-head"><h3 id="sx-occasions">Browse by occasion</h3></div><ul class="sx-occ-grid" role="list">${tiles}</ul></section>`;
+      $("#sx-status").textContent = "";
+      return;
+    }
+    const shown = query === "all" ? products : matches;
+    const label =
+      query === "all" ? `All designs` : `Results for “${escapeHTML(raw)}”`;
+    body.innerHTML =
+      `<div class="sx-block-head sx-results-head"><h3>${label} <span>${shown.length}</span></h3><button type="button" class="sx-link" data-search-clear>Clear</button></div>` +
+      (shown.length
+        ? `<ul class="sx-results sx-grid" role="list">${shown.slice(0, searchLimit).map(compactCard).join("")}</ul>`
+        : `<div class="sx-empty">${emptyState("Let’s try another detail.", "No invitations found. Try an occasion, a language or a ceremony name.", '<button class="button button-outline" type="button" data-search-clear>Show popular designs</button>')}</div>`) +
+      (shown.length > searchLimit
+        ? `<div class="sx-more"><button type="button" class="sx-more-button" data-search-more>Show more designs <span>${shown.length - searchLimit} more</span></button></div>`
+        : "");
+    $("#sx-status").textContent =
+      `${shown.length} design${shown.length === 1 ? "" : "s"}`;
+  }
+  function savedCard(p) {
+    const name = escapeHTML(p.name);
+    const occasion = escapeHTML(
+      occasionLabels[p.categories?.[0]] || "Celebration",
+    );
+    const price =
+      typeof p.price === "number" && Number.isFinite(p.price) && p.price >= 0
+        ? priceFormatter.format(p.price).replace(/\.00$/, "")
+        : "Coming soon";
+    const order = [
+      ...new Set(
+        [
+          previewLanguages.get(p.id),
+          p.language,
+          "ta",
+          "te",
+          "kn",
+          "ml",
+          "hi",
+          "en",
+        ].filter(Boolean),
+      ),
+    ];
+    const draftLanguage = order.find((language) =>
+      readInvitationDraft(p.id, language),
+    );
+    const language = draftLanguage || order[0];
+    return `<li class="sv-card"><button type="button" class="sv-art" data-preview="${p.id}" aria-label="Preview ${name}"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" loading="lazy" decoding="async"></button><div class="sv-info"><div class="sv-top"><h3>${name}</h3><button type="button" class="sv-remove" data-save="${p.id}" aria-pressed="true" aria-label="Remove ${name} from your shortlist" title="Remove">${icon("close")}</button></div><p class="sv-meta">${occasion} · ${escapeHTML(p.languageLabel)}</p><div class="sv-tags">${draftLanguage ? `<span class="is-draft">Draft saved</span>` : ""}<b class="sv-price">${price}</b></div><div class="sv-bottom"><div class="sv-actions"><button type="button" class="sv-ghost" data-preview="${p.id}">Preview</button><button type="button" class="sv-primary" data-personalize="${p.id}" data-personalize-language="${language}">${draftLanguage ? "Continue" : "Personalise"} ${icon("arrow")}</button></div></div></div></li>`;
+  }
+  async function shareShortlist() {
+    const list = products.filter((p) => saved.has(p.id));
+    if (!list.length) return;
+    const lines = list.map(
+      (p) =>
+        `• ${p.name} (${occasionLabels[p.categories?.[0]] || "Celebration"}, ${p.languageLabel})`,
+    );
+    const text = `Our invitation shortlist from Vizha Invites:\n${lines.join("\n")}\n\nSee them here: ${location.origin}/e-invitations/`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Our invitation shortlist",
+          text,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      notify("Shortlist copied. Paste it to share with family.");
+    } catch (error) {
+      if (error?.name !== "AbortError")
+        notify("Couldn’t share right now. Please try again.", "error");
+    }
+  }
+  scope.listen(document, "click", (event) => {
+    if (event.target.closest("[data-share-shortlist]")) shareShortlist();
+  });
+  function renderSaved() {
+    const selected = products.filter((p) => saved.has(p.id));
+    if (!saved.size) {
+      $("#dialog-content").innerHTML =
+        `<div class="dialog-empty">${icon("heart")}<h2 id="dialog-title">Keep a little inspiration.</h2><p>Tap the heart on an invitation to save it here. Your favourites stay in this browser for your next visit.</p><a class="button button-primary" href="#collection" data-close>Find your favourites ${icon("arrow")}</a></div>`;
+      return;
+    }
+    const missing = saved.size - selected.length;
+    $("#dialog-content").innerHTML =
+      `<div class="dialog-content-panel sx-panel sv-panel"><div class="sv-head"><div><h2 id="dialog-title">Your shortlist <span class="sv-count">${selected.length}</span></h2></div>${selected.length ? `<button type="button" class="sv-share" data-share-shortlist>${icon("up-right")} Share shortlist</button>` : ""}</div>${missing ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}<ul class="sv-grid" role="list">${selected.map(savedCard).join("")}</ul><div class="sv-foot"><a class="sv-browse" href="/e-invitations/">Browse more designs ${icon("arrow")}</a></div></div>`;
+  }
+  function setFilter(value, focus = false) {
+    currentFilter = value;
+    ($("#tab-all [data-tab-label]") || $("#tab-all")).textContent = [
+      "all",
+      "wedding",
+      "engagement",
+      "celebrations",
+    ].includes(value)
+      ? "All designs"
+      : occasionLabels[value] || value;
+    scope.querySelectorAll("[data-filter]").forEach((button) => {
+      const known = ["all", "wedding", "engagement", "celebrations"].includes(
+        value,
+      );
+      const active = button.dataset.filter === (known ? value : "all");
+      button.setAttribute("aria-selected", String(active));
+      button.tabIndex = active ? 0 : -1;
+      if (active && focus) button.focus();
+    });
+    $("#product-grid").setAttribute(
+      "aria-labelledby",
+      `tab-${["all", "wedding", "engagement", "celebrations"].includes(value) ? value : "all"}`,
+    );
+    renderProducts();
+  }
+  function validProduct(p) {
+    return (
+      p &&
+      Number.isInteger(p.id) &&
+      typeof p.name === "string" &&
+      Array.isArray(p.categories) &&
+      p.categories.every((c) => typeof c === "string") &&
+      ["ta", "en", "te", "kn", "ml", "hi"].includes(p.language) &&
+      typeof p.languageLabel === "string" &&
+      p.url === "#collection" &&
+      p.status === "active" &&
+      typeof p.image === "string"
+    );
+  }
+  async function loadCatalogue() {
+    if (loading) return;
+    loading = true;
+    $("#product-grid,#featured-rail")?.setAttribute("aria-busy", "true");
+    scope.querySelectorAll("[data-retry]").forEach((b) => {
+      b.disabled = true;
+      b.textContent = "Loading…";
+    });
+    const controller = new AbortController();
+    const timeout = scope.setTimeout(() => controller.abort(), 10000);
+    try {
+      const data = await fetchCatalogue(scope);
+      if (!Array.isArray(data.products) || !data.products.every(validProduct))
+        throw new Error("Invalid catalogue");
+      products.splice(0, products.length, ...normalizeProducts(data.products));
+      if (Array.isArray(data.homeFeaturedIds))
+        homeFeaturedIds = data.homeFeaturedIds;
+      const availableIds = new Set(products.map((p) => p.id));
+      featuredIds = [
+        ...new Set(
+          (Array.isArray(data.featuredIds)
+            ? data.featuredIds
+            : featured.map((p) => p.id)
+          ).filter((id) => availableIds.has(id)),
+        ),
+      ];
+      if (!featuredIds.length)
+        featuredIds = products.slice(0, 12).map((p) => p.id);
+      const status = $("#catalogue-status");
+      if (status) {
+        status.hidden = true;
+        status.innerHTML = "";
+      }
+    } catch {
+      if (!scope.disposed)
+        notify("The collection couldn’t load. Please try again.", "error");
+      const status = $("#catalogue-status");
+      if (status) {
+        status.hidden = false;
+        status.innerHTML =
+          "<span>The collection couldn’t refresh. Please try again.</span><button data-retry>Try again</button>";
+      }
+    } finally {
+      scope.clearTimeout(timeout);
+      loading = false;
+      renderProducts();
+      $("#product-grid,#featured-rail")?.setAttribute("aria-busy", "false");
+      refreshSaved();
+      if (dialog.open && dialog.dataset.view === "search") renderSearch();
+      if (dialog.open && dialog.dataset.view === "saved") renderSaved();
+    }
+  }
+  [dialog, menu].forEach((element) => {
+    scope.listen(element, "close", () => {
+      if (element === dialog) scope.motion.cancel("dialog");
+      if (!dialog.open && !menu.open)
+        document.body.classList.remove("dialog-open");
+      if (element === menu)
+        $(".menu-toggle")?.setAttribute("aria-expanded", "false");
+    });
+    scope.listen(element, "click", (event) => {
+      if (event.target !== element) return;
+      const rect = element.getBoundingClientRect();
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        element.close();
+    });
+  });
+  let catalogueSearchTimer;
+  scope.listen($("#catalogue-search"), "input", () => {
+    scope.clearTimeout(catalogueSearchTimer);
+    catalogueSearchTimer = scope.setTimeout(renderProducts, 150);
+  });
+  scope.listen($("#catalogue-sort"), "change", renderProducts);
+  scope.listen($(".filter-tabs"), "keydown", (event) => {
+    const tabs = [...scope.querySelectorAll("[data-filter]")];
+    const current = tabs.indexOf(document.activeElement);
+    if (current < 0) return;
+    const next = {
+      ArrowRight: (current + 1) % tabs.length,
+      ArrowLeft: (current + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (next !== undefined) {
+      event.preventDefault();
+      setFilter(tabs[next].dataset.filter, true);
+    }
+  });
+  scope.listen(
+    document,
+    "keydown",
+    (event) => {
+      if (
+        event.key === "Escape" &&
+        !scope.querySelector(".vz-pick.is-open") &&
+        (dialog.open || menu.open)
+      ) {
+        event.preventDefault();
+        (dialog.open ? dialog : menu).close();
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (menu.open) menu.close();
+        openDialog("search");
+      }
+    },
+    true,
+  );
+  scope.listen(document, "click", (event) => {
+    const target = event.target.closest("button,a");
+    if (!target) return;
+    if (
+      isHome &&
+      (target.hasAttribute("data-category") ||
+        target.hasAttribute("data-language"))
+    ) {
+      event.preventDefault();
+      openCollection(
+        target.hasAttribute("data-category")
+          ? {
+              occasion: target.dataset.category,
+            }
+          : {
+              language: target.dataset.language,
+            },
+      );
+      return;
+    }
+    if (isHome && target.hasAttribute("data-reset")) {
+      event.preventDefault();
+      if (target.hasAttribute("data-close")) target.closest("dialog")?.close();
+      $("#collection").scrollIntoView({
+        behavior: motion.matches ? "instant" : "smooth",
+      });
+      return;
+    }
+    if (target.matches(".menu-toggle")) {
+      menu.showModal();
+      document.body.classList.add("dialog-open");
+      target.setAttribute("aria-expanded", "true");
+    }
+    if (target.hasAttribute("data-open")) {
+      event.preventDefault();
+      if (menu.open) menu.close();
+      openDialog(target.dataset.open);
+    }
+    if (target.hasAttribute("data-home-occasion")) {
+      homeOccasion = target.dataset.homeOccasion;
+      renderProducts();
+    }
+    if (target.hasAttribute("data-preview")) {
+      event.preventDefault();
+      showPreview(
+        products.find((p) => p.id === Number(target.dataset.preview)),
+        undefined,
+        target.dataset.previewLocale,
+      );
+    }
+    if (target.hasAttribute("data-scene")) {
+      event.preventDefault();
+      showPreview(scenes[target.dataset.scene]);
+    }
+    if (target.hasAttribute("data-info")) {
+      event.preventDefault();
+      if (menu.open) menu.close();
+      showInfo(target.dataset.info);
+    }
+    if (target.hasAttribute("data-category")) {
+      setFilter(target.dataset.category);
+      if (occasionMenu) occasionMenu.open = false;
+    }
+    if (target.hasAttribute("data-language")) {
+      locale.choose(target.dataset.language);
+      setFilter("all");
+    }
+    if (target.hasAttribute("data-close")) target.closest("dialog")?.close();
+    if (target.closest("#menu-dialog") && target.matches("a[href]"))
+      menu.close();
+    if (target.hasAttribute("data-filter")) setFilter(target.dataset.filter);
+    if (target.hasAttribute("data-clear-filters")) {
+      currentTheme = "all";
+      if ($("#catalogue-search")) $("#catalogue-search").value = "";
+      setFilter("all", true);
+    }
+    if (target.hasAttribute("data-reset")) {
+      currentTheme = "all";
+      if ($("#catalogue-search")) $("#catalogue-search").value = "";
+      setFilter("all");
+      $("#collection").scrollIntoView({
+        behavior: motion.matches ? "instant" : "smooth",
+      });
+    }
+    if (target.hasAttribute("data-retry")) loadCatalogue();
+    if (target.hasAttribute("data-save")) {
+      const id = Number(target.dataset.save);
+      if (saved.has(id)) saved.delete(id);
+      else saved.add(id);
+      let persisted = true;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...saved]));
+      } catch {
+        persisted = false;
+      }
+      refreshSaved();
+      notify(
+        saved.has(id)
+          ? persisted
+            ? "Invitation added to your favourites."
+            : "Saved for this visit. Browser storage is unavailable."
+          : "Invitation removed from your favourites.",
+        persisted ? "info" : "error",
+      );
+      if (dialog.open && dialog.dataset.view === "saved") {
+        renderSaved();
+        $(".dialog-close").focus();
+      }
+    }
+  });
+  const occasionMenu = $(".nav-dropdown");
+  scope.listen(document, "click", (event) => {
+    if (occasionMenu && !occasionMenu.contains(event.target))
+      occasionMenu.open = false;
+  });
+  scope.listen(document, "focusin", (event) => {
+    if (occasionMenu && !occasionMenu.contains(event.target))
+      occasionMenu.open = false;
+  });
+  scope.listen(document, "keydown", (event) => {
+    if (event.key === "Escape" && occasionMenu?.open) {
+      occasionMenu.open = false;
+      occasionMenu.querySelector("summary").focus();
+    }
+  });
+  if ("IntersectionObserver" in window) {
+    if ($(".site-header") && $(".announcement")) {
+      const headerObserver = scope.observe(IntersectionObserver, ([entry]) => {
+        $(".site-header").classList.toggle("is-compact", !entry.isIntersecting);
+      });
+      headerObserver.observe($(".announcement"));
+    }
+    if (!motion.matches) {
+      const revealObserver = scope.observe(
+        IntersectionObserver,
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-in-view");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.05,
+        },
+      );
+      scope.querySelectorAll("[data-reveal]").forEach((section) => {
+        if (section.getBoundingClientRect().top > innerHeight)
+          section.classList.add("reveal-ready");
+        revealObserver.observe(section);
+      });
+    }
+  }
+  refreshSaved();
+  renderProducts();
+  const sectionPicker = $(".section-picker");
+  const sectionLinks = [...scope.querySelectorAll("[data-section-link]")];
+  const chapterIds = new Set([
+    ...sectionLinks.map((a) => a.dataset.sectionLink),
+    "invite-finder",
+    "questions",
+    "digital",
+  ]);
+  const chapters = [...scope.querySelectorAll("main [id]")].filter((element) =>
+    chapterIds.has(element.id),
+  );
+  const siteHeader = $(".site-header");
+  let sectionFrame;
+  function updateSectionLocation() {
+    sectionFrame = null;
+    const headerHeight = siteHeader
+      ? siteHeader.getBoundingClientRect().height
+      : 0;
+    document.documentElement.style.setProperty(
+      "--navigation-height",
+      `${headerHeight}px`,
+    );
+    let current = null;
+    for (const section of chapters)
+      if (section.getBoundingClientRect().top <= headerHeight + 90)
+        current = section.id;
+    if (current === "collection") current = "digital";
+    for (const link of sectionLinks) {
+      if (link.dataset.sectionLink === current)
+        link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    if ($(".current-section"))
+      $(".current-section").textContent =
+        {
+          home: "Home",
+          "invite-finder": "Find your invitation",
+          questions: "Common questions",
+        }[current] ||
+        sectionLinks.find((a) => a.dataset.sectionLink === current)
+          ?.textContent ||
+        "All sections";
+  }
+  function queueSectionLocation() {
+    if (!sectionFrame)
+      sectionFrame = scope.requestAnimationFrame(updateSectionLocation);
+  }
+  scope.listen(window, "scroll", queueSectionLocation, {
+    passive: true,
+  });
+  scope.listen(window, "resize", queueSectionLocation);
+  if ("ResizeObserver" in window && siteHeader)
+    scope.observe(ResizeObserver, queueSectionLocation).observe(siteHeader);
+  scope.listen(document, "click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (sectionPicker && !sectionPicker.contains(event.target))
+      sectionPicker.open = false;
+    if (
+      event.defaultPrevented ||
+      !link ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const section = chapters.find(
+      (s) => `#${s.id}` === link.getAttribute("href"),
+    );
+    if (!section) return;
+    event.preventDefault();
+    if (sectionPicker) sectionPicker.open = false;
+    if (location.hash !== `#${section.id}`)
+      history.pushState(null, "", `#${section.id}`);
+    section.focus({
+      preventScroll: true,
+    });
+    section.scrollIntoView({
+      behavior: motion.matches ? "instant" : "smooth",
+      block: "start",
+    });
+  });
+  scope.listen(document, "keydown", (event) => {
+    if (event.key === "Escape" && sectionPicker?.open) {
+      sectionPicker.open = false;
+      sectionPicker.querySelector("summary").focus();
+    }
+  });
+  scope.listen(document, "focusin", (event) => {
+    if (sectionPicker && !sectionPicker.contains(event.target))
+      sectionPicker.open = false;
+  });
+  updateSectionLocation();
+  function openRetiredSection(hash) {
+    const section = hash.replace(/^#/, "");
+    if (["home", "occasions", "invite-finder"].includes(section)) {
+      const target =
+        section === "home" || isHome
+          ? $("#collection")
+          : $(".collection-toolbar");
+      target.scrollIntoView({
+        behavior: motion.matches ? "instant" : "smooth",
+        block: "start",
+      });
+      (section === "home" || isHome ? $("#collection") : $("#tab-all")).focus({
+        preventScroll: true,
+      });
+      history.replaceState(null, "", "#collection");
+      return true;
+    }
+    if (section === "languages") {
+      showLanguageSettings();
+      return true;
+    }
+    if (
+      [
+        "videos",
+        "video-3d",
+        "web-invites",
+        "walk-in",
+        "how-it-works",
+        "questions",
+      ].includes(section)
+    ) {
+      showInfo(section);
+      return true;
+    }
+    return false;
+  }
+  scope.listen(document, "click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (
+      event.defaultPrevented ||
+      !link ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    if (openRetiredSection(link.hash)) event.preventDefault();
+  });
+  if (location.hash && !scope.getElementById(location.hash.slice(1)))
+    openRetiredSection(location.hash);
+  scope.listen($("#invitation-finder"), "submit", (event) => {
+    event.preventDefault();
+    locale.choose($("#finder-language").value);
+    setFilter($("#finder-occasion").value);
+    const collection = $("#digital");
+    history.replaceState(null, "", "#digital");
+    collection.focus({
+      preventScroll: true,
+    });
+    collection.scrollIntoView({
+      behavior: motion.matches ? "instant" : "smooth",
+      block: "start",
+    });
+  });
+  const entryParameters = new URLSearchParams(location.search);
+  const entryLanguage = entryParameters.get("language");
+  if (!isHome && ["ta", "te", "kn", "ml", "hi", "en"].includes(entryLanguage)) {
+    locale.choose(entryLanguage);
+  }
+  const entryTheme = entryParameters.get("theme");
+  if (
+    !isHome &&
+    $("#theme-filter-trigger") &&
+    entryTheme &&
+    Object.hasOwn(designThemes, entryTheme)
+  ) {
+    currentTheme = entryTheme;
+    renderProducts();
+  }
+  const entryOccasion = entryParameters.get("occasion");
+  if (!isHome && entryOccasion && Object.hasOwn(occasionLabels, entryOccasion))
+    setFilter(entryOccasion);
+  const entryDesign = featured.find(
+    (p) => String(p.id) === entryParameters.get("design"),
+  );
+  if (!quickEditor.restore(entryParameters) && entryDesign)
+    showPreview(entryDesign);
+  function syncBrowserShortlist() {
+    try {
+      const values = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      saved = new Set(
+        Array.isArray(values) ? values.filter(Number.isInteger) : [],
+      );
+      refreshSaved();
+      if (dialog.open && dialog.dataset.view === "saved") renderSaved();
+    } catch {}
+  }
+  scope.listen(window, "storage", (event) => {
+    if (event.key === storageKey || event.key === null) syncBrowserShortlist();
+  });
+  scope.listen(window, "pageshow", syncBrowserShortlist);
+  if (!isHome && restoredCatalogue) {
+    if (Object.hasOwn(occasionLabels, restoredCatalogue.filter))
+      setFilter(restoredCatalogue.filter);
+    if (Object.hasOwn(designThemes, restoredCatalogue.theme))
+      currentTheme = restoredCatalogue.theme;
+    if ($("#catalogue-search") && typeof restoredCatalogue.query === "string")
+      $("#catalogue-search").value = restoredCatalogue.query;
+    if (
+      $("#catalogue-sort") &&
+      ["recommended", "price-low", "price-high"].includes(
+        restoredCatalogue.sort,
+      )
+    )
+      $("#catalogue-sort").value = restoredCatalogue.sort;
+  }
+  updateLanguagePriority();
+  renderProducts();
+  locale.refreshGrantedLocation();
+  (() => {
+    const finderFields = [
+      {
+        id: "finder-occasion",
+        title: "What are you celebrating?",
+        intro: "Choose the occasion. We’ll help you find the invitation.",
+        icon: "lotus",
+        action: "Choose occasion",
+      },
+      {
+        id: "finder-language",
+        title: "Which language feels like home?",
+        intro: "Choose the language you’d like to explore.",
+        icon: "globe",
+        action: "Choose language",
+      },
+    ];
+    const occasionDetails = {
+      all: ["Every beautiful beginning", ""],
+      wedding: ["Wedding celebrations", "tamil-blessings"],
+      engagement: ["Nichayam & engagement", "tamil-marigold-promise"],
+      reception: ["An evening with your loved ones", "tamil-garden-reception"],
+      "baby-shower": ["Seemantham & baby shower", "tamil-little-bloom"],
+      housewarming: ["A warm welcome home", "tamil-welcome-home"],
+      birthday: ["A day worth celebrating", "birthday-wishes"],
+    };
+    const languageScripts = {
+      ta: ["தமிழ்", "ta"],
+      te: ["తెలుగు", "te"],
+      kn: ["ಕನ್ನಡ", "kn"],
+      ml: ["മലയാളം", "ml"],
+      hi: ["हिन्दी", "hi"],
+      en: ["Aa", "en"],
+    };
+    let activeField = null;
+    function syncField(field) {
+      const select = scope.getElementById(field.id);
+      const value = select.selectedOptions[0]?.textContent || "";
+      scope.getElementById(`${field.id}-value`).textContent = value;
+      scope.getElementById(`${field.id}-trigger`).title = value;
+    }
+    function openPicker(field) {
+      cancelPreview();
+      activeField = field;
+      finderFields.forEach((item) =>
+        scope
+          .getElementById(`${item.id}-trigger`)
+          .setAttribute("aria-expanded", "false"),
+      );
+      const select = scope.getElementById(field.id);
+      const isLanguage = field.id === "finder-language";
+      dialog.dataset.view = "finder-picker";
+      const options = [...select.options]
+        .map((option) => {
+          const value = option.value;
+          const isAll = value === "all";
+          const details = occasionDetails[value];
+          const script = languageScripts[value];
+          const art = isAll
+            ? `<span class="finder-option-symbol">${icon(isLanguage ? "globe" : "lotus")}</span>`
+            : isLanguage
+              ? `<span class="finder-option-script" lang="${script[1]}">${script[0]}</span>`
+              : `<span class="finder-option-art"><img src="/assets/vow-and-bloom/${details[1]}.webp" alt="" width="40" height="54"></span>`;
+          const subtitle = isAll
+            ? isLanguage
+              ? "Explore every available language"
+              : "Explore every occasion"
+            : isLanguage
+              ? "Invitation designs"
+              : details[0];
+          return `<label class="finder-choice${isAll ? " finder-choice-all" : ""}"><input type="radio" name="finder-choice" value="${escapeHTML(value)}"${value === select.value ? " checked" : ""}><span class="finder-choice-surface">${art}<span class="finder-choice-copy"><strong>${escapeHTML(option.textContent)}</strong><small>${escapeHTML(subtitle)}</small></span><span class="finder-choice-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></span></label>`;
+        })
+        .join("");
+      $("#dialog-content").innerHTML =
+        `<form class="finder-picker${isLanguage ? " finder-picker-language" : ""}" id="finder-picker-form" data-finder-field="${field.id}"><header><span class="eyebrow">${isLanguage ? "WORDS THAT FEEL LIKE HOME" : "A MOMENT TO CELEBRATE"}</span><h2 id="dialog-title">${field.title}</h2><p>${field.intro}</p></header><fieldset class="finder-choice-grid"><legend class="visually-hidden">${isLanguage ? "Choose your invitation language" : "Choose your occasion"}</legend>${options}</fieldset><footer class="finder-picker-footer"><button type="button" class="text-link" data-close>Cancel</button><button type="submit" class="button button-primary">${field.action} ${icon("arrow")}</button></footer></form>`;
+      scope
+        .getElementById(`${field.id}-trigger`)
+        .setAttribute("aria-expanded", "true");
+      dialog.showModal();
+      document.body.classList.add("dialog-open");
+      $(".dialog-close").focus({
+        preventScroll: true,
+      });
+    }
+    for (const field of finderFields) {
+      const select = scope.getElementById(field.id);
+      if (!select) continue;
+      const label = select.parentElement;
+      const wrapper = document.createElement("div");
+      wrapper.className = "finder-field";
+      label.parentElement.insertBefore(wrapper, label);
+      wrapper.append(label);
+      wrapper.append(select);
+      select.hidden = true;
+      label.id = `${field.id}-label`;
+      label.htmlFor = `${field.id}-trigger`;
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.id = `${field.id}-trigger`;
+      trigger.className = "finder-select-trigger";
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-controls", "content-dialog");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute("aria-labelledby", `${label.id} ${field.id}-value`);
+      trigger.innerHTML = `<span class="finder-trigger-symbol">${icon(field.icon)}</span><span id="${field.id}-value" class="finder-trigger-value"></span><svg class="finder-trigger-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>`;
+      wrapper.append(trigger);
+      syncField(field);
+      scope.listen(trigger, "click", () => openPicker(field));
+      scope.listen(select, "change", () => syncField(field));
+    }
+    scope.listen(document, "submit", (event) => {
+      if (event.target.id !== "finder-picker-form") return;
+      event.preventDefault();
+      const field = finderFields.find(
+        (item) => item.id === event.target.dataset.finderField,
+      );
+      if (!field) return;
+      const selected = event.target.querySelector(
+        'input[name="finder-choice"]:checked',
+      );
+      if (!selected) return;
+      const select = scope.getElementById(field.id);
+      select.value = selected.value;
+      select.dispatchEvent(
+        new Event("change", {
+          bubbles: true,
+        }),
+      );
+      dialog.close();
+    });
+    scope.listen(dialog, "close", () => {
+      if (!activeField || dialog.open) return;
+      const trigger = scope.getElementById(`${activeField.id}-trigger`);
+      trigger.setAttribute("aria-expanded", "false");
+      activeField = null;
+      trigger.focus({
+        preventScroll: true,
+      });
+    });
+  })();
+  let themePickerOpen = false;
+  scope.listen($("#theme-filter-trigger"), "click", () => {
+    cancelPreview();
+    themePickerOpen = true;
+    dialog.dataset.view = "theme-picker";
+    const options = Object.entries(designThemes)
+      .map(([key, label]) => {
+        const choices = products.filter(
+          (p) => key === "all" || p.collection === key,
+        );
+        const art =
+          key === "all"
+            ? `<span class="finder-option-symbol">${icon("lotus")}</span>`
+            : `<span class="finder-option-art"><img src="${escapeHTML(choices[0]?.image || "")}" alt="" width="40" height="54"></span>`;
+        return `<label class="finder-choice${key === "all" ? " finder-choice-all" : ""}"><input type="radio" name="design-theme" value="${key}"${key === currentTheme ? " checked" : ""}><span class="finder-choice-surface">${art}<span class="finder-choice-copy"><strong>${escapeHTML(label)}</strong><small>${choices.length} design${choices.length === 1 ? "" : "s"} in the collection</small></span><span class="finder-choice-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span></span></label>`;
+      })
+      .join("");
+    $("#dialog-content").innerHTML =
+      `<form class="finder-picker" id="theme-picker-form"><header><span class="eyebrow">A DESIGN THAT FEELS LIKE YOU</span><h2 id="dialog-title">Choose your invitation theme.</h2><p>Find the artwork you love. Your occasion and language filters still apply.</p></header><fieldset class="finder-choice-grid"><legend class="visually-hidden">Design theme</legend>${options}</fieldset><footer class="finder-picker-footer"><button type="button" class="text-link" data-close>Cancel</button><button type="submit" class="button button-primary">Show designs ${icon("arrow")}</button></footer></form>`;
+    $("#theme-filter-trigger").setAttribute("aria-expanded", "true");
+    dialog.showModal();
+    document.body.classList.add("dialog-open");
+    $(".dialog-close").focus({
+      preventScroll: true,
+    });
+  });
+  scope.listen(document, "submit", (event) => {
+    if (event.target.id !== "theme-picker-form") return;
+    event.preventDefault();
+    const value = event.target.querySelector(
+      "[name=design-theme]:checked",
+    )?.value;
+    if (!Object.hasOwn(designThemes, value)) return;
+    currentTheme = value;
+    renderProducts();
+    dialog.close();
+  });
+  scope.listen(dialog, "close", () => {
+    if (!themePickerOpen || dialog.open) return;
+    themePickerOpen = false;
+    $("#theme-filter-trigger").setAttribute("aria-expanded", "false");
+    $("#theme-filter-trigger").focus({
+      preventScroll: true,
+    });
+  });
+}

@@ -1,0 +1,35 @@
+/* Text inputs match :focus-visible even after a click in many browsers.
+   Suppress only pointer-initiated rings; existing keyboard indicators remain.
+   The important overrides unify the legacy route styles without changing borders. */
+html[data-focus-input="pointer"]
+  body
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus,
+html[data-focus-input="pointer"]
+  body
+  :is(
+    .email-field,
+    .search-field,
+    .ec-search,
+    .sx-field,
+    .ip-search,
+    .upload-button
+  ):focus-within,
+html[data-focus-input="pointer"]
+  body
+  .finder-choice
+  input:focus-visible
+  + .finder-choice-surface,
+html[data-focus-input="pointer"] body .sx-open:focus-visible .sx-art {
+  outline: none !important;
+}
+
+html[data-focus-input="pointer"]
+  body
+  :is(.email-field, .sx-field, .fs-slide):focus-within,
+html[data-focus-input="pointer"] body .language-settings select:focus-visible {
+  box-shadow: none !important;
+}
+
+html[data-focus-input="pointer"] body .ip-search:focus-within {
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6);
+}

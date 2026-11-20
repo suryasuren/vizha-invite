@@ -1,0 +1,1525 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-11-19T09:16:15.668907+00:00",
+  "applicationRevision": "de11c678a77b772a91607db1191af8ae97bcbe67",
+  "productReleaseApproved": false,
+  "acceptedItemIds": [
+    386,
+    412,
+    750,
+    751
+  ],
+  "revalidatedItemIds": [
+    762,
+    391,
+    387,
+    389,
+    390,
+    392,
+    764,
+    380,
+    748,
+    382,
+    406,
+    413,
+    422,
+    423
+  ],
+  "site": {
+    "checkedAt": "2026-11-19T08:41:38.478Z",
+    "site": "vizha-readiness-1a7b6313",
+    "deployId": "6afeb610b8f85acbe9582449",
+    "state": "ready",
+    "context": "production",
+    "region": "cmh",
+    "schedules": [
+      {
+        "name": "payment-webhooks",
+        "cron": "* * * * *"
+      }
+    ]
+  },
+  "implementation": [
+    "Authorization-only payment config reads disable session refresh; only the session endpoint renews the database session and cookie together.",
+    "Netlify payment storage uses bounded no-store operations with cancellation; recovery retains provider receipt identity.",
+    "Authenticated webhook receipt uses a small native function at the existing API path, writes minimal metadata and a raw-body digest through a guarded database insert, then acknowledges durable receipt.",
+    "A scheduled worker reconciles authoritative provider state before marking jobs processed; conditional leases, bounded concurrency, exponential backoff and expired-lease recovery retain interrupted work.",
+    "Restore verification uses binary row ordering so equivalent restored data compares correctly across different database collations."
+  ],
+  "localValidation": {
+    "unitTests": 150,
+    "postgresIntegrationTests": 71,
+    "backendTypes": "PASS",
+    "lint": "PASS",
+    "format": "PASS",
+    "focusedSASTFiles": 241,
+    "scannerRegressionRules": 7
+  },
+  "packageAudit": {
+    "status": "PASS",
+    "revision": "de11c678a77b772a91607db1191af8ae97bcbe67",
+    "functions": [
+      {
+        "name": "payment-webhooks.zip",
+        "sha256": "66e69909c4603e781429fbe097f7362a5ef7d50a0b45d6369e49d81e9bd6e8cc",
+        "files": 304,
+        "bytes": 871521
+      },
+      {
+        "name": "___netlify-server-handler.zip",
+        "sha256": "daab3fee418ec9c8ca87bfa812c005d10050e6d12b96ae649c1ec43a37b6073d",
+        "files": 1564,
+        "bytes": 6634001
+      },
+      {
+        "name": "payment-webhook-ingress.zip",
+        "sha256": "037cbff74197bda330576b455b9b9351772c0f29f5a35ffcf79a359a3d55fce1",
+        "files": 253,
+        "bytes": 729632
+      }
+    ],
+    "publicFiles": 456,
+    "privateSignaturesChecked": 7,
+    "findings": []
+  },
+  "email": {
+    "configuration": {
+      "status": "PASS",
+      "action": "enabled-for-next-deploy",
+      "site": "vizha-readiness-1a7b6313",
+      "domain": "staging-mail.vizhainvites.com",
+      "permission": "sending_access",
+      "scopes": [
+        "builds",
+        "functions",
+        "post_processing",
+        "runtime"
+      ],
+      "allowedRecipients": 2,
+      "messagesSent": 0,
+      "checkedAt": "2026-11-19T08:40:11.433Z"
+    },
+    "hostedDelivery": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T08:42:05.967Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "revision": "de11c678a77b772a91607db1191af8ae97bcbe67",
+      "totalSendAttempts": 2,
+      "recipients": [
+        {
+          "recipient": 1,
+          "httpStatus": 200,
+          "contractValid": true,
+          "noStore": true,
+          "noSessionCookie": true,
+          "providerAccepted": true,
+          "providerEvent": "delivered"
+        },
+        {
+          "recipient": 2,
+          "httpStatus": 200,
+          "contractValid": true,
+          "noStore": true,
+          "noSessionCookie": true,
+          "providerAccepted": true,
+          "providerEvent": "delivered"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Cross-origin email request blocked",
+          "status": "PASS"
+        },
+        {
+          "name": "Unapproved recipient blocked before delivery",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Two approved real emails through deployed HTTPS sign-in handler. Provider delivery status inspected without exposing codes. No recipient account signed in. Both recipients confirmed Inbox placement.",
+      "recipientInboxConfirmation": {
+        "status": "PASS",
+        "confirmedBy": "user",
+        "confirmedOn": "2026-11-19",
+        "recipientsConfirmed": 2,
+        "placement": "Inbox",
+        "statement": "Both arrived in Inbox"
+      }
+    },
+    "finalState": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T09:06:32.820Z",
+      "site": "vizha-readiness-1a7b6313",
+      "deployId": "6afeb610b8f85acbe9582449",
+      "applicationEnvironment": "staging",
+      "payments": "test",
+      "emailPermission": "sending_access",
+      "domain": "staging-mail.vizhainvites.com",
+      "recipientAllowlistSize": 2,
+      "administrationDeniedStatus": 401,
+      "scopes": [
+        "builds",
+        "functions",
+        "post_processing",
+        "runtime"
+      ],
+      "sentMessages": 2,
+      "additionalMessagesAuthorized": 0,
+      "inboxConfirmation": "Both arrived in Inbox"
+    }
+  },
+  "hosted": {
+    "hosted-edge": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T08:55:57.847Z",
+      "scope": "Application-guest GET/HEAD/OPTIONS contract and edge probes; deployment identity requires separate hosting evidence. No business-data mutation requests or provider actions; normal rate counters may update.",
+      "checks": 21
+    },
+    "hosted-rejections": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T08:56:03.769Z",
+      "scope": "Application-guest rejection probes: unsupported methods and invalid inputs rejected before email delivery, sign-in or commerce effects. This does not exercise valid provider operations.",
+      "checks": 15
+    },
+    "hosted-catalogue": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T08:56:18.847Z",
+      "scope": "Read-only hosted catalogue contracts, stable repeated reads, query forwarding and rejection. Uses current catalogue data; does not certify representative-volume capacity or cross-request snapshot isolation.",
+      "checks": 24
+    },
+    "hosted-authorization": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T08:58:31.998Z",
+      "scope": "Two generated accounts only. No real emails, provider orders or payments. Actual HTTPS routes, schemas, authorization, origin rejection and account-scoped rate recovery.",
+      "checks": 403
+    },
+    "hosted-session-renewal-revocation": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T07:57:28.870Z",
+      "scope": "Only the exact generated fixture session is aged or expired; no system clock changes, real emails or payments. Cookies remain in memory.",
+      "checks": 22
+    },
+    "hosted-session-expiry": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T07:58:11.292Z",
+      "scope": "Only the exact generated fixture session is aged or expired; no system clock changes, real emails or payments. Cookies remain in memory.",
+      "checks": 6
+    },
+    "provider-recovery": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T07:29:25.063Z",
+      "scope": "Real Razorpay test Orders API and application payment service; simulated lost response after real provider acceptance. Private local encrypted durable store, not hosted storage. Exactly one order-create attempt, no payment attempt, capture, refund, customer email or application database order.",
+      "checks": 7
+    },
+    "hosted-payment-completion": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T08:44:36.650Z",
+      "scope": "Existing paid test order only; no new orders, charges or messages.",
+      "checks": 64
+    },
+    "hosted-webhook-queue": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T08:43:04.520Z",
+      "scope": "Synthetic signed events for one existing paid test order and one nonexistent fixture order; actual hosted inbox and scheduled worker. No provider charge or message.",
+      "checks": 43
+    }
+  },
+  "hostedRevisionScope": "Email delivery, 403 authorization checks, 64 paid-order checks, edge/rejection/catalogue probes and native ingress checks used de11c67. Earlier B31 session/provider reports retain their own timestamps and validate unchanged session logic; they are not claimed as a rerun of the final revision.",
+  "nativeWebhookMethods": {
+    "status": "PASS",
+    "checkedAt": "2026-11-19T08:59:49.992Z",
+    "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+    "checks": [
+      {
+        "method": "GET",
+        "status": 405,
+        "allow": "POST, OPTIONS",
+        "private": true,
+        "noSniff": true,
+        "noIndex": true,
+        "empty": true,
+        "passed": true
+      },
+      {
+        "method": "HEAD",
+        "status": 405,
+        "allow": "POST, OPTIONS",
+        "private": true,
+        "noSniff": true,
+        "noIndex": true,
+        "empty": true,
+        "passed": true
+      },
+      {
+        "method": "OPTIONS",
+        "status": 204,
+        "allow": "POST, OPTIONS",
+        "private": true,
+        "noSniff": true,
+        "noIndex": true,
+        "empty": true,
+        "passed": true
+      },
+      {
+        "method": "PATCH",
+        "status": 405,
+        "allow": "POST, OPTIONS",
+        "private": true,
+        "noSniff": true,
+        "noIndex": true,
+        "empty": true,
+        "passed": true
+      },
+      {
+        "method": "PUT",
+        "status": 405,
+        "allow": "POST, OPTIONS",
+        "private": true,
+        "noSniff": true,
+        "noIndex": true,
+        "empty": true,
+        "passed": true
+      },
+      {
+        "method": "DELETE",
+        "status": 405,
+        "allow": "POST, OPTIONS",
+        "private": true,
+        "noSniff": true,
+        "noIndex": true,
+        "empty": true,
+        "passed": true
+      }
+    ]
+  },
+  "authorizationHarnessCorrection": "The previously supplied owner-bucket reset hook was not invoked before the measured rate burst. The retained failing run crossed a bucket boundary. The corrected harness resets only the generated account bucket immediately before the burst, keeps the application limit unchanged and asserts that all burst requests finish within one minute. All 403 checks then pass.",
+  "webhookQueue": {
+    "successfulConcurrentAcknowledgements": 8,
+    "latestMaximumMs": 1942,
+    "unchangedDeadlineMs": 5000,
+    "previousFailures": [
+      {
+        "revision": "b2ba9da",
+        "maximumMs": 5182
+      },
+      {
+        "revision": "4ce85d5",
+        "maximumMs": 5065
+      }
+    ],
+    "firstNativeBurstMaximumMs": 2841,
+    "harnessCorrection": "The first native burst passed, but its nonexistent-order ID included a forbidden underscore and therefore tested an ignored event. The corrected probe uses a valid provider ID; only its later database observations are used for retry and recovery claims.",
+    "afterRetry": {
+      "checkedAt": "2026-11-19T08:43:25.618Z",
+      "jobs": [
+        {
+          "fixture": "paid-order",
+          "state": "processed",
+          "attempts": 1,
+          "backoff": false,
+          "completed": true,
+          "age_seconds": 18.659456
+        },
+        {
+          "fixture": "missing-order",
+          "state": "queued",
+          "attempts": 1,
+          "backoff": true,
+          "completed": false,
+          "age_seconds": 17.170779
+        }
+      ]
+    },
+    "afterLeaseRecovery": {
+      "checkedAt": "2026-11-19T08:44:21.752Z",
+      "jobs": [
+        {
+          "fixture": "paid-order",
+          "state": "processed",
+          "attempts": 1,
+          "backoff": false,
+          "completed": true,
+          "age_seconds": 74.786166
+        },
+        {
+          "fixture": "missing-order",
+          "state": "queued",
+          "attempts": 2,
+          "backoff": true,
+          "completed": false,
+          "age_seconds": 73.297489
+        }
+      ]
+    },
+    "cleanup": {
+      "currentSyntheticJobsRemoved": 2,
+      "priorRuns": {
+        "status": "PASS",
+        "removedPriorSyntheticJobs": 3,
+        "financialRecordsRetained": true,
+        "checkedAt": "2026-11-19T08:45:06.583Z"
+      },
+      "financialRecordsRetained": true
+    },
+    "nativeFunctionLogSamples": {
+      "count": 10,
+      "maximumHandlerDurationMs": 1682
+    },
+    "capacityLimit": "Four jobs per scheduled minute is a bounded initial configuration, not accepted launch throughput. Queue alert delivery, larger burst/soak capacity and retention acceptance remain open."
+  },
+  "paidFixtureSessionCleanup": {
+    "status": "PASS",
+    "removedGeneratedSessions": 3,
+    "remainingGeneratedSessions": 0,
+    "financialRecordsRetained": true,
+    "checkedAt": "2026-11-19T09:10:17.954Z",
+    "oldCookieReturnsGuest": true
+  },
+  "realProvider": {
+    "webhookConfiguration": {
+      "status": "PASS",
+      "recordedAt": "2026-11-19T07:42:11.697659+00:00",
+      "provider": "Razorpay",
+      "mode": "test",
+      "endpoint": "https://vizha-readiness-1a7b6313.netlify.app/api/payments/webhook/",
+      "enabled": true,
+      "events": [
+        "payment.captured",
+        "payment.failed",
+        "order.paid",
+        "refund.processed"
+      ],
+      "existingWebhooksChanged": false,
+      "alertRecipientAdded": false,
+      "signingSecret": "Existing staging signing secret entered privately; never printed",
+      "scope": "Verified in the signed-in dashboard. Registration alone does not establish callback delivery or reconciliation."
+    },
+    "capturedPaymentDatabase": {
+      "checkedAt": "2026-11-19T07:58:39.539Z",
+      "source": "read-only database query; no browser verification or status reconciliation",
+      "status": "paid",
+      "mode": "test",
+      "amount": 29382,
+      "paid": true,
+      "payments": 1,
+      "captured": 1,
+      "items": 1,
+      "deliveries": 0,
+      "original_cart_items": 0
+    },
+    "capturedPaymentEvents": {
+      "checkedAt": "2026-11-19T07:59:03.774Z",
+      "status": "PASS",
+      "events": [
+        {
+          "type": "payment.captured",
+          "status": "paid",
+          "processedAt": "2026-11-19T07:57:34.634Z"
+        },
+        {
+          "type": "order.paid",
+          "status": "paid",
+          "processedAt": "2026-11-19T07:57:36.038Z"
+        }
+      ]
+    },
+    "refund": {
+      "status": "BLOCKED",
+      "checkedAt": "2026-11-19T08:51:40Z",
+      "mode": "test",
+      "amount": 29382,
+      "currency": "INR",
+      "apiAttempts": 2,
+      "apiStatuses": [
+        400,
+        400
+      ],
+      "dashboardAttempts": 1,
+      "providerMessage": "invalid request sent",
+      "refundCreated": false,
+      "providerPaymentState": "captured",
+      "applicationPaymentState": "paid",
+      "scope": "Normal full refund of the exact generated sandbox payment was rejected by both the API and the Test Mode dashboard. No live payment, real-money top-up or repeated ambiguous request was used. Real refund callback acceptance remains open."
+    },
+    "refundDatabase": {
+      "inbox": [],
+      "checkedAt": "2026-11-19T08:52:03.209Z",
+      "source": "read-only database query; no browser verification or status reconciliation",
+      "status": "paid",
+      "mode": "test",
+      "amount": 29382,
+      "paid": true,
+      "payments": 1,
+      "refunded_amount": 0,
+      "captured": 1,
+      "items": 1,
+      "deliveries": 0,
+      "original_cart_items": 0
+    },
+    "scope": "The real provider captured/paid callbacks were accepted by the preceding synchronous B31 implementation before browser verification. New queued/native ingress has synthetic hosted signature/retry evidence; real refund delivery remains unverified because Razorpay rejected the test refund."
+  },
+  "migration": {
+    "restore": {
+      "status": "PASS",
+      "scope": "actual hosted Staging backup restored into an isolated password-protected local PostgreSQL cluster",
+      "sourceVersion": "17.11",
+      "tables": 23,
+      "archiveBytes": 142247,
+      "restoreMs": 61,
+      "dataSchemaPermissions": "matched",
+      "identityRotation": "verified",
+      "forwardMigrations": "verified on clone",
+      "productionRpoRto": "not established",
+      "totalMs": 928
+    },
+    "applied": {
+      "status": "PASS",
+      "migration": "009_payment_webhook_inbox.sql",
+      "sha256": "50e54154859c5269b7fbe971979bf62f626e03970dfc146229ddf6f5c3b86ef3",
+      "scope": "Additive hosted staging migration after successful private backup and restore/forward-migration rehearsal; old deployed handler remains compatible."
+    },
+    "scope": "Private staging backup restored and checked before migration 009. Small fixture timings do not certify production RTO or RPO."
+  },
+  "ci": {
+    "openAPI": {
+      "runId": 44489578696,
+      "conclusion": "success",
+      "validation": {
+        "status": "PASS",
+        "artifactSha256": "e6b84e624dbdae730ab1e5bf6f3ecd0ec4346d3c71ed7258f20347e38eff2918",
+        "schema": "https://spec.openapis.org/oas/3.1/schema-base/2025-09-15",
+        "offline": true,
+        "formatValidation": true,
+        "negativeProbes": 3,
+        "operations": 18,
+        "schemas": 24
+      }
+    },
+    "security": {
+      "runId": 44489578659,
+      "conclusion": "success",
+      "sourceFiles": 241,
+      "publicFiles": 456,
+      "ruleFixtures": 7,
+      "dependencyComponents": 697,
+      "knownAdvisoryFindings": 0
+    },
+    "backend": {
+      "runId": 44489578687,
+      "conclusion": "success",
+      "unitTests": 150,
+      "postgresTests": 71,
+      "productionDesktopMobileJourneys": "PASS",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        }
+      ]
+    },
+    "frontend": {
+      "runId": 44489578720,
+      "conclusion": "failure",
+      "passedSuites": 21,
+      "totalSuites": 22,
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "audit",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "page-initialization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart-navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "notifications",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "payments",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "personalization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "session-sync",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-worker",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "content-security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "motion",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "regression",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "responsive",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "loading",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "lighthouse",
+          "status": "FAIL",
+          "exitCode": 1
+        }
+      ],
+      "mobileLCPms": {
+        "home": 5102,
+        "catalogue": 5469,
+        "studio": 9011
+      },
+      "mobileLCPBudgetMs": 2500,
+      "mobilePerformanceScores": {
+        "home": 0.8,
+        "catalogue": 0.78,
+        "studio": 0.71
+      },
+      "performanceScoreBudget": 0.9
+    },
+    "priorFailures": [
+      "Backend 44482453595 timed out during Ubuntu browser dependency downloads.",
+      "Frontend 44482453559 passed 21 of 22 suites but failed unchanged mobile Lighthouse budgets: LCP home 5085 ms, catalogue 5458 ms, studio 9206 ms against 2500 ms."
+    ]
+  },
+  "remaining": [
+    "The remaining first-35 criteria are still open; only item-specific passing evidence is counted.",
+    "Real provider refund callback, delayed/out-of-order event and secret rotation acceptance.",
+    "Operational expiry/queue alert delivery, retention and capacity/soak/recovery acceptance.",
+    "Failing mobile Lighthouse release budgets, final-domain promotion and remaining checklist criteria."
+  ],
+  "references": [
+    "https://resend.com/docs/api-reference/api-keys/create-api-key",
+    "https://resend.com/docs/api-reference/emails/list-emails",
+    "https://razorpay.com/docs/api/refunds/create-normal",
+    "https://razorpay.com/docs/webhooks/refunds"
+  ],
+  "artifactDigests": {
+    "performance-results/b31/authentication-lifetimes.json": "966d6b00d29bc1dbb16edf4e76a4b469068c4152a2a8e1cdcc5d056b663b0468",
+    "performance-results/b31/ci/backend-48b/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b31/ci/backend-48b/backend/restore.json": "ea16f1b137569311db368be2cc1c4e7c4c8e6c22a18755061d573e56bc5d3141",
+    "performance-results/b31/ci/backend-48b/http-deadlines.json": "827e7fbf9402ea547576db7e086edcc85697dc5ab9bb498f38a782b8efcea5a3",
+    "performance-results/b31/ci/backend-48b/http-recovery.json": "f0f1e07f0945581d7adaa6bc7e762fe5c27b8a56735b8f5f57ba4fde5a1719a1",
+    "performance-results/b31/ci/backend-48b/http.json": "ae580c4c0149c5a986fc66102c0a3ddd62d27b36fea9b5cd72359b5109915b7e",
+    "performance-results/b31/ci/backend-48b/load.json": "d09486f7c2a19bfd228eab9fe98fdc6c43bcef64ad41e82cf4989272538f092e",
+    "performance-results/b31/ci/backend-48b/quality/suites.json": "6d0edc8df9333a56c4ebcd0f6f49af0fda65a99623ea4b3dd1fdd39cea652c4e",
+    "performance-results/b31/ci/backend-48b/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/backend/restore.json": "4be861d702049d9b9a7fcbdf10af357cc8ca57d350e34030de01aa9e39872433",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/http-deadlines.json": "06969aa8f845881af80ca9b01494a27d27488f83484548cb6a2defd2f7f9d024",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/http-recovery.json": "78938c5e4759b549aee3eea874d17fe88127a452e675a7b59d86cd7481408f47",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/http.json": "70515d60853df85a042d8a38b8b69e108a4c9c6d8ce266a55e9233cce342975d",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/load.json": "e61c1eb70b4ba4bba8ec906c3ef493c09849649e087b2c1d1c9f486568bd3ca7",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/quality/suites.json": "6d0edc8df9333a56c4ebcd0f6f49af0fda65a99623ea4b3dd1fdd39cea652c4e",
+    "performance-results/b31/ci/backend-de11/backend-browser-evidence/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/backend/restore.json": "78eb5b034885c907f99c4f2f364b005754cc1d283878705af9293228bc684725",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/budgets.json": "912114a6a544fefa6fa531e66493a23167ee8ca402abc5986ce4d4974dd47e93",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/cart.json": "7b748dfd0b57ec8ac7af643d835e1eb2b9a810c02e9fe497f3468fc8650905bb",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/content-security.json": "5d98f1e88d2f8af48c6e0eb0b8fec53397797800ac80c3c518b2cd7315808615",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/delivery-worker.json": "d7a5f2999e89bef1b5e9acb7e9b465ee57e16ec6ce03e166cad2b83f9ed7b905",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/http-deadlines.json": "d5d8c999806b6f84a5349146052a9aff5552e4c8b5ea51ebde4d0185c3b26184",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/http-recovery.json": "d422330bd7e6c4bd216ab77388c059e8362068d4ad72ad331eb8a94bd4b03013",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/http.json": "4c0700e6adc4e46e4e88afeb725f245f5fd55ad96873452945af0d04c738c4e2",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/load.json": "0bd6f4c5039c872d8fb1f90fedbff2c8d1baf6e810e4ef2961a6fdf4a5e88c8c",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/loading.json": "ada5c1fe7e695ba7254dce22dae3b3e4bb46f7b0e328963f6f1bb7118e3d8ce7",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/motion.json": "088b8de96240d6283413255ecf3eee5cd937c6401b1655f10d19518a989f64d7",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/next-navigation.json": "8c49b1ae0eaf3ed0b6c8ecb6076f8e38aecaa69daa3af54293dd7f95ad437e11",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/lighthouse/_-desktop.json": "c419276d76bb158e05ab2206cf4a8b77cb72d83348c480da4ed14583c0cf438f",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/lighthouse/_-mobile.json": "c67cbf9d9c7f193ae00b3f7113477058dd9505db51a00b1556f4ce58310d9fee",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/lighthouse/_e-invitations_-desktop.json": "0c6a2afaf659458bbb718631d1b87a011239a2fdd15457255e586216c4ec784e",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/lighthouse/_e-invitations_-mobile.json": "9172d12816bbb092a524c75e2ad7e24345620eeb1238eb1812da57cd689499d9",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/lighthouse/_studio_-desktop.json": "5e191a26789b79ff978079b69418062c8daf37eac7929f4e55711418c62a6eb8",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/lighthouse/_studio_-mobile.json": "edb53f926624c64a8fed8c70ab7e63f12a036465fda7cd40034101e93972aeb4",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/lighthouse/summary.json": "c9ae7772266c0367db051acfa9851cd4b797603c9d8422583b9016b64c9dc500",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/optimized/report.json": "6245c92574e02352a6ffe746982977b95c2a07935cbd8426ee60ee6e458e16e7",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/page-initialization.json": "61f13e292eb35ea94e2f6694007e14ee840ed51704479054111712fe0962efa4",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/personalization.json": "44365c3d7f8189d3802121a722417346d0b29fd99dc8e5f54227f26678e788f1",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/quality/suites.json": "416441ebc82ce96114c331b703d606cd0a77162f7a361c804481568b0dcbb20f",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/regression.json": "8a480349339d81609f682b0efb9549ff95a7c4cf73eda0640c471cfe6b275809",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/responsive.json": "7ef7ec24fb967d4cf5128dc6993b99477c8b26ef7efcc729dc7a84619a3ef6e5",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/session-sync.json": "e83b77693345bf8e41905a9c63e18c5d9cb4c987b84a0b8eef186c68a1bda2f4",
+    "performance-results/b31/ci/frontend-775/frontend-evidence/studio-domain.json": "b436a1c1b276684255a5730f97938d601cb34bcb3d694f74ca0cff3f33b2a40d",
+    "performance-results/b31/ci/frontend-822/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b31/ci/frontend-822/backend/restore.json": "1ae1a4535eb30f2d0480c18be81a643223c8d84954e0fd188eb475a990cd113f",
+    "performance-results/b31/ci/frontend-822/budgets.json": "5804df6bf1b7614b193c6ef18cc67824db2cb6d308bdc0cf7272af32018467b1",
+    "performance-results/b31/ci/frontend-822/cart.json": "7b748dfd0b57ec8ac7af643d835e1eb2b9a810c02e9fe497f3468fc8650905bb",
+    "performance-results/b31/ci/frontend-822/content-security.json": "5d98f1e88d2f8af48c6e0eb0b8fec53397797800ac80c3c518b2cd7315808615",
+    "performance-results/b31/ci/frontend-822/delivery-worker.json": "d7a5f2999e89bef1b5e9acb7e9b465ee57e16ec6ce03e166cad2b83f9ed7b905",
+    "performance-results/b31/ci/frontend-822/http-deadlines.json": "3f0a39d36aeb6630cdd3505158e417485b03e16d979c4f4a7277d5d80e6e972a",
+    "performance-results/b31/ci/frontend-822/http-recovery.json": "a0ad40f95da02f3643d9ad5bda99cedb9b40b9d467fbc6c2abed9ae455f66223",
+    "performance-results/b31/ci/frontend-822/http.json": "88400c1405ec205976fe473ee9b7d487855d2b4626c529c6f133d68f6d3a6199",
+    "performance-results/b31/ci/frontend-822/load.json": "38248eabba097e22aa3b9dfb55bbd50c7030a10cb17261a9b1da53b9e7ecabd6",
+    "performance-results/b31/ci/frontend-822/loading.json": "fa2eda8372541f12cc9cbb5fbdce97db2ccac6727ec5d3f332a5d158b493689a",
+    "performance-results/b31/ci/frontend-822/motion.json": "f971120641991c4f9f405eebaf9605a9da4621d0035c4f6e00563c530c7e6436",
+    "performance-results/b31/ci/frontend-822/next-navigation.json": "8c49b1ae0eaf3ed0b6c8ecb6076f8e38aecaa69daa3af54293dd7f95ad437e11",
+    "performance-results/b31/ci/frontend-822/optimized/lighthouse/_-desktop.json": "94c1deca253081c490e797479a2376a7940fd86a8c0b84012c2acfd1de9d0d6d",
+    "performance-results/b31/ci/frontend-822/optimized/lighthouse/_-mobile.json": "e496ada170b4a41afbd0daf9f436e4963cae05ec097cbd9cf33dea851ca78d8f",
+    "performance-results/b31/ci/frontend-822/optimized/lighthouse/_e-invitations_-desktop.json": "bfd5ea05dc221ad2a7d26b8d29b550998bbb1f7637881bb240138ceed943b0b7",
+    "performance-results/b31/ci/frontend-822/optimized/lighthouse/_e-invitations_-mobile.json": "f027207f12029a425f0a490f130f3d0a15bc41db0f59e9c98db3fe74fe76b588",
+    "performance-results/b31/ci/frontend-822/optimized/lighthouse/_studio_-desktop.json": "7d8cccd7588835702ba76204e12090b5a15dc6a1b5b86b7398f6a8cfa7235199",
+    "performance-results/b31/ci/frontend-822/optimized/lighthouse/_studio_-mobile.json": "792eca903c7710506ddfe17c22b0da8d6f28c559b9111e02e30e83f557eab66a",
+    "performance-results/b31/ci/frontend-822/optimized/lighthouse/summary.json": "6368b7294ac90c437cc622fd0b7d9e650ed2549da1c2415f907cea444beae4d6",
+    "performance-results/b31/ci/frontend-822/optimized/report.json": "e1c30381eff14c0dd97312361dd3c8036909c6f647fec09646ab9c92073b0e7f",
+    "performance-results/b31/ci/frontend-822/page-initialization.json": "abc60bb1d290b737425f5c3c0375214abc70ed6c4a308bc984b2b794451b2dd6",
+    "performance-results/b31/ci/frontend-822/personalization.json": "44365c3d7f8189d3802121a722417346d0b29fd99dc8e5f54227f26678e788f1",
+    "performance-results/b31/ci/frontend-822/quality/suites.json": "416441ebc82ce96114c331b703d606cd0a77162f7a361c804481568b0dcbb20f",
+    "performance-results/b31/ci/frontend-822/regression.json": "2bc826b311120ec9169f71e1e74d7ba6e8bbbea37803b3994bf5db9766150e96",
+    "performance-results/b31/ci/frontend-822/responsive.json": "7ef7ec24fb967d4cf5128dc6993b99477c8b26ef7efcc729dc7a84619a3ef6e5",
+    "performance-results/b31/ci/frontend-822/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b31/ci/frontend-822/session-sync.json": "e83b77693345bf8e41905a9c63e18c5d9cb4c987b84a0b8eef186c68a1bda2f4",
+    "performance-results/b31/ci/frontend-822/studio-domain.json": "f6bc114af13ad9a7c1986b9eee37f629bbe84adcc3fbc757ffbaaa48ce1ff1ea",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/api-contracts.json": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/backend/restore.json": "4f2799c7056484c71340703839fd15e378ae7d1f6fc410b2a3f521b362c8bafa",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/budgets.json": "d95c5670c718fb02ffcc6180129629f72719893ada4f8c4c723b253ae4c020d0",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/cart.json": "7b748dfd0b57ec8ac7af643d835e1eb2b9a810c02e9fe497f3468fc8650905bb",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/content-security.json": "5d98f1e88d2f8af48c6e0eb0b8fec53397797800ac80c3c518b2cd7315808615",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/delivery-worker.json": "d7a5f2999e89bef1b5e9acb7e9b465ee57e16ec6ce03e166cad2b83f9ed7b905",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/http-deadlines.json": "e6a60a665aad18bc0e25a7574b434f4213e5336bd0848a762542e6f372a635c0",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/http-recovery.json": "3b33f994ec09663c38baaf9dfc042e85e04b6dafe719b12249e96857e025160c",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/http.json": "0e4e2cb213bebd057ed4ae793185e71384ac1ce76723818581337283197e24bb",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/load.json": "6fa42a49f2652d322fd3b1d3cb39b28bccfce5205229fdd75098ba12f0fea06f",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/loading.json": "d8f8857a39de53fcc6485e1d2f021a748a1edf57615b6cc1425d55a1b69d398a",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/motion.json": "ebe251437d201e5d9d5b90f0bf313bffab22281471589b58c3ee6c04d1c8eb19",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/next-navigation.json": "8c49b1ae0eaf3ed0b6c8ecb6076f8e38aecaa69daa3af54293dd7f95ad437e11",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/lighthouse/_-desktop.json": "7e3e38112d748b9e4aeec8453afc57b78067dcc21f344ec9cd1036eb176852ee",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/lighthouse/_-mobile.json": "c8f9ffedc11864af0692e45f175e0f232d37b75fcfbf08d3b722353ba8c88a39",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/lighthouse/_e-invitations_-desktop.json": "ad7d2611dbf2e8267ad6ef2270d2fdea2d7e995a29be3351c0c4242a1aaf08ad",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/lighthouse/_e-invitations_-mobile.json": "5b3808ff9bf32d6d775316232f09d97b400a73001461c910bb903db95348046d",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/lighthouse/_studio_-desktop.json": "24c1dc69a9b7a91c84c8820e00c372d1a4f0f30c13b32292b6c9f13533a84a03",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/lighthouse/_studio_-mobile.json": "8bf7bdec7593bdcfe2abb62c2d7e82d1772c8da9408b53acd8ffae60b94b31ec",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/lighthouse/summary.json": "8fa2f827d50860b56be35d15766b9c7a2f8dbc15635f3cd382bcf6354d3619ba",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/optimized/report.json": "c705b0e60623eda44d8f4756b81af786a214b1fa36c7a24cc9284360a2765c48",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/page-initialization.json": "d26858bf01c8c31371c0750ad75d49cd9860cabedda155baa5c63690c4ee095a",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/personalization.json": "44365c3d7f8189d3802121a722417346d0b29fd99dc8e5f54227f26678e788f1",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/quality/suites.json": "416441ebc82ce96114c331b703d606cd0a77162f7a361c804481568b0dcbb20f",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/regression.json": "7a5056558ea0672f991cfd3c092b6ef2a1fef9bf187dcc8f77f14526c743802e",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/responsive.json": "7ef7ec24fb967d4cf5128dc6993b99477c8b26ef7efcc729dc7a84619a3ef6e5",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/security-http.json": "732164856e16f06c1cf5f9b95501d752c8909477d1ad8b5e5b57b74daec1bab7",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/session-sync.json": "e83b77693345bf8e41905a9c63e18c5d9cb4c987b84a0b8eef186c68a1bda2f4",
+    "performance-results/b31/ci/frontend-de11/frontend-evidence/studio-domain.json": "4eb0f9e20aca9ff4e007687b2e1dd65bdf5dfae34d23d6ccd2f97fad3d08b524",
+    "performance-results/b31/ci/openapi-de11/openapi-evidence/openapi-validation.json": "ce62d3945233d09519e6e7b1b660e4ada83acccad750c4071af45af056c5e539",
+    "performance-results/b31/ci/security-de11/dependency-evidence/dependencies.cdx.json": "f38a0f85d4dbb55075a6f3add0e6bed682c0d5ba901283502632c0c03357c013",
+    "performance-results/b31/ci/security-de11/dependency-evidence/dependencies.json": "a03d90ddaf0af686cd018954209abe1a2834e1a4682519e433805c74bc49db7f",
+    "performance-results/b31/ci/security-de11/static-security-evidence/public-secrets.json": "58a58be8f47e6cc3c1f50d61f1de957cd1b453796c23456ece684d91f4a0f8d5",
+    "performance-results/b31/ci/security-de11/static-security-evidence/sast.json": "b1500bb50e42927d1d2a7fc291d3f1bb51ae4d64014d2c6e9c85a9a46f87caec",
+    "performance-results/b31/ci/security-de11/static-security-evidence/scanner-regression.json": "aaff4e25e9b45347a2daeae25b951646b41bea08d850a21407d242e3b5526b44",
+    "performance-results/b31/email-config.json": "4f8c1be1d3921de946deadc04d599ce43e123f7a6a256334d56397dee66d8c1a",
+    "performance-results/b31/email-final-state.json": "525788eac72dd30771d9fb7a1f0c3efe1211ea779844911acf44e8c0cea21b07",
+    "performance-results/b31/forward-artifact.json": "1fc3cf87d6474d6041e9d5645c33d477752b4af13704f2b93b7335f719377240",
+    "performance-results/b31/hosted-authorization-before-rate-setup.json": "264716af85afd78eb530610d0e6f2d71f88ef5a908efd1e8c5499861b3b8e990",
+    "performance-results/b31/hosted-authorization-de11-before-bucket-reset.json": "215a2e36d0b07944c69008277c7af2ba3ae00cfa63c5696f7c67780e7a5145da",
+    "performance-results/b31/hosted-authorization.json": "098e1a8fbcfeef79f8ea031333584438502bf9ac799844f39e72c4e2b1202760",
+    "performance-results/b31/hosted-catalogue.json": "4bec145938808813f01b821de03bea0c0716baeed4ba6c6ced892f28567f5d5f",
+    "performance-results/b31/hosted-edge.json": "8b5bfe010c9058a2c8d13a05e20a8bc5aa51a790f817dfdffc7cee092962e7bc",
+    "performance-results/b31/hosted-email-delivery.json": "7061f5229cf80738f03e43317b76f2d16d7dfb08dc22a115418ce91b67cda69d",
+    "performance-results/b31/hosted-payment-completion.json": "8dcc9dc2a2aa1f7da0f2773bd619c6427982aac84b58ba7e1a757d0dcaf65ec2",
+    "performance-results/b31/hosted-payment-incomplete-fixture.json": "cceb86bda93381411d4d16f140598262dcccd00dda4e21b295219dfa60105be6",
+    "performance-results/b31/hosted-payment-initial.json": "779f191a5ea9bc5375c29a5b7b0953119f0b2f06406f18d7125f7f9725a9681d",
+    "performance-results/b31/hosted-payment.json": "177c04ddd12ea7320ae405ff2bc83ca56e2a42e6b06c648cce8510a35aadb3e0",
+    "performance-results/b31/hosted-rejections.json": "eb8097f5ef14ab799e10a522948968447e3ed98a48303c72d51e4ff0807a717a",
+    "performance-results/b31/hosted-rolling.json": "b15de2db7e790a228b43120951efefa3d3d6d9e5877d5a9635676fc5f728d4ad",
+    "performance-results/b31/hosted-session-expiry.json": "5ce5cc5073b5b71c8d6b63e73043b07ea583c8da11b7356d6ffbd5edab9a264b",
+    "performance-results/b31/hosted-session-renewal-revocation.json": "15711008a7b088307eda4056597585f61c184604cb2ab90f15881f7260e1d2ed",
+    "performance-results/b31/hosted-webhook-queue-4ce85d5.json": "0a48c2522c23ac42ba9004eb08c7c3875e3bacba6cc7ab9a85c2179082e900ac",
+    "performance-results/b31/hosted-webhook-queue-before.json": "372f8fbd14f2078011c672523811bfc7e341c1413e4f464df1248ea7f767ea16",
+    "performance-results/b31/hosted-webhook-queue-ingress-first.json": "689fd690242b41fdf8b7813ced99833eb03eff6920fe8713047c4896ee9ed5cb",
+    "performance-results/b31/hosted-webhook-queue.json": "bc9d4f7e252a449b0394f007d75d8397ddc03641c3c22be84e3bdc60647a5e8e",
+    "performance-results/b31/ingress-package-audit.json": "ed5a1227a172824f2232f7b3e4a0dcc9638849c3e08d5d717097eba85913a583",
+    "performance-results/b31/native-ingress-timings.json": "ed3005009a98db5ddaf3a5db48f9b712f0ff2843fda3c653d451a3bb24621ddc",
+    "performance-results/b31/native-webhook-methods.json": "530ffc62b579001fa1105d9e5f7f8846cb20d5e6fe1b8619ad1bf54be08d93b3",
+    "performance-results/b31/package-audit.json": "87afe6a25590d91ec664774ddb610b133f4ae1c4ffa5aafa65f43ee0cd6b59e7",
+    "performance-results/b31/payment-fixture-session-cleanup.json": "9fac3208cba6cacae4c3e997636d1773bd521e2f3702b13219121ec6bcb33895",
+    "performance-results/b31/payment-foreign-fixture-cleanup.json": "98990575a76b0fac60c54e7f60ffbf5b119e9e50a7b788747f4433ca37386ab2",
+    "performance-results/b31/payment-log-timings-final.json": "60b2a267314cd7934e4d2334b1103a75b59793e3b0819d408e94900babbddeff",
+    "performance-results/b31/payment-log-timings.json": "b7b6ca7999a0b3511ed4ab0db64fa026f9e48bac4e841f136ca166028c084c9f",
+    "performance-results/b31/provider-preflight.json": "20ec7046aa3553be7ec52993646bbb366652935aaf21675ce91dfd62f94953e1",
+    "performance-results/b31/provider-recovery-before.json": "745794c6d3b9b96a043a553cba8a474ffe3d92d4b56e417c96d62dbafda4153b",
+    "performance-results/b31/provider-recovery.json": "bd9e254f8d9cc61757f607bdbe2e029f6331e184948493049f890946a8577a47",
+    "performance-results/b31/provider-refund-database.json": "53d9e434484c4c1819bba1d1bc918ae253d96477678323ba8d864b9b51517329",
+    "performance-results/b31/provider-refund.json": "83b2818d3fd32b9644692aba914c28ddcde45d6b48c6ee9d4add9520a33b5e82",
+    "performance-results/b31/provider-webhook-database.json": "2a4507df6ceb98c2d4596d45dfdfb065b488069b8ca53ec51e78362b107a167d",
+    "performance-results/b31/provider-webhook-events.json": "231845a59814fc1fd0ae111e6d69ab9b37c4c9b2c1a97276c7bc1f80c6011eff",
+    "performance-results/b31/queue-hosted-state.json": "4d960b074a67360d0827b89861ed6d0b2607a467225e724cd9897aa9c2b9c99f",
+    "performance-results/b31/queue-migration-restore.json": "b054bb17b591aa5c2247dfc6deb01386030dcc8bee26642e0875a22bea3875c8",
+    "performance-results/b31/queue-migration.json": "ffaf95bfe01abd0aa0cd5b1b092e5ab82ebd75ec2bed3904abece514b1029450",
+    "performance-results/b31/queue-package-audit.json": "e045252894d6bbac211e627c492544b37e9dc2ed5e28f672504b5fdf8c37c61b",
+    "performance-results/b31/queue-prior-cleanup.json": "3655792ee4523763802c36ef687776bcd9d31029aba0a439ac213419c076ca77",
+    "performance-results/b31/queue-worker-after-minute.json": "76509912cfc71cac99b30b1dc7e9f65d20736faf9b812e4ec143186ddd018437",
+    "performance-results/b31/queue-worker-initial.json": "1e5b7c3615bc168a750c96217f84a09a421c845ded6ecd9dfde8bc42fe00cb84",
+    "performance-results/b31/queue-worker-inspect.json": "29792f3d597ed74bda87ba13027d8e8d30457e6b5d59c7d4b72a9e451129dbef",
+    "performance-results/b31/queue-worker-recovered.json": "46935a84203a9ee2fdee80508528565a65d80daab45c5c3b80b99914a7a70e87",
+    "performance-results/b31/queue-worker-retry-observation.json": "547752a4df271e0d5c6cc85f58aa292dcec858a06b4635d63d5672df358483b4",
+    "performance-results/b31/rolling-fixture-cleanup.json": "324dd737aa3ab3843c6de21a38d349196381145367869c5af53311e5036c14c3",
+    "performance-results/b31/rolling-fixture-verify.json": "27a8724686dbeead54b12ff078612d6539913773b9bd5718a882e89b940679fb",
+    "performance-results/b31/session-expiry-cleanup.json": "dfcc2c983f4aae8a294caf695f875ccbaa2067abeb7f830f49598feffd2e657c",
+    "performance-results/b31/session-expiry-verify.json": "621e0865c4cfe751e5db4853554bf10fed4f7dfb6d59ea5751d4a4f3a56b2e37",
+    "performance-results/b31/session-fixture-cleanup.json": "dfcc2c983f4aae8a294caf695f875ccbaa2067abeb7f830f49598feffd2e657c",
+    "performance-results/b31/session-fixture-verify.json": "621e0865c4cfe751e5db4853554bf10fed4f7dfb6d59ea5751d4a4f3a56b2e37",
+    "performance-results/b31/session-renewal-revocation-cleanup.json": "5048c9ae0a7e35415b19e4ecf555a8ea9ddb975ab9b61560ff383091ce98f8d7",
+    "performance-results/b31/session-renewal-revocation-verify.json": "d3af6e699f45db5cdd0b35d66407b4995d5b6c12806e502d029eb292170561fb",
+    "performance-results/b31/storage-forward-artifact.json": "b605d173ecf2b9e0729b3ddc2ab949b8126437fd0587e87d0587f9a8a14448f8",
+    "performance-results/b31/storage-package-audit.json": "a6b64bb036f0fe349dbb9956e4ad71a2faf79de67fb6f5494d62777ea7cb93b3",
+    "performance-results/b31/synchronous/hosted-authorization.json": "e15f323bbfee5f7e4f4c916f7b9b77b126f640f5db28e64c2a87d2eb028492e8",
+    "performance-results/b31/synchronous/hosted-catalogue.json": "0686d373fbc55bb997d0daa0a07e4045ba05032ebf538ee032efc73d3b02992b",
+    "performance-results/b31/synchronous/hosted-edge.json": "5d8d80b88616bb255f0dad8cd582a02e2b1ecad3fd178617f317d02b5bc27ae0",
+    "performance-results/b31/synchronous/hosted-payment-completion.json": "25c2f8a61ac850764d4d7e0e38b0dc03ea839135a8264c3e93b91eca77cb8a18",
+    "performance-results/b31/synchronous/hosted-rejections.json": "1a451cec10d09f9f5cf1c1c2c9d550d1c1b4a83b592ddbfb7e1e3a32df2f02f9",
+    "performance-results/b31/synchronous/hosted-session-expiry.json": "5ce5cc5073b5b71c8d6b63e73043b07ea583c8da11b7356d6ffbd5edab9a264b",
+    "performance-results/b31/synchronous/hosted-session-renewal-revocation.json": "15711008a7b088307eda4056597585f61c184604cb2ab90f15881f7260e1d2ed",
+    "performance-results/b31/synchronous/payment-log-timings-final.json": "60b2a267314cd7934e4d2334b1103a75b59793e3b0819d408e94900babbddeff",
+    "performance-results/b31/synchronous/provider-webhook-database.json": "2a4507df6ceb98c2d4596d45dfdfb065b488069b8ca53ec51e78362b107a167d",
+    "performance-results/b31/synchronous/provider-webhook-events.json": "231845a59814fc1fd0ae111e6d69ab9b37c4c9b2c1a97276c7bc1f80c6011eff",
+    "performance-results/b31/two-user-fixture-cleanup.json": "991a7aadedca6202a76c06c408f2c626fd93fc4cab70bffb51e8feb507c39fae",
+    "performance-results/b31/two-user-fixture-reset-rate.json": "c7f44ebd3469cb43232314d53d2fd12e9eeac5c7142766c07c158ab75bfa7525",
+    "performance-results/b31/two-user-fixture-verify.json": "4ec45f27ef0c53117a481bf576b3ff2df97c2b113326e9451b2a8cc05d7f81fb",
+    "performance-results/b31/webhook-configuration.json": "44b1bfab300388adca8007b2cf9585a666cd00b7e35eb3b68aa684b09b947377"
+  },
+  "retainedRollout": {
+    "status": "PASS",
+    "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+    "baseline": "6afeb2d5a0d44ed4a81f9ae4",
+    "forward": "6afeb610b8f85acbe9582449",
+    "checkedAt": "2026-11-19T09:03:14.958Z",
+    "checks": [
+      {
+        "name": "Real application sends a deployment identifier",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/auth/sign-in/email-otp/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "Baseline fixture sign-in",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/profile/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "Baseline fixture onboarding",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/items/c07960f6-d5e4-48b9-9a53-8c3b1a31ff25/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "Baseline owner cart saved",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline keeps the existing document",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline authenticated identity",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline owner cart preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "baseline retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old keeps the existing document",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old authenticated identity",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old owner cart preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "Real application sends a deployment identifier",
+        "status": "PASS"
+      },
+      {
+        "name": "Fresh forward client selects different build",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new keeps the existing document",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new authenticated identity",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new owner cart preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "forward-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old keeps the existing document",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old authenticated identity",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old owner cart preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new keeps the existing document",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new authenticated identity",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new owner cart preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "rollback-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "Real application sends a deployment identifier",
+        "status": "PASS"
+      },
+      {
+        "name": "Fresh rollback client selects baseline",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old keeps the existing document",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old authenticated identity",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old owner cart preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-old retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new keeps the existing document",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new authenticated identity",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/cart/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new owner cart preserved",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "restored-new retained script available",
+        "status": "PASS"
+      },
+      {
+        "name": "Real application sends a deployment identifier",
+        "status": "PASS"
+      },
+      {
+        "name": "Fresh restored client selects forward",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/auth/sign-out/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "Current logout succeeds",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "Logout revokes both deployment views",
+        "status": "PASS"
+      },
+      {
+        "name": "/api/session/ private response",
+        "status": "PASS"
+      },
+      {
+        "name": "Logout revokes both deployment views",
+        "status": "PASS"
+      }
+    ],
+    "restores": [
+      {
+        "deployId": "6afeb2d5a0d44ed4a81f9ae4",
+        "rebuilt": false,
+        "checkedAt": "2026-11-19T09:03:18.091Z"
+      },
+      {
+        "deployId": "6afeb610b8f85acbe9582449",
+        "rebuilt": false,
+        "checkedAt": "2026-11-19T09:03:52.345Z"
+      },
+      {
+        "deployId": "6afeb2d5a0d44ed4a81f9ae4",
+        "rebuilt": false,
+        "checkedAt": "2026-11-19T09:04:18.902Z"
+      },
+      {
+        "deployId": "6afeb610b8f85acbe9582449",
+        "rebuilt": false,
+        "checkedAt": "2026-11-19T09:04:48.020Z"
+      }
+    ],
+    "routing": {
+      "baseline": "1c445d40ebaac0b0b7ff6882624c1fd59c0cc86d4be8a74d11d1d63186696231366166656232643561306434346564346138316639616534",
+      "forward": "6d047d54a24dce001f0b69336cfc6fa3889037b1dc7029e4c99d0ff935850586366166656236313062386638356163626539353832343439"
+    },
+    "forwardRestored": true,
+    "fixtureCleanup": "PASS"
+  },
+  "acceptanceCounts": {
+    "verifiedComplete": 29,
+    "target": 767,
+    "first35Complete": 18,
+    "first35Target": 35
+  }
+}

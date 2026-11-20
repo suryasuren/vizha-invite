@@ -1,98 +1,119 @@
 # Vizha Invites
 
-Studio regression: run `npm run test:studio`. The [test plan](ui-checks/studio/TEST-PLAN.md) maps implemented features to user journeys, success/failure cases and remaining manual checks. The command builds the project, runs eleven suites in temporary browser profiles, and writes [test results](ui-checks/studio/TEST-RESULTS.md) with logs and failure screenshots. No existing customer browser data is used.
-
-An invitation storefront built with HTML, CSS and vanilla JavaScript. The interface uses a maroon and ivory theme, original invitation artwork and locally hosted fonts.
+Next.js App Router frontend for the invitation storefront and browser-based studio. The approved visual design, styles, artwork, fonts and routes are preserved. Product and signed-in cart data are served by PostgreSQL.
 
 ## Run locally
 
-Requires Node.js 18 or newer. No npm dependencies need installing.
+Use Node.js 20.9 or newer.
 
 ```sh
+npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173).
+Open http://127.0.0.1:5173. Authentication uses this exact configured origin. During local Staging development, page navigation through `localhost` on the same configured port redirects to that origin before sign-in. API origin checks remain strict; hosted environments do not receive this local redirect.
 
-## Pages
-
-- `/` — Home, with eight featured e-invitations and a **View all** link.
-- `/e-invitations.html` — Full collection of 49 designs, with occasion, language and theme filters.
-- `/login/` — Login, account creation and code verification UI preview.
-- `/account/` — Account and saved-designs UI preview.
-
-Invitation previews support Tamil, Telugu, Kannada, Malayalam, Hindi and English. Each template has individual typography settings. Select **Personalize** or **Continue personalizing** to open the dedicated `/studio/?design=1101&language=ta` workspace. Existing wording drafts carry over. Select a text or artwork layer on the canvas or in Layers; edit wording, font family, size, colour, alignment, spacing, position, dimensions, rotation and opacity. Drag to move, use the corner handle to resize (Shift preserves proportions), or use the numeric controls and arrow keys. Layers can be duplicated, reordered, hidden, locked or deleted, with undo/redo.
-
-**Elements** provides extra text, vector decorations and paper colour. **Photos** accepts PNG/JPG/WebP uploads (up to 5 MB), resizes them locally and keeps a reusable browser upload library (up to 12 photos / 1.5 MB of encoded library data). Photos support rectangle, rounded or circle frames, fill/contain fitting, replacement and proportional resizing. Removing a library photo leaves placed copies intact. **QR code** creates website/RSVP, venue, WhatsApp, UPI or plain-text codes locally, with square/soft-square/dot/horizontal-pill patterns, square/rounded corner frames and centres, and a dark custom colour on white. Codes remain editable after insertion and reload. A four-module white margin, high error correction, square resizing and full opacity are retained; the watermark remains visible. Scan the final composition before sharing, since other elements, size and rotation can affect readability. Bundled vector backgrounds expose their separate artwork pieces; flattened illustrations remain one movable artwork layer because their internal objects are not separate source assets. The repeated Vizha watermark sits outside the editable document and stays on studio and storefront previews. This is a visual watermark, not screenshot prevention.
-
-Studio documents autosave under `vizha-studio-v1:<design>:<language>` in browser storage, including uploaded images, with a separate document for each language. Preview checks the saved composition without leaving the studio; Back to design returns to the original template preview. Collection previews never display saved studio layers or legacy personal wording; Continue personalizing restores the saved studio draft. Storage failures are shown and prevent switching languages while edits cannot be saved. Drafts are not synced to an account; checkout and final downloads are not available. Run `node ui-checks/studio/verify.mjs` against the local server on port 5173 (or set `STUDIO_URL` to another local address) for the browser workflow checks.
-
-The prices currently assigned to the designs are the configured demo values: ₹59, ₹99, ₹149 and ₹249.
-
-## Build
+For the production build:
 
 ```sh
 npm run build
+npm run preview
 ```
 
-The static site is generated in `dist/`. Deploy the contents of that directory to a static host with directory index support. The included development server serves the source files.
+The production preview uses http://127.0.0.1:5175. `npm start` serves the production build on port 5173. Deploy with a Next.js-compatible host; `.next/` replaces the former `dist/` build.
 
-## Update the catalogue
+Set `SITE_URL` to the real deployment origin before building to generate canonical URLs and the public sitemap. The server requires its environment-specific PostgreSQL configuration for the catalogue and authenticated cart. Credentials are never provided to the browser. Test checkout requires the server-only Razorpay configuration below.
 
-Edit `assets/catalogue.json`, then regenerate the static cards and embedded fallback data:
+For Netlify, the repository-root `netlify.toml` sets `npm run build` and the `.next` publish directory, overriding the former `dist` setting in the dashboard. Keep the base directory at this repository root, where `package.json` lives. The official `@netlify/plugin-nextjs` adapter is explicitly enabled in `netlify.toml` and installed in `devDependencies`; it creates the server handler, public assets and routing rules needed to serve this app. Publishing raw `.next` files without this adapter produces a Netlify 404 even when `next build` succeeds. This app is not a static export.
+
+Commit and push `netlify.toml`, `package.json` and `package-lock.json`, then redeploy with the build cache cleared. Remove `NETLIFY_NEXT_PLUGIN_SKIP` from the Netlify environment if it was previously set to `true` or `1`. The deploy log should show the Next.js plugin running and functions being packaged. To verify packaging locally without publishing, run `npx netlify-cli build --offline`. See [Netlify’s Next.js adapter](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/).
+
+## Structure
+
+- `src/app/` — routes, metadata, shared document layout, error pages, robots and sitemap.
+- `src/components/` — shared navigation, site shell, dialogs, route lifecycle and monitoring.
+- `src/features/` — storefront, account, login, information pages and studio. React views own page composition; scoped controllers own interactive DOM regions.
+- `src/lib/` — shared browser services, resource cleanup and site metadata.
+- `public/` — original CSS, fonts, images and versioned editor templates. Application JavaScript is bundled by Next.js.
+- `design-assets/` — retained source artwork, generation records and visual references; never served as application assets.
+- `tools/build-artwork.py` — packages reviewed artwork sources into `public/assets/artwork/` (requires Python and Pillow).
+- `tests/` — document/QR validation, network tests, navigation journeys, visual comparisons, accessibility and performance checks.
+
+`public/assets/catalogue.json` has been removed. PostgreSQL supplies the storefront, editor product metadata, cart product details and authoritative checkout prices. The first product cover is hosted in Supabase Storage; reusable editor templates remain versioned application assets. New designs need both a database entry and compatible rendering templates. The fixture under `tests/fixtures/` is only for the offline email preview, never an application fallback. See [catalogue architecture](docs/backend/catalogue-plan.md). The catalogue uses `/e-invitations/`; the legacy `/e-invitations.html` address permanently redirects there with query parameters preserved. `/printing/` redirects to `/shipping/`.
+
+## Checks
 
 ```sh
-npm run render:catalogue
+npm run lint
+npm run typecheck
+npm run format:check
+npm run test:unit
+npm run test:studio:data
 npm run build
+npx playwright install chrome firefox webkit
+# With the production preview running:
+npm test
+npm run test:motion
+npm run test:performance:regression
+npm run test:performance
 ```
 
-Catalogue rendering requires Python 3.9 or newer. `homeFeaturedIds` controls the eight homepage designs; `featuredIds` controls collection ordering.
+Browser tests use disposable profiles and a local preview. Set `AUDIT_URL` to test another local port. Generated evidence stays in ignored `performance-results/`. See [test instructions](tests/performance/README.md) and [migration verification](docs/migration.md).
 
-## Project structure
+## Frontend boundaries
 
-- `index.html`, `e-invitations.html` — Home and full collection.
-- `app.js`, `styles.css` — Shared storefront behavior and base UI styling.
-- `assets/storefront.css` — Current storefront art direction, responsive gallery, collection controls and preview styling.
-- `assets/catalogue.json` — Products, artwork references and prices.
-- `assets/invitation-preview.js` — Multilingual invitation wording.
-- `assets/invitation-typography.js` — Per-template typography.
-- `assets/language-preferences.js` — Language preferences and optional state suggestions.
-- `assets/vow-and-bloom/` — Invitation artwork and thumbnails.
-- `assets/fonts/` — Local fonts and included licenses.
-- `assets/location/` — State boundary data and attribution.
-- `login/`, `account/` — Customer journey UI previews.
-- `scripts/` — Development server, build and catalogue rendering tools. The older asset/font fetching scripts are research utilities and are not required for development or builds.
+Email OTP authentication, profile onboarding, database sessions, authenticated carts and purchase history now use the Node.js/PostgreSQL backend. Google and password login are disabled. Signed-in cart items and their committed personalization are stored only in PostgreSQL. Add/update/remove actions confirm only after the API succeeds. Temporary cart-editor working copies stay in bounded memory until saved; they are not the cart authority. Shortlists, language preferences and standalone Studio projects retain their existing browser-local behavior. Razorpay checkout remains Test Mode; live payment acceptance and automated customer fulfilment are not enabled. The local app is connected to the hosted Supabase Staging database; Production is not provisioned or deployed.
 
-## Current implementation scope
+See [backend setup and release requirements](docs/backend/implementation-plan.md). Local development uses `APP_ENV=staging`, with separate application and migration database credentials in ignored `.env.local`. Run `npm run backend:setup`, `npm run backend:migrate -- --initialize`, then `npm run backend:check`. The setup script requires Homebrew PostgreSQL 16 and starts its own isolated database on port 55432. It does not install PostgreSQL or use a production database.
 
-Browsing, filtering, previews, language switching and browser-based favourites work locally. Authentication and verification are demonstrations: no email is sent and no authenticated session is created. Checkout, payment processing, order fulfilment and invitation personalisation are not connected to a backend.
+`npm run test:backend` creates and migrates an isolated local test database. When the app uses hosted Staging, tests load the preserved local credentials from ignored `.local/staging/local-test-environment.json`; they never run fixtures against Supabase. Then `npm run test:backend:browser` starts a disposable server on port 5176 and tests desktop/mobile OTP, onboarding, failed-save feedback, stale edits, item removal, personalized quick/Studio restoration in fresh browser contexts, history and logout using captured email delivery. These tests never send real email and do not demonstrate inbox delivery. The earlier preview-only login tests using `123456` are superseded by these tests.
 
-Local research archives, UI screenshots, build output and environment files are excluded from version control. Font licenses and location-data attribution remain alongside their assets.
+`GET /api/storefront/catalogue/?page=1` supplies the existing renderer contract from database rows. The public `GET /api/catalogue/?category=wedding&page=1` endpoint returns paginated product information, types and categories, without financial reports or customer data. Run `npm run backend:catalogue:report -- --mode=test` for private Staging metrics (use `--mode=live` to report live orders separately; this does not enable live checkout). `--page=2` selects the next 50 products. Amounts are strings in paise; refunds are explicitly labelled proportional order allocations. `npm run backend:catalogue:backfill` fills provable legacy line finances in Staging only and reports any missing facts. No admin dashboard or public reporting endpoint is enabled.
 
-## Botanical theme transfer — 21 October 2026
+Read [frontend architecture](docs/frontend.md) before extending a controller or editor tool. The mandatory rules remain [CLAUDE.md](CLAUDE.md), [PUBLIC-WEBSITE-STANDARDS.md](PUBLIC-WEBSITE-STANDARDS.md), and [FRONTEND-SYSTEM-DESIGN.md](FRONTEND-SYSTEM-DESIGN.md).
 
-The Knots light theme is adapted to Vizha's existing static stack and identity. Home, catalogue, preview dialogs, login and account use warm ivory, maroon, champagne accents, Cormorant Garamond and Manrope. All 40 earlier designs remain; nine new digital cards are added as the **Botanical studio** theme (IDs 2001–2009).
+## Product artwork storage
 
-New cards support all six existing preview languages, favourites and account shortlist links. Original vector backgrounds are `assets/vow-and-bloom/knots-*-airy.svg`; their rendered default-language thumbnails are `knots-*.png`. The preview uses the catalogue's explicit `background` field and `wording` settings. Artwork provenance is recorded in `assets/sources.json`.
+Staging uses the public `catalogue-public` Supabase bucket for non-personalized product covers. `npm run backend:catalogue:upload-cover` checks the selected Staging project and database identity, uploads an immutable SHA-256-addressed WebP, downloads it to verify its bytes, and only then updates the product URL in PostgreSQL. Re-running it safely reuses the same verified object. `STAGING_SUPABASE_SECRET_KEY` belongs only in ignored environment secrets; it is used by the operator upload command, never frontend code. Personalized names, invitation layouts and customer exports must not be put in this public bucket.
 
-This transfer adds the visual theme and designs. Existing authentication, personalisation and payment limitations listed above still apply; the separate Knots application backend has not been transplanted.
+`GET /api/cart/` reads the authenticated account's cart. `PUT`/`DELETE /api/cart/items/:id/` mutate a single saved invitation using its last server-issued version. A conflicting edit returns 409; it cannot silently overwrite another device's work. Current limits are five cart items and 4 MiB per mutation. The legacy full-cart PUT remains revision-protected for compatibility, but the frontend uses item operations.
 
-### Full Knots page design
+## Invitation delivery preparation
 
-The homepage also uses the complete Knots composition: editorial hero, overlapping card previews, collection highlights, six occasion links, featured cards, format browsing, three-step guidance, design-search banner and compact footer. Header search and the footer are shared with the catalogue. `assets/knots-layout.css` owns this layout; the existing shared theme remains in `assets/storefront.css`.
+Run `npm run email:preview` to render the current two-page invitation and a branded transactional email locally. It writes `performance-results/email-delivery/email.html`, desktop/mobile screenshots, and the separate original-resolution PNGs (1440 × 1920 for this template). It uses an isolated Chrome profile, checks both venue QR codes in the final pixels, and sends nothing. Install Chrome or set `BROWSER_CHANNEL` to an installed Playwright browser channel.
 
-Format links for printed, video and web invitations open availability information. They do not imply those unfinished services are active. All 49 digital designs and the existing six-language previews remain available.
+The email contains all pages of one invitation. A three-item order creates three separate messages, even if all three items use the same design. The order item's committed personalization determines the output, not the catalogue thumbnail or the currently selected Studio page. PNGs retain original resolution and are compressed losslessly. A conservative 18 MB encoded attachment budget stops oversized deliveries; those require a private download URL instead of missing pages or lower-quality images. The download button appears only when a real download URL is supplied.
 
-### Confirmed colour palette
+### Local Review order test
 
-The user's screenshot defines the palette: warm ivory `#faf7f2`, maroon actions `#681f35`, deep-maroon footer `#4f1c2d`, champagne/gold accents, and softly tinted rose/ivory card frames. This palette applies across browsing, previews, login and account. The full page layout and all 49 invitation designs remain in place.
+When Razorpay test checkout is not configured, set `ENABLE_REVIEW_EMAIL_TEST=true` in `.env.local` to send test emails when **Review order** is clicked after saving valid contact details. The usual order review remains visible; no payment is taken and the cart is retained. All pages of each committed cart item are rendered, with one separate email per item. The recipient is always the server's `RESEND_TEST_EMAIL`, regardless of the email entered at checkout. The button shows progress and results use the existing five-second toast. Repeating an unchanged invitation does not send it again; editing it produces a new test version.
 
-QR/photo browser checks: `node ui-checks/studio/media-verify.mjs`. This uses a separate test-only decoder to verify generated codes, including Tamil text and a screenshot of the watermarked preview. Encoder provenance and licensing are in `assets/vendor/README.md`.
+This endpoint is restricted to development mode, localhost, same-origin JSON requests and test sending mode. It is disabled on production/Netlify even if the flag is accidentally enabled. It limits a request to five invitations/12 MB of editing data and runs one render/send worker at a time. Test receipts are retained under `performance-results/cart-review-email/`. Do not delete a pending receipt to retry an uncertain delivery; check Resend first. The CLI test-send command below remains available.
 
-## Performance verification and production preview
+`node tests/migration/cart-review-email.mjs` verifies button loading, contact validation, payloads and notifications with intercepted email requests. `node tests/migration/review-email-worker.mjs` checks the real local route guards and renders both quick-editor and three-page Studio snapshots with a mock sender. Neither test sends email. Both expect the local development server on port 5173.
 
-Run `npm ci` to install pinned verification tools. `npm run build` also emits Brotli/gzip text assets, cache validators and compatible-host security headers. `PORT=5175 npm run preview` serves **dist/** with compression and conditional requests; restart it after a rebuild. Production hosting must provide equivalent compression, HTTPS and headers.
+Resend support lives in `src/server/delivery/`. There is **no production send endpoint and no live checkout trigger yet**. Payment, a durable order store, a delivery ledger, private download storage and a production rendering worker are still required to automate customer delivery. The local Chromium renderer in `scripts/lib/` is verified for the current template; it is not packaged as a Netlify function. Verify fonts/platform rendering and custom artwork before enabling a deployed worker.
 
-The [performance test instructions](tests/performance/README.md) cover Playwright, Lighthouse, accessibility, responsive behavior, exact screenshots and HTTP checks. The seven `WEB_*.md` reports distinguish verified results, failures and unavailable environments. The current catalogue contains 33 designs; older documentation and some existing studio fixtures refer to retired products.
+Without a domain, keep `EMAIL_DELIVERY_MODE=test`. Add `RESEND_API_KEY` and the email address associated with your Resend account as `RESEND_TEST_EMAIL` in an untracked `.env.local` file. Never use `NEXT_PUBLIC_` for these values. The email commands automatically load `.env.local` using Next's environment loader. `npm run email:check` reports configuration status without displaying credentials or contacting Resend. It exits with code 1 when required settings are missing. After inspecting the local preview, an operator can explicitly send the sample to their own address:
 
-Web Vitals diagnostics are available at `window.VizhaPerformance.snapshot()`. No telemetry is transmitted by default. See [implementation](WEB_PERFORMANCE_IMPLEMENTATION.md) before configuring a same-origin collector. Live field metrics and physical-device verification are required for release sign-off.
+```sh
+npm run email:check
+npm run email:preview
+npm run email:test -- --send
+```
+
+`npm run email:test` without `--send` does not send anything. The test command never sends to checkout customers. Each submitted preview gets a private local receipt in `performance-results/email-delivery/test-receipts/`. Parallel commands and returning to an older preview cannot send the same message again. A timeout leaves a pending receipt for manual review in Resend; do not delete receipts to retry an uncertain request. These receipts are local development data, not a production delivery ledger.
+
+Production requires a verified domain, `RESEND_FROM`, a real `SITE_URL`, and `EMAIL_DELIVERY_MODE=live`; optionally configure a support `RESEND_REPLY_TO` address. Local `.env.local` files are ignored by Git and are not uploaded to Netlify. Add secrets separately to the deployed worker's environment when that worker is configured; never put the API key into `netlify.toml`, client code or public build variables. A successful configuration check does not verify a key with Resend or confirm domain ownership. See [Resend attachments](https://resend.com/docs/dashboard/emails/attachments) and [idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys).
+
+The future worker calls `deliverOrder(orderId, dependencies)`. `orders.getPaidOrder` must load an immutable order from the server database only after server-side payment verification. Never accept browser-supplied `paymentStatus`. Persist each item's fully resolved document, product name, customer and version at purchase, so later edits cannot alter an already purchased invitation.
+
+The ledger adapter must implement atomic unique claims on `(orderId, itemId)`, persist the exact prepared payload and idempotency key before sending, retain provider IDs on acceptance, and hold ambiguous requests for reconciliation. Resend deduplication lasts 24 hours; it does not replace the durable ledger. A provider API acceptance is not delivery. Process verified Resend delivered/bounced/failed webhooks when that backend is connected. Preparation failures may be retried after correction; ambiguous sends must first be checked against the provider record. No in-memory ledger is suitable for production.
+
+Validation: `node --test tests/unit/invitation-delivery.test.mjs` covers page preservation, different cart items, duplicate fulfillment, failure isolation, unsafe links, provider failures and test-only recipient restrictions. Preview rendering additionally checks real fonts, images, QR scanning and narrow-email layout. Email-client inbox testing and actual Resend delivery remain pending credentials.
+
+[AGENTS.md](AGENTS.md) points coding agents to the installed Next.js version’s local documentation.
+
+## Razorpay test payments
+
+See [Razorpay Test Mode setup and recovery](docs/razorpay-test-payments.md). The cart now supports secure test checkout, server verification, encrypted order storage, status recovery and authenticated webhooks. Test payments never trigger live delivery. Run `npm run payments:check` to inspect setup without revealing credentials. Dashboard webhook registration and hosted deployment are separate setup steps.

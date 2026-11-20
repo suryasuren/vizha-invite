@@ -1,0 +1,122 @@
+import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./src/server/content-security.js";
+
+const storageProject =
+  process.env[
+    `${process.env.APP_ENV === "production" ? "PRODUCTION" : "STAGING"}_SUPABASE_PROJECT_REF`
+  ] || "";
+
+const config: NextConfig = {
+  trailingSlash: true,
+  images: {
+    localPatterns: [{ pathname: "/assets/**", search: "" }],
+    maximumRedirects: 0,
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840],
+  },
+  distDir:
+    process.env.VIZHA_BACKEND_TEST === "true"
+      ? process.env.VIZHA_QUALITY_TEST === "true"
+        ? ".next-quality-test"
+        : ".next-backend-test"
+      : ".next",
+  turbopack: { root: process.cwd() },
+  outputFileTracingRoot: process.cwd(),
+  // Keep the Netlify server function under its 250 MB limit: these folders are
+  // never read at runtime (public/ is served by the CDN, not the function).
+  outputFileTracingExcludes: {
+    "*": [
+      "design-assets/**",
+      "public/**",
+      "tests/**",
+      "docs/**",
+      "research/**",
+      "performance-results/**",
+      "ui-checks/**",
+      ".taste-skill/**",
+      ".payment-data/**",
+      ".next-backend-test/**",
+      ".next-quality-test/**",
+      ".git/**",
+      "node_modules/@img/sharp-libvips-darwin*/**",
+      "node_modules/playwright/**",
+      "node_modules/playwright-core/**",
+      "node_modules/lighthouse/**",
+      "node_modules/typescript/**",
+      "node_modules/eslint*/**",
+      "node_modules/@netlify/plugin-nextjs/**",
+    ],
+  },
+  poweredByHeader: false,
+  devIndicators: false,
+  async redirects() {
+    const localRedirects: Awaited<
+      ReturnType<NonNullable<NextConfig["redirects"]>>
+    > = [];
+    // Use one cookie origin in local development. Never redirect authentication
+    // POSTs or relax their Origin checks to accept an alternate host.
+    if (
+      process.env.NODE_ENV === "development" &&
+      (process.env.APP_ENV || "staging") === "staging"
+    ) {
+      const origin = new URL(
+        process.env.STAGING_APP_ORIGIN || "http://127.0.0.1:5173",
+      );
+      if (
+        ["localhost", "127.0.0.1"].includes(origin.hostname) &&
+        ["http:", "https:"].includes(origin.protocol)
+      ) {
+        const alias =
+          origin.hostname === "localhost" ? "127.0.0.1" : "localhost";
+        const host = alias + (origin.port ? `:${origin.port}` : "");
+        localRedirects.push({
+          source: "/:path((?!api(?:/|$)|_next(?:/|$)).*)",
+          destination: `${origin.origin}/:path`,
+          permanent: false,
+          has: [
+            { type: "header", key: "host", value: host.replaceAll(".", "\\.") },
+          ],
+        });
+      }
+    }
+    return [
+      ...localRedirects,
+      { source: "/favicon.ico", destination: "/favicon.svg", permanent: true },
+      { source: "/index.html", destination: "/", permanent: true },
+      {
+        source: "/e-invitations.html",
+        destination: "/e-invitations/",
+        permanent: true,
+      },
+      { source: "/printing", destination: "/shipping/", permanent: true },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          ...(process.env.APP_ENV !== "production"
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+            : []),
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy({ storageProject }),
+          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=()" },
+        ],
+      },
+      {
+        source: "/downloads/invitations/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+    ];
+  },
+};
+export default config;

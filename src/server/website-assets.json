@@ -1,0 +1,1400 @@
+{
+  "/assets/artwork/altar-candles.webp": {
+    "key": "website/95b26751f5b1ea717ebbe8d5e13ad5c0f61cf237843003f960b4e411aba09753/altar-candles.webp",
+    "sha256": "95b26751f5b1ea717ebbe8d5e13ad5c0f61cf237843003f960b4e411aba09753",
+    "bytes": 402106,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/angel-lily.webp": {
+    "key": "website/d6c851c6653ba92f800a0ec912c16a72212675f7b0e4a6a028e870806f63f9a1/angel-lily.webp",
+    "sha256": "d6c851c6653ba92f800a0ec912c16a72212675f7b0e4a6a028e870806f63f9a1",
+    "bytes": 487522,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/chalice-wheat.webp": {
+    "key": "website/dd76f4f4ddb8d67ea402ceed220e3e06bb4d233a4f8b5d0c6c0b474f5882501b/chalice-wheat.webp",
+    "sha256": "dd76f4f4ddb8d67ea402ceed220e3e06bb4d233a4f8b5d0c6c0b474f5882501b",
+    "bytes": 427174,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/chapel-floral-arch.webp": {
+    "key": "website/a384479887578365cb33cff2d598cf8efc253c7f55a87ba062001a60cf9430a4/chapel-floral-arch.webp",
+    "sha256": "a384479887578365cb33cff2d598cf8efc253c7f55a87ba062001a60cf9430a4",
+    "bytes": 349872,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/christian-wedding-couple.webp": {
+    "key": "website/362fdb3ea4b1840aa9f34853e3b38358178f4065aaafa27773a8cce0233a8565/christian-wedding-couple.webp",
+    "sha256": "362fdb3ea4b1840aa9f34853e3b38358178f4065aaafa27773a8cce0233a8565",
+    "bytes": 406884,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/couple-garland-exchange.webp": {
+    "key": "website/e547ca8d16bd4b36858118d587ddadfe86d0125f1e9e4e4a8c2861cc62a854fd/couple-garland-exchange.webp",
+    "sha256": "e547ca8d16bd4b36858118d587ddadfe86d0125f1e9e4e4a8c2861cc62a854fd",
+    "bytes": 461554,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/couple-oonjal.webp": {
+    "key": "website/a704411782a8811449c8ea0136df937a63fb3cfe0267e4cf0ca5fff19786edbf/couple-oonjal.webp",
+    "sha256": "a704411782a8811449c8ea0136df937a63fb3cfe0267e4cf0ca5fff19786edbf",
+    "bytes": 596604,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/couple-rear-view.webp": {
+    "key": "website/a81c284d56ac240ba7059551da11b8fee643c8c16e344052b3e4a41492008a89/couple-rear-view.webp",
+    "sha256": "a81c284d56ac240ba7059551da11b8fee643c8c16e344052b3e4a41492008a89",
+    "bytes": 483432,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/couple-seated-ceremony.webp": {
+    "key": "website/b11dab7457e9e363a95dee2035d3f309dff0e1e5fc6146faaf1bc8c6585b45c6/couple-seated-ceremony.webp",
+    "sha256": "b11dab7457e9e363a95dee2035d3f309dff0e1e5fc6146faaf1bc8c6585b45c6",
+    "bytes": 318088,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/couple-thali-ceremony.webp": {
+    "key": "website/74d8e529c40516dbea522cfcd4a3cd6f162d5d3d3da70a32cab53feac3eba5ce/couple-thali-ceremony.webp",
+    "sha256": "74d8e529c40516dbea522cfcd4a3cd6f162d5d3d3da70a32cab53feac3eba5ce",
+    "bytes": 507764,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/couple-vanakkam.webp": {
+    "key": "website/1aecf713a7cba5f4bc43b825a1092d2ac800c836a13b859806c369b9e58d2396/couple-vanakkam.webp",
+    "sha256": "1aecf713a7cba5f4bc43b825a1092d2ac800c836a13b859806c369b9e58d2396",
+    "bytes": 412446,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/couple-walking-together.webp": {
+    "key": "website/32ae7849807371cab2f0f833540e72bfd6a8f3136637960ee337cb260969c603/couple-walking-together.webp",
+    "sha256": "32ae7849807371cab2f0f833540e72bfd6a8f3136637960ee337cb260969c603",
+    "bytes": 405848,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/durga-lotus.webp": {
+    "key": "website/a18da33cfd4a82ea67752c8e1ed98c2a5649aa299192d89d20d67ab97df81821/durga-lotus.webp",
+    "sha256": "a18da33cfd4a82ea67752c8e1ed98c2a5649aa299192d89d20d67ab97df81821",
+    "bytes": 677888,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/engagement-couple.webp": {
+    "key": "website/42f9c6469bbcd4c1286f5bcc18b07cf91bd133a028641e9b07c2ef18b69a35cb/engagement-couple.webp",
+    "sha256": "42f9c6469bbcd4c1286f5bcc18b07cf91bd133a028641e9b07c2ef18b69a35cb",
+    "bytes": 376164,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/ganesha-lotus.webp": {
+    "key": "website/23440604a381fe59b3e4bb718895617c7d0dd3c07fdc56e759c349c8b157aa6d/ganesha-lotus.webp",
+    "sha256": "23440604a381fe59b3e4bb718895617c7d0dd3c07fdc56e759c349c8b157aa6d",
+    "bytes": 570742,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/golden-vimanam.webp": {
+    "key": "website/8da987f1afc79ec469e9472caa7265761ced2eacfb911563168c23bd11db6d8d/golden-vimanam.webp",
+    "sha256": "8da987f1afc79ec469e9472caa7265761ced2eacfb911563168c23bd11db6d8d",
+    "bytes": 468248,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/hanuman-blessing.webp": {
+    "key": "website/50e0cdc8c8001688a6ef679faaaba809788b8d35f3d0ccf508d59e19b9b79e7a/hanuman-blessing.webp",
+    "sha256": "50e0cdc8c8001688a6ef679faaaba809788b8d35f3d0ccf508d59e19b9b79e7a",
+    "bytes": 538240,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/holy-family.webp": {
+    "key": "website/3f3191b16501eb035c5746cf28bb18c3ca94442e217a608691b1539f57537a86/holy-family.webp",
+    "sha256": "3f3191b16501eb035c5746cf28bb18c3ca94442e217a608691b1539f57537a86",
+    "bytes": 570514,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/ivory-church.webp": {
+    "key": "website/b62f107a26de33caf6a6fefefd9c75e858f4c56a729701568655d14cfd9b5d42/ivory-church.webp",
+    "sha256": "b62f107a26de33caf6a6fefefd9c75e858f4c56a729701568655d14cfd9b5d42",
+    "bytes": 452352,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/jesus-blessing.webp": {
+    "key": "website/4fca0fc075d93a32f5ba87c6aca0516a5f8640298b11ab50ed61c538cf0b5023/jesus-blessing.webp",
+    "sha256": "4fca0fc075d93a32f5ba87c6aca0516a5f8640298b11ab50ed61c538cf0b5023",
+    "bytes": 298158,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/krishna-flute.webp": {
+    "key": "website/1f5ca640fe85fd2cd4582c61c8e5f90eca7571f37a618fc35d6e8d51a9394faf/krishna-flute.webp",
+    "sha256": "1f5ca640fe85fd2cd4582c61c8e5f90eca7571f37a618fc35d6e8d51a9394faf",
+    "bytes": 335966,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/lakshmi-lotus.webp": {
+    "key": "website/80afc293dceab6cf8d516bd87bbfb30be28cbe41b0ed34cd71e706e3d7390317/lakshmi-lotus.webp",
+    "sha256": "80afc293dceab6cf8d516bd87bbfb30be28cbe41b0ed34cd71e706e3d7390317",
+    "bytes": 515560,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/lily-cross.webp": {
+    "key": "website/d71ee14d9eaca9c3666d2c553bf5fd93d9a4a1fddba533919789b0d6dd641fa4/lily-cross.webp",
+    "sha256": "d71ee14d9eaca9c3666d2c553bf5fd93d9a4a1fddba533919789b0d6dd641fa4",
+    "bytes": 478688,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/lotus-deepa.webp": {
+    "key": "website/4cf04dc1849635708c7de1226c2d63cd9d047bd761185a971de7d690a8080bf3/lotus-deepa.webp",
+    "sha256": "4cf04dc1849635708c7de1226c2d63cd9d047bd761185a971de7d690a8080bf3",
+    "bytes": 395836,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/mary-and-child.webp": {
+    "key": "website/f5a7d99f79d258154aaa8bdef6b6b039c2f0c2f49c63b5df717b2d4ae515f0e4/mary-and-child.webp",
+    "sha256": "f5a7d99f79d258154aaa8bdef6b6b039c2f0c2f49c63b5df717b2d4ae515f0e4",
+    "bytes": 432184,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/murugan-peacock.webp": {
+    "key": "website/4620b66d710b71786e274d7422ec9641b26e4c38445c19700a6a7ab640d3bcdc/murugan-peacock.webp",
+    "sha256": "4620b66d710b71786e274d7422ec9641b26e4c38445c19700a6a7ab640d3bcdc",
+    "bytes": 447036,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/nataraja-ring.webp": {
+    "key": "website/2f04d0a51d6baa7ba20dfad3dfaff13bd7cc8e3b2d82a53a084b5ab932fe7b97/nataraja-ring.webp",
+    "sha256": "2f04d0a51d6baa7ba20dfad3dfaff13bd7cc8e3b2d82a53a084b5ab932fe7b97",
+    "bytes": 706266,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/nikah-floral-arch.webp": {
+    "key": "website/d3db74426b08541d9fa8f3a0773cb202b4772f585efab842d538856dcc864ab2/nikah-floral-arch.webp",
+    "sha256": "d3db74426b08541d9fa8f3a0773cb202b4772f585efab842d538856dcc864ab2",
+    "bytes": 366860,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/nikah-wedding-couple.webp": {
+    "key": "website/bee3a4d68ea572393a268fc612bcb51d1a66a3a08fa061626041d465de55c0c5/nikah-wedding-couple.webp",
+    "sha256": "bee3a4d68ea572393a268fc612bcb51d1a66a3a08fa061626041d465de55c0c5",
+    "bytes": 500406,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/open-bible-lilies.webp": {
+    "key": "website/a11ae87d6f0ecc03e31b3d7f9520a7fc66f606b8934116b4d82448baa9a73368/open-bible-lilies.webp",
+    "sha256": "a11ae87d6f0ecc03e31b3d7f9520a7fc66f606b8934116b4d82448baa9a73368",
+    "bytes": 413196,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/peace-dove.webp": {
+    "key": "website/b5cccba6fe966c49fbb3ddfa5f0063236af0e101cd28ec3db3a35a7991e335b7/peace-dove.webp",
+    "sha256": "b5cccba6fe966c49fbb3ddfa5f0063236af0e101cd28ec3db3a35a7991e335b7",
+    "bytes": 276114,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/pearl-rosary.webp": {
+    "key": "website/1aa8cce2a599b8e642b7f707dd77853961ac58de39c63f63d3a13270113e2fed/pearl-rosary.webp",
+    "sha256": "1aa8cce2a599b8e642b7f707dd77853961ac58de39c63f63d3a13270113e2fed",
+    "bytes": 383146,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/pierced-gold-lantern.webp": {
+    "key": "website/a8dbc139bf5d41e19882b0542176707b10a2a82f3c6d02e3a55b318355dfda98/pierced-gold-lantern.webp",
+    "sha256": "a8dbc139bf5d41e19882b0542176707b10a2a82f3c6d02e3a55b318355dfda98",
+    "bytes": 270530,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/praying-hands-rosary.webp": {
+    "key": "website/ab4b60b7ca211fbad4b6ecae6b31570b043b7460a2215a7de2850d6cc8481e8c/praying-hands-rosary.webp",
+    "sha256": "ab4b60b7ca211fbad4b6ecae6b31570b043b7460a2215a7de2850d6cc8481e8c",
+    "bytes": 402752,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/reception-couple.webp": {
+    "key": "website/905c512dbf636ffad25e7f6b7f2e2535df9716b0408e7179cb2ad47ef2c8fe90/reception-couple.webp",
+    "sha256": "905c512dbf636ffad25e7f6b7f2e2535df9716b0408e7179cb2ad47ef2c8fe90",
+    "bytes": 488932,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/rose-cross-wreath.webp": {
+    "key": "website/64b47520142dfd935efa993b074cdec866cbb9629d3783f111365f97c5a79820/rose-cross-wreath.webp",
+    "sha256": "64b47520142dfd935efa993b074cdec866cbb9629d3783f111365f97c5a79820",
+    "bytes": 648534,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/sacred-kalash.webp": {
+    "key": "website/d9dd081b511bb9b7912a444ef2816d13938346b4ca941d52206fa0331b533946/sacred-kalash.webp",
+    "sha256": "d9dd081b511bb9b7912a444ef2816d13938346b4ca941d52206fa0331b533946",
+    "bytes": 425246,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/saraswati-veena.webp": {
+    "key": "website/54418855e538b7b438078a53ccd92fa63e6b1033ff231388cb892a18ec59ec34/saraswati-veena.webp",
+    "sha256": "54418855e538b7b438078a53ccd92fa63e6b1033ff231388cb892a18ec59ec34",
+    "bytes": 615478,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/shiva-parvati.webp": {
+    "key": "website/06c79448ac015c4c9e61c4709ac56e8b0ea947005903f8a3d0bec84dd0b3af7b/shiva-parvati.webp",
+    "sha256": "06c79448ac015c4c9e61c4709ac56e8b0ea947005903f8a3d0bec84dd0b3af7b",
+    "bytes": 665154,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/silk-wedding-couple.webp": {
+    "key": "website/94e874a7a677b5bcd22177f91fa1db21732ee8e2adbde403456166ab0d34e629/silk-wedding-couple.webp",
+    "sha256": "94e874a7a677b5bcd22177f91fa1db21732ee8e2adbde403456166ab0d34e629",
+    "bytes": 401086,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/tamil-gopuram.webp": {
+    "key": "website/1e0595be60b493501417beee6055aa29411813dc13fb437c54b23fbeef663266/tamil-gopuram.webp",
+    "sha256": "1e0595be60b493501417beee6055aa29411813dc13fb437c54b23fbeef663266",
+    "bytes": 577170,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/altar-candles.webp": {
+    "key": "website/6214a2fb18b4ad66a897380acd770fc5fc2cda77220ba5d6f9c078e1be4c3ffb/altar-candles.webp",
+    "sha256": "6214a2fb18b4ad66a897380acd770fc5fc2cda77220ba5d6f9c078e1be4c3ffb",
+    "bytes": 17382,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/angel-lily.webp": {
+    "key": "website/4ba7742aed30106e07c92ad863669e14e44e0a9e65cea6f7ecae193b8e211299/angel-lily.webp",
+    "sha256": "4ba7742aed30106e07c92ad863669e14e44e0a9e65cea6f7ecae193b8e211299",
+    "bytes": 19996,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/chalice-wheat.webp": {
+    "key": "website/62351ffe79ff0a460af876cae4d344f600f66e6822120cfb4c3e6deb55d9a910/chalice-wheat.webp",
+    "sha256": "62351ffe79ff0a460af876cae4d344f600f66e6822120cfb4c3e6deb55d9a910",
+    "bytes": 21188,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/chapel-floral-arch.webp": {
+    "key": "website/922818267a8864bb81163f04ed9e429fcd7f57dfb9835dcd46f708b384941108/chapel-floral-arch.webp",
+    "sha256": "922818267a8864bb81163f04ed9e429fcd7f57dfb9835dcd46f708b384941108",
+    "bytes": 17206,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/christian-wedding-couple.webp": {
+    "key": "website/c500bb0a7b2c2ef780ac6f36d51b0a4c1855dd40ea8dbae570775389a6bc273b/christian-wedding-couple.webp",
+    "sha256": "c500bb0a7b2c2ef780ac6f36d51b0a4c1855dd40ea8dbae570775389a6bc273b",
+    "bytes": 16374,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/couple-garland-exchange.webp": {
+    "key": "website/d0eaf875739225810b33889dc07250010d2202fe227381047b5bb21dea88f89f/couple-garland-exchange.webp",
+    "sha256": "d0eaf875739225810b33889dc07250010d2202fe227381047b5bb21dea88f89f",
+    "bytes": 20074,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/couple-oonjal.webp": {
+    "key": "website/05554ae69053cbd4c34708f86e7d54a0e8e84d54d3b46bd8273edc7817c4f099/couple-oonjal.webp",
+    "sha256": "05554ae69053cbd4c34708f86e7d54a0e8e84d54d3b46bd8273edc7817c4f099",
+    "bytes": 28236,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/couple-rear-view.webp": {
+    "key": "website/983bff871f9ddff3442ec8b5f3956c027b7fcc97601a707c67495aa154181f8c/couple-rear-view.webp",
+    "sha256": "983bff871f9ddff3442ec8b5f3956c027b7fcc97601a707c67495aa154181f8c",
+    "bytes": 19442,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/couple-seated-ceremony.webp": {
+    "key": "website/cc0384c8095a7b5866d94467ce9919226c56ea8f6ee3cf185d843ec5561bd19d/couple-seated-ceremony.webp",
+    "sha256": "cc0384c8095a7b5866d94467ce9919226c56ea8f6ee3cf185d843ec5561bd19d",
+    "bytes": 14794,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/couple-thali-ceremony.webp": {
+    "key": "website/4ed8d8cdc93a2e00ca7a3dbd4e8dd7675c1412ddf3a13707528901fb463aa6e5/couple-thali-ceremony.webp",
+    "sha256": "4ed8d8cdc93a2e00ca7a3dbd4e8dd7675c1412ddf3a13707528901fb463aa6e5",
+    "bytes": 22640,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/couple-vanakkam.webp": {
+    "key": "website/1ceb2c6743d958881757566beab799c09a950919d0a16c6462a2c6e886156d49/couple-vanakkam.webp",
+    "sha256": "1ceb2c6743d958881757566beab799c09a950919d0a16c6462a2c6e886156d49",
+    "bytes": 16770,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/couple-walking-together.webp": {
+    "key": "website/f97d73e03ffbca344307be0786ab13b6d2a28d9cc6ba98a07bf97af9a0af3535/couple-walking-together.webp",
+    "sha256": "f97d73e03ffbca344307be0786ab13b6d2a28d9cc6ba98a07bf97af9a0af3535",
+    "bytes": 18834,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/durga-lotus.webp": {
+    "key": "website/78357019db7ee4f290316443a477ea9cf83a20d1c5e4a8ddb767c62afcbb347e/durga-lotus.webp",
+    "sha256": "78357019db7ee4f290316443a477ea9cf83a20d1c5e4a8ddb767c62afcbb347e",
+    "bytes": 33054,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/engagement-couple.webp": {
+    "key": "website/f612bcad451897abb63910591ed70fc3f2be4dd2cc03ce5eedbee2f5e54dd07b/engagement-couple.webp",
+    "sha256": "f612bcad451897abb63910591ed70fc3f2be4dd2cc03ce5eedbee2f5e54dd07b",
+    "bytes": 17268,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/ganesha-lotus.webp": {
+    "key": "website/ca7f0d900dd67d442f81fea642d367d75e21d990196f1fdb4567450e3304bfc9/ganesha-lotus.webp",
+    "sha256": "ca7f0d900dd67d442f81fea642d367d75e21d990196f1fdb4567450e3304bfc9",
+    "bytes": 27100,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/golden-vimanam.webp": {
+    "key": "website/6bb786c378603ccb1c50735bd640bdd1528717ebab7ca96794c28480588ff508/golden-vimanam.webp",
+    "sha256": "6bb786c378603ccb1c50735bd640bdd1528717ebab7ca96794c28480588ff508",
+    "bytes": 19870,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/hanuman-blessing.webp": {
+    "key": "website/3a8bb601400804dd5a291b2f908ad09ba756f2cff9f7e2ad53ca48ff29c237e5/hanuman-blessing.webp",
+    "sha256": "3a8bb601400804dd5a291b2f908ad09ba756f2cff9f7e2ad53ca48ff29c237e5",
+    "bytes": 25366,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/holy-family.webp": {
+    "key": "website/00a8cf4ceba2e5b8eac9757b39f636f8cd4b84a64d8e59e8f1d874b5a03a4aa4/holy-family.webp",
+    "sha256": "00a8cf4ceba2e5b8eac9757b39f636f8cd4b84a64d8e59e8f1d874b5a03a4aa4",
+    "bytes": 24828,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/ivory-church.webp": {
+    "key": "website/66f24126879da91f01cf0b9067e62e035d1ce403f7d1886a844ef9cac875d9d5/ivory-church.webp",
+    "sha256": "66f24126879da91f01cf0b9067e62e035d1ce403f7d1886a844ef9cac875d9d5",
+    "bytes": 21124,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/jesus-blessing.webp": {
+    "key": "website/23d8f37860d839eb11f54c066bee1cb85ded45cbc29b3d0a0d57961329ac0a4a/jesus-blessing.webp",
+    "sha256": "23d8f37860d839eb11f54c066bee1cb85ded45cbc29b3d0a0d57961329ac0a4a",
+    "bytes": 12640,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/krishna-flute.webp": {
+    "key": "website/309c0a6e24209e50ffeff4ef5295904a09296c38b8d30a2516120c328667abf1/krishna-flute.webp",
+    "sha256": "309c0a6e24209e50ffeff4ef5295904a09296c38b8d30a2516120c328667abf1",
+    "bytes": 14518,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/lakshmi-lotus.webp": {
+    "key": "website/576ca2e0d4c105daac9d6941441b2394e9c497ead7315545652ff9b0a8b02e67/lakshmi-lotus.webp",
+    "sha256": "576ca2e0d4c105daac9d6941441b2394e9c497ead7315545652ff9b0a8b02e67",
+    "bytes": 24112,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/lily-cross.webp": {
+    "key": "website/f9114d58b436c80d2e6f5d0a1588c6f84b9a1b1d711c11f45a120fd444f5e118/lily-cross.webp",
+    "sha256": "f9114d58b436c80d2e6f5d0a1588c6f84b9a1b1d711c11f45a120fd444f5e118",
+    "bytes": 23134,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/lotus-deepa.webp": {
+    "key": "website/f1febc545008b866a496c843d85a4537b61c0e2bde712645bc8e76590a7f7ae3/lotus-deepa.webp",
+    "sha256": "f1febc545008b866a496c843d85a4537b61c0e2bde712645bc8e76590a7f7ae3",
+    "bytes": 19880,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/mary-and-child.webp": {
+    "key": "website/91d979abb8088bf9a3ab322ed2d2f1b454275e3ea1eb4f05f2ae14dc4777f29e/mary-and-child.webp",
+    "sha256": "91d979abb8088bf9a3ab322ed2d2f1b454275e3ea1eb4f05f2ae14dc4777f29e",
+    "bytes": 17740,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/murugan-peacock.webp": {
+    "key": "website/3a587e5d838027642428ecd4bff97c90ebbadcb51806e31296adf818964a7cd8/murugan-peacock.webp",
+    "sha256": "3a587e5d838027642428ecd4bff97c90ebbadcb51806e31296adf818964a7cd8",
+    "bytes": 19640,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/nataraja-ring.webp": {
+    "key": "website/799d59428ba30ea6aa579cc6cc9f85c71311161c64e981f08ced724a90965109/nataraja-ring.webp",
+    "sha256": "799d59428ba30ea6aa579cc6cc9f85c71311161c64e981f08ced724a90965109",
+    "bytes": 38612,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/nikah-floral-arch.webp": {
+    "key": "website/cb9cd0e958e50e5e440e52c4f2957078fa4ee8d3ff557b59af3a12ddde01686d/nikah-floral-arch.webp",
+    "sha256": "cb9cd0e958e50e5e440e52c4f2957078fa4ee8d3ff557b59af3a12ddde01686d",
+    "bytes": 20428,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/nikah-wedding-couple.webp": {
+    "key": "website/cd83ac23c44ccd85fca8c86052a34325b20fb8360d570a9cfc77ffb5343e1482/nikah-wedding-couple.webp",
+    "sha256": "cd83ac23c44ccd85fca8c86052a34325b20fb8360d570a9cfc77ffb5343e1482",
+    "bytes": 18192,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/open-bible-lilies.webp": {
+    "key": "website/d4346965344c76545dd4614a829f3b288170b12115f5dcef3aecd37b5c20a88a/open-bible-lilies.webp",
+    "sha256": "d4346965344c76545dd4614a829f3b288170b12115f5dcef3aecd37b5c20a88a",
+    "bytes": 16056,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/peace-dove.webp": {
+    "key": "website/04ee4b94e5a9ecad63c1de83951a23467c988509c5870a09399b0783d6c1f0d8/peace-dove.webp",
+    "sha256": "04ee4b94e5a9ecad63c1de83951a23467c988509c5870a09399b0783d6c1f0d8",
+    "bytes": 12398,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/pearl-rosary.webp": {
+    "key": "website/c2efeaab418d43803e70e2986bba652d7af4075ae966a1b1db250ec9825437ff/pearl-rosary.webp",
+    "sha256": "c2efeaab418d43803e70e2986bba652d7af4075ae966a1b1db250ec9825437ff",
+    "bytes": 19164,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/pierced-gold-lantern.webp": {
+    "key": "website/8d854dd064af33af7786e0c2dd9e98bc1496d7dc811cc7096e4473b464ecc26e/pierced-gold-lantern.webp",
+    "sha256": "8d854dd064af33af7786e0c2dd9e98bc1496d7dc811cc7096e4473b464ecc26e",
+    "bytes": 11714,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/praying-hands-rosary.webp": {
+    "key": "website/3f779af848ffae41c596908d9b288be24b7e1cfdb2ff6ccbdfcd5edf9b9b8613/praying-hands-rosary.webp",
+    "sha256": "3f779af848ffae41c596908d9b288be24b7e1cfdb2ff6ccbdfcd5edf9b9b8613",
+    "bytes": 19802,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/reception-couple.webp": {
+    "key": "website/c675dff1fb3e7bec44ecf66eb6e383ae79b0a42c71cb1ce91dd80fb11339b025/reception-couple.webp",
+    "sha256": "c675dff1fb3e7bec44ecf66eb6e383ae79b0a42c71cb1ce91dd80fb11339b025",
+    "bytes": 18420,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/rose-cross-wreath.webp": {
+    "key": "website/51261393a44454798bcc41c020983d0e5dc6f918da17408810c18506ae4b4cc9/rose-cross-wreath.webp",
+    "sha256": "51261393a44454798bcc41c020983d0e5dc6f918da17408810c18506ae4b4cc9",
+    "bytes": 34036,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/sacred-kalash.webp": {
+    "key": "website/9dbb2f6a4b255b0e65ed669973ef96487eeb80968036f4d075e30d6136c52b84/sacred-kalash.webp",
+    "sha256": "9dbb2f6a4b255b0e65ed669973ef96487eeb80968036f4d075e30d6136c52b84",
+    "bytes": 19256,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/saraswati-veena.webp": {
+    "key": "website/42ad3fb61d430e1d7a962451ae59632e1b4369eb521d0ce082e5c50733822513/saraswati-veena.webp",
+    "sha256": "42ad3fb61d430e1d7a962451ae59632e1b4369eb521d0ce082e5c50733822513",
+    "bytes": 28682,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/shiva-parvati.webp": {
+    "key": "website/ab7966c11047c5e3b0407c31f3064a50e00e7c1d436cd231f6a94c3544cd2060/shiva-parvati.webp",
+    "sha256": "ab7966c11047c5e3b0407c31f3064a50e00e7c1d436cd231f6a94c3544cd2060",
+    "bytes": 27494,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/silk-wedding-couple.webp": {
+    "key": "website/5ccc0735f1bd09b64180eae75985176ca7f1221ecce1acdfb58afe9f81a0eccd/silk-wedding-couple.webp",
+    "sha256": "5ccc0735f1bd09b64180eae75985176ca7f1221ecce1acdfb58afe9f81a0eccd",
+    "bytes": 15802,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/tamil-gopuram.webp": {
+    "key": "website/2db0f73efcecc8113cea2f5ec98ae0571291b3546a54a91017522e4c1d28b409/tamil-gopuram.webp",
+    "sha256": "2db0f73efcecc8113cea2f5ec98ae0571291b3546a54a91017522e4c1d28b409",
+    "bytes": 21750,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/tulsi-brindavan.webp": {
+    "key": "website/83b93150c1df9d22cb7218e9091bec4d93c669d1ceb8c3294f9a59c7e0e411af/tulsi-brindavan.webp",
+    "sha256": "83b93150c1df9d22cb7218e9091bec4d93c669d1ceb8c3294f9a59c7e0e411af",
+    "bytes": 20714,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/unity-candles.webp": {
+    "key": "website/dfc6e0133e94a1d371cd92d43c19ba8f6a83bb068307602d8c9c8e5cfa7dc4e0/unity-candles.webp",
+    "sha256": "dfc6e0133e94a1d371cd92d43c19ba8f6a83bb068307602d8c9c8e5cfa7dc4e0",
+    "bytes": 21524,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/thumbs/vel-peacock-feathers.webp": {
+    "key": "website/b4a919303bf7d9ae2a54d833cc30ef92777fe62fe2c42abc6b25d541ac87609e/vel-peacock-feathers.webp",
+    "sha256": "b4a919303bf7d9ae2a54d833cc30ef92777fe62fe2c42abc6b25d541ac87609e",
+    "bytes": 17050,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/tulsi-brindavan.webp": {
+    "key": "website/47c8d69de417db5965a5eeb9cf615007abd97033c27f3552512cb6ad9cf62982/tulsi-brindavan.webp",
+    "sha256": "47c8d69de417db5965a5eeb9cf615007abd97033c27f3552512cb6ad9cf62982",
+    "bytes": 455146,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/unity-candles.webp": {
+    "key": "website/7a3e27b61abb21b1ed457ce6f988f4e7a178ba4b10dbefc362ee985b6e1fd247/unity-candles.webp",
+    "sha256": "7a3e27b61abb21b1ed457ce6f988f4e7a178ba4b10dbefc362ee985b6e1fd247",
+    "bytes": 426530,
+    "mimeType": "image/webp"
+  },
+  "/assets/artwork/vel-peacock-feathers.webp": {
+    "key": "website/53e4f38ad0b28e2b8c087a81117ce18cc645d042f1519d9890780664658b2c3b/vel-peacock-feathers.webp",
+    "sha256": "53e4f38ad0b28e2b8c087a81117ce18cc645d042f1519d9890780664658b2c3b",
+    "bytes": 396730,
+    "mimeType": "image/webp"
+  },
+  "/assets/catalogue-lotus.png": {
+    "key": "website/aff81f9b18d50302667fca4f02a35de6844a2e502fdaaa3b7ce5c64a8b4d88d8/catalogue-lotus.png",
+    "sha256": "aff81f9b18d50302667fca4f02a35de6844a2e502fdaaa3b7ce5c64a8b4d88d8",
+    "bytes": 1601534,
+    "mimeType": "image/png"
+  },
+  "/assets/festive-kolam.svg": {
+    "key": "website/d0b6b7c72e3f9315871d7300c3b54db28edc962128e087ff1b95ecae71b39a53/festive-kolam.svg",
+    "sha256": "d0b6b7c72e3f9315871d7300c3b54db28edc962128e087ff1b95ecae71b39a53",
+    "bytes": 946,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/festive-thoranam.svg": {
+    "key": "website/6d95d856d1c94c8acb45c323b42d43bc310a5f3a2dfbe6ddb3be5b843c64f1ec/festive-thoranam.svg",
+    "sha256": "6d95d856d1c94c8acb45c323b42d43bc310a5f3a2dfbe6ddb3be5b843c64f1ec",
+    "bytes": 1168,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/hero-invitation-raised.webp": {
+    "key": "website/a6bcd9f1b24b78cda24d86a0d89b0f8a26024d7298623d7cba0c2f0c4b1b9e08/hero-invitation-raised.webp",
+    "sha256": "a6bcd9f1b24b78cda24d86a0d89b0f8a26024d7298623d7cba0c2f0c4b1b9e08",
+    "bytes": 140240,
+    "mimeType": "image/webp"
+  },
+  "/assets/hero-invitation-reference.webp": {
+    "key": "website/8a14caa66786358089116e5b133e57c800ff77cf6065a4d1e8c8fed4c06802c8/hero-invitation-reference.webp",
+    "sha256": "8a14caa66786358089116e5b133e57c800ff77cf6065a4d1e8c8fed4c06802c8",
+    "bytes": 137380,
+    "mimeType": "image/webp"
+  },
+  "/assets/hero-tablet-ribbon.webp": {
+    "key": "website/44499bffe3ec6ee10514014d3e70a910e1b8af05ac87fa3fb551a6b96564dfe7/hero-tablet-ribbon.webp",
+    "sha256": "44499bffe3ec6ee10514014d3e70a910e1b8af05ac87fa3fb551a6b96564dfe7",
+    "bytes": 135396,
+    "mimeType": "image/webp"
+  },
+  "/assets/occasion-ink-artwork.webp": {
+    "key": "website/6c1df42e172a9cc5a456578996400f9bb877abddb3cac53775eee8f1bf746c1c/occasion-ink-artwork.webp",
+    "sha256": "6c1df42e172a9cc5a456578996400f9bb877abddb3cac53775eee8f1bf746c1c",
+    "bytes": 793106,
+    "mimeType": "image/webp"
+  },
+  "/assets/occasion-stationery.jpg": {
+    "key": "website/3a17d38a5a5199868fcebbfa9f87dcc5fad3c76ec9492c5fc5d69ead96c42121/occasion-stationery.jpg",
+    "sha256": "3a17d38a5a5199868fcebbfa9f87dcc5fad3c76ec9492c5fc5d69ead96c42121",
+    "bytes": 204726,
+    "mimeType": "image/jpeg"
+  },
+  "/assets/preview-watermark.svg": {
+    "key": "website/e31a86a6d7496b9bfc52fd4272619080e739af89bfba353613ab264181baa3f0/preview-watermark.svg",
+    "sha256": "e31a86a6d7496b9bfc52fd4272619080e739af89bfba353613ab264181baa3f0",
+    "bytes": 318,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vizha-mark.svg": {
+    "key": "website/b4e7471fcc818d88cdce5f1e590fe2ec41454e0c25c4dea6a9885852e83fd73d/vizha-mark.svg",
+    "sha256": "b4e7471fcc818d88cdce5f1e590fe2ec41454e0c25c4dea6a9885852e83fd73d",
+    "bytes": 719,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vizha-p7-emblem.png": {
+    "key": "website/a876125fb3f8466535028beb564111363339e1bd01acc5ac1c2b41c646bd1189/vizha-p7-emblem.png",
+    "sha256": "a876125fb3f8466535028beb564111363339e1bd01acc5ac1c2b41c646bd1189",
+    "bytes": 1298345,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/banana-leaf-blessings-airy.webp": {
+    "key": "website/fd75e7fdad201b17c895284a09406aece888cbb68f060a57561f2aee8d886ced/banana-leaf-blessings-airy.webp",
+    "sha256": "fd75e7fdad201b17c895284a09406aece888cbb68f060a57561f2aee8d886ced",
+    "bytes": 186528,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/banana-leaf-blessings-blank.webp": {
+    "key": "website/deed3cefeb8799e648ab6503b8e374fc6b2663b0338e773017a0d706847702fe/banana-leaf-blessings-blank.webp",
+    "sha256": "deed3cefeb8799e648ab6503b8e374fc6b2663b0338e773017a0d706847702fe",
+    "bytes": 336894,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/banana-leaf-blessings.webp": {
+    "key": "website/567c5237097455b7872b947d22a84532a4a991f0d067ad9ee7e87a8a646003d7/banana-leaf-blessings.webp",
+    "sha256": "567c5237097455b7872b947d22a84532a4a991f0d067ad9ee7e87a8a646003d7",
+    "bytes": 191868,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/birthday-wishes-airy.webp": {
+    "key": "website/7ac31e84d47c9ede8ba59a192c5b29a5132ad2ba76b2a6c70319af84534078f4/birthday-wishes-airy.webp",
+    "sha256": "7ac31e84d47c9ede8ba59a192c5b29a5132ad2ba76b2a6c70319af84534078f4",
+    "bytes": 153264,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/birthday-wishes-blank.webp": {
+    "key": "website/adcb9791283b24fecb31eeefeb79de576b33335afa07b7263900c086ecf88aa1/birthday-wishes-blank.webp",
+    "sha256": "adcb9791283b24fecb31eeefeb79de576b33335afa07b7263900c086ecf88aa1",
+    "bytes": 195254,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/birthday-wishes.webp": {
+    "key": "website/bd7f0973045896364686e878f78d5d01ea36c98caaa2917b419a6be0706dbb74/birthday-wishes.webp",
+    "sha256": "bd7f0973045896364686e878f78d5d01ea36c98caaa2917b419a6be0706dbb74",
+    "bytes": 151476,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/chettinad-promise-airy.webp": {
+    "key": "website/edfc7e6bf259d24cabf5e334e66bdbc240c40dcbac8651399e5728dcbd843eb1/chettinad-promise-airy.webp",
+    "sha256": "edfc7e6bf259d24cabf5e334e66bdbc240c40dcbac8651399e5728dcbd843eb1",
+    "bytes": 209304,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/chettinad-promise-blank.webp": {
+    "key": "website/8e68d473385bc177e00ca11db73f01e9138bfcb69a58591d7b250fb40f24b619/chettinad-promise-blank.webp",
+    "sha256": "8e68d473385bc177e00ca11db73f01e9138bfcb69a58591d7b250fb40f24b619",
+    "bytes": 316306,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/chettinad-promise.webp": {
+    "key": "website/541db7c00506367e2432b7a9de356893df84ef5832ddf2834b76b1f38008d0ba/chettinad-promise.webp",
+    "sha256": "541db7c00506367e2432b7a9de356893df84ef5832ddf2834b76b1f38008d0ba",
+    "bytes": 222300,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/christian-cross-roses-airy.webp": {
+    "key": "website/cc486d940acb4ece11c6496e696a76b67ae8b69cce8303c712264f4393c21838/christian-cross-roses-airy.webp",
+    "sha256": "cc486d940acb4ece11c6496e696a76b67ae8b69cce8303c712264f4393c21838",
+    "bytes": 188718,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/christian-cross-roses.webp": {
+    "key": "website/11ac7508623179b6d96b9292b20d5a10032e7bce220cafac73f0ec80f68714d0/christian-cross-roses.webp",
+    "sha256": "11ac7508623179b6d96b9292b20d5a10032e7bce220cafac73f0ec80f68714d0",
+    "bytes": 197416,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/christian-lily-chapel-airy.webp": {
+    "key": "website/292ad3e9da9438202c32e1fd584a9506ce9973e0dbaf79edfa98966e48809753/christian-lily-chapel-airy.webp",
+    "sha256": "292ad3e9da9438202c32e1fd584a9506ce9973e0dbaf79edfa98966e48809753",
+    "bytes": 202224,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/christian-lily-chapel.webp": {
+    "key": "website/e5bdbe4152316e1cc4b3c6ac24ce02ab7f132c550eae685ab49002b55a170fa6/christian-lily-chapel.webp",
+    "sha256": "e5bdbe4152316e1cc4b3c6ac24ce02ab7f132c550eae685ab49002b55a170fa6",
+    "bytes": 218106,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/garden-evening.webp": {
+    "key": "website/8bf2e72cae4da4b6d839b5d83db640dee4f43f200f7034713f7a9472313609c1/garden-evening.webp",
+    "sha256": "8bf2e72cae4da4b6d839b5d83db640dee4f43f200f7034713f7a9472313609c1",
+    "bytes": 266488,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/gopuram-dawn-airy.webp": {
+    "key": "website/0b94dc79582cb84172791aaf61f99f2f55df20839359fa6092309d37c1ef6b43/gopuram-dawn-airy.webp",
+    "sha256": "0b94dc79582cb84172791aaf61f99f2f55df20839359fa6092309d37c1ef6b43",
+    "bytes": 179808,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/gopuram-dawn-blank.webp": {
+    "key": "website/4c36c3c237a9af30c949d2d2b2be2c4248222743b8e405d463f250ce7647dfa4/gopuram-dawn-blank.webp",
+    "sha256": "4c36c3c237a9af30c949d2d2b2be2c4248222743b8e405d463f250ce7647dfa4",
+    "bytes": 328690,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/gopuram-dawn.webp": {
+    "key": "website/5afbd10a226b76d5b50a48a1b6783ac0cf53d0b4467109ef6a4fee3ec6ae8a51/gopuram-dawn.webp",
+    "sha256": "5afbd10a226b76d5b50a48a1b6783ac0cf53d0b4467109ef6a4fee3ec6ae8a51",
+    "bytes": 195924,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/hindi-rose-wedding-airy.webp": {
+    "key": "website/d3ca0959a84d0d7384899355d98db3f7f755ddc9254aaf757e82773b149b06e8/hindi-rose-wedding-airy.webp",
+    "sha256": "d3ca0959a84d0d7384899355d98db3f7f755ddc9254aaf757e82773b149b06e8",
+    "bytes": 125368,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/hindi-rose-wedding-blank.webp": {
+    "key": "website/fef9ad74f92b37d765774ca263f7c9617a30a7231f50bcf426055ec0234de0fc/hindi-rose-wedding-blank.webp",
+    "sha256": "fef9ad74f92b37d765774ca263f7c9617a30a7231f50bcf426055ec0234de0fc",
+    "bytes": 204476,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/hindi-rose-wedding.webp": {
+    "key": "website/b4fa4954e88439cb79da5ee2eff6fa63ffd139bf03a3ed680c47c45c9b5e5ed6/hindi-rose-wedding.webp",
+    "sha256": "b4fa4954e88439cb79da5ee2eff6fa63ffd139bf03a3ed680c47c45c9b5e5ed6",
+    "bytes": 135000,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/jasmine-garden-360.webp": {
+    "key": "website/6b2e177d7093ff98ced65980d13d631c057ff8d2f7daf543fcd890ba71b2ef91/jasmine-garden-360.webp",
+    "sha256": "6b2e177d7093ff98ced65980d13d631c057ff8d2f7daf543fcd890ba71b2ef91",
+    "bytes": 96666,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/jasmine-garden.webp": {
+    "key": "website/2a6cc88ee4ed9b2da2a0d43500d23dd37bfe946e21fb2ef5a653e501882090d9/jasmine-garden.webp",
+    "sha256": "2a6cc88ee4ed9b2da2a0d43500d23dd37bfe946e21fb2ef5a653e501882090d9",
+    "bytes": 439660,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/kannada-jasmine-wedding-airy.webp": {
+    "key": "website/fc94cb4638164a54cab73c226dbefaf046de683109f2e4ed8827da36a7b4e1e6/kannada-jasmine-wedding-airy.webp",
+    "sha256": "fc94cb4638164a54cab73c226dbefaf046de683109f2e4ed8827da36a7b4e1e6",
+    "bytes": 160878,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/kannada-jasmine-wedding-blank.webp": {
+    "key": "website/cfc6e4d10be1fee98416f98d4e22a7520fe66b4397ec771dd1e0402b612171ab/kannada-jasmine-wedding-blank.webp",
+    "sha256": "cfc6e4d10be1fee98416f98d4e22a7520fe66b4397ec771dd1e0402b612171ab",
+    "bytes": 181242,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/kannada-jasmine-wedding.webp": {
+    "key": "website/e91eaadc7a92fb0ceff30a1f1939a8bc3e6a676214733d775466eed75373c3fa/kannada-jasmine-wedding.webp",
+    "sha256": "e91eaadc7a92fb0ceff30a1f1939a8bc3e6a676214733d775466eed75373c3fa",
+    "bytes": 169308,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/knots-a-little-bloom-airy.svg": {
+    "key": "website/c0d7726fa1ff53493d50a2edc5ca377693b541668b3c4a637f8f267f7f5a86a4/knots-a-little-bloom-airy.svg",
+    "sha256": "c0d7726fa1ff53493d50a2edc5ca377693b541668b3c4a637f8f267f7f5a86a4",
+    "bytes": 18203,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-a-little-bloom.png": {
+    "key": "website/c878dc1ba085b9784a2cfb20dc49b585dc44f4cf7a4256e10344623eb824b92b/knots-a-little-bloom.png",
+    "sha256": "c878dc1ba085b9784a2cfb20dc49b585dc44f4cf7a4256e10344623eb824b92b",
+    "bytes": 63073,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-blossom-day-airy.svg": {
+    "key": "website/5bdceb7dd40fdc0c59fcf445443a7bd022935bb471f8b78c51f8b8cdcf369ea8/knots-blossom-day-airy.svg",
+    "sha256": "5bdceb7dd40fdc0c59fcf445443a7bd022935bb471f8b78c51f8b8cdcf369ea8",
+    "bytes": 11418,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-blossom-day.png": {
+    "key": "website/5faadc24e4c86d5c185288cf822872aec8d2af10f7a18981ca2ef06644df7881/knots-blossom-day.png",
+    "sha256": "5faadc24e4c86d5c185288cf822872aec8d2af10f7a18981ca2ef06644df7881",
+    "bytes": 68463,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-coming-of-spring-airy.svg": {
+    "key": "website/40f391e24bf41adf961ebb81cddb89d457950e28dbe2c983538f9905dda1659d/knots-coming-of-spring-airy.svg",
+    "sha256": "40f391e24bf41adf961ebb81cddb89d457950e28dbe2c983538f9905dda1659d",
+    "bytes": 18205,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-coming-of-spring.png": {
+    "key": "website/f54ec09579c57291522eae28d8fcb173b68ee5c5aecc119d5fd25fe0bce2b49e/knots-coming-of-spring.png",
+    "sha256": "f54ec09579c57291522eae28d8fcb173b68ee5c5aecc119d5fd25fe0bce2b49e",
+    "bytes": 68375,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-first-blessings-airy.svg": {
+    "key": "website/9ec48df42e02f339f5fccf9b0a7428f9c4433d90c97074ed489161d586a3ffe3/knots-first-blessings-airy.svg",
+    "sha256": "9ec48df42e02f339f5fccf9b0a7428f9c4433d90c97074ed489161d586a3ffe3",
+    "bytes": 18204,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-first-blessings.png": {
+    "key": "website/67ab1f36bba80b364996889e930b2c5c2c1a90413c2abe4048f2605a0fa387d8/knots-first-blessings.png",
+    "sha256": "67ab1f36bba80b364996889e930b2c5c2c1a90413c2abe4048f2605a0fa387d8",
+    "bytes": 68924,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-garden-vows-airy.svg": {
+    "key": "website/e50b5349d2f946505202dfd9ef95b91bf976f85cf3fa0bb2285ae6d790ba2738/knots-garden-vows-airy.svg",
+    "sha256": "e50b5349d2f946505202dfd9ef95b91bf976f85cf3fa0bb2285ae6d790ba2738",
+    "bytes": 11418,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-garden-vows.png": {
+    "key": "website/ddaf92d7aa35d0fc1311c38b94632a57dd1e11521e3db8a1e5d065d7a52ace16/knots-garden-vows.png",
+    "sha256": "ddaf92d7aa35d0fc1311c38b94632a57dd1e11521e3db8a1e5d065d7a52ace16",
+    "bytes": 67729,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-golden-hour-airy.svg": {
+    "key": "website/66bbbb32e836c539cae1dd9c0d84838984753a3e9cfcf9a95d9af2acebec6555/knots-golden-hour-airy.svg",
+    "sha256": "66bbbb32e836c539cae1dd9c0d84838984753a3e9cfcf9a95d9af2acebec6555",
+    "bytes": 2404,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-golden-hour.png": {
+    "key": "website/0e9e00e681e7474a0863743ca0c9feaf744d71eca256217559565a2f1842bbd8/knots-golden-hour.png",
+    "sha256": "0e9e00e681e7474a0863743ca0c9feaf744d71eca256217559565a2f1842bbd8",
+    "bytes": 36649,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-little-star-airy.svg": {
+    "key": "website/05d32a8e0bd4bb86929b223fe8152a7d3c3f95b466223f4313cff221f70b234e/knots-little-star-airy.svg",
+    "sha256": "05d32a8e0bd4bb86929b223fe8152a7d3c3f95b466223f4313cff221f70b234e",
+    "bytes": 1652,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-little-star.png": {
+    "key": "website/128999ef073f4a51fde7861f630823316d44ff484b60741f697ba63935289b49/knots-little-star.png",
+    "sha256": "128999ef073f4a51fde7861f630823316d44ff484b60741f697ba63935289b49",
+    "bytes": 31089,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-new-beginnings-airy.svg": {
+    "key": "website/f4cec255a630edb2193825d81e2f8a69c331ac645e7d5c5db2a7de79fea7ec28/knots-new-beginnings-airy.svg",
+    "sha256": "f4cec255a630edb2193825d81e2f8a69c331ac645e7d5c5db2a7de79fea7ec28",
+    "bytes": 1325,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-new-beginnings.png": {
+    "key": "website/0ed5ba97e13f6dd09fac063832a1b0040787a1faae6b993d08f9947bed317b9c/knots-new-beginnings.png",
+    "sha256": "0ed5ba97e13f6dd09fac063832a1b0040787a1faae6b993d08f9947bed317b9c",
+    "bytes": 47534,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/knots-temple-bells-airy.svg": {
+    "key": "website/e32a8e8be0743f2067c701cabf760bea17d904ea51f2cd74b7a0b40b78e4a71e/knots-temple-bells-airy.svg",
+    "sha256": "e32a8e8be0743f2067c701cabf760bea17d904ea51f2cd74b7a0b40b78e4a71e",
+    "bytes": 1323,
+    "mimeType": "image/svg+xml"
+  },
+  "/assets/vow-and-bloom/knots-temple-bells.png": {
+    "key": "website/d42cddff763bc38c7874ca5bc98e271f5a58e771dbe847fb65ed61e537f00f81/knots-temple-bells.png",
+    "sha256": "d42cddff763bc38c7874ca5bc98e271f5a58e771dbe847fb65ed61e537f00f81",
+    "bytes": 44780,
+    "mimeType": "image/png"
+  },
+  "/assets/vow-and-bloom/krishna-flute-garden-airy.webp": {
+    "key": "website/4de242a57f742d11405855683c8bdcf39e72b15c1486c1065dc2bf9a9b37af16/krishna-flute-garden-airy.webp",
+    "sha256": "4de242a57f742d11405855683c8bdcf39e72b15c1486c1065dc2bf9a9b37af16",
+    "bytes": 287426,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/krishna-flute-garden.webp": {
+    "key": "website/5dd45f73437af9dc51313cfe54896ace81e26cbae8da6c726946e5be95110c8b/krishna-flute-garden.webp",
+    "sha256": "5dd45f73437af9dc51313cfe54896ace81e26cbae8da6c726946e5be95110c8b",
+    "bytes": 292232,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-bloom.webp": {
+    "key": "website/8293299176feda15e57e6a30bf52a269a75769846d8f51d2cbf9a7673167f488/little-bloom.webp",
+    "sha256": "8293299176feda15e57e6a30bf52a269a75769846d8f51d2cbf9a7673167f488",
+    "bytes": 255670,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-krishna-butter-airy.webp": {
+    "key": "website/fdf54136f2b62096254386e85293693ea10bdcf46df1d793988fa708fa7fd9d0/little-krishna-butter-airy.webp",
+    "sha256": "fdf54136f2b62096254386e85293693ea10bdcf46df1d793988fa708fa7fd9d0",
+    "bytes": 203830,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-krishna-butter.webp": {
+    "key": "website/31581d44d555858692e2fb32cf5585125ea9fbc3c55ce79c80d10d4a47c717b7/little-krishna-butter.webp",
+    "sha256": "31581d44d555858692e2fb32cf5585125ea9fbc3c55ce79c80d10d4a47c717b7",
+    "bytes": 210568,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-murugan-airy.webp": {
+    "key": "website/79592be57620c6061c417ed4afd612f8cd0629756d702435a0bb784dc5f8a0de/little-murugan-airy.webp",
+    "sha256": "79592be57620c6061c417ed4afd612f8cd0629756d702435a0bb784dc5f8a0de",
+    "bytes": 181756,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-murugan-blank.webp": {
+    "key": "website/8b19855197d239a276100a0fde36f0b11fc23c06ae5a358cc30259cd421fc1a8/little-murugan-blank.webp",
+    "sha256": "8b19855197d239a276100a0fde36f0b11fc23c06ae5a358cc30259cd421fc1a8",
+    "bytes": 346812,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-murugan-hill-airy.webp": {
+    "key": "website/88d2f546d1d402f70db110374d136c9e9a77447260c37ba77765d97f8ca3501e/little-murugan-hill-airy.webp",
+    "sha256": "88d2f546d1d402f70db110374d136c9e9a77447260c37ba77765d97f8ca3501e",
+    "bytes": 230316,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-murugan-hill.webp": {
+    "key": "website/469cfae821fd005439bf9b49d2e67dd83d7729f11879d315b5feba4eed84aa79/little-murugan-hill.webp",
+    "sha256": "469cfae821fd005439bf9b49d2e67dd83d7729f11879d315b5feba4eed84aa79",
+    "bytes": 231996,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-murugan-lotus-airy.webp": {
+    "key": "website/aaf0a7dbae6197d75b3ad85215b49deb50f601050e175bdcfc05980f5e3e47c4/little-murugan-lotus-airy.webp",
+    "sha256": "aaf0a7dbae6197d75b3ad85215b49deb50f601050e175bdcfc05980f5e3e47c4",
+    "bytes": 226978,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-murugan-lotus.webp": {
+    "key": "website/8128cc0acff739a2f205322a84ef2540a0a0fd6a89341096bcf3a214fc5fa837/little-murugan-lotus.webp",
+    "sha256": "8128cc0acff739a2f205322a84ef2540a0a0fd6a89341096bcf3a214fc5fa837",
+    "bytes": 234364,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-murugan.webp": {
+    "key": "website/6917d4c591ed1f8725f5b40aad5b8d7dad0c2cf6b11a6356ec868c5e46cb742e/little-murugan.webp",
+    "sha256": "6917d4c591ed1f8725f5b40aad5b8d7dad0c2cf6b11a6356ec868c5e46cb742e",
+    "bytes": 197314,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-shiva-parvati-clouds-airy.webp": {
+    "key": "website/9d0c0aac6c1b72540cd0fb475c67937319dbf5e7d5410e00eab48a4997f1d7ce/little-shiva-parvati-clouds-airy.webp",
+    "sha256": "9d0c0aac6c1b72540cd0fb475c67937319dbf5e7d5410e00eab48a4997f1d7ce",
+    "bytes": 204438,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-shiva-parvati-clouds.webp": {
+    "key": "website/c45a512910958a2df0cf6fd86aeeda96edb7178c5de6c9648c2f0488de739f91/little-shiva-parvati-clouds.webp",
+    "sha256": "c45a512910958a2df0cf6fd86aeeda96edb7178c5de6c9648c2f0488de739f91",
+    "bytes": 213654,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-shiva-parvati-garden-airy.webp": {
+    "key": "website/31a4910f8be09e0bde30908287bb85d5cadd855a83137076fd0d9fe04e868b25/little-shiva-parvati-garden-airy.webp",
+    "sha256": "31a4910f8be09e0bde30908287bb85d5cadd855a83137076fd0d9fe04e868b25",
+    "bytes": 264916,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/little-shiva-parvati-garden.webp": {
+    "key": "website/ac732aa48228965b092f410e410a6e78521628b832eb313894bffd1e958bb89a/little-shiva-parvati-garden.webp",
+    "sha256": "ac732aa48228965b092f410e410a6e78521628b832eb313894bffd1e958bb89a",
+    "bytes": 274404,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/lotus-lake-360.webp": {
+    "key": "website/e2ab2eba13176718f65dc1bf090b697a23278fe059c9c445aeec507a143ba90c/lotus-lake-360.webp",
+    "sha256": "e2ab2eba13176718f65dc1bf090b697a23278fe059c9c445aeec507a143ba90c",
+    "bytes": 66126,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/lotus-lake.webp": {
+    "key": "website/33537cb99e47e35f55f4eecf43ff00f6a9bda277c0b8131bba399441e290b210/lotus-lake.webp",
+    "sha256": "33537cb99e47e35f55f4eecf43ff00f6a9bda277c0b8131bba399441e290b210",
+    "bytes": 276236,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/lotus-vows-airy.webp": {
+    "key": "website/2fe529367393dce8158abed41ef55f9bf1793a0c1e173d0696d075d36951ac98/lotus-vows-airy.webp",
+    "sha256": "2fe529367393dce8158abed41ef55f9bf1793a0c1e173d0696d075d36951ac98",
+    "bytes": 113272,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/lotus-vows-blank.webp": {
+    "key": "website/cb9deac3d9a8260d7baf92858e4336da89ce2f5188a64b1d9785e049a29757d3/lotus-vows-blank.webp",
+    "sha256": "cb9deac3d9a8260d7baf92858e4336da89ce2f5188a64b1d9785e049a29757d3",
+    "bytes": 143156,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/lotus-vows.webp": {
+    "key": "website/6815c780af2f09cd9d37e2776e7dff0c78a7dd7ea29b1365dec561bb451bfa36/lotus-vows.webp",
+    "sha256": "6815c780af2f09cd9d37e2776e7dff0c78a7dd7ea29b1365dec561bb451bfa36",
+    "bytes": 130328,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/malayalam-lamp-wedding-airy.webp": {
+    "key": "website/91a461c77c490be760c20d8a691c2d1992af6760e65e4c3b839bb0775140a3fd/malayalam-lamp-wedding-airy.webp",
+    "sha256": "91a461c77c490be760c20d8a691c2d1992af6760e65e4c3b839bb0775140a3fd",
+    "bytes": 171882,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/malayalam-lamp-wedding-blank.webp": {
+    "key": "website/b1ae51fb79e619d09f8daa409a8013cf6143d981c6cbbcc1fac21b7ee745c6f7/malayalam-lamp-wedding-blank.webp",
+    "sha256": "b1ae51fb79e619d09f8daa409a8013cf6143d981c6cbbcc1fac21b7ee745c6f7",
+    "bytes": 194708,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/malayalam-lamp-wedding.webp": {
+    "key": "website/07519c26122bf94c5c2ed99db5ebc1cbe3f6c08cabe48471e1269d818bb96e72/malayalam-lamp-wedding.webp",
+    "sha256": "07519c26122bf94c5c2ed99db5ebc1cbe3f6c08cabe48471e1269d818bb96e72",
+    "bytes": 179344,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/marigold-promise.webp": {
+    "key": "website/95c4eaecbec760dcac8069bd08ea5ea9539fbb36d081d0590e58b1a52f609cd7/marigold-promise.webp",
+    "sha256": "95c4eaecbec760dcac8069bd08ea5ea9539fbb36d081d0590e58b1a52f609cd7",
+    "bytes": 141304,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-peacock-grace-airy.webp": {
+    "key": "website/53089b9924077756013008a31374e67cd5173d7272c25b34faaf2095b57eafc5/murugan-peacock-grace-airy.webp",
+    "sha256": "53089b9924077756013008a31374e67cd5173d7272c25b34faaf2095b57eafc5",
+    "bytes": 232286,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-peacock-grace.webp": {
+    "key": "website/1d8d1aaa7d6969a6f34338e5362d4d5083be0563e1b0851b7400081015d50713/murugan-peacock-grace.webp",
+    "sha256": "1d8d1aaa7d6969a6f34338e5362d4d5083be0563e1b0851b7400081015d50713",
+    "bytes": 242430,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-valli-garden-airy.webp": {
+    "key": "website/bf9ea53693a993f8d0679300a98f25f5789ff6930a6f06fa9d642b0fcbd8ded8/murugan-valli-garden-airy.webp",
+    "sha256": "bf9ea53693a993f8d0679300a98f25f5789ff6930a6f06fa9d642b0fcbd8ded8",
+    "bytes": 223420,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-valli-garden.webp": {
+    "key": "website/ac764a9b308fbc7340fa221317cffae4978eaab561615218a71b4e53dd754f29/murugan-valli-garden.webp",
+    "sha256": "ac764a9b308fbc7340fa221317cffae4978eaab561615218a71b4e53dd754f29",
+    "bytes": 237752,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-valli-mandapam-airy.webp": {
+    "key": "website/9c56efc2cbc64edf34c49617702696b76ae8a2d73e843f1e059493b02cad88b6/murugan-valli-mandapam-airy.webp",
+    "sha256": "9c56efc2cbc64edf34c49617702696b76ae8a2d73e843f1e059493b02cad88b6",
+    "bytes": 221816,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-valli-mandapam.webp": {
+    "key": "website/1d3b7b5cb2049253ae444e28e9c8f8b672a37e261104929e3703eef99a7095ed/murugan-valli-mandapam.webp",
+    "sha256": "1d3b7b5cb2049253ae444e28e9c8f8b672a37e261104929e3703eef99a7095ed",
+    "bytes": 234292,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-vel-blessings-airy.webp": {
+    "key": "website/58c14dfb8788e55f16e77d7912d0141edbfe9d0ecb84b901a1e531e51a277cdf/murugan-vel-blessings-airy.webp",
+    "sha256": "58c14dfb8788e55f16e77d7912d0141edbfe9d0ecb84b901a1e531e51a277cdf",
+    "bytes": 244568,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/murugan-vel-blessings.webp": {
+    "key": "website/3599c70e841cf13e8ede9c5f226afead9ddab9159d733fd6ea7fb803bdc2f389/murugan-vel-blessings.webp",
+    "sha256": "3599c70e841cf13e8ede9c5f226afead9ddab9159d733fd6ea7fb803bdc2f389",
+    "bytes": 247420,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/nikah-emerald-courtyard-airy.webp": {
+    "key": "website/c0ef35706159604cd80768d7149336570d3ea8c177fd160047a0e07f7a3925e7/nikah-emerald-courtyard-airy.webp",
+    "sha256": "c0ef35706159604cd80768d7149336570d3ea8c177fd160047a0e07f7a3925e7",
+    "bytes": 272232,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/nikah-emerald-courtyard.webp": {
+    "key": "website/d5af09c37ad9cecedc482bcb050050741f6cc3a80be10503de3c3415e0a52b08/nikah-emerald-courtyard.webp",
+    "sha256": "d5af09c37ad9cecedc482bcb050050741f6cc3a80be10503de3c3415e0a52b08",
+    "bytes": 284074,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/nikah-moonlit-arch-airy.webp": {
+    "key": "website/d1787e9a5d5496fe97a86b6ffd8d581808d8cd384e1c78d8ad7e52e37e5286cc/nikah-moonlit-arch-airy.webp",
+    "sha256": "d1787e9a5d5496fe97a86b6ffd8d581808d8cd384e1c78d8ad7e52e37e5286cc",
+    "bytes": 242884,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/nikah-moonlit-arch.webp": {
+    "key": "website/cbc5e0fdb8cf6eeda480ccfd7c790293bbe6015b30e65af7a9fc5ef5b616917c/nikah-moonlit-arch.webp",
+    "sha256": "cbc5e0fdb8cf6eeda480ccfd7c790293bbe6015b30e65af7a9fc5ef5b616917c",
+    "bytes": 247216,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/oonjal-moments-airy.webp": {
+    "key": "website/ccfcf01106d650b7412263e5bad20868d81294ebfa7be45e5832036a9cc8249a/oonjal-moments-airy.webp",
+    "sha256": "ccfcf01106d650b7412263e5bad20868d81294ebfa7be45e5832036a9cc8249a",
+    "bytes": 204010,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/oonjal-moments-blank.webp": {
+    "key": "website/16b8ce35762d938458debbd44143e46122f0cad883e21b717eaf57739c69c1bf/oonjal-moments-blank.webp",
+    "sha256": "16b8ce35762d938458debbd44143e46122f0cad883e21b717eaf57739c69c1bf",
+    "bytes": 389896,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/oonjal-moments.webp": {
+    "key": "website/18589da854f0eaa0d897d93ea73bc62ffa64618da90eeb7f02c26b1fb3e94b61/oonjal-moments.webp",
+    "sha256": "18589da854f0eaa0d897d93ea73bc62ffa64618da90eeb7f02c26b1fb3e94b61",
+    "bytes": 216388,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/paper-lotus-360.webp": {
+    "key": "website/f2522db683b2d06262d05b19918c30bc68d6cb8e03ed606bced6af6a55bcfc05/paper-lotus-360.webp",
+    "sha256": "f2522db683b2d06262d05b19918c30bc68d6cb8e03ed606bced6af6a55bcfc05",
+    "bytes": 39488,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/paper-lotus.webp": {
+    "key": "website/6079af25385c9ea8efefe5eb7c0481f4f5b0b7c1d7341ed0332523675442c217/paper-lotus.webp",
+    "sha256": "6079af25385c9ea8efefe5eb7c0481f4f5b0b7c1d7341ed0332523675442c217",
+    "bytes": 220678,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/paper-maroon-360.webp": {
+    "key": "website/e9f64908fdacea73af656579f0ca2794f23e3a9d3e1dc74a78ef523f11ba69c3/paper-maroon-360.webp",
+    "sha256": "e9f64908fdacea73af656579f0ca2794f23e3a9d3e1dc74a78ef523f11ba69c3",
+    "bytes": 34234,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/paper-maroon.webp": {
+    "key": "website/82a428faebb0cfa4a01e5b30e79a202c62a5ce35e6e49aa7de4b9698f9fe719c/paper-maroon.webp",
+    "sha256": "82a428faebb0cfa4a01e5b30e79a202c62a5ce35e6e49aa7de4b9698f9fe719c",
+    "bytes": 213342,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/rose-princess-airy.webp": {
+    "key": "website/bb1fbba9f6e38e8ab8dc0eeef242a3453fb44143af3c6d73f977cd0d25505567/rose-princess-airy.webp",
+    "sha256": "bb1fbba9f6e38e8ab8dc0eeef242a3453fb44143af3c6d73f977cd0d25505567",
+    "bytes": 223330,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/rose-princess-blank.webp": {
+    "key": "website/8b275c54fe5f23765fdb139adb6ec1f06664aba82c06d2a26f2cdcdae5740741/rose-princess-blank.webp",
+    "sha256": "8b275c54fe5f23765fdb139adb6ec1f06664aba82c06d2a26f2cdcdae5740741",
+    "bytes": 340148,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/rose-princess.webp": {
+    "key": "website/539e61a76bed5fe7748c4cf45c021866b2163beb65270934a4aa76acbd12f8a5/rose-princess.webp",
+    "sha256": "539e61a76bed5fe7748c4cf45c021866b2163beb65270934a4aa76acbd12f8a5",
+    "bytes": 224222,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/royal-mandap.webp": {
+    "key": "website/402ff970b0095beae1c2519e8bcb401e647baff0c7cbc9c4c4d7aab329ffcecd/royal-mandap.webp",
+    "sha256": "402ff970b0095beae1c2519e8bcb401e647baff0c7cbc9c4c4d7aab329ffcecd",
+    "bytes": 242646,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/sacred-fire-vows-airy.webp": {
+    "key": "website/9ae39948b7b04290b9c7fb530966aa121c03a2d95626f95b38c1c4290f1b014b/sacred-fire-vows-airy.webp",
+    "sha256": "9ae39948b7b04290b9c7fb530966aa121c03a2d95626f95b38c1c4290f1b014b",
+    "bytes": 212972,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/sacred-fire-vows-blank.webp": {
+    "key": "website/d805a904ccd3cae117ebdadf0e77fa4e5264836b9e7bad8e8fab7d8fcdc0d5ac/sacred-fire-vows-blank.webp",
+    "sha256": "d805a904ccd3cae117ebdadf0e77fa4e5264836b9e7bad8e8fab7d8fcdc0d5ac",
+    "bytes": 354498,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/sacred-fire-vows.webp": {
+    "key": "website/6e27ff68cd53898cbf27dff68175e4d5f9c172b80e2619902b21609a4d3284ad/sacred-fire-vows.webp",
+    "sha256": "6e27ff68cd53898cbf27dff68175e4d5f9c172b80e2619902b21609a4d3284ad",
+    "bytes": 224920,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-kailash-dawn-airy.webp": {
+    "key": "website/040c34539f9ddee9218dec01566972a087c3ab7d15169bae000d8b56fdac4850/shiva-kailash-dawn-airy.webp",
+    "sha256": "040c34539f9ddee9218dec01566972a087c3ab7d15169bae000d8b56fdac4850",
+    "bytes": 245018,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-kailash-dawn.webp": {
+    "key": "website/807177e16e6586a211bd4d06feab0aea9d4dd4b10155a645873316fbfd349675/shiva-kailash-dawn.webp",
+    "sha256": "807177e16e6586a211bd4d06feab0aea9d4dd4b10155a645873316fbfd349675",
+    "bytes": 256268,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-parvati-ivory-airy.webp": {
+    "key": "website/c1cbbe5b6eb049a68741978c830083bfe0e9960c937af8f73a9f780444854d4f/shiva-parvati-ivory-airy.webp",
+    "sha256": "c1cbbe5b6eb049a68741978c830083bfe0e9960c937af8f73a9f780444854d4f",
+    "bytes": 247710,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-parvati-ivory.webp": {
+    "key": "website/994e084460b67f1b551f836314688be6f28b82e22840f4aac9c600b531a87ab9/shiva-parvati-ivory.webp",
+    "sha256": "994e084460b67f1b551f836314688be6f28b82e22840f4aac9c600b531a87ab9",
+    "bytes": 257372,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-parvati-lotus-airy.webp": {
+    "key": "website/0dce9ccceded501470b06b957a616894903a3f31099b27682fa735022f61ee5f/shiva-parvati-lotus-airy.webp",
+    "sha256": "0dce9ccceded501470b06b957a616894903a3f31099b27682fa735022f61ee5f",
+    "bytes": 236000,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-parvati-lotus.webp": {
+    "key": "website/8f49060c126e5604dbf237ae229f59fcabf3841a02ec151ac3b9770b56cb97da/shiva-parvati-lotus.webp",
+    "sha256": "8f49060c126e5604dbf237ae229f59fcabf3841a02ec151ac3b9770b56cb97da",
+    "bytes": 247746,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-sacred-bells-airy.webp": {
+    "key": "website/c38303041f493769be4605b8d9ebfa8f738af9ca665bfd43deb654ac8347f099/shiva-sacred-bells-airy.webp",
+    "sha256": "c38303041f493769be4605b8d9ebfa8f738af9ca665bfd43deb654ac8347f099",
+    "bytes": 273522,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/shiva-sacred-bells.webp": {
+    "key": "website/917f598575e6cda7c6bcfd2c8cd1876081ff22542ff71a5714e77eb522343a34/shiva-sacred-bells.webp",
+    "sha256": "917f598575e6cda7c6bcfd2c8cd1876081ff22542ff71a5714e77eb522343a34",
+    "bytes": 271880,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/sky-adventure-airy.webp": {
+    "key": "website/0d7720f40427f254430b1923d86976df8a790334e0ea736502657bc1855a6396/sky-adventure-airy.webp",
+    "sha256": "0d7720f40427f254430b1923d86976df8a790334e0ea736502657bc1855a6396",
+    "bytes": 108896,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/sky-adventure-blank.webp": {
+    "key": "website/b8b9eb316e10e01af70fa9ef15236ff1f8826145bf3e1cf946c361632806b379/sky-adventure-blank.webp",
+    "sha256": "b8b9eb316e10e01af70fa9ef15236ff1f8826145bf3e1cf946c361632806b379",
+    "bytes": 176414,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/sky-adventure.webp": {
+    "key": "website/5aa3b70038f361f3c8d7a56d9d4a6df7a98cc8cbb46532d3b711ec986fdd5ba7/sky-adventure.webp",
+    "sha256": "5aa3b70038f361f3c8d7a56d9d4a6df7a98cc8cbb46532d3b711ec986fdd5ba7",
+    "bytes": 121978,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-blessings-airy.webp": {
+    "key": "website/967d8dc470d4670649eb4e8e23b29c4fc1b5eaf9acb720c95f21e624ef87ad5c/tamil-blessings-airy.webp",
+    "sha256": "967d8dc470d4670649eb4e8e23b29c4fc1b5eaf9acb720c95f21e624ef87ad5c",
+    "bytes": 82236,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-blessings-blank.webp": {
+    "key": "website/6006071c2f24afed68f4f340ea1528e38dc2d0aeacbb0860a850f456a967c638/tamil-blessings-blank.webp",
+    "sha256": "6006071c2f24afed68f4f340ea1528e38dc2d0aeacbb0860a850f456a967c638",
+    "bytes": 109690,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-blessings.webp": {
+    "key": "website/d9668c5888231dc6d252959a2607ef9c4a34583f087075a9a44a5683bac3b522/tamil-blessings.webp",
+    "sha256": "d9668c5888231dc6d252959a2607ef9c4a34583f087075a9a44a5683bac3b522",
+    "bytes": 110724,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-garden-reception-airy.webp": {
+    "key": "website/41466fdf6bf041723b5d0cd4b7eca06301212947aa920392c865f9017363d803/tamil-garden-reception-airy.webp",
+    "sha256": "41466fdf6bf041723b5d0cd4b7eca06301212947aa920392c865f9017363d803",
+    "bytes": 169456,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-garden-reception-blank.webp": {
+    "key": "website/990d3d98eb7332a5a095bf00c421609f711a9e1fcb7f7f5f95176ea5b9809953/tamil-garden-reception-blank.webp",
+    "sha256": "990d3d98eb7332a5a095bf00c421609f711a9e1fcb7f7f5f95176ea5b9809953",
+    "bytes": 227708,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-garden-reception.webp": {
+    "key": "website/6b8d1820458529405f95e31fd299ca5f2a9a2730b37f844ffa4e70c60c67ae56/tamil-garden-reception.webp",
+    "sha256": "6b8d1820458529405f95e31fd299ca5f2a9a2730b37f844ffa4e70c60c67ae56",
+    "bytes": 191014,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-little-bloom-airy.webp": {
+    "key": "website/dae08e9de788660588623ce76dfcd44ff802c74603c5b75e0bdbe796d288887c/tamil-little-bloom-airy.webp",
+    "sha256": "dae08e9de788660588623ce76dfcd44ff802c74603c5b75e0bdbe796d288887c",
+    "bytes": 127264,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-little-bloom-blank.webp": {
+    "key": "website/8997c0bc86610f51d309825762d15455f45669ec093c60dced3b16ad9ebaa3ca/tamil-little-bloom-blank.webp",
+    "sha256": "8997c0bc86610f51d309825762d15455f45669ec093c60dced3b16ad9ebaa3ca",
+    "bytes": 192644,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-little-bloom.webp": {
+    "key": "website/512aa0f6b600c8e16b118c7cc952e192570c0bbedf10f08b7d6e3dcc395c5b2a/tamil-little-bloom.webp",
+    "sha256": "512aa0f6b600c8e16b118c7cc952e192570c0bbedf10f08b7d6e3dcc395c5b2a",
+    "bytes": 142804,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-marigold-promise-airy.webp": {
+    "key": "website/b1ab5f4dcba7102ac50ddaa3e4a36d6a95d70103703375414fbf011ff34260a9/tamil-marigold-promise-airy.webp",
+    "sha256": "b1ab5f4dcba7102ac50ddaa3e4a36d6a95d70103703375414fbf011ff34260a9",
+    "bytes": 85754,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-marigold-promise-blank.webp": {
+    "key": "website/937ee94045ffbf296dd92a20d866428bd581c0f061786364432ad9cec1dccf87/tamil-marigold-promise-blank.webp",
+    "sha256": "937ee94045ffbf296dd92a20d866428bd581c0f061786364432ad9cec1dccf87",
+    "bytes": 111472,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-marigold-promise.webp": {
+    "key": "website/49a29408d8cad737a943d8cf95b4c5cc14aa54406b0f1cafe60e179ba1f3219f/tamil-marigold-promise.webp",
+    "sha256": "49a29408d8cad737a943d8cf95b4c5cc14aa54406b0f1cafe60e179ba1f3219f",
+    "bytes": 112566,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-paper-keepsake-360.webp": {
+    "key": "website/b9903e5f2110e1a4e0e667d7ca2e4dd6b65f46289a3b66e3b7b256fefb5ebc58/tamil-paper-keepsake-360.webp",
+    "sha256": "b9903e5f2110e1a4e0e667d7ca2e4dd6b65f46289a3b66e3b7b256fefb5ebc58",
+    "bytes": 44622,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-paper-keepsake.webp": {
+    "key": "website/e5a62e41388edf9bc62ac1ba43ace02a7d9de91d25f1cb60695d0c519a29b20b/tamil-paper-keepsake.webp",
+    "sha256": "e5a62e41388edf9bc62ac1ba43ace02a7d9de91d25f1cb60695d0c519a29b20b",
+    "bytes": 197742,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-royal-mandap-airy.webp": {
+    "key": "website/bf8dabbd8c8fb13b0604ea280b61e7694e4fa9132cfd45ed1176ba2edc03e81f/tamil-royal-mandap-airy.webp",
+    "sha256": "bf8dabbd8c8fb13b0604ea280b61e7694e4fa9132cfd45ed1176ba2edc03e81f",
+    "bytes": 116598,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-royal-mandap-blank.webp": {
+    "key": "website/5c2b411da77792a62c287107102410a294a6edf07371a3e838e500d214df398a/tamil-royal-mandap-blank.webp",
+    "sha256": "5c2b411da77792a62c287107102410a294a6edf07371a3e838e500d214df398a",
+    "bytes": 185232,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-royal-mandap.webp": {
+    "key": "website/ec0135744ad16b5b785b1130a3371bf011114d4dce9b0a0efdc34fb8a30c15c8/tamil-royal-mandap.webp",
+    "sha256": "ec0135744ad16b5b785b1130a3371bf011114d4dce9b0a0efdc34fb8a30c15c8",
+    "bytes": 144978,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-welcome-home-airy.webp": {
+    "key": "website/0a6472e41159e213b9e7cf1f02e0dadfd1c334aa3f6f03997551d97b2543ae19/tamil-welcome-home-airy.webp",
+    "sha256": "0a6472e41159e213b9e7cf1f02e0dadfd1c334aa3f6f03997551d97b2543ae19",
+    "bytes": 137106,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-welcome-home-blank.webp": {
+    "key": "website/bba34903e09541602832256ef8c7387f6cb886f55e0fb2b1aae7214d10bf24f0/tamil-welcome-home-blank.webp",
+    "sha256": "bba34903e09541602832256ef8c7387f6cb886f55e0fb2b1aae7214d10bf24f0",
+    "bytes": 181384,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/tamil-welcome-home.webp": {
+    "key": "website/fedac2618bf19a60da7597b6a72acccc721d3d74c7bdc06e46b84381c206ac7a/tamil-welcome-home.webp",
+    "sha256": "fedac2618bf19a60da7597b6a72acccc721d3d74c7bdc06e46b84381c206ac7a",
+    "bytes": 161316,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/telugu-lotus-wedding-airy.webp": {
+    "key": "website/a37b554e5c3db7edb120bca05fcf6f0ce8dde1bfb8ed86e2f470da4406404f17/telugu-lotus-wedding-airy.webp",
+    "sha256": "a37b554e5c3db7edb120bca05fcf6f0ce8dde1bfb8ed86e2f470da4406404f17",
+    "bytes": 101828,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/telugu-lotus-wedding-blank.webp": {
+    "key": "website/1ac165fcd37c672d18ebcc740f0490d4246357d088e75e569b98685631c725f4/telugu-lotus-wedding-blank.webp",
+    "sha256": "1ac165fcd37c672d18ebcc740f0490d4246357d088e75e569b98685631c725f4",
+    "bytes": 137290,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/telugu-lotus-wedding.webp": {
+    "key": "website/b8d58d78b22a36914b8ba3ac47d8837d088aed81e51b9f5e15cb5250a7448b48/telugu-lotus-wedding.webp",
+    "sha256": "b8d58d78b22a36914b8ba3ac47d8837d088aed81e51b9f5e15cb5250a7448b48",
+    "bytes": 117530,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/temple-courtyard-morning-airy.webp": {
+    "key": "website/6c9226ae91c04e533f3fc638f541b203e9ed34fb6097a02d5f6cdc2d6877b99e/temple-courtyard-morning-airy.webp",
+    "sha256": "6c9226ae91c04e533f3fc638f541b203e9ed34fb6097a02d5f6cdc2d6877b99e",
+    "bytes": 228874,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/temple-courtyard-morning.webp": {
+    "key": "website/d2e9e17d8f1d8d39a9ffa326eb868b01f37c57c9090c845e74ee42e1f262ce3d/temple-courtyard-morning.webp",
+    "sha256": "d2e9e17d8f1d8d39a9ffa326eb868b01f37c57c9090c845e74ee42e1f262ce3d",
+    "bytes": 242506,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/temple-dawn.webp": {
+    "key": "website/0c46c83d26701534d7ef8dc8a3352432c9ea9bf14adce41e6529e055ce2647bc/temple-dawn.webp",
+    "sha256": "0c46c83d26701534d7ef8dc8a3352432c9ea9bf14adce41e6529e055ce2647bc",
+    "bytes": 283280,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/temple-tank-evening-airy.webp": {
+    "key": "website/d7152ca5346a7bf723728821f2195c519f45309f6197ebb175c3a23747ea2a7e/temple-tank-evening-airy.webp",
+    "sha256": "d7152ca5346a7bf723728821f2195c519f45309f6197ebb175c3a23747ea2a7e",
+    "bytes": 194484,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/temple-tank-evening.webp": {
+    "key": "website/37ee16e7c3878d7d95023270e6cf25aaeb0367eaf1613c1c5d6c6c5c2a5caa10/temple-tank-evening.webp",
+    "sha256": "37ee16e7c3878d7d95023270e6cf25aaeb0367eaf1613c1c5d6c6c5c2a5caa10",
+    "bytes": 198810,
+    "mimeType": "image/webp"
+  },
+  "/assets/vow-and-bloom/welcome-home.webp": {
+    "key": "website/03c7fdb4a32a5a326a9e7b54d3cb70c6039b48ba670e910963be93a85875a6e9/welcome-home.webp",
+    "sha256": "03c7fdb4a32a5a326a9e7b54d3cb70c6039b48ba670e910963be93a85875a6e9",
+    "bytes": 202396,
+    "mimeType": "image/webp"
+  }
+}

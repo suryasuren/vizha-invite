@@ -11,3 +11,12 @@ __pycache__/
 *.pyc
 
 performance-results/
+
+.next/
+.netlify/
+*.tsbuildinfo
+.payment-data/
+.local/
+
+.next-backend-test/
+.next-quality-test/

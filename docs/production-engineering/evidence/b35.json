@@ -1,0 +1,1734 @@
+{
+  "status": "PASS_FOR_RECORDED_SCOPES",
+  "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35",
+  "harnessCommit": "d71f01e549a1456762f5841b78b7effd9cafbea4",
+  "deployId": "6aff3353e6f67313e1221b7e",
+  "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+  "scope": "Remaining-28 implementation and scoped staging acceptance. Product release is not approved. Test runs use generated fixtures, captured local OTPs, and no provider email/payment/refund actions.",
+  "results": {
+    "customerR2": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T17:30:20.406Z",
+      "scope": "Generated random fixture in the new private customer bucket. No customer photo or application account. Each adapter instance represents one bounded API invocation.",
+      "checks": [
+        {
+          "name": "Three private chunks uploaded",
+          "status": "PASS"
+        },
+        {
+          "name": "Identical retries reconcile; conflicting bytes are refused",
+          "status": "PASS"
+        },
+        {
+          "name": "Complete original bytes verify by SHA-256",
+          "status": "PASS",
+          "bytes": 1300000
+        },
+        {
+          "name": "Unsigned object access denied",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "name": "Customer key denied access to vizha-assets-staging",
+          "status": "PASS",
+          "httpStatus": 403
+        },
+        {
+          "name": "Customer key denied access to vizha-sources-staging",
+          "status": "PASS",
+          "httpStatus": 403
+        }
+      ],
+      "fixtureRemoved": true
+    },
+    "operatorR2": {
+      "checkedAt": "2026-11-19T16:43:27.562Z",
+      "status": "PASS",
+      "bytes": 17825792,
+      "bucket": "vizha-sources-staging",
+      "progress": [
+        {
+          "phase": "uploading",
+          "bytes": 0,
+          "total": 17825792,
+          "percent": 0
+        },
+        {
+          "phase": "uploading",
+          "bytes": 8388608,
+          "total": 17825792,
+          "percent": 47,
+          "resumedParts": 0,
+          "uploadedParts": 1
+        },
+        {
+          "phase": "uploading",
+          "bytes": 0,
+          "total": 17825792,
+          "percent": 0
+        },
+        {
+          "phase": "uploading",
+          "bytes": 8388608,
+          "total": 17825792,
+          "percent": 47,
+          "resumedParts": 1,
+          "uploadedParts": 0
+        },
+        {
+          "phase": "uploading",
+          "bytes": 16777216,
+          "total": 17825792,
+          "percent": 94,
+          "resumedParts": 1,
+          "uploadedParts": 1
+        },
+        {
+          "phase": "uploading",
+          "bytes": 17825792,
+          "total": 17825792,
+          "percent": 99,
+          "resumedParts": 1,
+          "uploadedParts": 2
+        },
+        {
+          "phase": "verifying",
+          "bytes": 17825792,
+          "total": 17825792,
+          "percent": 99
+        },
+        {
+          "phase": "verified",
+          "bytes": 17825792,
+          "total": 17825792,
+          "percent": 100,
+          "resumedParts": 1,
+          "uploadedParts": 2
+        }
+      ],
+      "scope": "Generated random fixture only; no project or customer assets. Exactly one private multipart object, removed after verification.",
+      "interruptedAfterOnePart": true,
+      "resume": {
+        "verified": true,
+        "resumedParts": 1,
+        "uploadedParts": 2,
+        "alreadyPresent": false
+      },
+      "privateAccessStatus": 400,
+      "privateAccessDenied": true,
+      "remoteFixtureRemoved": true,
+      "localFixtureRemoved": true
+    },
+    "backupRestore": {
+      "status": "PASS",
+      "scope": "actual hosted Staging backup restored into an isolated password-protected local PostgreSQL cluster",
+      "sourceVersion": "17.11",
+      "tables": 24,
+      "archiveBytes": 174380,
+      "restoreMs": 76,
+      "dataSchemaPermissions": "matched",
+      "identityRotation": "verified",
+      "forwardMigrations": "verified on clone",
+      "productionRpoRto": "not established",
+      "totalMs": 994,
+      "migrationRehearsedThrough": "010_customer_photo_uploads.sql"
+    },
+    "databaseTLS": {
+      "plaintextProbe": {
+        "credentialsSent": false,
+        "rejectedForSSL": true
+      },
+      "status": "PASS",
+      "checkedAt": "2026-11-19T16:44:49.213Z",
+      "scope": "Read-only verified staging application-role connection; no customer records read or written.",
+      "clientToPooler": {
+        "host": "aws-1-ap-south-1.pooler.supabase.com",
+        "port": "6543",
+        "encrypted": true,
+        "certificateAuthorized": true,
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "databaseBackendConnection": {
+        "ssl": true,
+        "version": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384"
+      },
+      "identityAndLeastPrivilegeRoleVerified": true
+    },
+    "clientContracts": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T17:38:57.456Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "scope": "60 hosted checks: negative negotiation requests across all 26 operations; legacy and version-1 public reads validated by the generated browser contracts. No cookies, email delivery or payment calls.",
+      "checks": [
+        {
+          "path": "/api/photo-uploads/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/photo-uploads/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/",
+          "method": "patch",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/",
+          "method": "patch",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/",
+          "method": "delete",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/",
+          "method": "delete",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/chunks/0/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/chunks/0/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/chunks/0/",
+          "method": "put",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/chunks/0/",
+          "method": "put",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/complete/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/photo-uploads/acceptance-nonexistent-item/complete/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/health/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/health/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/session/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/session/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/auth/email-otp/send-verification-otp/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/auth/email-otp/send-verification-otp/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/auth/sign-in/email-otp/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/auth/sign-in/email-otp/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/auth/sign-out/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/auth/sign-out/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/profile/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/profile/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/cart/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/cart/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/cart/",
+          "method": "put",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/cart/",
+          "method": "put",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/cart/items/acceptance-nonexistent-item/",
+          "method": "put",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/cart/items/acceptance-nonexistent-item/",
+          "method": "put",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/cart/items/acceptance-nonexistent-item/",
+          "method": "delete",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/cart/items/acceptance-nonexistent-item/",
+          "method": "delete",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/catalogue/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/catalogue/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/storefront/catalogue/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/storefront/catalogue/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/orders/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/orders/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/payments/config/",
+          "method": "get",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/payments/config/",
+          "method": "get",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/payments/orders/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/payments/orders/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/payments/status/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/payments/status/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/payments/verify/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/payments/verify/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/payments/webhook/",
+          "method": "post",
+          "scenario": "unsupported version",
+          "status": "PASS",
+          "httpStatus": 400
+        },
+        {
+          "path": "/api/payments/webhook/",
+          "method": "post",
+          "scenario": "excluded JSON",
+          "status": "PASS",
+          "httpStatus": 406
+        },
+        {
+          "path": "/api/session/",
+          "scenario": "legacy client without version header",
+          "status": "PASS"
+        },
+        {
+          "path": "/api/session/",
+          "scenario": "explicit version 1",
+          "status": "PASS"
+        },
+        {
+          "path": "/api/catalogue/",
+          "scenario": "legacy client without version header",
+          "status": "PASS"
+        },
+        {
+          "path": "/api/catalogue/",
+          "scenario": "explicit version 1",
+          "status": "PASS"
+        },
+        {
+          "path": "/api/storefront/catalogue/",
+          "scenario": "legacy client without version header",
+          "status": "PASS"
+        },
+        {
+          "path": "/api/storefront/catalogue/",
+          "scenario": "explicit version 1",
+          "status": "PASS"
+        },
+        {
+          "path": "/api/payments/config/",
+          "scenario": "legacy client without version header",
+          "status": "PASS"
+        },
+        {
+          "path": "/api/payments/config/",
+          "scenario": "explicit version 1",
+          "status": "PASS"
+        }
+      ]
+    },
+    "edge": {
+      "status": "PASS",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "checkedAt": "2026-11-19T17:43:46.519Z",
+      "scope": "Application-guest GET/HEAD/OPTIONS contract and edge probes; deployment identity requires separate hosting evidence. No business-data mutation requests or provider actions; normal rate counters may update.",
+      "checks": [
+        {
+          "path": "/api/health/",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200,
+          "tlsCertificate": "HTTPS using the request client's default TLS trust"
+        },
+        {
+          "path": "/api/session/",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200,
+          "tlsCertificate": "HTTPS using the request client's default TLS trust"
+        },
+        {
+          "path": "/api/payments/config/",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200,
+          "tlsCertificate": "HTTPS using the request client's default TLS trust"
+        },
+        {
+          "path": "/api/catalogue/",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200,
+          "tlsCertificate": "HTTPS using the request client's default TLS trust"
+        },
+        {
+          "path": "/api/storefront/catalogue/",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200,
+          "tlsCertificate": "HTTPS using the request client's default TLS trust"
+        },
+        {
+          "path": "/api/cart/",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 401,
+          "tlsCertificate": "HTTPS using the request client's default TLS trust"
+        },
+        {
+          "path": "/api/orders/",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 401,
+          "tlsCertificate": "HTTPS using the request client's default TLS trust"
+        },
+        {
+          "path": "/api/health/",
+          "method": "HEAD",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200
+        },
+        {
+          "path": "/api/health/",
+          "method": "OPTIONS",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 204
+        },
+        {
+          "path": "/api/session/",
+          "method": "HEAD",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200
+        },
+        {
+          "path": "/api/session/",
+          "method": "OPTIONS",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 204
+        },
+        {
+          "path": "/api/payments/config/",
+          "method": "HEAD",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200
+        },
+        {
+          "path": "/api/payments/config/",
+          "method": "OPTIONS",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 204
+        },
+        {
+          "path": "/api/catalogue/",
+          "method": "HEAD",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200
+        },
+        {
+          "path": "/api/catalogue/",
+          "method": "OPTIONS",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 204
+        },
+        {
+          "path": "/api/storefront/catalogue/",
+          "method": "HEAD",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 200
+        },
+        {
+          "path": "/api/storefront/catalogue/",
+          "method": "OPTIONS",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 204
+        },
+        {
+          "path": "/api/cart/",
+          "method": "HEAD",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 401
+        },
+        {
+          "path": "/api/cart/",
+          "method": "OPTIONS",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 204
+        },
+        {
+          "path": "/api/orders/",
+          "method": "HEAD",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 401
+        },
+        {
+          "path": "/api/orders/",
+          "method": "OPTIONS",
+          "status": "PASS",
+          "failures": [],
+          "httpStatus": 204
+        }
+      ]
+    },
+    "csp": [
+      {
+        "browser": "chromium",
+        "status": "PASS",
+        "rejectedInlineScriptAndHandler": true,
+        "nonceRotationAndSpoofRejection": true,
+        "navigation": true
+      },
+      {
+        "browser": "firefox",
+        "status": "PASS",
+        "rejectedInlineScriptAndHandler": true,
+        "nonceRotationAndSpoofRejection": true,
+        "navigation": true
+      },
+      {
+        "browser": "webkit",
+        "status": "PASS",
+        "rejectedInlineScriptAndHandler": true,
+        "nonceRotationAndSpoofRejection": true,
+        "navigation": true
+      }
+    ],
+    "operations": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T17:42:10.245Z",
+      "checks": [
+        {
+          "name": "photo-cleanup is deployed",
+          "status": "PASS"
+        },
+        {
+          "name": "operations-monitor is deployed",
+          "status": "PASS"
+        },
+        {
+          "name": "Correlation IDs are server-generated and distinct",
+          "status": "PASS"
+        },
+        {
+          "name": "Current deployment persists correlated completion logs",
+          "status": "PASS"
+        },
+        {
+          "name": "Retained events exclude client identifiers and cookies",
+          "status": "PASS"
+        },
+        {
+          "name": "Scheduled monitor has a recent healthy observation",
+          "status": "PASS"
+        }
+      ],
+      "deployId": "6aff3353e6f67313e1221b7e",
+      "observation": {
+        "observedAt": "2026-11-19T17:40:21.278Z",
+        "status": "PASS",
+        "failedChecks": []
+      }
+    },
+    "photos": {
+      "chromium": {
+        "status": "PASS",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "browser": "chromium",
+        "checks": [
+          {
+            "name": "Fixture 1 signs in",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 1 completes profile",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 2 signs in",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 2 completes profile",
+            "status": "PASS"
+          },
+          {
+            "name": "Guest cannot list private originals",
+            "status": "PASS"
+          },
+          {
+            "name": "Lost acknowledgement retains one server-confirmed chunk",
+            "status": "PASS"
+          },
+          {
+            "name": "Resume sends missing chunks only",
+            "status": "PASS"
+          },
+          {
+            "name": "Resume does not duplicate gallery or canvas",
+            "status": "PASS"
+          },
+          {
+            "name": "Progress is displayed before verified completion",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied GET photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied PATCH photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied POST complete/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied GET chunks/0/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied PUT chunks/0/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied DELETE photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account has an empty library",
+            "status": "PASS"
+          },
+          {
+            "name": "Mutation rejects missing Origin",
+            "status": "PASS"
+          },
+          {
+            "name": "Mutation rejects foreign Origin",
+            "status": "PASS"
+          },
+          {
+            "name": "Owner photo survives foreign deletion",
+            "status": "PASS"
+          },
+          {
+            "name": "R2 restored original matches SHA-256",
+            "status": "PASS"
+          },
+          {
+            "name": "Renamed private photo restores after local originals are cleared",
+            "status": "PASS"
+          },
+          {
+            "name": "Private removal keeps the current canvas",
+            "status": "PASS"
+          },
+          {
+            "name": "Removed original is unavailable",
+            "status": "PASS"
+          }
+        ],
+        "checkedAt": "2026-11-19T17:36:51.360Z",
+        "bytes": 1401911,
+        "chunks": 3,
+        "uploadRemoved": true
+      },
+      "firefox": {
+        "status": "PASS",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "browser": "firefox",
+        "checks": [
+          {
+            "name": "Fixture 1 signs in",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 1 completes profile",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 2 signs in",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 2 completes profile",
+            "status": "PASS"
+          },
+          {
+            "name": "Guest cannot list private originals",
+            "status": "PASS"
+          },
+          {
+            "name": "Lost acknowledgement retains one server-confirmed chunk",
+            "status": "PASS"
+          },
+          {
+            "name": "Resume sends missing chunks only",
+            "status": "PASS"
+          },
+          {
+            "name": "Resume does not duplicate gallery or canvas",
+            "status": "PASS"
+          },
+          {
+            "name": "Progress is displayed before verified completion",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied GET photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied PATCH photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied POST complete/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied GET chunks/0/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied PUT chunks/0/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied DELETE photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account has an empty library",
+            "status": "PASS"
+          },
+          {
+            "name": "Mutation rejects missing Origin",
+            "status": "PASS"
+          },
+          {
+            "name": "Mutation rejects foreign Origin",
+            "status": "PASS"
+          },
+          {
+            "name": "Owner photo survives foreign deletion",
+            "status": "PASS"
+          },
+          {
+            "name": "R2 restored original matches SHA-256",
+            "status": "PASS"
+          },
+          {
+            "name": "Renamed private photo restores after local originals are cleared",
+            "status": "PASS"
+          },
+          {
+            "name": "Private removal keeps the current canvas",
+            "status": "PASS"
+          },
+          {
+            "name": "Removed original is unavailable",
+            "status": "PASS"
+          }
+        ],
+        "checkedAt": "2026-11-19T17:38:48.929Z",
+        "bytes": 1401911,
+        "chunks": 3,
+        "uploadRemoved": true
+      },
+      "webkit": {
+        "status": "PASS",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "browser": "webkit",
+        "checks": [
+          {
+            "name": "Fixture 1 signs in",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 1 completes profile",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 2 signs in",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture 2 completes profile",
+            "status": "PASS"
+          },
+          {
+            "name": "Guest cannot list private originals",
+            "status": "PASS"
+          },
+          {
+            "name": "Lost acknowledgement retains one server-confirmed chunk",
+            "status": "PASS"
+          },
+          {
+            "name": "Resume sends missing chunks only",
+            "status": "PASS"
+          },
+          {
+            "name": "Resume does not duplicate gallery or canvas",
+            "status": "PASS"
+          },
+          {
+            "name": "Progress is displayed before verified completion",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied GET photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied PATCH photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied POST complete/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied GET chunks/0/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied PUT chunks/0/",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account denied DELETE photo",
+            "status": "PASS"
+          },
+          {
+            "name": "Other account has an empty library",
+            "status": "PASS"
+          },
+          {
+            "name": "Mutation rejects missing Origin",
+            "status": "PASS"
+          },
+          {
+            "name": "Mutation rejects foreign Origin",
+            "status": "PASS"
+          },
+          {
+            "name": "Owner photo survives foreign deletion",
+            "status": "PASS"
+          },
+          {
+            "name": "R2 restored original matches SHA-256",
+            "status": "PASS"
+          },
+          {
+            "name": "Renamed private photo restores after local originals are cleared",
+            "status": "PASS"
+          },
+          {
+            "name": "Private removal keeps the current canvas",
+            "status": "PASS"
+          },
+          {
+            "name": "Removed original is unavailable",
+            "status": "PASS"
+          }
+        ],
+        "checkedAt": "2026-11-19T17:40:44.000Z",
+        "bytes": 1401911,
+        "chunks": 3,
+        "uploadRemoved": true
+      }
+    },
+    "network": {
+      "chromium": {
+        "status": "PASS",
+        "browser": "chromium",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "checkedAt": "2026-11-19T16:49:07.580Z",
+        "checks": [
+          {
+            "scenario": "429 honors Retry-After and recovers through the real API",
+            "status": "PASS",
+            "retryMs": 1046
+          },
+          {
+            "scenario": "schema failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 193
+          },
+          {
+            "scenario": "version failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 358
+          },
+          {
+            "scenario": "html failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 284
+          },
+          {
+            "scenario": "network failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 108
+          },
+          {
+            "scenario": "stall failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 15359
+          },
+          {
+            "scenario": "An uncertain mutation is not automatically replayed",
+            "status": "PASS"
+          },
+          {
+            "scenario": "Navigation cancels retry backoff without late browser errors",
+            "status": "PASS"
+          }
+        ],
+        "scope": "Real deployed browser bundle and authenticated staging API. Read-response faults and failed logout are injected only in this isolated browser. No email, provider payment or real server outage. Local TCP-stall tests separately verify socket cancellation."
+      },
+      "firefox": {
+        "status": "PASS",
+        "browser": "firefox",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "checkedAt": "2026-11-19T16:55:53.111Z",
+        "checks": [
+          {
+            "scenario": "429 honors Retry-After and recovers through the real API",
+            "status": "PASS",
+            "retryMs": 1206
+          },
+          {
+            "scenario": "schema failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 352
+          },
+          {
+            "scenario": "version failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 363
+          },
+          {
+            "scenario": "html failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 461
+          },
+          {
+            "scenario": "network failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 298
+          },
+          {
+            "scenario": "stall failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 15204
+          },
+          {
+            "scenario": "An uncertain mutation is not automatically replayed",
+            "status": "PASS"
+          },
+          {
+            "scenario": "Navigation cancels retry backoff without late browser errors",
+            "status": "PASS"
+          }
+        ],
+        "scope": "Real deployed browser bundle and authenticated staging API. Read-response faults and failed logout are injected only in this isolated browser. No email, provider payment or real server outage. Local TCP-stall tests separately verify socket cancellation."
+      },
+      "webkit": {
+        "status": "PASS",
+        "browser": "webkit",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "checkedAt": "2026-11-19T16:57:20.992Z",
+        "checks": [
+          {
+            "scenario": "429 honors Retry-After and recovers through the real API",
+            "status": "PASS",
+            "retryMs": 1252
+          },
+          {
+            "scenario": "schema failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 50
+          },
+          {
+            "scenario": "version failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 77
+          },
+          {
+            "scenario": "html failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 79
+          },
+          {
+            "scenario": "network failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 132
+          },
+          {
+            "scenario": "stall failure is bounded and an explicit retry recovers",
+            "status": "PASS",
+            "elapsedMs": 15412
+          },
+          {
+            "scenario": "An uncertain mutation is not automatically replayed",
+            "status": "PASS"
+          },
+          {
+            "scenario": "Navigation cancels retry backoff without late browser errors",
+            "status": "PASS"
+          }
+        ],
+        "scope": "Real deployed browser bundle and authenticated staging API. Read-response faults and failed logout are injected only in this isolated browser. No email, provider payment or real server outage. Local TCP-stall tests separately verify socket cancellation."
+      }
+    },
+    "cookies": {
+      "chromium": {
+        "status": "PASS",
+        "browser": "chromium",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "checks": [
+          {
+            "name": "Initial browser session is guest",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted fixture sign-in succeeds despite untrusted forwarding hints",
+            "status": "PASS"
+          },
+          {
+            "name": "Auth response is private and contains no session token",
+            "status": "PASS"
+          },
+          {
+            "name": "Exactly one session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is Secure",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is HttpOnly",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is SameSite Lax",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is host-only for the isolated staging domain",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie path is root",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie has the configured seven-day lifetime",
+            "status": "PASS"
+          },
+          {
+            "name": "Page JavaScript cannot read the session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser sends cookie to authenticated session endpoint",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture profile saved",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture cart saved",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted sign-out succeeds",
+            "status": "PASS"
+          },
+          {
+            "name": "Logout explicitly expires the same cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser removes the session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser returns to guest state",
+            "status": "PASS"
+          },
+          {
+            "name": "Revoked cookie replay cannot restore the session",
+            "status": "PASS"
+          }
+        ],
+        "scope": "Generated fixture only; cookie values remain in memory and are never reported.",
+        "cookie": {
+          "name": "__Secure-vizha-staging.session_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax",
+          "domain": "vizha-readiness-1a7b6313.netlify.app",
+          "path": "/",
+          "lifetimeSeconds": 604800
+        }
+      },
+      "firefox": {
+        "status": "PASS",
+        "browser": "firefox",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "checks": [
+          {
+            "name": "Initial browser session is guest",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted fixture sign-in succeeds despite untrusted forwarding hints",
+            "status": "PASS"
+          },
+          {
+            "name": "Auth response is private and contains no session token",
+            "status": "PASS"
+          },
+          {
+            "name": "Exactly one session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is Secure",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is HttpOnly",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is SameSite Lax",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is host-only for the isolated staging domain",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie path is root",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie has the configured seven-day lifetime",
+            "status": "PASS"
+          },
+          {
+            "name": "Page JavaScript cannot read the session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser sends cookie to authenticated session endpoint",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture profile saved",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture cart saved",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted sign-out succeeds",
+            "status": "PASS"
+          },
+          {
+            "name": "Logout explicitly expires the same cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser removes the session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser returns to guest state",
+            "status": "PASS"
+          },
+          {
+            "name": "Revoked cookie replay cannot restore the session",
+            "status": "PASS"
+          }
+        ],
+        "scope": "Generated fixture only; cookie values remain in memory and are never reported.",
+        "cookie": {
+          "name": "__Secure-vizha-staging.session_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax",
+          "domain": "vizha-readiness-1a7b6313.netlify.app",
+          "path": "/",
+          "lifetimeSeconds": 604800
+        }
+      },
+      "webkit": {
+        "status": "PASS",
+        "browser": "webkit",
+        "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+        "checks": [
+          {
+            "name": "Initial browser session is guest",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted fixture sign-in succeeds despite untrusted forwarding hints",
+            "status": "PASS"
+          },
+          {
+            "name": "Auth response is private and contains no session token",
+            "status": "PASS"
+          },
+          {
+            "name": "Exactly one session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is Secure",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is HttpOnly",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is SameSite Lax",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie is host-only for the isolated staging domain",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie path is root",
+            "status": "PASS"
+          },
+          {
+            "name": "Session cookie has the configured seven-day lifetime",
+            "status": "PASS"
+          },
+          {
+            "name": "Page JavaScript cannot read the session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser sends cookie to authenticated session endpoint",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture profile saved",
+            "status": "PASS"
+          },
+          {
+            "name": "Fixture cart saved",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted sign-out succeeds",
+            "status": "PASS"
+          },
+          {
+            "name": "Logout explicitly expires the same cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser removes the session cookie",
+            "status": "PASS"
+          },
+          {
+            "name": "Browser returns to guest state",
+            "status": "PASS"
+          },
+          {
+            "name": "Revoked cookie replay cannot restore the session",
+            "status": "PASS"
+          }
+        ],
+        "scope": "Generated fixture only; cookie values remain in memory and are never reported.",
+        "cookie": {
+          "name": "__Secure-vizha-staging.session_token",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax",
+          "domain": "vizha-readiness-1a7b6313.netlify.app",
+          "path": "/",
+          "lifetimeSeconds": 604800
+        }
+      }
+    },
+    "scheduledCleanup": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T17:45:32.134Z",
+      "preparedAt": "2026-11-19T17:40:08.877Z",
+      "checks": [
+        "Hosted schedule removed expired pending metadata and R2 object",
+        "Hosted schedule recovered a deletion tombstone",
+        "Completed original survived its past pending-upload expiry"
+      ],
+      "invocation": "Natural published-site schedule; no local cleanup call"
+    },
+    "visual": {
+      "pages": [
+        {
+          "device": "desktop",
+          "name": "home",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 0
+        },
+        {
+          "device": "desktop",
+          "name": "catalogue",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 0
+        },
+        {
+          "device": "desktop",
+          "name": "help",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 0
+        },
+        {
+          "device": "desktop",
+          "name": "studio",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 0
+        },
+        {
+          "device": "mobile",
+          "name": "home",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 44355
+        },
+        {
+          "device": "mobile",
+          "name": "catalogue",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 0
+        },
+        {
+          "device": "mobile",
+          "name": "help",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 0
+        },
+        {
+          "device": "mobile",
+          "name": "studio",
+          "status": 200,
+          "errors": [],
+          "missing": [],
+          "sameDimensions": true,
+          "changedPixels": 0
+        }
+      ],
+      "mobileHome": {
+        "sameDimensions": true,
+        "strictChangedPixels": 44355,
+        "threshold01ChangedPixels": 0,
+        "maxChannelDelta": 24
+      },
+      "interpretation": "Seven of eight screenshots match exactly. Mobile home has unchanged dimensions, 44355 strict pixel differences and zero changed pixels at pixelmatch threshold 0.1; this is rasterization variation, not a claim of pixel identity."
+    }
+  },
+  "remaining": [
+    "23 of the original remaining-28 items retain incomplete acceptance.",
+    "Frontend/release-wide gates are not replaced by item-specific completion."
+  ],
+  "limitations": [
+    "Customer cloud-photo runtime is intentionally staging-only; production release is separately gated.",
+    "Operator 2 GiB is a safety ceiling, not a validated throughput SLO.",
+    "The browser renderer smoke test now passes after the alias repair; complete end-to-end customer download/export acceptance under item 289 remains open."
+  ],
+  "ci": {
+    "backend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44580657126",
+      "conclusion": "success",
+      "commit": "d71f01e549a1456762f5841b78b7effd9cafbea4"
+    },
+    "security": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44580657194",
+      "conclusion": "success"
+    },
+    "apiSpecification": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44580657168",
+      "conclusion": "success"
+    }
+  },
+  "newlyCompleted": [
+    284,
+    285,
+    286,
+    287,
+    288
+  ],
+  "revalidated": [
+    762,
+    391,
+    387,
+    277,
+    278,
+    389,
+    390,
+    392,
+    267,
+    272,
+    273,
+    274,
+    275,
+    276,
+    279,
+    764,
+    380,
+    748,
+    393,
+    394,
+    382,
+    406,
+    413,
+    422,
+    423,
+    412,
+    386,
+    750,
+    751,
+    376,
+    381,
+    384,
+    385,
+    397,
+    400,
+    401,
+    402,
+    403,
+    407,
+    408,
+    410,
+    411,
+    421,
+    409
+  ],
+  "assetAliasRepair": {
+    "commit": "e8e8f23",
+    "deployId": "6aff37f411011c64004d4ada",
+    "reason": "The browser downloader rejects redirects; legacy immutable catalogue font aliases returned 307. Those aliases now return size/MIME/SHA-256 verified bytes from the fixed public project bucket without upstream redirects.",
+    "localUnitTests": 215,
+    "focusedAliasTests": 5,
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "sast": {
+      "status": "PASS",
+      "sourceFiles": 289,
+      "ruleFixtures": 7
+    },
+    "hostedRenderer": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T17:56:21.517Z",
+      "exports": [
+        {
+          "phase": "after",
+          "width": 1440,
+          "height": 1920,
+          "bytes": 4710836,
+          "sha256": "bed8e2b9e51e080cdf7428e0f2834a5513367dddabc2b0d37c4f1c54f5c4a789",
+          "errors": []
+        }
+      ],
+      "malformedSavedPhotosRejected": true
+    }
+  },
+  "localValidation": {
+    "unitTests": 215,
+    "databaseTests": 78,
+    "photoBrowserEngines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "sourceSecurity": "PASS"
+  }
+}

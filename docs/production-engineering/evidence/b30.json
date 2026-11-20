@@ -1,0 +1,633 @@
+{
+  "version": 1,
+  "verifiedAt": "2026-11-19T06:58:13.419740+00:00",
+  "productReleaseApproved": false,
+  "applicationRevision": "09f9153cf7e7d68b764bbd9c73b0a788a91181ea",
+  "acceptedItemIds": [
+    422,
+    423
+  ],
+  "revalidatedItemIds": [
+    380,
+    389,
+    390,
+    392,
+    748,
+    382,
+    406,
+    413
+  ],
+  "site": {
+    "status": "PASS",
+    "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "publishedDeployId": "6afe9381113a3e548cb1919b",
+    "appEnvironment": "staging",
+    "payments": "test",
+    "emailProviderConfigured": false,
+    "emailAllowlistDisabled": true,
+    "previewsPrivate": true,
+    "checkedAt": "2026-11-19T06:54:05.320Z"
+  },
+  "baseline": {
+    "revision": "b39c533870b807519cfc20eb90ada1efa623e9fe",
+    "deployId": "6afe890eb287c5467c6a8805",
+    "routingId": "deed80c7d57d2bd537ad18dda5cbe203ee8968afc4086cf7ac9abc2273cb46b0366166653839306562323837633534363763366138383035",
+    "functionSha256": "14cc42c8077a98d76a051f1d9098505db6e228c0bbd2900194b981bbf77eb44a"
+  },
+  "forward": {
+    "revision": "09f9153cf7e7d68b764bbd9c73b0a788a91181ea",
+    "deployId": "6afe9381113a3e548cb1919b",
+    "routingId": "f12f4cf8b6fbb55bad094c7abab15f05599adfceb194b0c7186b3f74628f5bde366166653933383131313361336535343863623139313962",
+    "functionSha256": "f00b588039be65402c927ffe4f4f25012f55affb1205ae492c8590af817ac0b9"
+  },
+  "nativeRollback": {
+    "status": "PASS",
+    "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "publishedDeployId": "6afe890eb287c5467c6a8805",
+    "state": "ready",
+    "context": "production",
+    "applicationEnvironment": "staging",
+    "rebuilt": false,
+    "checkedAt": "2026-11-19T06:20:39.042Z"
+  },
+  "revokedSessionRollback": {
+    "status": "PASS",
+    "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "publishedDeployId": "6afe890eb287c5467c6a8805",
+    "state": "ready",
+    "context": "production",
+    "applicationEnvironment": "staging",
+    "rebuilt": false,
+    "checkedAt": "2026-11-19T06:28:28.565Z"
+  },
+  "finalNativeRestore": {
+    "status": "PASS",
+    "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+    "publishedDeployId": "6afe9381113a3e548cb1919b",
+    "state": "ready",
+    "context": "production",
+    "applicationEnvironment": "staging",
+    "rebuilt": false,
+    "checkedAt": "2026-11-19T06:28:35.522Z"
+  },
+  "freshRollback": {
+    "status": "PASS",
+    "httpStatus": 200,
+    "revision": "b39c533870b807519cfc20eb90ada1efa623e9fe",
+    "deployId": "6afe890eb287c5467c6a8805",
+    "checkedAt": "2026-11-19T06:21:45.659Z"
+  },
+  "freshForward": {
+    "status": "PASS",
+    "httpStatus": 200,
+    "revision": "09f9153cf7e7d68b764bbd9c73b0a788a91181ea",
+    "deployId": "6afe9381113a3e548cb1919b",
+    "checkedAt": "2026-11-19T06:22:39.671Z"
+  },
+  "hosted": {
+    "hosted-edge": {
+      "status": "PASS",
+      "checks": 21
+    },
+    "hosted-rejections": {
+      "status": "PASS",
+      "checks": 15
+    },
+    "hosted-catalogue": {
+      "status": "PASS",
+      "checks": 24
+    },
+    "hosted-two-user": {
+      "status": "PASS",
+      "checks": 49
+    },
+    "hosted-cookies-chromium": {
+      "status": "PASS",
+      "checks": 19
+    },
+    "hosted-logout-chromium": {
+      "status": "PASS",
+      "checks": 22,
+      "history": [
+        {
+          "route": "/account/",
+          "entries": [
+            {
+              "path": "/account/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/login/",
+              "persisted": false
+            }
+          ],
+          "retainedPrivateDocument": false,
+          "finalPath": "/login/",
+          "cacheNotRestoredReasons": []
+        },
+        {
+          "route": "/cart/",
+          "entries": [
+            {
+              "path": "/cart/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/cart/",
+              "persisted": false
+            }
+          ],
+          "retainedPrivateDocument": false,
+          "finalPath": "/cart/",
+          "cacheNotRestoredReasons": [
+            "masked",
+            "response-cache-control-no-store",
+            "response-cache-control-no-store-with-js-network-request"
+          ]
+        }
+      ]
+    },
+    "hosted-logout-firefox": {
+      "status": "PASS",
+      "checks": 22,
+      "history": [
+        {
+          "route": "/account/",
+          "entries": [
+            {
+              "path": "/account/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/login/",
+              "persisted": false
+            }
+          ],
+          "retainedPrivateDocument": false,
+          "finalPath": "/login/",
+          "cacheNotRestoredReasons": []
+        },
+        {
+          "route": "/cart/",
+          "entries": [
+            {
+              "path": "/cart/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/cart/",
+              "persisted": false
+            }
+          ],
+          "retainedPrivateDocument": false,
+          "finalPath": "/cart/",
+          "cacheNotRestoredReasons": []
+        }
+      ]
+    },
+    "hosted-logout-webkit": {
+      "status": "PASS",
+      "checks": 22,
+      "history": [
+        {
+          "route": "/account/",
+          "entries": [
+            {
+              "path": "/account/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/login/",
+              "persisted": false
+            }
+          ],
+          "retainedPrivateDocument": false,
+          "finalPath": "/login/",
+          "cacheNotRestoredReasons": []
+        },
+        {
+          "route": "/cart/",
+          "entries": [
+            {
+              "path": "/cart/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/help/",
+              "persisted": false
+            },
+            {
+              "path": "/cart/",
+              "persisted": false
+            }
+          ],
+          "retainedPrivateDocument": false,
+          "finalPath": "/cart/",
+          "cacheNotRestoredReasons": []
+        }
+      ]
+    },
+    "hosted-session-renewal-revocation": {
+      "status": "PASS",
+      "checks": 43,
+      "replayedDeploymentIds": [
+        "deed80c7d57d2bd537ad18dda5cbe203ee8968afc4086cf7ac9abc2273cb46b0366166653839306562323837633534363763366138383035",
+        "f12f4cf8b6fbb55bad094c7abab15f05599adfceb194b0c7186b3f74628f5bde366166653933383131313361336535343863623139313962"
+      ]
+    },
+    "hosted-session-expiry": {
+      "status": "PASS",
+      "checks": 6
+    },
+    "rolling-final-old": {
+      "status": "PASS",
+      "checks": 71
+    },
+    "rolling-restored-new": {
+      "status": "PASS",
+      "checks": 57
+    },
+    "actual-client-deployment-header": {
+      "status": "PASS",
+      "checks": 1
+    }
+  },
+  "generatedFixturesCleaned": true,
+  "sessionRenewalFix": {
+    "reproduction": "The original implementation renewed the PostgreSQL expiry but omitted the renewed Set-Cookie response. The new regression failed at the missing-cookie assertion before the fix.",
+    "implementation": "Only /api/session refreshes sessions and forwards the library response headers. Authorization-only reads disable refresh. Concurrent deletion is a guest result, and expired cookies are cleared.",
+    "validation": "67 PostgreSQL integration tests pass, including renewal/header alignment, no silent extension on protected reads, overlapping renewal/logout and expired-cookie deletion. Hosted simulated-age renewal and expiry checks pass; no system clock was changed."
+  },
+  "cleanBackendCI": {
+    "runId": 44470884064,
+    "attempt": 2,
+    "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884064/job/135386120203",
+    "conclusion": "success",
+    "unitTests": 143,
+    "postgresTests": 67,
+    "suites": [
+      {
+        "suite": "http",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "api-contracts",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-recovery",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-deadlines",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "load",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "priorAttempt": "The first attempt was cancelled after more than 14 minutes installing Ubuntu browser dependencies. Its logs are retained; the fresh attempt passes."
+  },
+  "frontendCI": {
+    "runId": 44470884106,
+    "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44470884106/job/135379769697",
+    "conclusion": "failure",
+    "passedSuites": 20,
+    "totalSuites": 22,
+    "failures": [
+      "motion",
+      "lighthouse"
+    ],
+    "motionDiagnostics": [
+      {
+        "browser": "webkit",
+        "reducedMotion": "no-preference",
+        "title": "studio tool changes keep the canvas and interrupt earlier motion",
+        "status": "FAIL",
+        "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 0\n\n    at check (file:///home/runner/work/vizha-invite/vizha-invite/tests/migration/motion.mjs:58:18)\n    at async file:///home/runner/work/vizha-invite/vizha-invite/tests/migration/motion.mjs:353:7",
+        "errors": [],
+        "remainingMotion": [
+          {
+            "id": "vizha-view",
+            "target": "text-panel",
+            "playState": "running",
+            "pending": false,
+            "startTime": 1024,
+            "currentTime": 152,
+            "timelineTime": 1176,
+            "timing": {
+              "delay": 0,
+              "direction": "normal",
+              "duration": 180,
+              "easing": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+              "endDelay": 0,
+              "fill": "none",
+              "iterationStart": 0,
+              "iterations": 1,
+              "activeDuration": 180,
+              "currentIteration": 0,
+              "endTime": 180,
+              "localTime": 152,
+              "progress": 0.9956184473896896
+            }
+          }
+        ]
+      }
+    ],
+    "motionFollowup": "The failing WebKit animation had advanced 152 of its 180 ms on the browser timeline when the test-process 260 ms sleep ended. The follow-up test bounds each animation duration and effective end time to 220 ms and waits for browser completion with a two-second functional timeout. No animation or Lighthouse performance threshold changed. All 48 local cases pass; clean CI of the follow-up harness remains pending."
+  },
+  "local": {
+    "api-contracts.json": {
+      "status": "PASS",
+      "checks": 8,
+      "sha256": "8d431ffcda362268acf28f736af5b7f9d22778136255037fcd0c6ff4bb55ec65"
+    },
+    "http.json": {
+      "status": "PASS",
+      "checks": 5,
+      "sha256": "e98ccd2e05cd7289b665deec5729d615dca71e37dbb1697c898e9652d052499b"
+    },
+    "session-sync.json": {
+      "status": "PASS",
+      "checks": 6,
+      "sha256": "e83b77693345bf8e41905a9c63e18c5d9cb4c987b84a0b8eef186c68a1bda2f4"
+    },
+    "next-navigation.json": {
+      "status": "PASS",
+      "checks": 21,
+      "sha256": "8c49b1ae0eaf3ed0b6c8ecb6076f8e38aecaa69daa3af54293dd7f95ad437e11"
+    },
+    "responsive.json": {
+      "status": "PASS",
+      "checks": 132,
+      "sha256": "46e72b11b20fadfdbfd236d067a9f955c86983f0a11f382c37e5fd7dcac1b60c"
+    },
+    "motion.json": {
+      "status": "PASS",
+      "checks": 48,
+      "sha256": "d4cffb01b297a87bae16c66b94f2703207ba18b5dda367dea5bfb8836746de4e"
+    }
+  },
+  "focusedStaticSecurity": {
+    "status": "PASS",
+    "sourceFiles": 229,
+    "positiveRules": 7,
+    "scope": "Local focused rules; not a comprehensive penetration test"
+  },
+  "performanceExperiment": {
+    "retained": false,
+    "change": "Native lazy loading of below-fold featured-rail images",
+    "beforeHomeMobileLcpMs": 5190.396250000001,
+    "afterHomeMobileLcpMs": 5193.222999999999,
+    "outcome": "No meaningful gain; reverted. UI, artwork, styling and performance thresholds remain unchanged."
+  },
+  "lighthouse": [
+    {
+      "route": "/",
+      "formFactor": "mobile",
+      "score": 0.82,
+      "metrics": {
+        "first-contentful-paint": 1602.4303,
+        "largest-contentful-paint": 4713.57575,
+        "cumulative-layout-shift": 0.0001179845627428595,
+        "total-blocking-time": 117,
+        "speed-index": 1913.7770269943894,
+        "server-response-time": 32
+      },
+      "contentValid": true
+    },
+    {
+      "route": "/e-invitations/",
+      "formFactor": "mobile",
+      "score": 0.74,
+      "metrics": {
+        "first-contentful-paint": 1270.2298,
+        "largest-contentful-paint": 5913.51705,
+        "cumulative-layout-shift": 0.07129942275796992,
+        "total-blocking-time": 199.4425499999993,
+        "speed-index": 2142.8430095061303,
+        "server-response-time": 21
+      },
+      "contentValid": true
+    },
+    {
+      "route": "/studio/?design=1&language=ta",
+      "formFactor": "mobile",
+      "score": 0.69,
+      "metrics": {
+        "first-contentful-paint": 1297.2584,
+        "largest-contentful-paint": 9544.5168,
+        "cumulative-layout-shift": 0.001082915822683121,
+        "total-blocking-time": 229,
+        "speed-index": 4109.7125229590565,
+        "server-response-time": 16
+      },
+      "contentValid": true
+    },
+    {
+      "route": "/",
+      "formFactor": "desktop",
+      "score": 0.98,
+      "metrics": {
+        "first-contentful-paint": 364.82529999999997,
+        "largest-contentful-paint": 1068.06325,
+        "cumulative-layout-shift": 0.0032037782565575734,
+        "total-blocking-time": 2,
+        "speed-index": 732.1174249170363,
+        "server-response-time": 34
+      },
+      "contentValid": true
+    },
+    {
+      "route": "/e-invitations/",
+      "formFactor": "desktop",
+      "score": 0.98,
+      "metrics": {
+        "first-contentful-paint": 360.6026,
+        "largest-contentful-paint": 1137.2051999999996,
+        "cumulative-layout-shift": 0.04425190129441538,
+        "total-blocking-time": 1,
+        "speed-index": 589.1407965542759,
+        "server-response-time": 24
+      },
+      "contentValid": true
+    },
+    {
+      "route": "/studio/?design=1&language=ta",
+      "formFactor": "desktop",
+      "score": 0.9,
+      "metrics": {
+        "first-contentful-paint": 318.6011,
+        "largest-contentful-paint": 1997.9016499999993,
+        "cumulative-layout-shift": 0.053862466242283955,
+        "total-blocking-time": 0,
+        "speed-index": 1168.5920970169668,
+        "server-response-time": 16
+      },
+      "contentValid": true
+    }
+  ],
+  "email": {
+    "providerPreflight": {
+      "checkedAt": "2026-11-19T06:41:23.247Z",
+      "httpStatus": 200,
+      "sender": "Vizha Invites Staging <noreply@staging-mail.vizhainvites.com>",
+      "domain": "verified",
+      "errorKind": null,
+      "sentEmails": 0
+    },
+    "delivery": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T06:51:24.192Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "sender": "Vizha Invites Staging <noreply@staging-mail.vizhainvites.com>",
+      "recipients": [
+        {
+          "recipient": 1,
+          "appStatus": 200,
+          "providerAccepted": true,
+          "providerEvent": "delivered",
+          "sentAt": "2026-11-19T06:50:25.146Z"
+        },
+        {
+          "recipient": 2,
+          "appStatus": 200,
+          "providerAccepted": true,
+          "providerEvent": "delivered",
+          "sentAt": "2026-11-19T06:50:25.841Z"
+        }
+      ],
+      "totalSendAttempts": 2,
+      "scope": "Real email provider delivery through the reviewed staging auth handler executed locally against the staging database. Hosted email sending remains disabled. No recipient account was signed in or modified. The user confirms both messages arrived; Inbox versus Spam placement was not specified."
+    },
+    "recipientInboxConfirmation": {
+      "status": "PASS",
+      "confirmedBy": "user",
+      "confirmedOn": "2026-11-19",
+      "recipientsConfirmed": 2,
+      "statement": "Both arrived",
+      "scope": "Receipt confirmed by both approved recipients; Inbox versus Spam placement was not specified."
+    },
+    "hostedActivation": "Still disabled. Netlify rejected per-scope variables under the current plan. Automatic approval review rejected changing the credential to non-secret standard-scoped handling because the two-email approval did not authorize persistent exposure. The safer test executed the reviewed staging auth handler locally, used the existing credential only in memory and sent exactly the two approved messages. No hosted email credential was left configured."
+  },
+  "browserHistoryScope": "Real Back/Forward navigation in Chromium, Firefox and WebKit did not restore private account/cart documents. Chromium reports no-store/private-network cache exclusions. No forced restoration of a private BFcache document is claimed; persisted-page signal handling is also covered by existing unit regressions.",
+  "references": [
+    "https://developer.chrome.com/docs/web-platform/bfcache-ccns",
+    "https://docs.netlify.com/build/functions/environment-variables/",
+    "https://resend.com/guides/email/users-never-got-login-code"
+  ],
+  "artifactDigests": {
+    "performance-results/b30/actual-client-deployment-header.json": "4c44413bd29a27244fc0b3e12e3d3951045e94d9be3b615fd1d71152cae3f64b",
+    "performance-results/b30/backend-ci-09f.json": "732b5d145539561ce26d69c9f2e3902bf5d824e953eba07945d6e17062423063",
+    "performance-results/b30/backend-ci.json": "1ac7862900b85267bf4a4cf1751c2ccb86c6947542f93e7f37e9242a9a45713f",
+    "performance-results/b30/cookies-chromium-cleanup.json": "aa7729d7b912582b5100647481ea24f89e6bdc9aedb657372b8decd5bc20a154",
+    "performance-results/b30/cookies-chromium-verify.json": "02e3a2ea95feac771de71c65f46547d19086dbffc1980f5e73bd81d0ee26d7ab",
+    "performance-results/b30/cookies-fixture-cleanup.json": "aa7729d7b912582b5100647481ea24f89e6bdc9aedb657372b8decd5bc20a154",
+    "performance-results/b30/cookies-fixture-verify.json": "02e3a2ea95feac771de71c65f46547d19086dbffc1980f5e73bd81d0ee26d7ab",
+    "performance-results/b30/email-delivery.json": "910f2c4986c73573596530af6bca165a28407ad837b3f9baef0783c8c85a1343",
+    "performance-results/b30/email-provider-preflight.json": "65978dfad4b2e75156dcac68129fdbab9385d580bdb419b056e04b599da3beab",
+    "performance-results/b30/final-site-state.json": "43587383efae7886ac635dc35af401f80927650f75994c46efa1875d34f6a94d",
+    "performance-results/b30/forward-artifact.json": "e78d302ebce0b97cd61477781ef6894761c54f7a3304abb58a78168d086226ba",
+    "performance-results/b30/forward-restored.json": "a97f35680c66e5a1c8178eb1e9014aa314df18ede06d17c6c217df327f06fee9",
+    "performance-results/b30/fresh-forward.json": "6d45ee2be9a73af54cbfe2ba9de72c54c6e9054e06785f032326879d73689068",
+    "performance-results/b30/fresh-rollback.json": "0fe205aa88fbae17eeb82367a13717e0af3d58a730eceddcf26f81ff6bc29073",
+    "performance-results/b30/frontend-ci-09f-progress.json": "96904d55029b770681e95bcdb977376a99ea09bd6325dfd7d235f4722e591176",
+    "performance-results/b30/frontend-ci-09f.json": "72e8856cfd45a7c70a2be08a08ba6814f129436034b67e31146780a0bcb4b121",
+    "performance-results/b30/frontend-ci-d7.json": "141eb50af94df32cb66c94aa9e7e11f868cdd62ab283188c6bcc6f0eb95804d1",
+    "performance-results/b30/hosted-catalogue.json": "b00830bc07b58b0ce28d7d2f9632ca42dc53689597778ff3c7a8749be838f5b7",
+    "performance-results/b30/hosted-cookies-chromium.json": "6ae7b0c262ead3ccae2cb830ee0cc30b1de4028b71a7b29625586bd3a39ad009",
+    "performance-results/b30/hosted-edge.json": "665ef9301f40a71b96250196ad078852547412debf1dc5cd0c3347f1b0e1827c",
+    "performance-results/b30/hosted-logout-chromium.json": "413863aae37269cf545a24d069871f4a2f4022e9ca73f9cde78aa2f13670a59a",
+    "performance-results/b30/hosted-logout-firefox.json": "bbee7f6540c0b26e319351d1ecc883f06a2f2f0da26bb101ce3027021f57d0ea",
+    "performance-results/b30/hosted-logout-webkit.json": "7ad90952954a5ece109b16ff33ac1a1ea6281fb80bcc4151b58d4df9aacd20de",
+    "performance-results/b30/hosted-rejections.json": "d634e988e4fbc40498d7922474634a0aa0655c5af6505702e4256903f668bc02",
+    "performance-results/b30/hosted-session-expiry.json": "a47e43c390cc1061cbf1a996fb7684ce1df3a51d96745a2c3d719f7ea6d286dc",
+    "performance-results/b30/hosted-session-renewal-revocation.json": "8452f694f5881f393e1b95026ecbb32e5e44d0b810800168b07c3044c9f60173",
+    "performance-results/b30/hosted-two-user.json": "cf50767463e9b3bb97bc169679bc891c1d6e20d33b558868750a2347a9f701e6",
+    "performance-results/b30/logout-chromium-cleanup.json": "886667e0d6754954f1ce4fbce5be429bb89b38f6bde5868385e580235d638cce",
+    "performance-results/b30/logout-chromium-verify.json": "3434c5362ca1b393fae702a0a017f8978201396b9ad847ee7475928affafe339",
+    "performance-results/b30/logout-firefox-cleanup.json": "189a1dbcf35dab0ab6ac40f39bd842f00a32b102d74ce7b379215cb7f09e7343",
+    "performance-results/b30/logout-firefox-verify.json": "79da4211cc2d41155ef57ff0e972098315449da9b4a4f1784631b19f585c831e",
+    "performance-results/b30/logout-fixture-cleanup.json": "82e722def302cf4512e98f2fc08dd355accab789d1b41c6932b5591b96d9f65d",
+    "performance-results/b30/logout-fixture-verify.json": "6d36d77644539cae7beeeb29b0a6e68c42ca1ecf928a91b1a43246b44b8b7619",
+    "performance-results/b30/logout-webkit-cleanup.json": "82e722def302cf4512e98f2fc08dd355accab789d1b41c6932b5591b96d9f65d",
+    "performance-results/b30/logout-webkit-verify.json": "6d36d77644539cae7beeeb29b0a6e68c42ca1ecf928a91b1a43246b44b8b7619",
+    "performance-results/b30/revoked-native-baseline.json": "78e4f8a1c07bb4274e3a3852784ba5194d1e496fdfce3b49c4635a94003b1cbd",
+    "performance-results/b30/revoked-native-forward.json": "f8c52dd7d2af6dbf0ea7135dd0b7efaca76c79663c2af0f00d394aba8f75b686",
+    "performance-results/b30/rollback-authenticated.json": "7d5b8d4ca40e973e186ea7c0387d48c41259bd0e2f3a2a14d98977fdc01b9403",
+    "performance-results/b30/rolling-before.json": "a1aaf5cf01c79e68a242d72c4d9b0b626fdd6149d3244a09417f815dbe067aa4",
+    "performance-results/b30/rolling-final-old.json": "08723c5805b95ef5023343f3d42071132fe7121f078caf305bbbd06fe0aab912",
+    "performance-results/b30/rolling-fixture-cleanup.json": "1e6b64b6c2bc610f516c16487a486039a7180f15398b1277371f657758eb50f7",
+    "performance-results/b30/rolling-fixture-verify.json": "597bf56b66fe3430dd56e2e44b9ff643a29da37b81ddb239dd129730dc1590c0",
+    "performance-results/b30/rolling-forward-new.json": "7b2a52c4a5b1964706e1df102e5b47dc46cf0ed5d7bb77e170fc2d9f06b54997",
+    "performance-results/b30/rolling-forward-old.json": "1c968493c62a49cd1b53ab2cb6231812680d001ea1f3f1c00d0e3da70154ec0a",
+    "performance-results/b30/rolling-restored-new.json": "26bfce9a446c1ef753d29749f84c6c505307806b6c248091505c47486a5cb6ca",
+    "performance-results/b30/rolling-restored-old.json": "b846152749723e3cb0b4e9408803392af3945f0691580af8726918a51cb6ed26",
+    "performance-results/b30/rolling-rollback-new.json": "84660f734bd2c7eb930460d10edfcb83c2d1d16705041bf3707229ea9ae5c1cf",
+    "performance-results/b30/rolling-rollback-old.json": "34d8cba0fb0adefb534c072cde2b291a6c42d5c61deacf7c4a1a4ded1478d491",
+    "performance-results/b30/session-expiry-cleanup.json": "4c984c267242484bd54c2e979ebdc53f08f2f44c246d42958834c487ab724c58",
+    "performance-results/b30/session-expiry-verify.json": "f955f505d10aeee30f5e0f3dbb8b77b88ac18830408f0e174d2d0eb586a06464",
+    "performance-results/b30/session-fixture-cleanup.json": "4c984c267242484bd54c2e979ebdc53f08f2f44c246d42958834c487ab724c58",
+    "performance-results/b30/session-fixture-verify.json": "f955f505d10aeee30f5e0f3dbb8b77b88ac18830408f0e174d2d0eb586a06464",
+    "performance-results/b30/session-renewal-revocation-cleanup.json": "02eebd9354e066be9076c396ef1f32376348ef5936a826e9778e29338fe8533b",
+    "performance-results/b30/session-renewal-revocation-verify.json": "5441d76066ad20d48751a031db9f6149ba2a407d4f544a7d0b9bad9364c868ca",
+    "performance-results/b30/two-user-fixture-cleanup.json": "b3141ecac9ccbc902a300a97dc87c04a981e05ea7daf96a61431dd74032be758",
+    "performance-results/b30/two-user-fixture-verify.json": "0a37144025db16143a09a792bdfbf597d743b161036b81f0770f68a58da08ab9"
+  },
+  "remaining": "Hosted email activation, operational expiry monitoring, broader provider/payment acceptance, capacity/soak/failover, final-domain rollout and failing mobile Lighthouse remain open. This is not product release approval."
+}

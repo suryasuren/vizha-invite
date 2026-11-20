@@ -1,0 +1,227 @@
+{
+  "applicationRevision": "d0ac093b64fe061072835d9a9f30168d2b97d707",
+  "backendCI": {
+    "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44423619407/job/135222669548",
+    "conclusion": "success",
+    "unitTests": 140,
+    "databaseTests": 65
+  },
+  "frontendCI": {
+    "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44423619432",
+    "conclusion": "failure",
+    "passedSuites": [
+      "http",
+      "load",
+      "api-contracts",
+      "http-recovery",
+      "http-deadlines",
+      "security",
+      "audit",
+      "page-initialization",
+      "cart-navigation",
+      "notifications",
+      "payments",
+      "cart",
+      "personalization",
+      "session-sync",
+      "delivery-worker",
+      "content-security",
+      "motion",
+      "regression",
+      "responsive",
+      "loading"
+    ],
+    "failedSuites": ["navigation", "lighthouse"]
+  },
+  "hostedEdge": {
+    "origin": "https://acceptance-b28-fixed--vizhainvite.netlify.app",
+    "deploymentId": "6afe10378fd83acc596a1db8",
+    "revision": "27d6ae15a0446ca97eba862bc1cfd02144ba630f",
+    "checks": {
+      "edge": 21,
+      "rejections": 15,
+      "catalogue": 24
+    },
+    "status": "PASS"
+  },
+  "pagination": {
+    "status": "PASS",
+    "fixtureProducts": 1000,
+    "fixtureOrders": 1000,
+    "measurements": [
+      {
+        "query": "publicCatalogue",
+        "page": 1,
+        "rows": 50,
+        "durationMs": 41.52233299999989
+      },
+      {
+        "query": "publicCatalogue",
+        "page": 2,
+        "rows": 50,
+        "durationMs": 40.83854199999996
+      },
+      {
+        "query": "publicCatalogue",
+        "page": 20,
+        "rows": 50,
+        "durationMs": 50.72470800000019
+      },
+      {
+        "query": "publicCatalogue",
+        "page": 21,
+        "rows": 0,
+        "durationMs": 46.45566699999995
+      },
+      {
+        "query": "publicCatalogue",
+        "page": 10000,
+        "rows": 0,
+        "durationMs": 43.160416999999825
+      },
+      {
+        "query": "publicCatalogue",
+        "page": 1,
+        "rows": 50,
+        "durationMs": 38.84187500000007
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 1,
+        "rows": 50,
+        "durationMs": 41.309582999999975
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 2,
+        "rows": 50,
+        "durationMs": 40.48462500000005
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 20,
+        "rows": 50,
+        "durationMs": 47.442833000000064
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 21,
+        "rows": 0,
+        "durationMs": 41.97237499999983
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 10000,
+        "rows": 0,
+        "durationMs": 41.578207999999904
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 1,
+        "rows": 50,
+        "durationMs": 39.11516699999993
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 1,
+        "rows": 20,
+        "durationMs": 37.23912500000006
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 2,
+        "rows": 20,
+        "durationMs": 33.104917000000114
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 25,
+        "rows": 20,
+        "durationMs": 41.478875000000244
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 26,
+        "rows": 0,
+        "durationMs": 39.50791699999991
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 10000,
+        "rows": 0,
+        "durationMs": 38.52975000000015
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 1,
+        "rows": 20,
+        "durationMs": 34.50475000000006
+      }
+    ],
+    "cleanupVerified": true,
+    "scope": "Real public/storefront catalogue and owner-scoped order-history queries over 1,000 uncommitted synthetic products and 1,000 orders with items and payment rows. Staging identity and role checked; all writes rolled back. No provider calls. This verifies bounded pagination and query plans, not payload realism, API load, soak or cross-request snapshot consistency.",
+    "checkedAt": "2026-11-18T20:59:22.977Z",
+    "plans": [
+      {
+        "query": "publicCatalogue",
+        "page": 1,
+        "executionMs": 5.278,
+        "planningMs": 0.558
+      },
+      {
+        "query": "publicCatalogue",
+        "page": 20,
+        "executionMs": 13.231,
+        "planningMs": 0.61
+      },
+      {
+        "query": "publicCatalogue",
+        "page": 10000,
+        "executionMs": 13.512,
+        "planningMs": 0.534
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 1,
+        "executionMs": 4.994,
+        "planningMs": 0.847
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 20,
+        "executionMs": 10.425,
+        "planningMs": 0.841
+      },
+      {
+        "query": "storefrontCatalogue",
+        "page": 10000,
+        "executionMs": 10.691,
+        "planningMs": 0.791
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 1,
+        "executionMs": 0.48,
+        "planningMs": 0.185
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 25,
+        "executionMs": 9.01,
+        "planningMs": 0.177
+      },
+      {
+        "query": "purchaseHistory",
+        "page": 10000,
+        "executionMs": 10.225,
+        "planningMs": 0.19
+      }
+    ]
+  },
+  "productReleaseApproved": false,
+  "artifactDigests": {
+    "backend-ci-final.json": "e69096d7b25ddea6ee61218777a4d59090560a2bd1c03962ce2f58d0e01ec2e8",
+    "browser-edge-fixed.json": "04fa625ba4bb4433725b63c0c47c86b6a57e009509d4b1cb5a7fd31fd3772b8b",
+    "hosted-pagination.json": "3d9e5975766f42eaf0654900d808068db4a5c8b7ea2622d79563c54a198379bc"
+  }
+}

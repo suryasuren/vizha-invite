@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: no-preference) {
+  html
+    body
+    :is(
+      .filter-tabs,
+      .fs-tabs,
+      .auth-tabs,
+      .studio-tabs,
+      .preview-language-tabs
+    )
+    button,
+  html body :is(.vz-nav, .account-sidebar nav) a {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+}

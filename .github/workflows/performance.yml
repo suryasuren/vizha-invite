@@ -1,35 +1,37 @@
-name: Performance and interaction regression
+name: Frontend quality and browser regression
 on:
   workflow_dispatch:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: frontend-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  browser-audit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      APP_ENV: staging
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint && npm run typecheck && npm run format:check
+      - run: node scripts/tools/install-age.mjs
+      - run: npm run test:unit && npm run test:studio:data
+      - name: Verify isolated database tools
+        run: bash scripts/tools/prepare-ci-postgres.sh
+      - run: npm run backend:setup
+      - run: npm run test:backend
       - run: npx playwright install --with-deps chrome firefox webkit
-      - run: npm run build
-      - name: Start production preview
-        run: PORT=5175 npm run preview > /tmp/vizha-preview.log 2>&1 &
-      - run: npm run test:performance
-      - if: always()
-        run: npm run test:performance:regression
-      - if: always()
-        run: node tests/performance/responsive.mjs
-      - if: always()
-        run: node tests/performance/http.mjs
-      - if: always()
-        run: npm run test:lighthouse && node tests/performance/budgets.mjs
-      - uses: actions/upload-artifact@v4
+      - name: Required production browser, accessibility and performance checks
+        run: npm run test:quality
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: performance-evidence
+          name: frontend-evidence
           path: performance-results/

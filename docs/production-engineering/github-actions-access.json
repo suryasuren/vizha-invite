@@ -1,0 +1,54 @@
+{
+  "state": "APPLIED AND READ BACK; next CI run pending",
+  "checkedAt": "2026-11-19T23:22:26.261437+00:00",
+  "scope": "Repository action-provider allowlist only; no account, collaborator, billing, branch-check or token-scope change.",
+  "before": {
+    "enabled": true,
+    "allowed_actions": "all"
+  },
+  "desired": {
+    "enabled": true,
+    "allowed_actions": "selected",
+    "github_owned_allowed": true,
+    "verified_allowed": false,
+    "patterns_allowed": []
+  },
+  "currentDependencies": [
+    "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+    "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+    "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+  ],
+  "workflowToken": {
+    "default_workflow_permissions": "read",
+    "can_approve_pull_request_reviews": false
+  },
+  "ownerMFA": {
+    "enabled": false,
+    "source": "Current signed-in https://github.com/settings/security",
+    "displayedStatus": "Two-factor authentication is not enabled yet.",
+    "checkedAt": "2026-11-19T23:33:19.540739+00:00"
+  },
+  "rollback": "Restore repository actions/permissions to enabled=true, allowed_actions=all if the selected-provider configuration cannot be applied.",
+  "reference": "https://docs.github.com/en/rest/actions/permissions",
+  "verifiedAt": "2026-11-19T23:22:48.838729+00:00",
+  "actual": {
+    "enabled": true,
+    "allowed_actions": "selected",
+    "github_owned_allowed": true,
+    "verified_allowed": false,
+    "patterns_allowed": []
+  },
+  "repositoryAccessInventory": {
+    "collaborators": [
+      {
+        "login": "suryasuren",
+        "role": "admin"
+      }
+    ],
+    "deployKeyCount": 0,
+    "repositoryActionSecretCount": 0,
+    "deploymentEnvironmentCount": 0,
+    "note": "Owner access only. No repository secret values or private key values were requested. Owner MFA and external provider access still require separate verification."
+  }
+}

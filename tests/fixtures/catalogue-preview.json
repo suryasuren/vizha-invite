@@ -1,0 +1,25 @@
+{
+  "brand": "Vizha Invites",
+  "featuredIds": [1],
+  "products": [
+    {
+      "id": 1,
+      "name": "Silk & Temple",
+      "url": "#collection",
+      "image": "assets/vow-and-bloom/silk-and-temple.webp",
+      "language": "ta",
+      "languageLabel": "Tamil",
+      "languages": ["ta"],
+      "categories": ["wedding", "reception"],
+      "format": "digital",
+      "status": "concept",
+      "price": 249,
+      "description": "A two-page Tamil wedding invitation with red and gold silk, ivory flowers and temple artwork. Includes separate wedding and reception venue QR codes.",
+      "collection": "temple",
+      "template": "invitation-0001",
+      "pageCount": 2,
+      "searchTerms": "Tamil wedding silk temple marriage reception Erode"
+    }
+  ],
+  "homeFeaturedIds": [1]
+}

@@ -1,0 +1,107 @@
+body .app-notification {
+  position: fixed;
+  inset: max(20px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  width: min(390px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 14px 12px 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  border: 1px solid #efd4d4;
+  border-radius: 14px;
+  background: #fffafa;
+  color: #872e35;
+  box-shadow: 0 8px 32px rgb(45 22 27 / 14%);
+  font: 500 14px/1.6 var(--text, sans-serif);
+  z-index: 1000;
+  animation: notification-enter 180ms ease-out;
+}
+
+body .app-notification[data-tone="info"] {
+  background: #fffdf9;
+  color: #681f35;
+  border-color: #eaded5;
+}
+
+body .app-notification-message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+  font: inherit;
+  color: inherit;
+}
+body .app-notification-icon {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin-top: 7px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+body .app-notification-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+body .app-notification-close:hover {
+  background: #f9e9e9;
+}
+body .app-notification-close:focus-visible {
+  outline: 2px solid #a43f47;
+  outline-offset: 2px;
+}
+body .app-notification-close svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* Keep invalid controls recognisable across the route-specific legacy styles. */
+html body :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: #c3525a !important;
+  background-color: #fff6f6 !important;
+  box-shadow: 0 0 0 1px rgb(195 82 90 / 12%) !important;
+}
+html body :is(input, select, textarea)[aria-invalid="true"]:focus {
+  border-color: #b53d47 !important;
+  box-shadow: 0 0 0 3px rgb(195 82 90 / 14%) !important;
+}
+
+@keyframes notification-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 500px) {
+  body .app-notification {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    width: calc(100vw - 24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .app-notification {
+    animation: none;
+  }
+}
