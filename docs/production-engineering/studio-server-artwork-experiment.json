@@ -1,0 +1,242 @@
+{
+  "state": "PROTOTYPE ONLY; NOT ADOPTED",
+  "checkedAt": "2026-11-20T03:52:15.566785+00:00",
+  "scope": "Initial public artwork rendered through the existing shared renderer, before editor JavaScript. No actual customer data was used.",
+  "results": {
+    "summary": [
+      {
+        "transport": "http1",
+        "route": "/",
+        "lcp": 3454.72175,
+        "score": 0.91,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1"],
+        "bytes": 554349
+      },
+      {
+        "transport": "http1",
+        "route": "/e-invitations/",
+        "lcp": 3689.39625,
+        "score": 0.88,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1"],
+        "bytes": 457809
+      },
+      {
+        "transport": "http1",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 3366.972,
+        "score": 0.92,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1", "data"],
+        "bytes": 601414
+      },
+      {
+        "transport": "http2",
+        "route": "/",
+        "lcp": 2405.219,
+        "score": 0.98,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 524610
+      },
+      {
+        "transport": "http2",
+        "route": "/e-invitations/",
+        "lcp": 2555.868,
+        "score": 0.96,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 429435
+      },
+      {
+        "transport": "http2",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 2125.4953,
+        "score": 0.99,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2", "data"],
+        "bytes": 540114
+      }
+    ],
+    "proxyProtocols": {
+      "2.0": 270
+    }
+  },
+  "visual": [
+    {
+      "name": "_about_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-390-search.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-390-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_login_-390-invalid-email.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-1440-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_refunds_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_studio_-390-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_terms_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_studio_-1440-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_about_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_privacy_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_studio_-390-initial.png",
+      "changedPixels": 128
+    },
+    {
+      "name": "_-390-search.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_studio_-1440-initial.png",
+      "changedPixels": 925
+    },
+    {
+      "name": "_terms_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_login_-1440-invalid-email.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_account_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_login_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_refunds_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_help_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_-390-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_printing_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_shipping_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-1440-filtered.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_account_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_login_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_-1440-preview.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-1440-search.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_e-invitations-390-filtered.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_privacy_-390-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_-1440-search.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_shipping_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_help_-1440-initial.png",
+      "changedPixels": 0
+    },
+    {
+      "name": "_printing_-1440-initial.png",
+      "changedPixels": 0
+    }
+  ],
+  "blockers": [
+    "Saved local/IndexedDB drafts cannot safely be inferred by the server; showing default artwork before resolving a customized draft needs a correct strategy.",
+    "Two initial editor screenshots differ slightly; no threshold was relaxed.",
+    "Only audit and mobile diagnostics were run; authenticated state, export and failure/lifecycle acceptance is incomplete.",
+    "The prototype imports the delivery renderer directly and uses a fixed image sizing approximation; production implementation would require a clean shared rendering boundary and responsive source checks."
+  ],
+  "decision": "Retain evidence of a possible rendering-path gain, but restore the shipped implementation while testing an independent account-lookup delay.",
+  "cleanup": {
+    "state": "REMOVED",
+    "status": "PASS",
+    "database": "vizha_test_6d7d6f3085a243b4be50305d2ca76cc5",
+    "removed": true,
+    "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+  },
+  "artifactDirectory": "/private/tmp/vizha-studio-firstpaint/performance-results/studio-ssr-artwork",
+  "followup": "A small browser-side preview could resolve the current draft before rendering and load the complete controls afterward. It must share validation/storage rules, avoid duplicate ownership flows, preserve exact final pixels, and pass startup failure/navigation/cart/export checks. This is an investigation direction, not an implemented or accepted control."
+}

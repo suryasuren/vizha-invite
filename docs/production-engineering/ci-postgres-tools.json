@@ -1,6 +1,6 @@
 {
-  "state": "IMPLEMENTED; LOCAL CHECKS PASS; CLEAN RUNNER VALIDATION PENDING",
-  "checkedAt": "2026-11-20T03:25:17.306129+00:00",
+  "state": "CLEAN BACKEND AND FRONTEND UNIT/DATABASE/SETUP CHECKS PASS; FULL FRONTEND STILL RUNNING",
+  "checkedAt": "2026-11-20T03:42:15.078453+00:00",
   "scope": "CI/CD and automated build/test pipeline rows within 31\u2013100.",
   "finding": "The d9 frontend job remained at the apt database-install step for over 25 minutes. The same-commit backend log confirms PostgreSQL 16 was already installed and no package was changed by that step.",
   "change": "Both Ubuntu 24.04 workflows verify six existing PostgreSQL tools before adding their directory to GITHUB_PATH. Missing tools fail explicitly; no package installation or service activation.",
@@ -23,7 +23,7 @@
   ],
   "syntax": "bash -n PASS",
   "workflowFormat": "Prettier PASS",
-  "remaining": "Full clean CI must run. This removes only the redundant database install; Playwright browser/system dependencies still require their normal setup. No checklist item promoted.",
+  "remaining": "No new checklist item is completed by this setup change. Overall CI/CD and release acceptance still require mobile performance and primary rollout checks.",
   "localInstalledTools": {
     "status": "PASS",
     "versions": [
@@ -45,5 +45,110 @@
     "databaseSetup": "PASS; completed 03:29:55Z",
     "remaining": "Full backend and frontend suites remain in progress. Acceptance hashes have not yet been refreshed."
   },
-  "applicationSourceChangedSinceStagedD9": false
+  "applicationSourceChangedSinceStagedD9": false,
+  "revalidatedItems": [
+    277, 278, 267, 272, 273, 274, 275, 276, 279, 748, 750, 753, 754, 755, 756,
+    757, 758, 759, 760, 775
+  ],
+  "backend": {
+    "run": 44668010923,
+    "conclusion": "success",
+    "unitTests": 246,
+    "databaseTests": 83,
+    "suites": [
+      {
+        "suite": "http",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "api-contracts",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "catalogue-templates",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-recovery",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-deadlines",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "download-network",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "delivery-download",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "photo-uploads",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "load",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "cleanup": {
+      "quality/quality-database-isolation.json": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_f0a33350f4694b7698950bb47c3c7077",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      },
+      "backend/browser-database-isolation.json": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_7f4795cf477947d9ae68f3505a26007d",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      },
+      "backend/backend-database-isolation.json": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_686b0e37527a4c15b0f18599556b8c9d",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      }
+    },
+    "isolationRehearsal": {
+      "status": "PASS",
+      "generatedDatabases": 5,
+      "cleanupAfterSuccess": true,
+      "cleanupAfterFailure": true,
+      "cleanupAfterForcedProcessExit": true,
+      "activeConcurrentRunPreserved": true,
+      "existingDatabasesPreserved": true,
+      "malformedTargetsRejected": 7,
+      "staleCleanupSuccessCannotSurviveANewOrInterruptedRun": true,
+      "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
+    },
+    "interruptionArtifact": "rehearsal-database-isolation.json intentionally remains INCOMPLETE after the SIGKILL fixture. The rehearsal verifies that a subsequent owner removes that database and reports PASS separately."
+  },
+  "frontend": {
+    "run": 44668011020,
+    "unitTests": "PASS",
+    "databaseTests": "PASS",
+    "postgresTools": "PASS",
+    "remaining": "Full browser and performance suite still running."
+  }
 }

@@ -786,9 +786,21 @@
       "evidence": "docs/production-engineering/tamil-font-packaging-experiment.json"
     },
     "ciPostgresSetup": {
-      "state": "LOCAL CHECKS PASS; CLEAN CI PENDING",
+      "state": "CLEAN BACKEND AND FRONTEND UNIT/DATABASE/SETUP CHECKS PASS",
       "evidence": "docs/production-engineering/ci-postgres-tools.json",
-      "acceptance": "The workflow source digest changed. Retain the previous functional evidence, but do not refresh affected acceptance hashes until the new backend CI passes."
+      "acceptance": "20 existing controls revalidated after 246 unit tests, 83 database tests, all ten backend suites and owned-database cleanup passed. No new item completed. Full frontend and primary release gates remain open."
+    },
+    "studioFontPreload": {
+      "state": "REJECTED AND REVERTED",
+      "evidence": "docs/production-engineering/studio-font-preload-experiment.json"
+    },
+    "studioServerArtwork": {
+      "state": "PROTOTYPE ONLY; NOT ADOPTED",
+      "evidence": "docs/production-engineering/studio-server-artwork-experiment.json"
+    },
+    "studioCartParallel": {
+      "state": "REJECTED AND REVERTED",
+      "evidence": "docs/production-engineering/studio-cart-parallel-experiment.json"
     }
   },
   "remaining": [

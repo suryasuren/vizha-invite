@@ -995,8 +995,8 @@
         "Mutations and non-transient failures do not use the automatic backoff loop.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -1042,6 +1042,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -1054,11 +1060,12 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -1321,6 +1328,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -1335,8 +1350,8 @@
         "Page disposal interrupts the backoff and no uncertain mutation is automatically replayed.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -1382,6 +1397,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -1394,11 +1415,12 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -1661,6 +1683,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -3826,8 +3856,8 @@
         "Production browser acceptance covers recovery, real header/body stalls, route disposal, explicit retry and uncertain-write non-replay.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -3873,6 +3903,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -3885,7 +3921,7 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/features/login/controller/login.js": "43cafaacc373751b20e2d56feea32949db1c55e909b736c323098228aca2fef2",
         "src/features/account/authenticated.js": "181e878e1a443c1c8f7eed076748a805fc51b82b45af01b1ead82b7a68c103b1",
         "src/features/personalization/account-cart.js": "d435623774bf4933fa7ab6b72153d8f429d81f3e49782fa6a372ae18e1280bf0",
@@ -3894,7 +3930,8 @@
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -4147,6 +4184,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -4161,8 +4206,8 @@
         "Consumer journeys and three-engine production network fault cases verify the configured request policy.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -4208,6 +4253,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -4220,7 +4271,7 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/features/login/controller/login.js": "43cafaacc373751b20e2d56feea32949db1c55e909b736c323098228aca2fef2",
         "src/features/account/authenticated.js": "181e878e1a443c1c8f7eed076748a805fc51b82b45af01b1ead82b7a68c103b1",
         "src/features/personalization/account-cart.js": "d435623774bf4933fa7ab6b72153d8f429d81f3e49782fa6a372ae18e1280bf0",
@@ -4229,7 +4280,8 @@
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -4482,6 +4534,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -4496,8 +4556,8 @@
         "Unit and production browser cases cover malformed responses, server rejection, recovery, timeouts and disposal.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -4543,6 +4603,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -4555,7 +4621,7 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/features/login/controller/login.js": "43cafaacc373751b20e2d56feea32949db1c55e909b736c323098228aca2fef2",
         "src/features/account/authenticated.js": "181e878e1a443c1c8f7eed076748a805fc51b82b45af01b1ead82b7a68c103b1",
         "src/features/personalization/account-cart.js": "d435623774bf4933fa7ab6b72153d8f429d81f3e49782fa6a372ae18e1280bf0",
@@ -4564,7 +4630,8 @@
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -4817,6 +4884,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -4831,8 +4906,8 @@
         "The existing history error/retry behavior recovers after an explicit retry; no layout or artwork changes are required.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -4878,6 +4953,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -4890,11 +4971,12 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -5131,6 +5213,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -5145,8 +5235,8 @@
         "Stalled-body and caller/page abort unit tests plus real production-browser cancellation cases pass.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -5192,6 +5282,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -5204,11 +5300,12 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -5445,6 +5542,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -5459,8 +5564,8 @@
         "Production browser tests prove read recovery, no repeated logout mutation and cancellation of pending retries.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -5506,6 +5611,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -5518,11 +5629,12 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -5759,6 +5871,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -5773,8 +5893,8 @@
         "All three date forms respect their one-second server minimum in Chromium, Firefox and WebKit, alongside unit clock-skew, invalid-input and century-boundary cases.",
         "Clean Node 22 Linux backend CI passes 210 unit tests, 78 PostgreSQL tests, authenticated desktop/mobile journeys and all six production HTTP/contracts/recovery/deadlines/security/load suites."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -5820,6 +5940,12 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
@@ -5832,11 +5958,12 @@
         "tests/helpers/stalled-origin.mjs": "5276e880fcc338fb46f3c58bf174f50ba1c904cbf5e09b7d168fc430f03f6ef4",
         "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "src/lib/browser/api-contracts.generated.js": "0474e07605b50af1607a58466a90d4aea952d5ec8d3a77124894cb58dd808ab4",
         "src/lib/browser/request-queue.js": "688c0a98b13ff78758d33df92b4fafd9c62a602c5fd0a412e0480e7f6dd9faad",
         "src/lib/browser/response-body.js": "36ca58887eb76163df3324d81123582d75fba4ebff1afc4857fef0cdd2625a00",
-        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c"
+        "src/features/studio/photo-account.js": "125b2e50227b07aa36e3076773bd8f2d7af4bd81800b90c6942925c156511c9c",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         266,
@@ -6073,6 +6200,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -7219,8 +7354,8 @@
         "Backend and frontend CI invoke the unit command as a required step without continue-on-error; a deliberately failing temporary discovered fixture makes that same command exit 1.",
         "Exact tests, their local source dependencies, API route inventory, package/lock files and CI workflow digests match the accepted revision."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-ci-job",
@@ -7361,11 +7496,17 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
-        ".github/workflows/performance.yml": "70d32e956d75cec84275b6b1caac613a5da351d52fcb722153b14a0f68538f0c",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
+        ".github/workflows/performance.yml": "c646b3ebf502e5930c38f98e06a9d539c2e293433d19becda02ff6cf1beac14d",
         "docs/api/openapi.json": "ffda451610b1ed28393bdfbb2e88d92f25973235416a1b53d2a2b6363f55a709",
         "netlify/functions/api-rate-limit.mts": "c1cd218423d39b8ab085511ed57557329e155a4821faa5f88c5d80aad4f1ba95",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
@@ -7507,7 +7648,8 @@
         "tests/unit/api-negotiation.test.mjs": "c0e5155fbf05dbbcbef7d5ce313b04115b4a1c94f5e979d7ee9b1821fc206d5c",
         "tests/unit/browser-contracts.test.mjs": "3ce3a1316af36249fe71fa1bf7baebf84755abd1d739b7a091878b8662ef8e2c",
         "tests/unit/photo-account.test.mjs": "54a4734269d0824a3e5c8f218790c6683301b4c2abe2f870241ec244755eaab5",
-        "tests/unit/payment-storage-deadline.test.mjs": "479639a2435922cffba53d7499fceacc7e821356563a025b42c42c10358acb84"
+        "tests/unit/payment-storage-deadline.test.mjs": "479639a2435922cffba53d7499fceacc7e821356563a025b42c42c10358acb84",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         749,
@@ -8845,6 +8987,15 @@
         ],
         "ciStep": "https://github.com/suryasuren/vizha-invite/actions/runs/44610979298/job/135867189139",
         "scope": "Clean Node 22 Run npm run test:unit step succeeds for the asset-recovery revision. Local discovery passes 218 tests with zero failures/skips/TODOs. The full workflow and frontend asset audit remain separate pending checks; no whole-workflow success is claimed."
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+          ".github/workflows/performance.yml": "70d32e956d75cec84275b6b1caac613a5da351d52fcb722153b14a0f68538f0c"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -12768,8 +12919,8 @@
         "Hosted checks cover 443 authorization assertions, 64 paid-order assertions, edge/rejection/catalogue behavior and native webhook method/signature/deduplication contracts.",
         "The rate probe measures a fresh generated-account bucket within the unchanged one-minute limit, verifies 429 and Retry-After, waits for recovery and checks data preservation. Failed setup evidence and exact fixture cleanup are retained."
       ],
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -12846,10 +12997,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "netlify/functions/api-rate-limit.mts": "c1cd218423d39b8ab085511ed57557329e155a4821faa5f88c5d80aad4f1ba95",
         "netlify/functions/payment-webhook-ingress.mts": "209f1bffc226d336e4e6e23fab4f69c269ebb6a905cd4bc033eb3a7e9ad8274c",
         "scripts/backend/api-contract-status.mjs": "44dbe43d5c419380131a270dc3acaee242661fb90452c64833e70ff007ef83a2",
@@ -12875,7 +13032,8 @@
         "tests/migration/api-contracts.mjs": "f63af72c987f8e9bef66a024f931460879522cba634a92c81d012c31075dcd4c",
         "tests/unit/api-contract-monitor.test.mjs": "dc239f3fd5ff30368589a5c00f57088ffba7252d339a153f4dd66b4dafd00fdb",
         "tests/unit/api-contracts.test.mjs": "cfd1c3d9714cbb0004d143e4feb2e35ab5d4086fa5304536bf0243cf136321dd",
-        "tests/unit/payment-provider-network.test.mjs": "71daed9a093dc433ed1e7faf0a9041409e09beb5b6ac25fde1ae908c84bd8490"
+        "tests/unit/payment-provider-network.test.mjs": "71daed9a093dc433ed1e7faf0a9041409e09beb5b6ac25fde1ae908c84bd8490",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         376,
@@ -13193,6 +13351,14 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -17967,8 +18133,8 @@
         "Hosted migration checksums, least-privilege runtime role, TLS and actual 15-second statement/idle-transaction enforcement are verified.",
         "Retained actual hosted backup restoration verifies data, schema and permissions through migration 010; subsequent application schema is unchanged."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -17994,10 +18160,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
         "package.json": "844fb45ce10b56b20fef2c8c455d50349172ba35f49535c0cf8936523c54e8b8",
         "scripts/backend/bootstrap-supabase-staging.ts": "a533affe6dc779197ef20bb608a727939e0e7409b3e05ea77cc076cb6c94aee0",
@@ -18023,7 +18195,8 @@
         "tests/backend/pagination.test.ts": "a796f32ecdb74a7d9540153d292e45303cefcbc38bb45c802824d3fe5061f60a",
         "tests/backend/recovery.test.ts": "17a2d7bd1fb4d233b90a2ec5b41f8f27709bf982bc361028fd94250ffb0817bb",
         "tests/backend/schema.test.ts": "12c3dad3fd6c2a6e4af9337dc4c1bb66eede239820181944215587f67ddb24bf",
-        "tests/backend/test-catalogue.test.ts": "fd88c2f3b4ffb359b222a3ed71e109d30dc23b05e2ec7f18c9627f3c36481040"
+        "tests/backend/test-catalogue.test.ts": "fd88c2f3b4ffb359b222a3ed71e109d30dc23b05e2ec7f18c9627f3c36481040",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18041,6 +18214,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -18053,8 +18234,8 @@
         "Hosted statement timeout, constraint violation and closing the rehearsal connection leave no partial row; fresh same-key transactions commit and exact fixture cleanup is verified.",
         "Retained genuine provider response-loss/retry and refund reconciliation evidence covers unchanged business handlers; no ambiguous provider write is automatically repeated."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -18080,10 +18261,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
         "package.json": "844fb45ce10b56b20fef2c8c455d50349172ba35f49535c0cf8936523c54e8b8",
         "scripts/backend/transaction-rehearsal.ts": "7af35a7dbefb2581be1e7b16c0360ada60e8980dc5dee84b520efdff2d1454e9",
@@ -18097,7 +18284,8 @@
         "src/server/payments/store.js": "af03b03ba44f4c099887fa27e215e0123fa23fa924bd54bb58facfee65781148",
         "tests/backend/failure-recovery.test.ts": "c1d3699dd4c51b5e46406006908073298846d91f295af55cbc993f2c8671ad06",
         "tests/backend/transaction.test.ts": "868d63f759306110603f0151e4b23959f4e268a812e66c450a9b1f1673c3dae8",
-        "tests/unit/payment-provider-network.test.mjs": "71daed9a093dc433ed1e7faf0a9041409e09beb5b6ac25fde1ae908c84bd8490"
+        "tests/unit/payment-provider-network.test.mjs": "71daed9a093dc433ed1e7faf0a9041409e09beb5b6ac25fde1ae908c84bd8490",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18115,6 +18303,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -18127,8 +18323,8 @@
         "Six actual deployed Netlify execution instances share the application database and encrypted durable store: one cart winner, five conflicts, one immutable insertion and consistent winner reads.",
         "Independent local processes corroborate shared hosted-service atomicity; every fixture, temporary preview and test endpoint is removed."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -18154,10 +18350,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
         "package.json": "844fb45ce10b56b20fef2c8c455d50349172ba35f49535c0cf8936523c54e8b8",
         "src/server/auth/rate-limit.ts": "bbcc0a9d90f5ceefb091af1f5ad9b56d2acd9918029ebb7f9d1ca5d3d71f956a",
@@ -18170,7 +18372,8 @@
         "src/server/payments/store.js": "af03b03ba44f4c099887fa27e215e0123fa23fa924bd54bb58facfee65781148",
         "tests/backend/auth-commerce.test.ts": "2ce5a513c56938469262aeea77763ed60c56e36c291bc6bcced85ca7a909724e",
         "tests/backend/delivery-jobs.test.ts": "d68fb8ca00693bf415e3719df43a45c460f94456a6fb7e3c2b9e86833857440c",
-        "tests/backend/maintenance.test.ts": "564460b39796aed430bd60cb240fb8196c1c97f08b82e2f044382ce253f5febd"
+        "tests/backend/maintenance.test.ts": "564460b39796aed430bd60cb240fb8196c1c97f08b82e2f044382ce253f5febd",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18188,6 +18391,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -18200,8 +18411,8 @@
         "Six deployed execution instances race the same revision and immutable key; exactly one business write wins and stale writes cannot overwrite it.",
         "Retained genuine delayed capture after refund and duplicate provider callback evidence proves financial state does not regress or repeat effects; temporary test resources are removed."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -18227,10 +18438,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
         "package.json": "844fb45ce10b56b20fef2c8c455d50349172ba35f49535c0cf8936523c54e8b8",
         "src/server/commerce/cart.ts": "13c3cf1620965989d5ad8b860853c88b3828ffbe5ec181cdc34a42c1295f0437",
@@ -18245,7 +18462,8 @@
         "tests/backend/auth-commerce.test.ts": "2ce5a513c56938469262aeea77763ed60c56e36c291bc6bcced85ca7a909724e",
         "tests/backend/delivery-jobs.test.ts": "d68fb8ca00693bf415e3719df43a45c460f94456a6fb7e3c2b9e86833857440c",
         "tests/backend/maintenance.test.ts": "564460b39796aed430bd60cb240fb8196c1c97f08b82e2f044382ce253f5febd",
-        "tests/backend/webhook-inbox.test.ts": "c44a8853e38b95c632a3f1b40b8062f52877d47114e1dcbb7b66275759e7afd5"
+        "tests/backend/webhook-inbox.test.ts": "c44a8853e38b95c632a3f1b40b8062f52877d47114e1dcbb7b66275759e7afd5",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18263,6 +18481,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -18275,8 +18501,8 @@
         "Actual deployed-instance contention produces one encrypted immutable receipt and identical reads across all contenders.",
         "Retained genuine Razorpay payment/refund lost-acknowledgement retries preserve one effect; delayed and out-of-order callbacks cannot regress financial state. This turn sends no new provider operation."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -18302,10 +18528,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "netlify/functions/payment-webhook-ingress.mts": "209f1bffc226d336e4e6e23fab4f69c269ebb6a905cd4bc033eb3a7e9ad8274c",
         "netlify/functions/payment-webhooks.mts": "b1b74f2327e8e097dfdef90374a91d6445558b511a3bad94cc87cd15750927ab",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
@@ -18331,7 +18563,8 @@
         "tests/unit/payment-recovery-command.test.mjs": "6a6aa3eb1b2418186681cdb9dc841bd1dd69a5a58151929577dc4d1ca16307cb",
         "tests/unit/payment-storage-deadline.test.mjs": "479639a2435922cffba53d7499fceacc7e821356563a025b42c42c10358acb84",
         "tests/unit/payments.test.mjs": "d36de57d6d8066b87e3cdc7f955eff0d64940394cb4acc7aa506f516dd59df18",
-        "tests/unit/provider-webhook-faults.test.mjs": "da10401289839a010b1a984eaaacdec5f6707cf806838822250f1abe94baf02f"
+        "tests/unit/provider-webhook-faults.test.mjs": "da10401289839a010b1a984eaaacdec5f6707cf806838822250f1abe94baf02f",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18349,6 +18582,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -18361,8 +18602,8 @@
         "All 15 cookie-authenticated mutating operations reject four invalid Origin scenarios; provider webhook signature authentication remains the explicit non-cookie exception.",
         "Generated-account fixture verification and cleanup pass; clean CI also verifies ownership and input-injection defenses."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -18388,10 +18629,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
         "package.json": "844fb45ce10b56b20fef2c8c455d50349172ba35f49535c0cf8936523c54e8b8",
         "scripts/backend/hosted-authorization-probes.mjs": "e46b50fe8dfde3b35422ae4bdf73d06c923a4f5c099a2cbe188355f7f9165e12",
@@ -18429,7 +18676,8 @@
         "src/server/uploads/storage.ts": "863c0e9520a605b94da344d3bd94b1ebbae1abe7a4cda264dc912f1cd3feee7d",
         "tests/backend/auth-commerce.test.ts": "2ce5a513c56938469262aeea77763ed60c56e36c291bc6bcced85ca7a909724e",
         "tests/backend/photo-uploads.test.ts": "4aa6eca63890ba70a88f763f00d3cce5ddbdf9c77d058bfcc70244aa1d380610",
-        "tests/migration/security.mjs": "f67edacc8d0747bf1f4a0ec62da8da12e358c2508a7a6d241363226e3a87a904"
+        "tests/migration/security.mjs": "f67edacc8d0747bf1f4a0ec62da8da12e358c2508a7a6d241363226e3a87a904",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18447,6 +18695,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -18459,8 +18715,8 @@
         "Retained three-engine hosted tests verify Secure, HttpOnly, SameSite Lax, host-only cookies, configured lifetime, explicit expiry and revoked-cookie rejection.",
         "Retained hosted renewal/revocation checks and owner-confirmed project-inbox delivery cover unchanged authentication handlers; the new hosted authorization matrix revalidates authenticated and anonymous operations."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -18486,10 +18742,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
         "package.json": "844fb45ce10b56b20fef2c8c455d50349172ba35f49535c0cf8936523c54e8b8",
         "scripts/backend/hosted-authorization-probes.mjs": "e46b50fe8dfde3b35422ae4bdf73d06c923a4f5c099a2cbe188355f7f9165e12",
@@ -18507,7 +18769,8 @@
         "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
         "src/server/runtime.ts": "ed1bcec7bd68cdfc4bece2b0bcd6d00a84373d97e89740d8cc0cf5fb3343b021",
         "tests/backend/auth-commerce.test.ts": "2ce5a513c56938469262aeea77763ed60c56e36c291bc6bcced85ca7a909724e",
-        "tests/migration/session-sync.mjs": "3fae8b6556de5fc8e67793165e7b6c60290bdfd6f049001e08aa2b68c5f92d6e"
+        "tests/migration/session-sync.mjs": "3fae8b6556de5fc8e67793165e7b6c60290bdfd6f049001e08aa2b68c5f92d6e",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18525,6 +18788,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -18538,8 +18809,8 @@
         "Actual Netlify ingress enforces its shared 240-per-60-second limit during a bounded 248-request probe; cross-path quotas and forged client-IP headers cannot bypass it.",
         "The hosted edge recovers without configuration changes and the authenticated profile quota independently recovers after Retry-After; this is abuse-control acceptance, not a launch-capacity SLO."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "evidence": [
         {
           "kind": "clean-backend-ci",
@@ -18565,10 +18836,16 @@
           "kind": "clean-backend-ci-revalidation",
           "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487",
           "conclusion": "success"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "sourceDigests": {
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
         "netlify.toml": "302e60f0bab196fb51c37f519c846d3fb08267d7762a4eab367249678fa0d195",
         "netlify/functions/api-rate-limit.mts": "c1cd218423d39b8ab085511ed57557329e155a4821faa5f88c5d80aad4f1ba95",
         "package-lock.json": "3c154f1b8c480069b5c3e35acbb182771fd6998cca1106fcd75fa02c945a3b08",
@@ -18581,7 +18858,8 @@
         "src/server/environment.ts": "68e6e52f3cf72b7f488ddd23c58d5440eb54ded25db9178f753814a39feb55a1",
         "src/server/request-limits.ts": "35436afc6d797575baefc3f4ba2afd054aad66f9fceb7b6bbae7bb849fc50c16",
         "tests/backend/auth-commerce.test.ts": "2ce5a513c56938469262aeea77763ed60c56e36c291bc6bcced85ca7a909724e",
-        "tests/performance/load.mjs": "e8346363b0b84e907184b39884974aa71d892648b680f1a98bd1875a18f62350"
+        "tests/performance/load.mjs": "e8346363b0b84e907184b39884974aa71d892648b680f1a98bd1875a18f62350",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "sharedReleaseRequirementsRemainUnder": [
         65,
@@ -18600,6 +18878,14 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
       }
     },
     {
@@ -19869,8 +20155,8 @@
         "Reports become INCOMPLETE for each new invocation and cannot retain an earlier successful cleanup result after interruption; suite results and resource cleanup are recorded separately.",
         "Immutable purchase fixtures are removed through the guarded database owner after servers stop, without disabling business triggers. Clean CI verifies removal after database, browser and all ten quality suites."
       ],
-      "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
-      "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "verifiedAt": "2026-11-20T03:42:15.078453+00:00",
+      "verifiedCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
       "sourceDigests": {
         "scripts/backend/isolated-test-database.ts": "ef896c09c49a229ccb05d0ef8434b8ddde13cd05ddf4356411bfa8cc31833cb3",
         "scripts/backend/local-test-environment.ts": "35b6875b3590ec3f84bd6952afcd49a5c0c73e5610ce97c501f2151879e97e07",
@@ -19882,9 +20168,10 @@
         "tests/helpers/test-auth.ts": "a26e6631f8cacc5718bc18e26517fb58e2a2cafef693f5a51344981ed2d544f6",
         "tests/backend/test-catalogue.test.ts": "fd88c2f3b4ffb359b222a3ed71e109d30dc23b05e2ec7f18c9627f3c36481040",
         "tests/migration/delivery-download.mjs": "0542d601984cd3d75e43e671c63847a3f2b915d9b2e279d7aecd5345edc039af",
-        ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
-        ".github/workflows/performance.yml": "70d32e956d75cec84275b6b1caac613a5da351d52fcb722153b14a0f68538f0c",
-        "src/server/database/migrations/002_commerce.sql": "2ac145ef9153acefb062ea85deafa2684c5f09a697554de8c82f0e4c3d99b7e1"
+        ".github/workflows/backend.yml": "b1fa24957024e311c6fbc04c280d44729e8f5cc83a5d853fac77978d4682c030",
+        ".github/workflows/performance.yml": "c646b3ebf502e5930c38f98e06a9d539c2e293433d19becda02ff6cf1beac14d",
+        "src/server/database/migrations/002_commerce.sql": "2ac145ef9153acefb062ea85deafa2684c5f09a697554de8c82f0e4c3d99b7e1",
+        "scripts/tools/prepare-ci-postgres.sh": "03421ebdd8d2c237cec2f6e3b14e7a1e1f34a8c6238c56ae4f82237ee1a3f51d"
       },
       "evidence": [
         {
@@ -19896,6 +20183,12 @@
           "kind": "isolation-rehearsal-and-cleanup",
           "path": "docs/production-engineering/evidence/six-batches.json",
           "conclusion": "PASS for this scope"
+        },
+        {
+          "kind": "ci-postgres-setup-scoped-revalidation",
+          "path": "docs/production-engineering/ci-postgres-tools.json",
+          "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668010923",
+          "conclusion": "PASS for this item scope; full frontend release gate remains separate"
         }
       ],
       "limitations": "This acceptance does not assert hosted scale, complete-loss disaster recovery, primary deployment acceptance or completion of the running eight-hour soak.",
@@ -19908,7 +20201,16 @@
         778,
         779,
         780
-      ]
+      ],
+      "ciSetupRevalidation": {
+        "checkedAt": "2026-11-20T03:42:15.078453+00:00",
+        "previousVerifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+        "previousWorkflowDigests": {
+          ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637",
+          ".github/workflows/performance.yml": "70d32e956d75cec84275b6b1caac613a5da351d52fcb722153b14a0f68538f0c"
+        },
+        "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      }
     }
   ]
 }
