@@ -282,7 +282,7 @@ export default function initialize(scope, services) {
         ? p.languages[0]
         : requested;
     if (p.id) previewLanguages.set(p.id, language);
-    const copy = `<span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}${p.pageCount ? `<span class="preview-page-count">${p.pageCount} pages included</span>` : ""}</div>${previewLanguageMarkup(language, p.languages?.length === 1 ? "Tamil wording · Personalize both pages." : message, p)}<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalizing ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}`;
+    const copy = `<span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}${p.pageCount ? `<span class="preview-page-count">${p.pageCount} ${p.pageCount === 1 ? "page" : "pages"} included</span>` : ""}</div>${previewLanguageMarkup(language, p.languages?.length === 1 ? (p.pageCount > 1 ? "Tamil wording · Personalize every page." : "Tamil wording · Personalize your invitation.") : message, p)}<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalizing ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}`;
     if (p.id) {
       invitationDialog.show({
         product: p,
@@ -1312,27 +1312,20 @@ export default function initialize(scope, services) {
   }
   function setFilter(value, focus = false) {
     currentFilter = value;
-    ($("#tab-all [data-tab-label]") || $("#tab-all")).textContent = [
-      "all",
-      "wedding",
-      "engagement",
-      "celebrations",
-    ].includes(value)
-      ? "All designs"
-      : occasionLabels[value] || value;
-    scope.querySelectorAll("[data-filter]").forEach((button) => {
-      const known = ["all", "wedding", "engagement", "celebrations"].includes(
-        value,
-      );
-      const active = button.dataset.filter === (known ? value : "all");
+    const tabs = [...scope.querySelectorAll("[data-filter]")];
+    const selectedTab =
+      tabs.find((button) => button.dataset.filter === value) || $("#tab-all");
+    ($("#tab-all [data-tab-label]") || $("#tab-all")).textContent =
+      selectedTab.dataset.filter === value
+        ? "All designs"
+        : occasionLabels[value] || value;
+    tabs.forEach((button) => {
+      const active = button === selectedTab;
       button.setAttribute("aria-selected", String(active));
       button.tabIndex = active ? 0 : -1;
       if (active && focus) button.focus();
     });
-    $("#product-grid").setAttribute(
-      "aria-labelledby",
-      `tab-${["all", "wedding", "engagement", "celebrations"].includes(value) ? value : "all"}`,
-    );
+    $("#product-grid").setAttribute("aria-labelledby", selectedTab.id);
     renderProducts();
   }
   function validProduct(p) {

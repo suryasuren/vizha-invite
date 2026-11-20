@@ -122,6 +122,22 @@ export function CatalogueView({ products }: { products: Invitation[] }) {
                   </span>
                 </button>{" "}
                 <button
+                  id="tab-birthday"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="product-grid"
+                  tabIndex={-1}
+                  data-filter="birthday"
+                >
+                  Birthday
+                  <span
+                    className="ec-tab-count"
+                    data-collection-count="birthday"
+                  >
+                    {catalogueCount("birthday")}
+                  </span>
+                </button>{" "}
+                <button
                   id="tab-celebrations"
                   role="tab"
                   aria-selected="false"
