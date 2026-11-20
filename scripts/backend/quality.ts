@@ -23,6 +23,10 @@ const suites: Record<string, string[]> = {
   ],
   audit: ["tests/performance/audit.mjs"],
   navigation: ["tests/migration/navigation.mjs"],
+  "studio-startup": [
+    "tests/migration/studio-startup.mjs",
+    "tests/migration/studio-render-parity.mjs",
+  ],
   "page-initialization": ["tests/migration/page-initialization.mjs"],
   "cart-navigation": ["tests/migration/cart-mobile-navigation.mjs"],
   notifications: ["tests/migration/notifications.mjs"],

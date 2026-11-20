@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { PageSurface } from "@/components/PageSurface";
-import { initialize } from "./initialize";
+import { initialize } from "./initialize-preview";
 
 const styles = [
   "/styles.css",
@@ -12,7 +12,6 @@ const styles = [
   "/assets/studio-inspector.css",
 ];
 
-// Fetch the editor controller with its route instead of after hydration.
 export function StudioSurface({ children }: { children: ReactNode }) {
   return (
     <PageSurface feature="studio" styles={styles} initializer={initialize}>

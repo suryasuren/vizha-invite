@@ -197,6 +197,9 @@ export default function initialize(scope, services) {
         }
       }
       services.VizhaStudioDOM.patch($("#canvas-wrap"), tree.content);
+      // Attribute serialization rounds CSS transforms; keep the fitted scale
+      // precise when reusing the initial artwork node.
+      $("#canvas-wrap").firstElementChild.style.transform = `scale(${zoom})`;
       inspector?.positionToolbar();
     }
     function renderLayers() {

@@ -16,7 +16,7 @@ import initializeAdvanced from "@/features/studio/controller/studio-advanced.js"
 import mountStudio from "@/features/studio/controller/studio.js";
 import qrcode from "./vendor/qrcode-generator.cjs";
 
-export async function initialize(scope) {
+export async function initialize(scope, catalogue) {
   const services = { qrcode };
   initializeNetwork(scope, services);
   initializeTypography(scope, services);
@@ -36,9 +36,10 @@ export async function initialize(scope) {
     new URLSearchParams(location.search).get("design") || "1101",
   );
   services.catalogue =
-    Number.isSafeInteger(design) && design > 0 && design <= 2147483647
+    catalogue ||
+    (Number.isSafeInteger(design) && design > 0 && design <= 2147483647
       ? await loadCatalogue(scope, design)
-      : { products: [], featuredIds: [], homeFeaturedIds: [] };
+      : { products: [], featuredIds: [], homeFeaturedIds: [] });
   await services.cart.ready;
   if (scope.disposed) return;
   await mountStudio(scope, services);
