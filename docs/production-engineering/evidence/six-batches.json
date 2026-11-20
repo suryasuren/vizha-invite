@@ -747,6 +747,11 @@
       "state": "NOT ADOPTED",
       "evidence": "docs/production-engineering/studio-firstpaint-experiment.json",
       "reason": "Paired mobile editor LCP: 4,230 ms baseline versus 4,299 ms prototype; application source unchanged."
+    },
+    "fontPackaging": {
+      "state": "NOT ADOPTED",
+      "evidence": "docs/production-engineering/font-packaging-experiment.json",
+      "reason": "Paired mobile LCP: home 4143\u21923443ms, catalogue 3685\u21924220ms, editor 4665\u21924666ms. Preserve current font assets."
     }
   },
   "remaining": [
@@ -6099,7 +6104,7 @@
       }
     },
     "scope": "Eight-hour generated-data local workload; not hosted acceptance. The Mac idle-sleep assertion is active. A protected staging build ran on the same Mac during the first minutes; that activity is included in the observed measurements.",
-    "concurrentHostWork": "Protected preview build ran during the first minutes. An isolated editor first-paint production build/browser experiment started around 02:06 UTC on the same Mac. Resource/latency samples include this activity; this is not a dedicated-host benchmark."
+    "concurrentHostWork": "Protected preview build ran during the first minutes. An isolated editor first-paint production build/browser experiment started around 02:06 UTC on the same Mac. Resource/latency samples include this activity; this is not a dedicated-host benchmark.; variable-font rendering, page and Lighthouse experiments, followed by font stylesheet import investigation on the same host."
   },
   "currentSourceAcceptance35": {
     "checkedAt": "2026-11-20T01:50:36.741700+00:00",
