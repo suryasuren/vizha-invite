@@ -5,7 +5,6 @@ import { PageSurface } from "@/components/PageSurface";
 import { initialize } from "./initialize";
 
 const styles = [
-  "/assets/fonts.css",
   "/styles.css",
   "/assets/storefront.css",
   "/assets/studio.css",

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
 import { SiteBody } from "@/components/SiteBody";
 import { RouteMotion } from "@/components/RouteMotion";
+import "../../public/assets/fonts.css";
 import "./motion.css";
 import "./focus.css";
 import "./notifications.css";

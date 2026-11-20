@@ -47,7 +47,7 @@ blocks = []
 
 def split(match):
     block = match.group()
-    source = re.search(r'url\(fonts/((?:font-[0-9]|reference-[0-3])\.woff2)\)', block)
+    source = re.search(r'url\(/assets/fonts/((?:font-[0-9]|reference-[0-3])\.woff2)\)', block)
     if not source:
         return block
     block = re.sub(r'\s*unicode-range:[^;]+;', '', block)

@@ -32,11 +32,7 @@ export default async function Page({
   return (
     <PageSurface
       feature="login"
-      styles={[
-        "/assets/fonts.css",
-        "/assets/storefront.css",
-        "/login/login.css",
-      ]}
+      styles={["/assets/storefront.css", "/login/login.css"]}
     >
       <LoginView />
     </PageSurface>

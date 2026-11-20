@@ -158,6 +158,15 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         // Next may split shared root and shell styles into separate chunks.
         assert(sharedStyles.length > 0);
         assert.equal(new Set(sharedStyles).size, sharedStyles.length);
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(
+          await page.evaluate(() =>
+            [...document.fonts].some(
+              (font) => font.family === "Manrope" && font.status === "loaded",
+            ),
+          ),
+          true,
+        );
         for (let i = 0; i < 3; i++) {
           await page.locator(".vz-nav a").first().click();
           await page.waitForURL("**/e-invitations/");
@@ -181,12 +190,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             .evaluateAll((nodes) =>
               nodes.map((node) => new URL(node.href).pathname),
             ),
-          [
-            ...sharedStyles,
-            "/assets/fonts.css",
-            "/assets/storefront.css",
-            "/login/login.css",
-          ],
+          [...sharedStyles, "/assets/storefront.css", "/login/login.css"],
         );
         await page.goBack();
         await page.waitForURL(base + "/");

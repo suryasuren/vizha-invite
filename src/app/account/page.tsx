@@ -22,10 +22,7 @@ export default async function Page() {
     throw error;
   }
   return (
-    <PageSurface
-      feature="account"
-      styles={["/assets/fonts.css", "/account/account.css"]}
-    >
+    <PageSurface feature="account" styles={["/account/account.css"]}>
       <AccountView
         user={account.user}
         profile={account.profile}

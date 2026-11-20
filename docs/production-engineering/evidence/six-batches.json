@@ -752,6 +752,12 @@
       "state": "NOT ADOPTED",
       "evidence": "docs/production-engineering/font-packaging-experiment.json",
       "reason": "Paired mobile LCP: home 4143\u21923443ms, catalogue 3685\u21924220ms, editor 4665\u21924666ms. Preserve current font assets."
+    },
+    "sharedFontStylesheet": {
+      "state": "ADOPTED LOCALLY; CLEAN CI AND HOSTED PREVIEW PENDING",
+      "evidence": "docs/production-engineering/font-css-loading-validation.json",
+      "visual": "38/38 exact-pixel comparisons pass; font binaries unchanged",
+      "remaining": "All three mobile LCP values exceed 2500ms. No item promoted to complete."
     }
   },
   "remaining": [
