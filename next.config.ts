@@ -109,6 +109,13 @@ const config: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=()" },
         ],
       },
+      {
+        source: "/downloads/invitations/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
     ];
   },
 };

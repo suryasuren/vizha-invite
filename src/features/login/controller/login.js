@@ -2,6 +2,10 @@ import { requestJSON } from "../../../lib/browser/http.js";
 import { clearAccountCart } from "../../personalization/account-cart";
 import { publishSessionChange } from "@/lib/browser/session-sync";
 import { notify, dismissNotification } from "@/lib/notifications";
+import {
+  loginDestination,
+  isInvitationDownload,
+} from "../../../lib/login-destination.js";
 export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
   const email = $("#email"),
@@ -13,9 +17,7 @@ export default function initialize(scope) {
     redirectTimer,
     attempt = 0;
   const requestedNext = new URL(location.href).searchParams.get("next");
-  const destination = ["/cart/", "/account/"].includes(requestedNext)
-    ? requestedNext
-    : "/";
+  const destination = loginDestination(requestedNext);
   function error(message, input) {
     $("#login-error").textContent = message;
     $("#login-error").hidden = false;
@@ -165,12 +167,20 @@ export default function initialize(scope) {
     resetCooldown();
     showStep("complete");
     $("#complete-step a").href = destination;
-    $("#login-success-message").textContent =
-      destination === "/"
+    $("#complete-step a").toggleAttribute(
+      "data-native-navigation",
+      isInvitationDownload(destination),
+    );
+    $("#login-success-message").textContent = isInvitationDownload(destination)
+      ? "Preparing your invitation download…"
+      : destination === "/"
         ? "Taking you to the home page…"
         : "Taking you back to your account…";
     redirectTimer = scope.setTimeout(
-      () => scope.navigate(destination, true),
+      () =>
+        isInvitationDownload(destination)
+          ? window.location.assign(destination)
+          : scope.navigate(destination, true),
       2400,
     );
   }

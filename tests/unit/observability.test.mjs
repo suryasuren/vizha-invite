@@ -8,6 +8,52 @@ import {
 
 const uuid = /^[a-f0-9-]{36}$/;
 
+test("download navigation accepts browser document headers while retaining correlation and redaction", async () => {
+  const logs = [];
+  const original = console.log;
+  console.log = (value) => logs.push(JSON.parse(value));
+  try {
+    let calls = 0;
+    const handle = observed(
+      "delivery.download",
+      () => {
+        calls++;
+        return new Response(null, {
+          status: 303,
+          headers: {
+            Location: "https://example.com/private?signature=secret",
+            "Cache-Control": "private, no-store",
+            "Referrer-Policy": "no-referrer",
+          },
+        });
+      },
+      { representation: "download" },
+    );
+    const response = await handle(
+      new Request("https://example.com/downloads/invitations/id/", {
+        headers: {
+          Accept: "text/html,application/xhtml+xml",
+          Cookie: "private-session",
+        },
+      }),
+    );
+    assert.equal(response.status, 303);
+    assert.match(response.headers.get("x-request-id"), uuid);
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    const rejected = await handle(
+      new Request("https://example.com/downloads/invitations/id/", {
+        headers: { "X-API-Version": "unsupported" },
+      }),
+    );
+    assert.equal(rejected.status, 400);
+    assert.equal(calls, 1);
+    assert(!JSON.stringify(logs).includes("secret"));
+    assert(!JSON.stringify(logs).includes("private-session"));
+  } finally {
+    console.log = original;
+  }
+});
+
 test("concurrent requests keep distinct server-generated correlation IDs and redact input", async () => {
   const logs = [];
   const original = console.log;

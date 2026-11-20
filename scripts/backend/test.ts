@@ -38,6 +38,7 @@ await withIsolatedTestDatabase(async (env) => {
       "tests/backend/template-revisions.test.ts",
       "tests/backend/test-catalogue.test.ts",
       "tests/backend/delivery-jobs.test.ts",
+      "tests/backend/delivery-download.test.ts",
       "tests/backend/maintenance.test.ts",
       "tests/backend/webhook-inbox.test.ts",
       "tests/backend/recovery.test.ts",

@@ -63,6 +63,7 @@ export async function prepareInvitationDelivery({
   render,
   siteURL,
   downloadURL,
+  publishDownload,
 }) {
   if (
     !order.id ||
@@ -112,6 +113,12 @@ export async function prepareInvitationDelivery({
   });
   const attached =
     pages.reduce((sum, p) => sum + p.content.length, 0) < attachmentBudget;
+  let downloadExpiresAt;
+  if (!attached && !downloadURL && publishDownload) {
+    const published = await publishDownload(pages);
+    downloadURL = published.url;
+    downloadExpiresAt = published.expiresAt;
+  }
   if (!attached && !downloadURL)
     throw new Error(
       "This invitation needs private download storage before it can be emailed; all pages have been preserved.",
@@ -123,6 +130,7 @@ export async function prepareInvitationDelivery({
     pages,
     siteURL,
     downloadURL,
+    downloadExpiresAt,
     attached,
   });
   const key = createHash("sha256")

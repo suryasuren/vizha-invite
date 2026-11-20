@@ -105,6 +105,7 @@ function Surface({ feature, styles, children }: Props) {
       if (
         !link ||
         link.hasAttribute("download") ||
+        link.hasAttribute("data-native-navigation") ||
         (link.target && link.target !== "_self") ||
         link.dataset.info
       )

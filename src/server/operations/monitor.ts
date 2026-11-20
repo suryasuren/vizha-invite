@@ -5,6 +5,7 @@ import { transaction } from "../database/pool";
 import { cleanupOperationLogs, recentOperationFaults } from "./logs.js";
 import type { Store } from "@netlify/blobs";
 import { photoCredentialStatus } from "../uploads/credentials.js";
+import { deliveryArchiveCredentialStatus } from "../delivery/archive-config.js";
 
 export async function inspectOperations(pool: Pool, store: Store) {
   const failedChecks: string[] = [];
@@ -14,13 +15,20 @@ export async function inspectOperations(pool: Pool, store: Store) {
   let faults;
   let retention;
   const photoStorage = photoCredentialStatus();
+  const deliveryStorage = deliveryArchiveCredentialStatus(
+    process.env.APP_ENV || "staging",
+  );
   try {
     await transaction(pool, async (client) => {
       await client.query("SET LOCAL statement_timeout='2000ms'");
       authentication = await authenticationLifetimeStatus(client);
       queue = await webhookInboxStatus(client);
     });
-    if (authentication!.status !== "PASS" || photoStorage.rotationDue)
+    if (
+      authentication!.status !== "PASS" ||
+      photoStorage.rotationDue ||
+      deliveryStorage.rotationDue
+    )
       failedChecks.push("credential_lifetimes");
     if (
       queue!.some(
@@ -48,5 +56,6 @@ export async function inspectOperations(pool: Pool, store: Store) {
     faults,
     retention,
     photoStorage,
+    deliveryStorage,
   };
 }

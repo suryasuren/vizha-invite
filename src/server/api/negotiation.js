@@ -42,7 +42,7 @@ export function acceptsJSON(value) {
   return quality > 0;
 }
 
-export function negotiationFailure(request) {
+export function negotiationFailure(request, representation = "json") {
   if (!(request instanceof Request)) return null;
   const version = request.headers.get("x-api-version");
   if (version !== null && version !== "1")
@@ -51,7 +51,7 @@ export function negotiationFailure(request) {
       code: "UNSUPPORTED_API_VERSION",
       error: "This API version is not supported. Please reload the page.",
     };
-  if (!acceptsJSON(request.headers.get("accept")))
+  if (representation === "json" && !acceptsJSON(request.headers.get("accept")))
     return {
       status: 406,
       code: "NOT_ACCEPTABLE",

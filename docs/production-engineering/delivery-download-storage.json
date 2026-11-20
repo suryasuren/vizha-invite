@@ -1,7 +1,7 @@
 {
-  "state": "DESIGN VERIFIED; IMPLEMENTATION AND HOSTED ACCEPTANCE PENDING",
+  "state": "LOCAL IMPLEMENTATION VERIFIED; HOSTED ACTIVATION IN PROGRESS",
   "itemId": 289,
-  "problem": "The worker currently stops safely when the encoded PNG attachment total reaches 18 MiB. It has no private download publisher, so those paid invitations cannot yet be delivered through a link.",
+  "problem": "Oversized invitations previously stopped at the encoded 18 MiB attachment limit. The worker now has an optional private ZIP publisher and a same-origin authenticated download route; cloud activation remains disabled until private-storage acceptance.",
   "constraints": {
     "existingUI": "Preserve existing pages, artwork, dimensions and export pixels.",
     "quality": "Include all purchased pages at original resolution; no lossy conversion or omitted pages.",
@@ -27,6 +27,86 @@
   "references": [
     "https://docs.netlify.com/build/functions/configuration/",
     "https://developers.cloudflare.com/r2/api/s3/presigned-urls/",
-    "https://github.com/thejoshwolfe/yazl"
-  ]
+    "https://github.com/thejoshwolfe/yazl",
+    "https://developers.cloudflare.com/r2/api/s3/conditional-operations/",
+    "https://developers.cloudflare.com/r2/reference/consistency/"
+  ],
+  "retention": {
+    "availabilityDays": 30,
+    "presignedURLSecondsMaximum": 60,
+    "scope": "A generated archive is immutable and expires 30 days after its first publication. Email guidance names its UTC availability date. Configure a matching R2 lifecycle on the new bucket before activation; no existing customer objects are affected.",
+    "expired": "The application refuses a new link and returns a private 404 directing the owner to Help. Automatic regeneration after expiry is not implemented.",
+    "refund": "New links require the currently paid original owner. An already issued link may remain usable for its remaining lifetime (at most 60 seconds)."
+  },
+  "activation": {
+    "bucket": "vizha-private-deliveries-staging",
+    "publicAccess": false,
+    "publicDomain": false,
+    "cors": [],
+    "lifecycle": {
+      "prefix": "invitations/",
+      "deleteAfterDays": 30
+    },
+    "credentials": {
+      "reader": "Separate bucket-restricted Object Read only, app runtime; actual expiry recorded and monitored seven days ahead.",
+      "writer": "Separate bucket-restricted Object Read & Write, private delivery worker only; actual expiry recorded in worker configuration.",
+      "ttlDays": 30
+    },
+    "realEmails": "No email sends are authorized by these storage tests.",
+    "production": "No production activation; separate resources and release acceptance are required."
+  },
+  "localEvidence": {
+    "unitTests": 246,
+    "backendTests": 84,
+    "downloadHTTP": {
+      "status": "PASS",
+      "checks": [
+        "Guests return to the existing login with a canonical same-origin destination; malformed paths and queries fail closed",
+        "Foreign accounts cannot access the item; a paid owner receives a private unavailable response while storage is disabled, never a placeholder or public link",
+        "Signed-in login returns to the canonical download; a refunded purchase immediately loses authorization for new links",
+        "Repeated link requests are rate limited with Retry-After and no cacheable redirect"
+      ],
+      "scope": "Actual local production Next routes and generated account/purchase fixtures. Private R2 publication, signed-link expiry and real email delivery are separate acceptance; no external storage or provider send is performed."
+    },
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_6773ba6d62a04782b12f4b809db90685",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "limits": "Local checks pass, including the final bounded download deadline. Exact-source clean CI and actual R2 access/lifecycle/checksum/signature-expiry acceptance remain pending.",
+    "focusedSAST": {
+      "status": "PASS",
+      "sourceFiles": 307,
+      "rulesVerified": 7
+    },
+    "regressionSuites": [
+      {
+        "suite": "delivery-worker",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "session-sync",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "content-security",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ]
+  },
+  "activationAttempt": {
+    "checkedAt": "2026-11-20T00:08:35.484661+00:00",
+    "state": "No bucket created by the initial direct dashboard request. Read-only API lookup confirms it is absent; proceeding through the native dashboard controls.",
+    "secretsCreated": false
+  }
 }

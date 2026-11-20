@@ -13,6 +13,12 @@ import { prepareInvitationDelivery } from "../../src/server/delivery/prepare.js"
 import { createResendSender } from "../../src/server/delivery/resend.js";
 import { renderDelivery } from "../lib/render-delivery.mjs";
 import { reportFailure } from "../../src/server/observability.js";
+import {
+  deliveryArchiveConfig,
+  deliveryArchiveCredentialStatus,
+} from "../../src/server/delivery/archive-config.js";
+import { privateDeliveryStore } from "../../src/server/delivery/archive-store.js";
+import { publishDeliveryDownload } from "../lib/publish-delivery.mjs";
 
 const args = process.argv.slice(2);
 if (!args.length) {
@@ -27,6 +33,7 @@ if (!args.length) {
 } else {
   let pool: ReturnType<typeof createPool> | undefined;
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+  let downloads: ReturnType<typeof privateDeliveryStore> | undefined;
   const controller = new AbortController();
   const stop = () => controller.abort();
   process.once("SIGTERM", stop);
@@ -35,6 +42,14 @@ if (!args.length) {
     nextEnv.loadEnvConfig(process.cwd(), true);
     const backend = backendConfig();
     const settings = deliveryWorkerConfig(backend);
+    if (
+      process.env[
+        `${backend.environment.toUpperCase()}_DELIVERY_ARCHIVE_ENABLED`
+      ] === "true"
+    )
+      downloads = privateDeliveryStore(
+        deliveryArchiveConfig(backend.environment, "writer"),
+      );
     const payloads = deliveryPayloadStore(settings.payloads);
     const send = createResendSender(settings.sender);
     pool = createPool(backend);
@@ -48,6 +63,10 @@ if (!args.length) {
           configuration: "valid",
           database: "verified",
           providerAndStorageAccess: "not-tested",
+          privateDownloads: deliveryArchiveCredentialStatus(
+            backend.environment,
+            "writer",
+          ),
         }),
       );
     } else {
@@ -63,6 +82,20 @@ if (!args.length) {
               ...task,
               siteURL: settings.siteURL,
               downloadURL: undefined,
+              publishDownload: downloads
+                ? (
+                    pages: Parameters<
+                      typeof publishDeliveryDownload
+                    >[0]["pages"],
+                  ) =>
+                    publishDeliveryDownload({
+                      itemId: task.item.id,
+                      pages,
+                      siteURL: settings.siteURL,
+                      storage: downloads!,
+                      signal,
+                    })
+                : undefined,
               render: (
                 document: Parameters<typeof renderDelivery>[1],
                 options: object,
@@ -91,6 +124,7 @@ if (!args.length) {
     process.exitCode = 1;
   } finally {
     controller.abort();
+    downloads?.close();
     await browser?.close().catch(() => {
       process.exitCode = 1;
     });

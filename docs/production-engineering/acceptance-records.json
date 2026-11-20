@@ -229,7 +229,7 @@
     {
       "id": 391,
       "topic": "Centralized Error Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Stable, immutable public error-code registry and runtime code/HTTP-status enforcement across handled first-party API responses. Framework method responses and disabled development endpoints remain documented exceptions.",
       "criteria": [
         "All 22 public codes and their 31 allowed status pairs are centralized and immutable.",
@@ -682,7 +682,8 @@
         ],
         "scope": "B35 source change review plus clean unit/database/API/security/browser regressions, 60 hosted API negotiation checks, 21 edge checks, correlated hosted logs, three-engine CSP and private photo ownership acceptance. Prior genuine-provider callback and inbox-delivery evidence remains historical evidence for unchanged provider business handlers; no new provider callback or email is claimed.",
         "runtimeCommit": "07c0f2e2467383105d557e7e9286cba3d539df35"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 387,
@@ -1312,7 +1313,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 278,
@@ -1648,7 +1650,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 389,
@@ -4129,7 +4132,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 272,
@@ -4459,7 +4463,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 273,
@@ -4789,7 +4794,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 274,
@@ -5099,7 +5105,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 275,
@@ -5409,7 +5416,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 276,
@@ -5719,7 +5727,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 279,
@@ -6029,12 +6038,13 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 764,
       "topic": "Software Composition Analysis (SCA)",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repository dependency inventory, automated full dependency advisory auditing and documented review responsibility. This does not certify absence of unknown vulnerabilities or enforce private-repository merge restrictions.",
       "criteria": [
         "Clean Node 22 Linux CI installs the committed lockfile with npm ci and retains a CycloneDX inventory covering 697 dependency components.",
@@ -6232,12 +6242,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 380,
       "topic": "HTTP Methods and Semantics",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "HTTP method semantics of the supported first-party application routes through the protected staging deployment. Normal rate counters may update on reads. Real payment-provider execution, ingress deadlines, cookie attributes and release operations remain separate acceptance controls.",
       "criteria": [
         "GET/HEAD business reads, POST reconciliation/authentication/profile, and PUT/DELETE cart mutations match the documented route inventory; conditional cart writes retain conflict detection.",
@@ -7144,12 +7155,13 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
         "The actual package discovery command runs the complete unit suite on clean Ubuntu/Node 22 CI. Batch 1 records the accepted command, local count (218, zero failures/skips/TODOs), exact clean CI unit step and separate editor validation.",
@@ -8748,12 +8760,13 @@
         ],
         "ciStep": "https://github.com/suryasuren/vizha-invite/actions/runs/44610979298/job/135867189139",
         "scope": "Clean Node 22 Run npm run test:unit step succeeds for the asset-recovery revision. Local discovery passes 218 tests with zero failures/skips/TODOs. The full workflow and frontend asset audit remain separate pending checks; no whole-workflow success is claimed."
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 393,
       "topic": "Pagination Strategies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -9106,12 +9119,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 394,
       "topic": "Offset Pagination",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -9464,12 +9478,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current compatibility-version-1 API policy and deployment routing for the tested additive release. Verified in an isolated primary-context staging site; future breaking API/schema changes still require their own acceptance.",
       "criteria": [
         "The documented v1 API preserves existing endpoints, methods, field types and error contracts; breaking changes require an explicitly versioned endpoint and migration period.",
@@ -9959,12 +9974,13 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 browser/API and shared-database compatibility across two different application revisions, with uncached old/new-tab and native rollback acceptance. This does not certify arbitrary future migrations or external provider contracts.",
       "criteria": [
         "Existing session/cart/profile/logout contracts remain usable across the tested 54f4e05 to c9cc5ca application rollout.",
@@ -10454,12 +10470,13 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed first-party sessions and actual cookie behavior at the configured HTTPS origin. Provider email delivery, expiry/renewal monitoring, broad authentication testing and final product-domain rollout remain separate controls.",
       "criteria": [
         "Sessions are database-backed, bypass cookie cache for authorization and never return their session token in JSON.",
@@ -11088,12 +11105,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 422,
       "topic": "Session Revocation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed revocation across retained deployment versions, including simultaneous renewal requests and native artifact restoration. Broad provider authentication, operational expiry monitoring and final-domain rollout remain separate controls.",
       "criteria": [
         "Logout deletes the server session; subsequent protected requests reject a replayed cookie and the session endpoint returns the guest contract.",
@@ -11452,12 +11470,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 423,
       "topic": "Secure Logout",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Origin-protected logout, HTTPS cookie deletion and private browser-state removal at the configured staging origin. Final product-domain activation remains a separate release control.",
       "criteria": [
         "A cross-origin sign-out request is rejected and does not revoke the legitimate session.",
@@ -11816,12 +11835,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 412,
       "topic": "Authorization Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Server-enforced authenticated identity, onboarding and owner isolation for the current customer-facing private API. This does not certify future administrative roles, production provider activation or overall release readiness.",
       "criteria": [
         "Every current private route rejects guests and requires a completed profile where specified; caller-provided data does not select the authenticated owner.",
@@ -12168,7 +12188,8 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 386,
@@ -12602,7 +12623,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 750,
@@ -13034,7 +13056,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 751,
@@ -13473,7 +13496,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 376,
@@ -13941,7 +13965,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 381,
@@ -14406,7 +14431,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 384,
@@ -14874,7 +14900,8 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 385,
@@ -15342,12 +15369,13 @@
         ],
         "reason": "All local test runners now use unique identity-pinned disposable databases. Success/failure/crash cleanup and local suites pass; clean CI revalidation pending.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 397,
       "topic": "Filtering and Sorting",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Filter active categories and products before paging; use deterministic safe sort; preserve existing client-side catalogue sorting.",
@@ -15519,12 +15547,13 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 400,
       "topic": "API Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Repeated and concurrent commerce requests cannot create duplicate charges or purchase effects; failures remain recoverable.",
@@ -15696,12 +15725,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 401,
       "topic": "Idempotency Keys",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Bind a durable idempotency key to account and authoritative immutable purchase content; recover by receipt.",
@@ -15873,12 +15903,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 402,
       "topic": "Request Deduplication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Deduplicate checkout and callbacks across retries; do not silently reuse keys for different owners or content.",
@@ -16050,12 +16081,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 403,
       "topic": "Request Correlation IDs",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Generate distinct trusted IDs; correlate concurrent logs and response errors; never log private request content.",
@@ -16226,12 +16258,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 407,
       "topic": "Webhook Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Authenticate callbacks before parsing, reconcile authoritative state, commit durable effects before event acknowledgement.",
@@ -16403,12 +16436,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 408,
       "topic": "Webhook Signature Verification",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Verify exact raw bytes with timing-safe HMAC, reject malformed/tampered signatures, support controlled secret rotation.",
@@ -16580,12 +16614,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 410,
       "topic": "Webhook Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Concurrent/retried events produce one durable business result; failures before completion must remain retryable.",
@@ -16757,12 +16792,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 411,
       "topic": "Authentication Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Expose only approved passwordless auth flow; protect origin, OTP attempts, provider failures and verified identity.",
@@ -16933,12 +16969,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 421,
       "topic": "Access Token Expiration",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Enforce the actual credential lifetime: seven-day database sessions and five-minute OTPs; expired credentials cannot access private routes.",
@@ -17109,12 +17146,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 409,
       "topic": "Webhook Replay Protection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with genuine isolated hosted Razorpay Test Mode acceptance. One approved INR 1 partial refund. No live payment, full-refund transport claim, full 24-hour endurance claim or whole-product release approval.",
       "criteria": [
         "Replayed authenticated events must not regress paid/refund state or repeat purchase effects; preserve legitimate delayed retries.",
@@ -17295,12 +17333,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 284,
       "topic": "API Version Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Version-1 JSON API compatibility across all 26 application operations, with legacy clients that omit the version header and explicit version-1 clients. Unknown versions fail before business mutation.",
       "criteria": [
         "All 26 operations reject unsupported version headers with 400/UNSUPPORTED_API_VERSION.",
@@ -17340,12 +17379,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 285,
       "topic": "Content Negotiation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "JSON response negotiation for all 26 application operations, including explicit exclusions and media-range specificity. Unsupported representations return the standard 406 response.",
       "criteria": [
         "All 26 operations return 406/NOT_ACCEPTABLE when JSON is explicitly excluded.",
@@ -17385,12 +17425,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 286,
       "topic": "File Upload Progress",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Acknowledged-byte progress for private customer photos and operator design-source transfers. Guest photo imports remain local. A transfer reports 100% only after full checksum verification.",
       "criteria": [
         "Three actual browser engines display intermediate acknowledged progress and verified 100% through hosted R2.",
@@ -17473,12 +17514,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 287,
       "topic": "Chunked Uploads",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded immutable chunks for signed-in customer originals (5 MiB, 512 KiB chunks, 12 photos/account) and operator sources (8 MiB multipart parts, 2 GiB safety ceiling). The ceiling is not a throughput guarantee.",
       "criteria": [
         "Owner, origin, quota, part-size, checksum and immutable-part enforcement pass local database and hosted ownership checks.",
@@ -17562,12 +17604,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 288,
       "topic": "Resumable Uploads",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Resumption of both approved workflows after interrupted or lost acknowledgements, with file identity verification, conflict rejection, cleanup and no duplicate gallery/canvas/business effects.",
       "criteria": [
         "Lost acknowledged customer chunk resumes in Chromium, Firefox and WebKit without resending the saved chunk.",
@@ -17651,12 +17694,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 753,
       "topic": "Database Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Real PostgreSQL integration tests exercise schema, privileges, constraints, ownership and pagination, failing on unavailable or mismatched infrastructure.",
@@ -17736,12 +17780,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 754,
       "topic": "Transaction Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Local real-PostgreSQL transaction and provider-ambiguity tests pass in clean CI.",
@@ -17804,12 +17849,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 755,
       "topic": "Concurrency Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Concurrent cart, capture, outbox claim and cleanup tests pass on real PostgreSQL in clean CI.",
@@ -17873,12 +17919,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 756,
       "topic": "Race Condition Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Real-PostgreSQL tests cover stale cart versions, worker leases, refund/send races and cleanup/renewal interactions.",
@@ -17945,12 +17992,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 757,
       "topic": "Idempotency Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Clean CI verifies SQL uniqueness, payment/event replay, no automatic unsafe-write retry and repeatable delete/logout HTTP behavior.",
@@ -18026,12 +18074,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 758,
       "topic": "Authorization Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "The complete hosted two-user matrix passes 655 assertions for anonymous/profile/owner/other-user requests, response contracts and private caching.",
@@ -18120,12 +18169,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 759,
       "topic": "Authentication Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Current clean CI verifies OTP expiry, single-use and attempt limits, expired sessions, logout and browser session synchronization.",
@@ -18192,12 +18242,13 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 760,
       "topic": "Rate-Limit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Clean CI verifies atomic database quotas, authenticated operation limits and correct HTTP 429/Retry-After handling.",
@@ -18261,7 +18312,8 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
-      }
+      },
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 50,
@@ -18545,7 +18597,7 @@
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
       },
-      "revalidationReason": "Browser injection fixture now settles tracked RSC requests before full-document navigation; local three-engine checks pass, clean CI pending."
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 44,
@@ -18629,7 +18681,7 @@
     {
       "id": 53,
       "topic": "DDoS Protection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Managed application-edge DDoS mitigation and bounded ingress",
       "criteria": [
         "Netlify documents automatic DDoS detection, rate limiting and blocking for sites on its platform; this is the application edge, not an inference from Cloudflare asset DNS.",
@@ -18696,7 +18748,8 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 266,
@@ -19147,7 +19200,7 @@
     {
       "id": 283,
       "topic": "Request Correlation IDs",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Request correlation across application responses and retained operational events",
       "criteria": [
         "Server-generated identifiers correlate request completion/failure and response headers; hostile incoming values do not become trusted identifiers.",
@@ -19209,7 +19262,8 @@
         778,
         779,
         780
-      ]
+      ],
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 295,
@@ -19349,12 +19403,12 @@
         779,
         780
       ],
-      "revalidationReason": "Browser injection fixture now settles tracked RSC requests before full-document navigation; local three-engine checks pass, clean CI pending."
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 45,
       "topic": "SSRF",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "SSRF controls for implemented provider, artwork, renderer and image-CDN boundaries",
       "criteria": [
         "Outbound service authorities are fixed or validated against operator configuration; public catalogue assets require exact project/bucket/hash paths, bounded bytes and MIME, checksum verification and redirect rejection. Trusted Netlify SDK signed-transfer routing is explicitly distinguished from arbitrary incoming URLs.",
@@ -19407,7 +19461,8 @@
           "conclusion": "Verified encrypted database hops and private storage transfers"
         }
       ],
-      "limitations": "Primary promotion and future release-domain routing remain open. This does not certify all provider-internal links, arbitrary-attack resistance or whole-product release. Certificate-monitor scheduled activation and large private-download delivery remain separate controls."
+      "limitations": "Primary promotion and future release-domain routing remain open. This does not certify all provider-internal links, arbitrary-attack resistance or whole-product release. Certificate-monitor scheduled activation and large private-download delivery remain separate controls.",
+      "revalidationReason": "Private invitation download implementation changes shared dependencies or request infrastructure; exact-source clean CI and applicable hosted revalidation are pending."
     },
     {
       "id": 51,

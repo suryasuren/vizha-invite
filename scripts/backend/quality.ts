@@ -19,6 +19,7 @@ const suites: Record<string, string[]> = {
   "http-recovery": ["tests/migration/http-recovery.mjs"],
   "http-deadlines": ["tests/migration/http-deadlines.mjs"],
   "download-network": ["tests/migration/download-network.mjs"],
+  "delivery-download": ["tests/migration/delivery-download.mjs"],
   security: [
     "tests/migration/security.mjs",
     "tests/migration/browser-injection.mjs",
@@ -89,6 +90,7 @@ await withIsolatedTestDatabase(async (env) => {
     STAGING_EMAIL_ALLOWLIST: "",
     VIZHA_OPERATIONS_ENABLED: "false",
     VIZHA_OPERATIONS_ALERTS_ENABLED: "false",
+    STAGING_DELIVERY_ARCHIVE_ENABLED: "false",
     RAZORPAY_MODE: "test",
     RAZORPAY_KEY_ID: "rzp_test_qualityfixture",
     RAZORPAY_KEY_SECRET: "quality-fixture-no-provider-access",

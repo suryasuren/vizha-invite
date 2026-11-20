@@ -55,22 +55,28 @@ export function reportFailure(error) {
  * @template {unknown[]} Args
  * @param {string} operation Static operation name; never a URL or customer value.
  * @param {(...args: Args) => Response | Promise<Response>} handler
- * @param {{onComplete?: (event: unknown) => void}} [options]
+ * @param {{onComplete?: (event: unknown) => void, representation?: "json" | "download"}} [options]
  * @returns {(...args: Args) => Promise<Response>}
  */
-export function observed(operation, handler, { onComplete = () => {} } = {}) {
+export function observed(
+  operation,
+  handler,
+  { onComplete = () => {}, representation = "json" } = {},
+) {
   if (
     typeof operation !== "string" ||
     !/^[a-z][a-z0-9_.]{0,63}$/.test(operation)
   )
     throw new Error("Invalid operation name.");
+  if (!["json", "download"].includes(representation))
+    throw new Error("Invalid response representation.");
   return async (...args) => {
     const context = { id: randomUUID(), failure: undefined };
     return requests.run(context, async () => {
       const started = performance.now();
       let response;
       try {
-        const rejection = negotiationFailure(args[0]);
+        const rejection = negotiationFailure(args[0], representation);
         response = rejection
           ? Response.json(
               { error: rejection.error, code: rejection.code },

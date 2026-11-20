@@ -11,6 +11,9 @@ import {
 import { importedContent } from "../../src/features/personalization/imported-template.js";
 
 import { product } from "../fixtures/imported-product.mjs";
+import { randomBytes, createHash } from "node:crypto";
+import { publishDeliveryDownload } from "../../scripts/lib/publish-delivery.mjs";
+import { spawnSync } from "node:child_process";
 const item = () => ({
   id: "cart-one",
   design: 1,
@@ -165,6 +168,91 @@ test("email escapes customer content and rejects unsafe download links", () => {
   assert.throws(
     () => invitationEmail({ ...options, downloadURL: "javascript:alert(1)" }),
     /HTTPS/,
+  );
+});
+
+test("an oversized real two-page PNG delivery is published without changing any image byte", async () => {
+  const image = await sharp(randomBytes(1440 * 1920 * 3), {
+    raw: { width: 1440, height: 1920, channels: 3 },
+  })
+    .png()
+    .toBuffer();
+  const purchased = { ...item(), id: "12345678-1234-1234-1234-123456789012" };
+  let published = 0;
+  const storage = {
+    async publish(id, archive, fingerprint) {
+      published++;
+      assert.equal(id, purchased.id);
+      assert.match(fingerprint, /^[a-f0-9]{64}$/);
+      const chunks = [];
+      for await (const chunk of archive.open()) chunks.push(chunk);
+      const zip = Buffer.concat(chunks);
+      assert.equal(zip.length, archive.bytes);
+      const verified = spawnSync(
+        "python3",
+        [
+          "-c",
+          [
+            "import sys,io,zipfile,json,hashlib",
+            "z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))",
+            "assert z.testzip() is None",
+            "print(json.dumps([hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()]))",
+          ].join("\n"),
+        ],
+        { input: zip, encoding: "utf8" },
+      );
+      assert.equal(verified.status, 0, verified.stderr);
+      const hash = createHash("sha256").update(image).digest("hex");
+      assert.deepEqual(JSON.parse(verified.stdout), [hash, hash]);
+      return { expiresAt: "2026-12-20T00:00:00.000Z", bytes: archive.bytes };
+    },
+  };
+  const result = await prepareInvitationDelivery({
+    order: order(),
+    item: purchased,
+    product,
+    siteURL,
+    render: async (doc) =>
+      (await render(doc)).map((p) => ({ ...p, png: image })),
+    publishDownload: (pages) =>
+      publishDeliveryDownload({
+        itemId: purchased.id,
+        pages,
+        siteURL: new URL(siteURL).origin,
+        storage,
+      }),
+  });
+  assert.equal(published, 1);
+  assert.equal(result.message.attachments.length, 0);
+  assert.equal(result.pages.length, 2);
+  assert(
+    result.message.text.includes(`/downloads/invitations/${purchased.id}/`),
+  );
+  assert(result.message.text.includes("2026-12-20"));
+  assert(!result.message.text.includes("X-Amz"));
+  const failure = {
+    ...storage,
+    publish: async () => {
+      throw Error("Storage unavailable");
+    },
+  };
+  await assert.rejects(
+    prepareInvitationDelivery({
+      order: order(),
+      item: purchased,
+      product,
+      siteURL,
+      render: async (doc) =>
+        (await render(doc)).map((p) => ({ ...p, png: image })),
+      publishDownload: (pages) =>
+        publishDeliveryDownload({
+          itemId: purchased.id,
+          pages,
+          siteURL: new URL(siteURL).origin,
+          storage: failure,
+        }),
+    }),
+    /Storage unavailable/,
   );
 });
 

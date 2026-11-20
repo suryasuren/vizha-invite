@@ -5,6 +5,7 @@ import { requireUser } from "@/server/auth/authorization";
 import { BackendError } from "@/server/environment";
 import { PageSurface } from "@/components/PageSurface";
 import { LoginView } from "@/features/login/LoginView";
+import { loginDestination } from "@/lib/login-destination.js";
 export const metadata: Metadata = {
   title: "Log in or sign up — Vizha Invites",
   description:
@@ -26,7 +27,7 @@ export default async function Page({
   // Verified users with unfinished profiles still need the onboarding form.
   if (account?.profile) {
     const { next } = await searchParams;
-    redirect(next === "/cart/" || next === "/" ? next : "/account/");
+    redirect(loginDestination(next, "/account/"));
   }
   return (
     <PageSurface
