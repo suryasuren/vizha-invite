@@ -14,7 +14,6 @@ export default function Page() {
     <PageSurface
       feature="cart"
       styles={[
-        "/assets/fonts.css",
         "/styles.css",
         "/assets/storefront.css",
         "/assets/premium.css",

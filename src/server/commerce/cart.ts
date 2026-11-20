@@ -1,28 +1,68 @@
-import { z } from "zod";
 import { freezeBasicDocuments } from "./template-snapshots";
 import type { Pool } from "pg";
 import { checkoutProducts, storefrontCatalogue } from "./catalogue";
 import { BackendError } from "../environment";
 import { transaction } from "../database/pool";
 import { validatePersonalization } from "./personalization";
-const itemSchema = z
-  .object({
-    version: z.literal(1),
-    id: z.string().regex(/^[a-zA-Z0-9-]{1,80}$/),
-    design: z.number().int().positive(),
-    language: z.enum(["ta", "te", "kn", "ml", "hi", "en"]),
-    origin: z.enum(["basic", "studio"]),
-    basic: z.unknown().optional(),
-    document: z.unknown().optional(),
-    updatedAt: z.number().nonnegative(),
-  })
-  .passthrough();
-const cartSchema = z
-  .object({
-    revision: z.number().int().nonnegative(),
-    items: z.array(itemSchema).max(5),
-  })
-  .strict();
+import {
+  cartItemSchema as itemSchema,
+  cartWriteSchema as cartSchema,
+  cartMutationSchema as mutationSchema,
+  requestSchemas,
+} from "../api/contracts.js";
+
+export async function checkoutCartItems(
+  pool: Pool,
+  userId: string,
+  input: unknown,
+) {
+  const selection = requestSchemas.paymentOrder.shape.items.safeParse(input);
+  if (
+    !selection.success ||
+    new Set(selection.data.map((item) => item.id)).size !==
+      selection.data.length
+  )
+    throw new BackendError("Invalid checkout selection.", 400, "INVALID_CART");
+
+  return transaction(pool, async (client) => {
+    const cart = await client.query(
+      "SELECT id FROM carts WHERE user_id=$1 FOR UPDATE",
+      [userId],
+    );
+    const { rows } = await client.query(
+      "SELECT item_id,snapshot FROM cart_items WHERE cart_id=$1 ORDER BY item_id",
+      [cart.rows[0]?.id ?? null],
+    );
+    const requested = new Map(
+      selection.data.map((item) => [item.id, item.updatedAt]),
+    );
+    if (
+      rows.length !== requested.size ||
+      rows.some((row) => requested.get(row.item_id) !== row.snapshot.updatedAt)
+    )
+      throw new BackendError(
+        "Your cart changed. Review your saved invitations before paying.",
+        409,
+        "CART_CONFLICT",
+      );
+
+    const items = await freezeBasicDocuments(
+      client,
+      rows.map((row) => itemSchema.parse(row.snapshot)),
+      true,
+    );
+    return items.map((item) => {
+      if (!item.document)
+        throw new BackendError(
+          "Reopen and save this invitation before paying so its complete layout is preserved.",
+          409,
+          "INVALID_CART",
+        );
+      return validatePersonalization(item);
+    });
+  });
+}
+
 export async function getCart(pool: Pool, userId: string) {
   const { rows } = await pool.query(
     `SELECT c.revision,coalesce(jsonb_agg(i.snapshot ORDER BY i.updated_at DESC) FILTER(WHERE i.item_id IS NOT NULL),'[]'::jsonb) AS items
@@ -38,13 +78,6 @@ export async function getCart(pool: Pool, userId: string) {
   );
   return { ...cart, userId, products: catalogue.products };
 }
-
-const mutationSchema = z
-  .object({
-    expectedUpdatedAt: z.number().safe().nonnegative().nullable(),
-    item: itemSchema.optional(),
-  })
-  .strict();
 
 export async function mutateCartItem(
   pool: Pool,

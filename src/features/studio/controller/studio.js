@@ -1,3 +1,4 @@
+import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import { notify } from "@/lib/notifications";
 import {
   isImportedTemplate,
@@ -79,7 +80,7 @@ export default function initialize(scope, services) {
     let studioTools, enhanced, inspector;
     let selectedIds = new Set();
     const selectedLayers = () =>
-      doc.layers.filter((l) => selectedIds.has(l.id));
+      doc?.layers.filter((l) => selectedIds.has(l.id)) || [];
     const historyAssets = new Map(),
       assetKeys = new Map();
     let assetSequence = 0;
@@ -107,7 +108,7 @@ export default function initialize(scope, services) {
           ? historyAssets.get(v.historyAsset)
           : v,
       );
-    const current = () => doc.layers.find((l) => l.id === selected);
+    const current = () => doc?.layers.find((l) => l.id === selected);
     const uid = () =>
       `layer-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     const message = (text, tone = "info") => notify(text, tone, "studio");
@@ -176,7 +177,7 @@ export default function initialize(scope, services) {
     }
     function renderCanvas() {
       const tree = document.createElement("template");
-      tree.innerHTML = core.markup(doc, true);
+      tree.innerHTML = core.markup(doc, true, { displayScale: zoom });
       const card = tree.content.firstElementChild;
       card.style.width = `${doc.width}px`;
       card.style.transform = `scale(${zoom})`;
@@ -196,6 +197,9 @@ export default function initialize(scope, services) {
         }
       }
       services.VizhaStudioDOM.patch($("#canvas-wrap"), tree.content);
+      // Attribute serialization rounds CSS transforms; keep the fitted scale
+      // precise when reusing the initial artwork node.
+      $("#canvas-wrap").firstElementChild.style.transform = `scale(${zoom})`;
       inspector?.positionToolbar();
     }
     function renderLayers() {
@@ -211,7 +215,7 @@ export default function initialize(scope, services) {
           .reverse()
           .map(
             (l) =>
-              `<div draggable="true" data-row="${l.id}" class="layer-row${selectedIds.has(l.id) ? " is-selected" : ""}"><button type="button" data-select="${l.id}" aria-pressed="${selectedIds.has(l.id)}">${l.type === "text" ? icon("text") : `<img src="${esc(l.src)}" alt="">`}<span>${esc(l.label)}</span>${l.locked ? icon("lock") : ""}</button><button type="button" data-visibility="${l.id}" aria-label="${l.hidden ? "Show" : "Hide"} ${esc(l.label)}">${icon(l.hidden ? "hidden" : "eye")}</button></div>`,
+              `<div draggable="true" data-row="${l.id}" class="layer-row${selectedIds.has(l.id) ? " is-selected" : ""}"><button type="button" data-select="${l.id}" aria-pressed="${selectedIds.has(l.id)}">${l.type === "text" ? icon("text") : `<img ${responsiveImageAttributes(l.src, l.w, l.h, "22px")} alt="" loading="lazy" decoding="async">`}<span>${esc(l.label)}</span>${l.locked ? icon("lock") : ""}</button><button type="button" data-visibility="${l.id}" aria-label="${l.hidden ? "Show" : "Hide"} ${esc(l.label)}">${icon(l.hidden ? "hidden" : "eye")}</button></div>`,
           )
           .join(""),
       );
@@ -304,26 +308,31 @@ export default function initialize(scope, services) {
           preventScroll: true,
         });
     }
-    function refresh() {
+    function refresh({ canvas = true } = {}) {
       selectedIds = new Set(
         [...selectedIds].filter((id) => doc.layers.some((l) => l.id === id)),
       );
       if (selected && !selectedIds.size) selectedIds.add(selected);
-      renderCanvas();
+      if (canvas) renderCanvas();
       renderLayers();
       renderProperties();
       historyButtons();
       enhanced?.render();
     }
+    function fittedZoom() {
+      const stage = $("#stage");
+      return Math.max(
+        0.2,
+        Math.min(
+          (stage.clientWidth - 64) / doc.width,
+          (stage.clientHeight - 48) / doc.height,
+          1.2,
+        ),
+      );
+    }
     function fit() {
       if (!doc) return;
-      const stage = $("#stage");
-      zoom = Math.min(
-        (stage.clientWidth - 64) / doc.width,
-        (stage.clientHeight - 48) / doc.height,
-        1.2,
-      );
-      zoom = Math.max(0.2, zoom);
+      zoom = fittedZoom();
       fitted = true;
       applyZoom();
     }
@@ -1109,11 +1118,20 @@ export default function initialize(scope, services) {
       applyZoom();
     });
     scope.listen($("#zoom-fit"), "click", fit);
-    scope
-      .observe(ResizeObserver, () => {
-        if (doc && fitted) fit();
-      })
-      .observe($("#stage"));
+    function observeStage() {
+      if (scope.disposed) return;
+      let resizeFrame = 0;
+      scope
+        .observe(ResizeObserver, () => {
+          if (resizeFrame) return;
+          // Avoid layout writes during delivery and redundant fitting notifications.
+          resizeFrame = scope.requestAnimationFrame(() => {
+            resizeFrame = 0;
+            if (doc && fitted && fittedZoom() !== zoom) fit();
+          });
+        })
+        .observe($("#stage"));
+    }
     scope.listen($("#preview-button"), "click", () => {
       persist();
       $("#preview-content").innerHTML = core.markup(doc);
@@ -1341,10 +1359,12 @@ export default function initialize(scope, services) {
           textSnapshot(services.InvitationPreview.content(product, language)),
         );
       }
+      if (scope.disposed) return;
       await enhanced.opened();
+      if (scope.disposed) return;
       switchTab("details");
       syncRoute();
-      refresh();
+      refresh({ canvas: false });
       fit();
       persist();
       $("#preview-button").disabled = false;
@@ -1353,8 +1373,10 @@ export default function initialize(scope, services) {
         ? "Update cart"
         : "Add to cart";
       $("#workspace").setAttribute("aria-busy", "false");
+      scope.requestAnimationFrame(observeStage);
     } catch (error) {
-      if (!scope.disposed) notify(error.message);
+      if (scope.disposed) return;
+      notify(error.message);
       $("#canvas-wrap").innerHTML =
         `<div class="studio-loading"><h2>We couldn’t open this design</h2><p>${esc(error.message)}</p><a href="/e-invitations/">Back to invitations</a></div>`;
       $("#save-status").textContent = "Design unavailable";

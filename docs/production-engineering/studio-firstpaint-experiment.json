@@ -1,0 +1,113 @@
+{
+  "state": "EXPERIMENT NOT ADOPTED; APPLICATION SOURCE UNCHANGED",
+  "scope": "Item 774 mobile editor loading investigation; not production-readiness acceptance.",
+  "baselineCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
+  "changeTested": "Paint unchanged imported-template artwork before required fonts finish, keep editing/preview inactive until fonts settle, and retain measurement waits for edited text.",
+  "pairedBaseline": [
+    {
+      "route": "/",
+      "lcpMs": 4233.699199999999,
+      "performance": 0.86
+    },
+    {
+      "route": "/e-invitations/",
+      "lcpMs": 3523.0658000000003,
+      "performance": 0.9
+    },
+    {
+      "route": "/studio/?design=1&language=ta",
+      "lcpMs": 4230.0159,
+      "performance": 0.86
+    }
+  ],
+  "pairedPrototype": [
+    {
+      "route": "/",
+      "lcpMs": 3854.0612000000006,
+      "performance": 0.88
+    },
+    {
+      "route": "/e-invitations/",
+      "lcpMs": 3614.4370000000004,
+      "performance": 0.89
+    },
+    {
+      "route": "/studio/?design=1&language=ta",
+      "lcpMs": 4299.16545,
+      "performance": 0.85
+    }
+  ],
+  "decision": "Editor LCP did not improve (4,230 ms baseline versus 4,299 ms prototype), and all routes still exceed the unchanged 2,500 ms target. Added runtime logic was removed.",
+  "measurementLimits": "Sequential same-Mac mobile diagnostics with the 100-user soak active. These are not dedicated-host benchmarks or a passing six-profile release suite; desktop profile omission also correctly fails the release coverage gate.",
+  "finalFunctionalSuites": [
+    {
+      "suite": "loading",
+      "status": "PASS"
+    },
+    {
+      "suite": "personalization",
+      "status": "PASS"
+    },
+    {
+      "suite": "delivery-worker",
+      "status": "PASS"
+    },
+    {
+      "suite": "audit",
+      "status": "PASS"
+    }
+  ],
+  "fontFaultChecks": {
+    "status": "PASS",
+    "checks": [
+      {
+        "scenario": "original",
+        "status": "PASS"
+      },
+      {
+        "scenario": "changed",
+        "status": "PASS"
+      },
+      {
+        "scenario": "failed",
+        "status": "PASS"
+      },
+      {
+        "scenario": "navigation",
+        "status": "PASS"
+      }
+    ]
+  },
+  "finalVisualChecks": [
+    {
+      "name": "_studio_-390-initial.png",
+      "dimensionsMatch": true,
+      "changedPixels": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "_studio_-390-preview.png",
+      "dimensionsMatch": true,
+      "changedPixels": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "_studio_-1440-initial.png",
+      "dimensionsMatch": true,
+      "changedPixels": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "_studio_-1440-preview.png",
+      "dimensionsMatch": true,
+      "changedPixels": 0,
+      "status": "PASS"
+    }
+  ],
+  "visualControl": "A 55-pixel difference in the blurred mobile preview background reproduced between identical-code runs. The final prototype matches all four original editor screenshots exactly; no visual threshold was relaxed.",
+  "export": "Three synthetic invitations rendered six original-resolution pages, reopened three encrypted payloads and had zero duplicate captured sends. No real email was sent.",
+  "failuresRetained": [
+    "Initial prototype font failure allowed a queued resize to redraw over the error view. Clearing the partial document and ignoring disposed scopes fixed the prototype; all four fault cases passed. This experimental source was not adopted.",
+    "A follow-up build failed with ENOSPC. Its generated database cleanup passed. Only build caches and reinstallable dependencies in inactive temporary checkouts were removed; project files, backups and active soak data were preserved. Approximately 2 GB free space was recovered."
+  ]
+}

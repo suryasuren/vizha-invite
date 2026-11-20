@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "incremental": false
+  },
+  "include": [
+    "scripts/backend/**/*.ts",
+    "tests/**/*.ts",
+    "netlify/functions/**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}

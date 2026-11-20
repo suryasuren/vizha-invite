@@ -15,7 +15,7 @@ export async function consumeRate(
     ON CONFLICT (key) DO UPDATE SET
     count = CASE WHEN request_limits.expires_at <= now() THEN 1 ELSE request_limits.count + 1 END,
     expires_at = CASE WHEN request_limits.expires_at <= now() THEN now() + $2 * interval '1 second' ELSE request_limits.expires_at END
-    RETURNING count, greatest(1, ceil(extract(epoch from (expires_at - now()))))::integer AS retry_after`,
+    RETURNING count, greatest(1, ceil(extract(epoch from (expires_at - clock_timestamp()))))::integer AS retry_after`,
     [key, windowSeconds],
   );
   return {

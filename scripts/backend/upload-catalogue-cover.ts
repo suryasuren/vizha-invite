@@ -1,3 +1,4 @@
+import { matchesSupabaseProject } from "../../src/server/database/project-url.js";
 import nextEnv from "@next/env";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -17,7 +18,7 @@ if (
   !/^[a-z]{20}$/.test(ref) ||
   !key.startsWith("sb_secret_") ||
   ref === process.env.PRODUCTION_SUPABASE_PROJECT_REF ||
-  new URL(config.directURL).hostname !== `db.${ref}.supabase.co`
+  !matchesSupabaseProject(config.directURL, ref)
 )
   throw Error(
     "Configure the matching Staging Supabase project and server-only secret key.",

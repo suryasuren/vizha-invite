@@ -1,4 +1,6 @@
+import { requestJSON } from "../../lib/browser/http.js";
 import { invitationStore, validateInvitation } from "./storage.js";
+import { invalidateLocalSession } from "../../lib/browser/session-sync.js";
 
 // Working edits may live in memory while navigating the editor. Committed cart
 // data is read/written only through the authenticated API, never Web Storage.
@@ -43,31 +45,42 @@ export function createAccountCart(scope, validateDocument) {
   };
   scope.onDispose(() => countListeners.clear());
   async function request(path, method = "GET", body) {
-    const response = await scope.fetch(path, {
-      method,
-      cache: "no-store",
-      credentials: "same-origin",
-      ...(body
-        ? {
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          }
-        : {}),
-      signal: AbortSignal.timeout(20000),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      const error = new Error(
-        data.error || "Your cart could not be saved. Please try again.",
-      );
-      error.status = response.status;
-      error.code = data.code;
-      throw error;
-    }
-    return data;
+    return requestJSON(
+      scope,
+      path,
+      {
+        method,
+        ...(body
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {}),
+      },
+      {
+        timeoutMs: 20000,
+        message: "Your cart could not be saved. Please try again.",
+      },
+    );
+  }
+
+  function rejectSession(error) {
+    const hadOwner = Boolean(owner);
+    owner = null;
+    items.clear();
+    products = [];
+    failure = error;
+    clearAccountCart();
+    if (hadOwner) invalidateLocalSession();
   }
   function accept(data) {
     if (scope.disposed) return;
+    if (owner && owner !== data.userId) {
+      const error = new Error("Your account changed. Reload to continue.");
+      error.status = 401;
+      rejectSession(error);
+      throw error;
+    }
     const nextItems = new Map(
       data.items.map((item) => [
         item.id,
@@ -88,7 +101,16 @@ export function createAccountCart(scope, validateDocument) {
   async function refresh() {
     if (reading) return reading;
     const started = generation;
-    reading = request("/api/cart/")
+    reading = request("/api/session/")
+      .then((session) => {
+        if (!session.user) {
+          const error = new Error("Sign in to view your saved cart.");
+          error.status = 401;
+          error.code = "UNAUTHENTICATED";
+          throw error;
+        }
+        return request("/api/cart/");
+      })
       .then((data) => {
         if (started === generation) accept(data);
       })
@@ -96,10 +118,7 @@ export function createAccountCart(scope, validateDocument) {
         if (scope.disposed || started !== generation) return;
         failure = error;
         if ([401, 403].includes(error.status)) {
-          owner = null;
-          items.clear();
-          products = [];
-          clearAccountCart();
+          rejectSession(error);
         }
         notifyCount();
         throw error;
@@ -114,6 +133,7 @@ export function createAccountCart(scope, validateDocument) {
     const operation = writeQueue
       .catch(() => {})
       .then(async () => {
+        if (scope.disposed) throw new DOMException("Page closed", "AbortError");
         generation++;
         const data = await request(
           `/api/cart/items/${encodeURIComponent(id)}/`,
@@ -122,6 +142,13 @@ export function createAccountCart(scope, validateDocument) {
         );
         accept(data);
         return data;
+      })
+      .catch((error) => {
+        if (!scope.disposed && [401, 403].includes(error.status)) {
+          rejectSession(error);
+          notifyCount();
+        }
+        throw error;
       });
     writeQueue = operation;
     return operation.finally(() => {
@@ -137,8 +164,11 @@ export function createAccountCart(scope, validateDocument) {
   scope.listen(window, "focus", () => {
     if (!pending)
       void refresh()
-        .then(() => window.dispatchEvent(new CustomEvent("vizha:cart-loaded")))
-        .catch(() => {});
+        .catch(() => {})
+        .then(() => {
+          if (!scope.disposed)
+            window.dispatchEvent(new CustomEvent("vizha:cart-loaded"));
+        });
   });
   return {
     ready,
@@ -160,6 +190,9 @@ export function createAccountCart(scope, validateDocument) {
     },
     get authenticated() {
       return Boolean(owner);
+    },
+    get userId() {
+      return owner;
     },
     list() {
       if (failure) throw failure;

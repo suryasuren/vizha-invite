@@ -1,3 +1,7 @@
+import {
+  websiteAsset,
+  readWebsiteAsset,
+} from "../../src/server/website-assets.js";
 import { readFile, realpath } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import sharp from "sharp";
@@ -11,11 +15,17 @@ import { databaseRenderAssets } from "./database-catalogue.mjs";
 
 // Run in an isolated Chromium worker, not a short-lived Netlify request.
 // Only packaged shared assets, data URIs and checksum-verified database artwork are allowed.
+/**
+ * @param {import("playwright").Browser} browser
+ * @param {unknown} document
+ * @param {{basic?: boolean, offline?: boolean, templateDocument?: unknown, signal?: AbortSignal}} options
+ */
 export async function renderDelivery(
   browser,
   document,
-  { basic = false, offline = false, templateDocument = document } = {},
+  { basic = false, offline = false, templateDocument = document, signal } = {},
 ) {
+  signal?.throwIfAborted();
   const normalized = deliveryDocument.validate(document);
   if (
     !normalized ||
@@ -31,93 +41,114 @@ export async function renderDelivery(
   const assets = offline
     ? new Map()
     : await databaseRenderAssets(document.design);
+  signal?.throwIfAborted();
   // Export at the original document resolution, never the small on-screen preview.
   const context = await browser.newContext({
     deviceScaleFactor: 1,
     javaScriptEnabled: false,
     serviceWorkers: "block",
   });
+  const cancel = () => {
+    void context.close().catch(() => {});
+  };
+  signal?.addEventListener("abort", cancel, { once: true });
+  if (signal?.aborted) cancel();
   const failures = new Set();
-  await context.route("**/*", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.protocol === "data:") return route.continue();
-    try {
-      const asset =
-        assets.get(url.href) ||
-        (url.origin === "https://vizha-render.invalid"
-          ? assets.get(url.pathname)
-          : null);
-      if (asset) {
-        if (asset.bytes > 10 * 1024 * 1024) throw Error("Asset too large");
-        const response = await fetch(asset.url, {
-          signal: AbortSignal.timeout(20000),
-          redirect: "error",
-        });
-        if (!response.ok) throw Error("Storage unavailable");
-        const chunks = [];
-        let size = 0;
-        for await (const chunk of response.body) {
-          size += chunk.length;
-          if (size > asset.bytes) throw Error("Asset size mismatch");
-          chunks.push(chunk);
+  try {
+    await context.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.protocol === "data:") return route.continue();
+      try {
+        const asset =
+          assets.get(url.href) ||
+          (url.origin === "https://vizha-render.invalid"
+            ? assets.get(url.pathname)
+            : null);
+        if (asset) {
+          if (asset.bytes > 10 * 1024 * 1024) throw Error("Asset too large");
+          const response = await fetch(asset.url, {
+            signal: signal
+              ? AbortSignal.any([signal, AbortSignal.timeout(20000)])
+              : AbortSignal.timeout(20000),
+            redirect: "error",
+          });
+          if (!response.ok) throw Error("Storage unavailable");
+          const chunks = [];
+          let size = 0;
+          for await (const chunk of response.body) {
+            size += chunk.length;
+            if (size > asset.bytes) throw Error("Asset size mismatch");
+            chunks.push(chunk);
+          }
+          const body = Buffer.concat(chunks);
+          if (createHash("sha256").update(body).digest("hex") !== asset.sha256)
+            throw Error("Asset checksum mismatch");
+          await route.fulfill({
+            status: 200,
+            body,
+            contentType: asset.mimeType,
+          });
+          return;
         }
-        const body = Buffer.concat(chunks);
-        if (createHash("sha256").update(body).digest("hex") !== asset.sha256)
-          throw Error("Asset checksum mismatch");
-        await route.fulfill({ status: 200, body, contentType: asset.mimeType });
-        return;
-      }
-      if (
-        offline &&
-        url.origin === "https://vizha-render.invalid" &&
-        /^\/assets\/invitations\/invitation-0001\/[\w.-]+$/.test(url.pathname)
-      ) {
-        const body = await readFile(
-          resolve(
-            "tests/fixtures/invitation-legacy",
-            url.pathname.split("/").pop(),
-          ),
+        if (
+          offline &&
+          url.origin === "https://vizha-render.invalid" &&
+          /^\/assets\/invitations\/invitation-0001\/[\w.-]+$/.test(url.pathname)
+        ) {
+          const body = await readFile(
+            resolve(
+              "tests/fixtures/invitation-legacy",
+              url.pathname.split("/").pop(),
+            ),
+          );
+          await route.fulfill({
+            status: 200,
+            body,
+            contentType: url.pathname.endsWith("woff2")
+              ? "font/woff2"
+              : "image/webp",
+          });
+          return;
+        }
+        if (
+          url.origin !== "https://vizha-render.invalid" ||
+          !url.pathname.startsWith("/assets/")
+        )
+          throw Error();
+        const shared = websiteAsset(url.pathname);
+        if (shared) {
+          await route.fulfill({
+            status: 200,
+            body: await readWebsiteAsset(url.pathname, { signal }),
+            contentType: shared.mimeType,
+          });
+          return;
+        }
+        const path = await realpath(
+          resolve(root, "." + decodeURIComponent(url.pathname)),
         );
+        if (!path.startsWith(root + sep + "assets" + sep)) throw Error();
+        const body = await readFile(path);
+        const ext = path.split(".").pop();
         await route.fulfill({
           status: 200,
           body,
-          contentType: url.pathname.endsWith("woff2")
-            ? "font/woff2"
-            : "image/webp",
+          contentType:
+            {
+              css: "text/css",
+              woff2: "font/woff2",
+              woff: "font/woff",
+              png: "image/png",
+              webp: "image/webp",
+              svg: "image/svg+xml",
+              jpg: "image/jpeg",
+            }[ext] || "application/octet-stream",
         });
-        return;
+      } catch {
+        failures.add(url.pathname);
+        if (!signal?.aborted) await route.abort();
       }
-      if (
-        url.origin !== "https://vizha-render.invalid" ||
-        !url.pathname.startsWith("/assets/")
-      )
-        throw Error();
-      const path = await realpath(
-        resolve(root, "." + decodeURIComponent(url.pathname)),
-      );
-      if (!path.startsWith(root + sep + "assets" + sep)) throw Error();
-      const body = await readFile(path);
-      const ext = path.split(".").pop();
-      await route.fulfill({
-        status: 200,
-        body,
-        contentType:
-          {
-            css: "text/css",
-            woff2: "font/woff2",
-            woff: "font/woff",
-            png: "image/png",
-            webp: "image/webp",
-            svg: "image/svg+xml",
-            jpg: "image/jpeg",
-          }[ext] || "application/octet-stream",
-      });
-    } catch {
-      failures.add(url.pathname);
-      await route.abort();
-    }
-  });
-  try {
+    });
     const tab = await context.newPage();
     const fonts = (
       await readFile(
@@ -133,6 +164,7 @@ export async function renderDelivery(
     );
     const results = [];
     for (const savedPage of orderedPages(document)) {
+      signal?.throwIfAborted();
       const page = structuredClone(savedPage);
       // Avoid silently downscaling unusually large studio documents.
       if (page.width * page.height > 24000000)
@@ -264,8 +296,10 @@ html,body{margin:0;padding:0;background:white}*{box-sizing:border-box}.studio-ca
         height: meta.height,
       });
     }
+    signal?.throwIfAborted();
     return results;
   } finally {
+    signal?.removeEventListener("abort", cancel);
     await context.close();
   }
 }

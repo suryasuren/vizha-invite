@@ -132,14 +132,27 @@ export default function initialize(scope, services) {
     });
     async function db(method, value, store = "projects") {
       const database = await dbPromise;
+      if (store === "assets" && method === "put")
+        value = await encodePhotoAsset(value);
       return new Promise((resolve, reject) => {
         const tx = database.transaction(
             store,
             ["getAll", "get"].includes(method) ? "readonly" : "readwrite",
           ),
           req = tx.objectStore(store)[method](value);
-        tx.oncomplete = () => resolve(req.result);
+        tx.oncomplete = () => {
+          let result = req.result;
+          if (store === "assets" && method === "get")
+            result = decodePhotoAsset(result, services.cart.userId);
+          if (store === "assets" && method === "getAll")
+            result = result
+              .map((record) => decodePhotoAsset(record, services.cart.userId))
+              .filter(Boolean);
+          resolve(result);
+        };
         tx.onerror = () => reject(tx.error);
+        tx.onabort = () =>
+          reject(tx.error || new Error("Local save was interrupted."));
       });
     }
     dbPromise.catch(() => {});
@@ -182,29 +195,6 @@ export default function initialize(scope, services) {
         preventScroll: true,
       });
     }
-    $(".studio-header").insertAdjacentHTML(
-      "beforeend",
-      button(
-        "add-to-cart",
-        "Add to cart",
-        'id="add-to-cart-button" class="primary" disabled',
-      ) + button("help", "Help", 'class="studio-help-button"'),
-    );
-    $("#preview-button").classList.remove("primary");
-    $(".canvas-toolbar").innerHTML =
-      '<span id="canvas-label">Your invitation</span><div class="canvas-tools">' +
-      button("select-mode", "Select", 'aria-pressed="true"') +
-      button("pan-mode", "Pan", 'aria-pressed="false"') +
-      button("guides", "Guides", 'aria-pressed="false"') +
-      '</div><span id="canvas-hint">Select an element to edit</span>';
-    $(".zoom-controls").insertAdjacentHTML(
-      "beforeend",
-      button("zoom-100", "100%", 'aria-label="View at 100 percent"'),
-    );
-    $(".canvas-footer").insertAdjacentHTML(
-      "beforebegin",
-      '<div id="page-strip" class="page-strip" aria-label="Invitation pages"></div>',
-    );
     $("body").insertAdjacentHTML(
       "beforeend",
       '<nav class="studio-mobile-nav" aria-label="Studio areas"><button data-mobile="canvas" aria-pressed="true">Canvas</button><button data-mobile="tools" aria-pressed="false">Tools</button><button data-mobile="properties" aria-pressed="false">Properties</button></nav><dialog id="studio-dialog" aria-labelledby="studio-dialog-heading"><header><h2 id="studio-dialog-heading"></h2><button id="dialog-close" type="button" aria-label="Close dialog">×</button></header><div id="studio-dialog-body"></div></dialog><input type="file" id="svg-import" accept=".svg,image/svg+xml" hidden><p id="selection-status" class="visually-hidden" role="status"></p>',
@@ -511,7 +501,7 @@ export default function initialize(scope, services) {
         pages
           .map(
             (p, i) =>
-              `<div class="page-tab${p.pageId === d.pageId ? " is-current" : ""}">${button("page", `<span class="page-mini" aria-hidden="true">${core.markup(p)}</span><span>${esc(p.pageName || "Page " + (i + 1))}${p.pageId === d.pageId ? " · Editing" : ""}</span>`, `data-index="${p.pageId === d.pageId ? 0 : d.pages.findIndex((other) => other.pageId === p.pageId) + 1}" aria-pressed="${p.pageId === d.pageId}"`)}${button("delete-page", '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>', `class="page-close" data-page-id="${esc(p.pageId)}" aria-label="Delete page ${i + 1}: ${esc(p.pageName || "Invitation")}" title="${pages.length === 1 ? "Keep at least one page" : "Delete page"}"${pages.length === 1 ? " disabled" : ""}`)}</div>`,
+              `<div class="page-tab${p.pageId === d.pageId ? " is-current" : ""}">${button("page", `<span class="page-mini" aria-hidden="true">${core.markup(p, false, { thumbnail: true })}</span><span>${esc(p.pageName || "Page " + (i + 1))}${p.pageId === d.pageId ? " · Editing" : ""}</span>`, `data-index="${p.pageId === d.pageId ? 0 : d.pages.findIndex((other) => other.pageId === p.pageId) + 1}" aria-pressed="${p.pageId === d.pageId}"`)}${button("delete-page", '<svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>', `class="page-close" data-page-id="${esc(p.pageId)}" aria-label="Delete page ${i + 1}: ${esc(p.pageName || "Invitation")}" title="${pages.length === 1 ? "Keep at least one page" : "Delete page"}"${pages.length === 1 ? " disabled" : ""}`)}</div>`,
           )
           .join("") + button("new-page", "+", 'aria-label="Add a blank page"');
     }
@@ -2393,81 +2383,10 @@ export default function initialize(scope, services) {
         $("#language-copy-preview").innerHTML = "";
       };
     }
-    function guestCopies() {
-      const d = api.getDoc(),
-        texts = d.layers.filter((l) => l.type === "text" && !l.locked);
-      dialog(
-        "Personalise copies for your guests",
-        `<p>Choose the text layer that contains your guest greeting. Each name replaces that layer in a separate watermarked PDF page. Your invitation stays unchanged.</p>${select(
-          "guest-layer",
-          "Replace this text layer",
-          texts.map((l) => [l.id, esc(l.label)]),
-          texts.find((l) => /guest/i.test(l.label))?.id || texts[0]?.id,
-        )}<label class="tool-field">Guest names · one per line<textarea id="guest-names" rows="5" maxlength="3000"></textarea></label><label class="ratio-control"><input type="checkbox" id="guest-confirm"> I have checked the selected layer and guest names.</label>${button("generate-guests", "Create guest proof PDF", 'class="primary"')}<p id="guest-progress" role="status"></p>`,
-      );
-      $('[data-tool="generate-guests"]').onclick = async () => {
-        const status = $("#guest-progress"),
-          names = $("#guest-names")
-            .value.split("\n")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        if (
-          !names.length ||
-          names.length > 20 ||
-          names.some((n) => n.length > 100) ||
-          !$("#guest-confirm").checked
-        ) {
-          status.textContent =
-            "Enter 1–20 names (up to 100 characters each) and confirm your review.";
-          return;
-        }
-        const b = $('[data-tool="generate-guests"]');
-        b.disabled = true;
-        try {
-          const canvases = [];
-          for (const [i, name] of names.entries()) {
-            if (!$("#guest-progress")) return;
-            status.textContent = `Preparing ${i + 1} of ${names.length}…`;
-            const page = copy(d),
-              layer = page.layers.find((l) => l.id === $("#guest-layer").value);
-            layer.text = name;
-            layer.runs = null;
-            const result = await services.VizhaStudioExport.canvas(page, 1);
-            if (
-              result.warnings.some((w) =>
-                w.startsWith(layer.label + ": wording"),
-              )
-            )
-              throw Error(
-                `“${name}” does not fit. Enlarge the guest text box before creating copies.`,
-              );
-            const qr = await services.VizhaStudioExport.verifyQR(
-              result.canvas,
-              page,
-            );
-            if (qr.some((q) => !q.ok))
-              throw Error(
-                "A QR code could not be read. Fix it in the invitation before creating copies.",
-              );
-            canvases.push(result.canvas);
-          }
-          const pdf = await services.VizhaStudioExport.pdf(canvases);
-          download(pdf, "Vizha-guest-proofs.pdf");
-          status.textContent =
-            "Guest proofs downloaded. Review each page before sharing.";
-        } catch (err) {
-          status.textContent = err.message;
-          notify(err.message);
-        } finally {
-          b.disabled = false;
-        }
-      };
-    }
     scope.listen($("body"), "click", (e) => {
       const b = e.target.closest("[data-tool]");
       if (!b || !api.getDoc()) return;
       if (b.dataset.tool === "bilingual") bilingual();
-      if (b.dataset.tool === "guest-copies") guestCopies();
     });
     scope.listen($("#workspace"), "click", (e) => {
       const b = e.target.closest("[data-decoration]");
@@ -2545,11 +2464,13 @@ export default function initialize(scope, services) {
         } catch {
           if (api.getDoc() === opening) original = copy(opening);
         }
+        if (scope.disposed) return;
         if (api.getDoc() === opening) {
           render();
           const projectId = new URLSearchParams(location.search).get("project");
           if (projectId) {
             const p = await db("get", projectId);
+            if (scope.disposed) return;
             if (
               p?.doc.design === opening.design &&
               p?.doc.language === opening.language
@@ -2586,3 +2507,4 @@ export default function initialize(scope, services) {
     };
   };
 }
+import { encodePhotoAsset, decodePhotoAsset } from "../photo-local.js";

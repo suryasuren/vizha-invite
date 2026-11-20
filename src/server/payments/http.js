@@ -1,39 +1,23 @@
+import { contractJSON, requestSchemas } from "../api/contracts.js";
+import { paymentFailure } from "./failure.js";
 import { paymentConfig, PaymentError } from "./config.js";
 import { paymentStore } from "./store.js";
 import { razorpayClient } from "./razorpay.js";
-import { paymentService, digest } from "./service.js";
+import { paymentService } from "./service.js";
+import {
+  readRequestBody,
+  RequestBodyError,
+  decodeJSONBody,
+} from "../request-body.js";
 
-export const json = (body, status = 200, headers = {}) =>
-  Response.json(body, {
-    status,
-    headers: {
-      "Cache-Control": "no-store, private",
-      "X-Content-Type-Options": "nosniff",
-      ...headers,
-    },
-  });
 export async function readBody(request, limit) {
-  if (Number(request.headers.get("content-length")) > limit)
-    throw new PaymentError("Checkout data is too large.", 413);
-  const reader = request.body?.getReader();
-  if (!reader) throw new PaymentError("Missing request body.");
-  const chunks = [];
-  let size = 0;
   try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > limit) {
-        await reader.cancel();
-        throw new PaymentError("Checkout data is too large.", 413);
-      }
-      chunks.push(Buffer.from(value));
-    }
-  } finally {
-    reader.releaseLock();
+    return await readRequestBody(request, limit);
+  } catch (error) {
+    if (error instanceof RequestBodyError)
+      throw new PaymentError(error.message, error.status);
+    throw error;
   }
-  return Buffer.concat(chunks);
 }
 export function sameOrigin(request) {
   const target = new URL(request.url);
@@ -80,12 +64,16 @@ export async function handlePayment(request, action) {
         throw new PaymentError("Invalid origin.", 403);
       const session = await runtime.auth.api.getSession({
         headers: request.headers,
-        query: { disableCookieCache: true },
+        query: { disableCookieCache: true, disableRefresh: true },
       });
       const pendingOrderId = session?.user.emailVerified
         ? await checkoutRecoveryOrder(runtime.pool, session.user.id)
         : null;
-      return json({ enabled: true, mode: "test", pendingOrderId });
+      return contractJSON("paymentConfig", {
+        enabled: true,
+        mode: "test",
+        pendingOrderId,
+      });
     }
     const store = paymentStore(config);
     const service = paymentService({
@@ -104,20 +92,17 @@ export async function handlePayment(request, action) {
         return checkoutProducts(runtime.pool, ids);
       },
     });
-    if (action === "webhook") {
-      const raw = await readBody(request, 1024 * 1024);
-      return json(
-        await service.webhook(
-          raw,
-          request.headers.get("x-razorpay-signature"),
-          request.headers.get("x-razorpay-event-id"),
-        ),
-      );
-    }
+
     sameOrigin(request);
     const { user, profile } = await requireUser(request.headers, true);
     const owner = `user:${runtime.config.environment}:${user.id}`;
-    if (!request.headers.get("content-type")?.startsWith("application/json"))
+    if (
+      request.headers
+        .get("content-type")
+        ?.split(";")[0]
+        .trim()
+        .toLowerCase() !== "application/json"
+    )
       throw new PaymentError("Expected JSON.", 415);
     const raw = await readBody(
       request,
@@ -125,46 +110,63 @@ export async function handlePayment(request, action) {
     );
     let payload;
     try {
-      payload = JSON.parse(raw.toString("utf8"));
+      payload = decodeJSONBody(raw);
     } catch {
       throw new PaymentError("Invalid request.");
     }
     if (!payload || typeof payload !== "object" || Array.isArray(payload))
       throw new PaymentError("Invalid request.");
-    // Shared, atomic throttle across instances. No customer IP is stored.
-    const bucket = Math.floor(Date.now() / (action === "orders" ? 3000 : 1000));
-    if (
-      !(await store.insert(`rate-${digest(owner)}-${action}-${bucket}`, {
-        at: Date.now(),
-      }))
-    )
-      return json(
-        { error: "Please wait a moment before checking again." },
+    const schema = {
+      orders: requestSchemas.paymentOrder,
+      verify: requestSchemas.paymentVerify,
+      status: requestSchemas.paymentStatus,
+    }[action];
+    if (!schema?.safeParse(payload).success)
+      throw new PaymentError("Invalid request.");
+    const { consumeRate, rateKey } = await import("../auth/rate-limit.ts");
+    const rate = await consumeRate(
+      runtime.pool,
+      rateKey(runtime.config.secret, `payment:${owner}:${action}`),
+      action === "orders" ? 3 : 1,
+      1,
+    );
+    if (!rate.allowed)
+      return contractJSON(
+        "error",
+        {
+          error: "Please wait a moment before checking again.",
+          code: "RATE_LIMITED",
+        },
         429,
-        { "Retry-After": "3" },
+        { "Retry-After": String(rate.retryAfter) },
       );
     if (action === "orders") {
+      const { checkoutCartItems } = await import("../commerce/cart.ts");
+      payload.items = await checkoutCartItems(
+        runtime.pool,
+        user.id,
+        payload.items,
+      );
       payload.details = {
         ...payload.details,
         email: user.email,
         name: profile.name,
       };
-      return json(await service.create(payload, owner, user.id));
+      return contractJSON(
+        "paymentOrder",
+        await service.create(payload, owner, user.id),
+      );
     }
-    if (action === "verify") return json(await service.verify(payload, owner));
-    return json(await service.status(payload.orderId, owner));
-  } catch (error) {
-    if (error?.code === "UNAUTHENTICATED" || error?.code === "PROFILE_REQUIRED")
-      return json({ error: error.message, code: error.code }, error.status);
-    if (error instanceof PaymentError)
-      return json({ error: error.message }, error.status);
-    console.error("Payment request failed", { action });
-    return json(
-      {
-        error:
-          "Payment processing is temporarily unavailable. Your cart is saved. Check payment status before retrying.",
-      },
-      503,
+    if (action === "verify")
+      return contractJSON(
+        "paymentStatus",
+        await service.verify(payload, owner),
+      );
+    return contractJSON(
+      "paymentStatus",
+      await service.status(payload.orderId, owner),
     );
+  } catch (error) {
+    return paymentFailure(error);
   }
 }

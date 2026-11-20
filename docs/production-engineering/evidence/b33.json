@@ -1,0 +1,3195 @@
+{
+  "batch": "B33",
+  "checkedAt": "2026-11-19T12:01:01.803800+00:00",
+  "revision": "5baa82cf317130d43d9cf36b333de61c8fb4af9a",
+  "productReleaseApproved": false,
+  "scope": "Current v1 item-specific implementation and isolated hosted staging acceptance. Test payments only; no product-site deployment, live purchase, refund attempt, merge, billing change or blanket release approval.",
+  "uiChanged": false,
+  "ci": {
+    "revision": "5baa82cf317130d43d9cf36b333de61c8fb4af9a",
+    "unitTests": 168,
+    "postgresTests": 74,
+    "backend": {
+      "runId": 44516895445,
+      "conclusion": "success",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        }
+      ]
+    },
+    "openapi": {
+      "runId": 44516895254,
+      "conclusion": "success"
+    },
+    "security": {
+      "runId": 44516895479,
+      "conclusion": "success"
+    },
+    "checklistBeforeAcceptance": {
+      "runId": 44516895301,
+      "conclusion": "success"
+    },
+    "frontendCurrent": {
+      "runId": 44516895302,
+      "conclusion": "failure",
+      "failedSuite": "lighthouse",
+      "mobileLcpMs": {
+        "/": 5094.169499999999,
+        "/e-invitations/": 5917.919174999999,
+        "/studio/?design=1&language=ta": 9438.551800000001
+      },
+      "mobilePerformanceScore": {
+        "/": 0.81,
+        "/e-invitations/": 0.75,
+        "/studio/?design=1&language=ta": 0.7
+      },
+      "studioMobileTotalBlockingTimeMs": 225,
+      "budgets": {
+        "lcpMs": 2500,
+        "performanceScore": 0.9,
+        "totalBlockingTimeMs": 200
+      }
+    },
+    "lastCompletedFrontend": {
+      "revision": "726495769dfd59f76f3a5a564892b83f9c5f1459",
+      "runId": 44512955140,
+      "conclusion": "failure",
+      "passedSuites": 21,
+      "totalSuites": 22,
+      "failedSuite": "lighthouse",
+      "mobileLcpMs": {
+        "/": 5077.342000000001,
+        "/e-invitations/": 5386.044,
+        "/studio/?design=1&language=ta": 9585.9076
+      }
+    }
+  },
+  "reports": {
+    "hosted-store-race": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T10:54:16.845Z",
+      "siteID": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+      "scope": "Six independent Node processes use the actual encrypted paymentStore and strong-consistency Netlify payment namespace. One generated nonfinancial key only; no provider API, user, order, email or financial mutation.",
+      "checks": [
+        {
+          "name": "Every independent client completes",
+          "status": "PASS"
+        },
+        {
+          "name": "Six distinct processes participate",
+          "status": "PASS"
+        },
+        {
+          "name": "Exactly one atomic insertion wins",
+          "status": "PASS"
+        },
+        {
+          "name": "All clients immediately read the same winner",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted stored value is encrypted",
+          "status": "PASS"
+        }
+      ],
+      "processes": [
+        {
+          "status": "PASS",
+          "pid": 55361,
+          "won": true,
+          "storedCandidate": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 55362,
+          "won": false,
+          "storedCandidate": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 55363,
+          "won": false,
+          "storedCandidate": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 55364,
+          "won": false,
+          "storedCandidate": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 55365,
+          "won": false,
+          "storedCandidate": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 55366,
+          "won": false,
+          "storedCandidate": 0
+        }
+      ],
+      "cleanup": "PASS"
+    },
+    "hosted-provider-recovery": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:10:42.272Z",
+      "siteID": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+      "scope": "Real Razorpay test order with intentionally lost accepted response; immutable claims and encrypted records use the actual isolated Netlify payment namespace. Four independent process instances recover concurrently using GET-only provider clients. No payment attempt, capture, refund, real email or application database order.",
+      "checks": [
+        {
+          "name": "Exactly one provider order-create attempt",
+          "status": "PASS"
+        },
+        {
+          "name": "Claim persists in hosted storage after lost provider reply",
+          "status": "PASS"
+        },
+        {
+          "name": "All concurrent recoveries complete",
+          "status": "PASS"
+        },
+        {
+          "name": "Four distinct processes independently recover",
+          "status": "PASS"
+        },
+        {
+          "name": "Recovery performs no provider mutation",
+          "status": "PASS"
+        },
+        {
+          "name": "One durable request index refers to the original order",
+          "status": "PASS"
+        },
+        {
+          "name": "Immutable order record survives independent reads",
+          "status": "PASS"
+        },
+        {
+          "name": "Provider contains exactly one matching order",
+          "status": "PASS"
+        },
+        {
+          "name": "No payment attempt or money movement",
+          "status": "PASS"
+        }
+      ],
+      "processes": [
+        {
+          "status": "PASS",
+          "pid": 56671,
+          "providerReads": 3,
+          "providerWrites": 0,
+          "exitCode": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 56672,
+          "providerReads": 3,
+          "providerWrites": 0,
+          "exitCode": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 56673,
+          "providerReads": 3,
+          "providerWrites": 0,
+          "exitCode": 0
+        },
+        {
+          "status": "PASS",
+          "pid": 56674,
+          "providerReads": 3,
+          "providerWrites": 0,
+          "exitCode": 0
+        }
+      ],
+      "providerCreateAttempts": 1,
+      "immutableRecordsRetained": true
+    },
+    "operator-payment-recovery": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:20:43.185Z",
+      "checks": [
+        {
+          "name": "Both operator invocations reconcile the retained paid order",
+          "status": "PASS"
+        },
+        {
+          "name": "Both invocations prohibit provider writes",
+          "status": "PASS"
+        },
+        {
+          "name": "Purchase effects are unchanged after repeat recovery",
+          "status": "PASS"
+        },
+        {
+          "name": "Original immutable claim is retained",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Execute the actual operator CLI twice against a retained captured test purchase. Provider access is GET-only. Assert database purchase effects remain unchanged."
+    },
+    "hosted-webhook-process-race": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:49:29.926Z",
+      "checks": [
+        {
+          "name": "Six processes independently observed no event receipt",
+          "status": "PASS"
+        },
+        {
+          "name": "Five reconciliations complete and one injected receipt failure remains retryable",
+          "status": "PASS"
+        },
+        {
+          "name": "Every provider client is GET-only",
+          "status": "PASS"
+        },
+        {
+          "name": "Failed process recovers through the durable event receipt",
+          "status": "PASS"
+        },
+        {
+          "name": "One immutable receipt records the authoritative paid outcome",
+          "status": "PASS"
+        },
+        {
+          "name": "Order, payment, item, financial, cart and delivery effects remain singular",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Six independent Node processes reconcile one generated event descriptor for a retained real captured test purchase, using actual encrypted Netlify storage, staging database and GET-only Razorpay reads. All six observe the receipt missing before a barrier releases them. One injected receipt-write failure occurs after business reconciliation, then retries. This is not a provider redelivery or proof of six distinct Netlify function instances.",
+      "processes": [
+        {
+          "stage": "RESULT",
+          "status": "EXPECTED_FAILURE",
+          "pid": 62271,
+          "providerReads": 2,
+          "providerWrites": 0
+        },
+        {
+          "stage": "RESULT",
+          "status": "PASS",
+          "pid": 62272,
+          "providerReads": 2,
+          "providerWrites": 0
+        },
+        {
+          "stage": "RESULT",
+          "status": "PASS",
+          "pid": 62273,
+          "providerReads": 2,
+          "providerWrites": 0
+        },
+        {
+          "stage": "RESULT",
+          "status": "PASS",
+          "pid": 62274,
+          "providerReads": 2,
+          "providerWrites": 0
+        },
+        {
+          "stage": "RESULT",
+          "status": "PASS",
+          "pid": 62275,
+          "providerReads": 2,
+          "providerWrites": 0
+        },
+        {
+          "stage": "RESULT",
+          "status": "PASS",
+          "pid": 62276,
+          "providerReads": 2,
+          "providerWrites": 0
+        }
+      ],
+      "immutableReceiptRetained": true
+    },
+    "hosted-catalogue-browser": {
+      "status": "PASS",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app/",
+      "checkedAt": "2026-11-19T11:28:37.661Z",
+      "checks": [
+        {
+          "name": "Hosted catalogue API acceptance",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted product identities are unique",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: all contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: all preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: wedding contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: wedding preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: engagement contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: engagement preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: celebrations contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: celebrations preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: default order is deterministic after reload",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: product-name search is case insensitive",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: unmatched search has an accessible empty state",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: search input is rendered as text",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: search can expose the full catalogue",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: closing search preserves catalogue",
+          "status": "PASS"
+        },
+        {
+          "name": "1440: no uncaught browser errors",
+          "status": "PASS"
+        },
+        {
+          "name": "390: all contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "390: all preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "390: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "390: wedding contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "390: wedding preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "390: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "390: engagement contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "390: engagement preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "390: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "390: celebrations contains exactly the matching hosted products",
+          "status": "PASS"
+        },
+        {
+          "name": "390: celebrations preserves descending price order",
+          "status": "PASS"
+        },
+        {
+          "name": "390: selected tab is announced",
+          "status": "PASS"
+        },
+        {
+          "name": "390: default order is deterministic after reload",
+          "status": "PASS"
+        },
+        {
+          "name": "390: product-name search is case insensitive",
+          "status": "PASS"
+        },
+        {
+          "name": "390: unmatched search has an accessible empty state",
+          "status": "PASS"
+        },
+        {
+          "name": "390: search input is rendered as text",
+          "status": "PASS"
+        },
+        {
+          "name": "390: search can expose the full catalogue",
+          "status": "PASS"
+        },
+        {
+          "name": "390: closing search preserves catalogue",
+          "status": "PASS"
+        },
+        {
+          "name": "390: no uncaught browser errors",
+          "status": "PASS"
+        }
+      ],
+      "api": {
+        "status": "PASS",
+        "checkedAt": "2026-11-19T11:28:54.849Z",
+        "scope": "Read-only hosted catalogue contracts, stable repeated reads, query forwarding and rejection. Uses current catalogue data; does not certify representative-volume capacity or cross-request snapshot isolation.",
+        "checks": [
+          {
+            "path": "/api/catalogue/?page=1",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=1",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=10000",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=0",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=01",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=10001",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=1.5",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=1&page=2",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?page=1&page=1",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?category=wedding",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?category=engagement",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=1",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=1",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=10000",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=0",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=01",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=10001",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=1.5",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=1&page=2",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/storefront/catalogue/?page=1&page=1",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?category=",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?category=UPPER",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?category=one&category=two",
+            "status": "PASS",
+            "failures": []
+          },
+          {
+            "path": "/api/catalogue/?category=%27%20OR%201%3D1--",
+            "status": "PASS",
+            "failures": []
+          }
+        ]
+      }
+    },
+    "hosted-operations-baseline": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:15:12.506Z",
+      "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+      "deployId": "6afeda042553739e0f84edcb",
+      "checks": [
+        {
+          "name": "Scheduled monitoring function is deployed",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted /api/payments/webhook/ status",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted /_api/rate-limit/ status",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted /api/session/ status",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted /api/storefront/catalogue/ status",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted /api/session/ status",
+          "status": "PASS"
+        },
+        {
+          "name": "Trusted IDs are distinct across concurrent requests",
+          "status": "PASS"
+        },
+        {
+          "name": "Next.js after and native waitUntil persist every completion",
+          "status": "PASS"
+        },
+        {
+          "name": "Retained event schema and status match each response",
+          "status": "PASS"
+        },
+        {
+          "name": "Client values and cookies are absent from retained events",
+          "status": "PASS"
+        },
+        {
+          "name": "No public log access at /operations-staging-v1/monitor/latest",
+          "status": "PASS"
+        },
+        {
+          "name": "No public log access at /api/operations/",
+          "status": "PASS"
+        },
+        {
+          "name": "Native schedule produces a fresh healthy observation",
+          "status": "PASS"
+        },
+        {
+          "name": "Scheduled retention removes only the expired metadata fixture",
+          "status": "PASS"
+        },
+        {
+          "name": "Baseline has no queued notification or outgoing email",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Actual deployed Next.js and native function request logs, scheduled inspection, private access and retention. No email delivery in this baseline.",
+      "requestLogCount": 5,
+      "observation": {
+        "observedAt": "2026-11-19T11:20:17.170Z",
+        "status": "PASS",
+        "failedChecks": []
+      }
+    },
+    "hosted-operations-alerts": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:22:45.845Z",
+      "checks": [
+        {
+          "name": "Scheduled FAIL credential_lifetimes is acknowledged",
+          "status": "PASS"
+        },
+        {
+          "name": "Generated expiry fixture removed",
+          "status": "PASS"
+        },
+        {
+          "name": "Scheduled PASS recovery is acknowledged",
+          "status": "PASS"
+        },
+        {
+          "name": "Actual route rejects invalid internal response safely",
+          "status": "PASS"
+        },
+        {
+          "name": "Restored account immediately recovers",
+          "status": "PASS"
+        },
+        {
+          "name": "Scheduled FAIL api_failures is acknowledged",
+          "status": "PASS"
+        },
+        {
+          "name": "Scheduled PASS recovery is acknowledged",
+          "status": "PASS"
+        },
+        {
+          "name": "Exactly four scheduled transitions acknowledged",
+          "status": "PASS"
+        }
+      ],
+      "transitions": [
+        {
+          "observedAt": "2026-11-19T11:25:19.031Z",
+          "status": "FAIL",
+          "failedChecks": [
+            "credential_lifetimes"
+          ]
+        },
+        {
+          "observedAt": "2026-11-19T11:30:17.389Z",
+          "status": "PASS",
+          "failedChecks": []
+        },
+        {
+          "observedAt": "2026-11-19T11:35:16.792Z",
+          "status": "FAIL",
+          "failedChecks": [
+            "api_failures"
+          ]
+        },
+        {
+          "observedAt": "2026-11-19T11:40:17.767Z",
+          "status": "PASS",
+          "failedChecks": []
+        }
+      ],
+      "recipient": "vizhainvites2026@gmail.com",
+      "maximumDeliberateMessages": 4,
+      "scope": "Native scheduled inspection and real staging incident/recovery email acknowledgement for generated credential-expiry and response-validation faults. No payment or real sign-in email.",
+      "deployId": "6afedbc357c89b88998f7212",
+      "faultRequestId": "2b26be52-8d89-43f3-926b-cb2ca69d3cde",
+      "fixtureCleanup": "PASS"
+    },
+    "operations-email-delivery": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:40:49.825Z",
+      "recipient": "vizhainvites2026@gmail.com",
+      "messages": [
+        {
+          "subject": "Vizha staging operations: attention required",
+          "createdAt": "2026-11-19 11:25:19.372000+00",
+          "event": "delivered"
+        },
+        {
+          "subject": "Vizha staging operations: recovered",
+          "createdAt": "2026-11-19 11:30:17.658000+00",
+          "event": "delivered"
+        },
+        {
+          "subject": "Vizha staging operations: attention required",
+          "createdAt": "2026-11-19 11:35:17.047000+00",
+          "event": "delivered"
+        },
+        {
+          "subject": "Vizha staging operations: recovered",
+          "createdAt": "2026-11-19 11:40:18.022000+00",
+          "event": "delivered"
+        }
+      ],
+      "providerMessages": 4,
+      "scope": "Read-only provider delivery metadata. Inbox placement requires recipient confirmation.",
+      "recipientInboxConfirmation": {
+        "placement": "Inbox",
+        "messages": 4,
+        "source": "Owner explicitly confirmed all four arrived in Inbox"
+      }
+    },
+    "hosted-sign-in-email": {
+      "startedAt": "2026-11-19T11:43:43.412Z",
+      "recipient": "vizhainvites2026@gmail.com",
+      "attempts": 1,
+      "status": "PASS",
+      "requestId": "b92b253d-aaba-40b5-96cd-803406ffb044",
+      "scope": "One approved real email through deployed staging authentication. No account sign-in, session creation, OTP disclosure or automatic resend. Provider and inbox delivery require separate confirmation.",
+      "providerDelivery": {
+        "status": "PASS",
+        "event": "delivered",
+        "checkedAt": "2026-11-19T11:45:25.654Z",
+        "messages": 1
+      },
+      "recipientInboxConfirmation": {
+        "placement": "Inbox",
+        "source": "Owner explicitly confirmed arrival"
+      }
+    },
+    "hosted-authorization": {
+      "status": "PASS",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "checkedAt": "2026-11-19T11:23:28.353Z",
+      "scope": "Two generated accounts only. No real emails, provider orders or payments. Actual HTTPS routes, schemas, authorization, origin rejection and account-scoped rate recovery.",
+      "checks": [
+        {
+          "name": "1 GET /api/cart/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "1 GET /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "1 GET /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "1 GET /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "1 GET /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "2 PUT /api/cart/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "2 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "2 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "2 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "2 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "3 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "3 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "3 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "3 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "3 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "4 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "4 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "4 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "4 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "4 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "5 GET /api/orders/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "5 GET /api/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "5 GET /api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "5 GET /api/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "5 GET /api/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "6 POST /api/profile/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "6 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "6 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "6 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "6 POST /api/profile/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "7 POST /api/payments/orders/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "7 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "7 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "7 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "7 POST /api/payments/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "8 POST /api/payments/verify/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "8 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "8 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "8 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "8 POST /api/payments/verify/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "9 POST /api/payments/status/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "9 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "9 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "9 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "9 POST /api/payments/status/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "10 POST /api/auth/sign-in/email-otp/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "10 POST /api/auth/sign-in/email-otp/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "10 POST /api/auth/sign-in/email-otp/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "10 POST /api/auth/sign-in/email-otp/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "11 GET /api/cart/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "11 GET /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "11 GET /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "11 GET /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "11 GET /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "12 PUT /api/cart/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "12 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "12 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "12 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "12 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "13 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "13 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "13 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "13 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "13 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "14 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "14 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "14 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "14 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "14 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "15 GET /api/orders/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "15 GET /api/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "15 GET /api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "15 GET /api/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "15 GET /api/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "16 POST /api/payments/orders/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "16 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "16 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "16 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "16 POST /api/payments/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "17 POST /api/payments/verify/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "17 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "17 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "17 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "17 POST /api/payments/verify/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "18 POST /api/payments/status/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "18 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "18 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "18 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "18 POST /api/payments/status/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "19 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "19 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "19 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "19 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "20 GET /api/session/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "20 GET /api/session/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "20 GET /api/session/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "20 GET /api/session/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Account 1: server identity and onboarding",
+          "status": "PASS"
+        },
+        {
+          "name": "21 GET /api/orders/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "21 GET /api/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "21 GET /api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "21 GET /api/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Account 1: empty purchase history",
+          "status": "PASS"
+        },
+        {
+          "name": "22 POST /api/auth/sign-in/email-otp/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "22 POST /api/auth/sign-in/email-otp/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "22 POST /api/auth/sign-in/email-otp/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "22 POST /api/auth/sign-in/email-otp/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "23 GET /api/cart/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "23 GET /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "23 GET /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "23 GET /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "23 GET /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "24 PUT /api/cart/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "24 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "24 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "24 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "24 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "25 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "25 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "25 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "25 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "25 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "26 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "26 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "26 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "26 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "26 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "27 GET /api/orders/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "27 GET /api/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "27 GET /api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "27 GET /api/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "27 GET /api/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "28 POST /api/payments/orders/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "28 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "28 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "28 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "28 POST /api/payments/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "29 POST /api/payments/verify/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "29 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "29 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "29 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "29 POST /api/payments/verify/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "30 POST /api/payments/status/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "30 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "30 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "30 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "30 POST /api/payments/status/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "31 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "31 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "31 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "31 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "32 GET /api/session/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "32 GET /api/session/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "32 GET /api/session/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "32 GET /api/session/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Account 2: server identity and onboarding",
+          "status": "PASS"
+        },
+        {
+          "name": "33 GET /api/orders/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "33 GET /api/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "33 GET /api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "33 GET /api/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Account 2: empty purchase history",
+          "status": "PASS"
+        },
+        {
+          "name": "34 GET /api/storefront/catalogue/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "34 GET /api/storefront/catalogue/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "34 GET /api/storefront/catalogue/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "34 GET /api/storefront/catalogue/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "35 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "35 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "35 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "35 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Owner saves one fixture item",
+          "status": "PASS"
+        },
+        {
+          "name": "36 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 409, received 409",
+          "status": "PASS"
+        },
+        {
+          "name": "36 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "36 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "36 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "36 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "37 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "37 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "37 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "37 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Foreign deletion remains scoped to the empty caller cart",
+          "status": "PASS"
+        },
+        {
+          "name": "38 PUT /api/cart/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "38 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "38 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "38 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "39 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "39 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "39 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "39 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "40 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "40 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "40 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "40 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "41 POST /api/profile/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "41 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "41 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "41 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "42 POST /api/payments/orders/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "42 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "42 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "42 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "43 POST /api/payments/verify/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "43 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "43 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "43 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "44 POST /api/payments/status/: expected HTTP 403, received 403",
+          "status": "PASS"
+        },
+        {
+          "name": "44 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "44 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "44 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "45 POST /api/payments/orders/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "45 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "45 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "45 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "45 POST /api/payments/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "46 POST /api/payments/verify/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "46 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "46 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "46 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "46 POST /api/payments/verify/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "47 POST /api/payments/status/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "47 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "47 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "47 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "47 POST /api/payments/status/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "48 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "48 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "48 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "48 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "49 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "49 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "49 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "49 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "50 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "50 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "50 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "50 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "51 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 415, received 415",
+          "status": "PASS"
+        },
+        {
+          "name": "51 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "51 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "51 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "52 PUT /api/cart/: expected HTTP 413, received 413",
+          "status": "PASS"
+        },
+        {
+          "name": "52 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "52 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "52 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "52 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "53 POST /api/payments/orders/: expected HTTP 413, received 413",
+          "status": "PASS"
+        },
+        {
+          "name": "53 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "53 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "53 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "53 POST /api/payments/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "54 POST /api/profile/: expected HTTP 413, received 413",
+          "status": "PASS"
+        },
+        {
+          "name": "54 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "54 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "54 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "54 POST /api/profile/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "55 POST /api/payments/status/: expected HTTP 413, received 413",
+          "status": "PASS"
+        },
+        {
+          "name": "55 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "55 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "55 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "55 POST /api/payments/status/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "56 POST /api/payments/verify/: expected HTTP 413, received 413",
+          "status": "PASS"
+        },
+        {
+          "name": "56 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "56 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "56 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "56 POST /api/payments/verify/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "57 PUT /api/cart/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "57 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "57 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "57 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "57 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "58 PUT /api/cart/: expected HTTP 409, received 409",
+          "status": "PASS"
+        },
+        {
+          "name": "58 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "58 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "58 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "58 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "59 POST /api/profile/: expected HTTP 400, received 400",
+          "status": "PASS"
+        },
+        {
+          "name": "59 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "59 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "59 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "59 POST /api/profile/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "60 GET /api/cart/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "60 GET /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "60 GET /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "60 GET /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Rejected and foreign mutations preserve owner revision and snapshot",
+          "status": "PASS"
+        },
+        {
+          "name": "61 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "61 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "61 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "61 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "62 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "62 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "62 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "62 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "63 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "63 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "63 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "63 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "64 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "64 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "64 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "64 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "65 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "65 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "65 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "65 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "66 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "66 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "66 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "66 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "67 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "67 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "67 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "67 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "68 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "68 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "68 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "68 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "69 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "69 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "69 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "69 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "70 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "70 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "70 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "70 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "71 POST /api/profile/: expected HTTP 429, received 429",
+          "status": "PASS"
+        },
+        {
+          "name": "71 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "71 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "71 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "71 POST /api/profile/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "Measured profile burst fits within one rate window",
+          "status": "PASS"
+        },
+        {
+          "name": "Hosted 429 has a bounded integer Retry-After",
+          "status": "PASS"
+        },
+        {
+          "name": "72 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "72 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "72 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "72 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Rate limit is isolated to the caller account",
+          "status": "PASS"
+        },
+        {
+          "name": "73 GET /api/session/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "73 GET /api/session/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "73 GET /api/session/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "73 GET /api/session/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "Rejected rate-limited mutation does not persist",
+          "status": "PASS"
+        },
+        {
+          "name": "74 POST /api/profile/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "74 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "74 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "74 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "75 POST /api/auth/sign-out/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "75 POST /api/auth/sign-out/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "75 POST /api/auth/sign-out/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "75 POST /api/auth/sign-out/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "76 GET /api/cart/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "76 GET /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "76 GET /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "76 GET /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "76 GET /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "77 PUT /api/cart/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "77 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "77 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "77 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "77 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "78 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "78 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "78 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "78 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "78 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "79 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "79 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "79 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "79 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "79 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "80 GET /api/orders/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "80 GET /api/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "80 GET /api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "80 GET /api/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "80 GET /api/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "81 POST /api/profile/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "81 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "81 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "81 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "81 POST /api/profile/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "82 POST /api/payments/orders/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "82 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "82 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "82 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "82 POST /api/payments/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "83 POST /api/payments/verify/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "83 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "83 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "83 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "83 POST /api/payments/verify/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "84 POST /api/payments/status/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "84 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "84 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "84 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "84 POST /api/payments/status/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "85 POST /api/auth/sign-out/: expected HTTP 200, received 200",
+          "status": "PASS"
+        },
+        {
+          "name": "85 POST /api/auth/sign-out/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "85 POST /api/auth/sign-out/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "85 POST /api/auth/sign-out/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "86 GET /api/cart/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "86 GET /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "86 GET /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "86 GET /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "86 GET /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "87 PUT /api/cart/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "87 PUT /api/cart/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "87 PUT /api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "87 PUT /api/cart/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "87 PUT /api/cart/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "88 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "88 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "88 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "88 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "88 PUT /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "89 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "89 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "89 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "89 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "89 DELETE /api/cart/items/e53f0c8c-fc79-4fe1-bc33-5d74e85b5cfc/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "90 GET /api/orders/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "90 GET /api/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "90 GET /api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "90 GET /api/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "90 GET /api/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "91 POST /api/profile/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "91 POST /api/profile/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "91 POST /api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "91 POST /api/profile/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "91 POST /api/profile/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "92 POST /api/payments/orders/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "92 POST /api/payments/orders/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "92 POST /api/payments/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "92 POST /api/payments/orders/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "92 POST /api/payments/orders/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "93 POST /api/payments/verify/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "93 POST /api/payments/verify/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "93 POST /api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "93 POST /api/payments/verify/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "93 POST /api/payments/verify/: stable error code",
+          "status": "PASS"
+        },
+        {
+          "name": "94 POST /api/payments/status/: expected HTTP 401, received 401",
+          "status": "PASS"
+        },
+        {
+          "name": "94 POST /api/payments/status/: runtime response schema",
+          "status": "PASS"
+        },
+        {
+          "name": "94 POST /api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "94 POST /api/payments/status/: correlation and MIME safety",
+          "status": "PASS"
+        },
+        {
+          "name": "94 POST /api/payments/status/: stable error code",
+          "status": "PASS"
+        }
+      ],
+      "rateRecovery": {
+        "retryAfterSeconds": 35,
+        "status": "PASS"
+      }
+    },
+    "hosted-payment-completion": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:27:15.840Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app",
+      "scope": "Revalidation of an existing captured Razorpay test purchase: signatures, replay, ownership, history and empty cart. No new order creation, payment attempt, capture, refund or real email.",
+      "checks": [
+        {
+          "name": "/api/session/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/session/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/session/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/session/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Session belongs to generated owner",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/config/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/config/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/config/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/config/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Checkout remains test-only",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: HTTP 400",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Verification 1 preserves paid test order",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Verification 2 preserves paid test order",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Verification 3 preserves paid test order",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "History contains one paid order and one captured payment",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/cart/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/cart/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/cart/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/cart/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Purchased draft stays removed",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-in/email-otp/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-in/email-otp/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-in/email-otp/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-in/email-otp/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/profile/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/profile/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/profile/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/profile/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/status/: HTTP 404",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/status/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/status/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/status/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: HTTP 404",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/payments/verify/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/orders/: correlation ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Foreign account cannot see purchased order",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-out/: HTTP 200",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-out/: response contract",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-out/: private response",
+          "status": "PASS"
+        },
+        {
+          "name": "/api/auth/sign-out/: correlation ID",
+          "status": "PASS"
+        }
+      ]
+    },
+    "real-provider-webhooks": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:31:46.114Z",
+      "checks": [
+        {
+          "name": "Real captured and paid provider callbacks entered the durable inbox",
+          "status": "PASS"
+        },
+        {
+          "name": "Native worker completed each real provider event within two minutes",
+          "status": "PASS"
+        },
+        {
+          "name": "Provider callbacks alone produce one captured purchase",
+          "status": "PASS"
+        },
+        {
+          "name": "Paid item is removed from the originating cart",
+          "status": "PASS"
+        },
+        {
+          "name": "Test payment does not enqueue fulfilment or email",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Read-only database observation after a real Razorpay Test Mode success. Browser callback is captured locally only; no app verify/status recovery is called before this observation. Genuine provider callbacks must enter and complete the deployed native inbox worker. Financial records retained.",
+      "purchase": {
+        "status": "paid",
+        "mode": "test",
+        "amount": 29382,
+        "paid": true,
+        "payments": 1,
+        "captured": 1,
+        "items": 1,
+        "deliveries": 0,
+        "original_cart_items": 0
+      },
+      "events": [
+        {
+          "event_type": "payment.captured",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 62.079144
+        },
+        {
+          "event_type": "order.paid",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 63.398129
+        }
+      ]
+    },
+    "real-provider-webhooks-rotation": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:48:23.350Z",
+      "checks": [
+        {
+          "name": "Real captured and paid provider callbacks entered the durable inbox",
+          "status": "PASS"
+        },
+        {
+          "name": "Native worker completed each real provider event within two minutes",
+          "status": "PASS"
+        },
+        {
+          "name": "Provider callbacks alone produce one captured purchase",
+          "status": "PASS"
+        },
+        {
+          "name": "Paid item is removed from the originating cart",
+          "status": "PASS"
+        },
+        {
+          "name": "Test payment does not enqueue fulfilment or email",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Read-only database observation after a real Razorpay Test Mode success following the controlled provider secret update. Browser callback is captured locally only; no app verify/status recovery is called before this observation. Genuine provider callbacks must enter and complete the deployed native inbox worker. Financial records retained.",
+      "purchase": {
+        "status": "paid",
+        "mode": "test",
+        "amount": 29382,
+        "paid": true,
+        "payments": 1,
+        "captured": 1,
+        "items": 1,
+        "deliveries": 0,
+        "original_cart_items": 0
+      },
+      "events": [
+        {
+          "event_type": "payment.captured",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 56.092588
+        },
+        {
+          "event_type": "order.paid",
+          "state": "processed",
+          "attempts": 1,
+          "completed": true,
+          "completion_seconds": 56.748494
+        }
+      ]
+    },
+    "webhook-rotation-grace": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:42:53.581Z",
+      "deployId": "6afee0733edb653492f1a4a5",
+      "previousSecretExpiresAt": "2026-11-20T12:40:53.298Z",
+      "checks": [
+        {
+          "name": "previous signature status",
+          "status": "PASS"
+        },
+        {
+          "name": "previous native contract",
+          "status": "PASS"
+        },
+        {
+          "name": "previous private correlated response",
+          "status": "PASS"
+        },
+        {
+          "name": "current signature status",
+          "status": "PASS"
+        },
+        {
+          "name": "current native contract",
+          "status": "PASS"
+        },
+        {
+          "name": "current private correlated response",
+          "status": "PASS"
+        },
+        {
+          "name": "unknown signature status",
+          "status": "PASS"
+        },
+        {
+          "name": "unknown native contract",
+          "status": "PASS"
+        },
+        {
+          "name": "unknown private correlated response",
+          "status": "PASS"
+        },
+        {
+          "name": "tampered signature status",
+          "status": "PASS"
+        },
+        {
+          "name": "tampered native contract",
+          "status": "PASS"
+        },
+        {
+          "name": "tampered private correlated response",
+          "status": "PASS"
+        }
+      ],
+      "scope": "Exact raw-body signatures on the deployed native route, using both current and previous secrets during bounded grace. Unsupported fixture event is authenticated then ignored without enqueueing; no payment or email."
+    },
+    "final-deployment": {
+      "status": "PASS",
+      "checkedAt": "2026-11-19T11:56:46.252Z",
+      "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+      "revision": "5baa82cf317130d43d9cf36b333de61c8fb4af9a",
+      "finalDeployId": "6afee379a08c6187ab93c844",
+      "retainedDeployId": "6afee0733edb653492f1a4a5",
+      "checks": [
+        {
+          "name": "Ready artifact has exactly the five approved functions: 6afee379a08c6187ab93c844",
+          "status": "PASS"
+        },
+        {
+          "name": "Ready artifact has exactly the five approved functions: 6afee0733edb653492f1a4a5",
+          "status": "PASS"
+        },
+        {
+          "name": "Final configuration is isolated staging and test-only payments",
+          "status": "PASS"
+        },
+        {
+          "name": "Active project monitoring uses the approved recipient",
+          "status": "PASS"
+        },
+        {
+          "name": "Secret rotation retains only the bounded original retry key",
+          "status": "PASS"
+        },
+        {
+          "name": "Final artifact readiness",
+          "status": "PASS"
+        },
+        {
+          "name": "Final artifact current signature",
+          "status": "PASS"
+        },
+        {
+          "name": "Final artifact previous signature",
+          "status": "PASS"
+        },
+        {
+          "name": "Retained artifact readiness",
+          "status": "PASS"
+        },
+        {
+          "name": "Retained artifact current signature",
+          "status": "PASS"
+        },
+        {
+          "name": "Retained artifact previous signature",
+          "status": "PASS"
+        },
+        {
+          "name": "Restored final artifact readiness",
+          "status": "PASS"
+        },
+        {
+          "name": "Restored final artifact current signature",
+          "status": "PASS"
+        },
+        {
+          "name": "Restored final artifact previous signature",
+          "status": "PASS"
+        },
+        {
+          "name": "Scheduled inspection is healthy and recent",
+          "status": "PASS"
+        },
+        {
+          "name": "No notification remains pending",
+          "status": "PASS"
+        },
+        {
+          "name": "No temporary or public operations endpoint: /__acceptance/api-failure/",
+          "status": "PASS"
+        },
+        {
+          "name": "No temporary or public operations endpoint: /__acceptance/ingress/",
+          "status": "PASS"
+        },
+        {
+          "name": "No temporary or public operations endpoint: /api/operations/",
+          "status": "PASS"
+        }
+      ],
+      "monitor": {
+        "observedAt": "2026-11-19T11:50:17.520Z",
+        "status": "PASS",
+        "failedChecks": []
+      }
+    },
+    "two-user-fixture-verify": {
+      "status": "PASS",
+      "checks": [
+        "Owner cart survives foreign removal unchanged",
+        "Foreign cart remains empty",
+        "Logout revoked both server sessions",
+        "No orders created"
+      ],
+      "checkedAt": "2026-11-19T11:26:32.206Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "two-user-fixture-cleanup": {
+      "status": "PASS",
+      "removedFixtureUsers": 2,
+      "scope": "Only exact generated fixture accounts, their cascaded data, audit events, OTP identifiers and owned rate keys. Shared rate buckets expire normally.",
+      "checkedAt": "2026-11-19T11:26:33.475Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "payment-foreign-fixture-cleanup": {
+      "status": "PASS",
+      "removedFixtureUsers": 1,
+      "scope": "Only exact generated fixture accounts, their cascaded data, audit events, OTP identifiers and owned rate keys. Shared rate buckets expire normally.",
+      "checkedAt": "2026-11-19T11:28:08.100Z",
+      "origin": "https://vizha-readiness-1a7b6313.netlify.app"
+    },
+    "payment-fixture-session-cleanup": {
+      "status": "PASS",
+      "removedGeneratedSessions": 1,
+      "remainingGeneratedSessions": 0,
+      "financialRecordsRetained": true,
+      "checkedAt": "2026-11-19T11:28:08.876Z"
+    },
+    "b33-provider-session-cleanup": {
+      "status": "PASS",
+      "removedGeneratedSessions": 1,
+      "remainingGeneratedSessions": 0,
+      "financialRecordsRetained": true,
+      "checkedAt": "2026-11-19T11:33:58.794Z"
+    },
+    "b33-rotation-session-cleanup": {
+      "status": "PASS",
+      "removedGeneratedSessions": 1,
+      "remainingGeneratedSessions": 0,
+      "financialRecordsRetained": true,
+      "checkedAt": "2026-11-19T11:51:24.891Z"
+    }
+  },
+  "recoveryAttemptHistory": {
+    "initialConcurrentRecovery": "Initial run did not complete all workers; detailed worker reasons were not retained. A GET-only resume recovered the same immutable claim in all four independent processes. The provider receipt confirms one Orders POST total; no creation retry or payment occurred."
+  },
+  "operationalLimits": [
+    "Application metadata retention is seven completed UTC days plus the current day. Financial/event receipts are retained separately.",
+    "Existing hosting, storage and email usage applies; no monitoring subscription was added.",
+    "The monitor cannot independently detect a complete outage of its own hosting platform. External availability monitoring and owner account access/MFA remain separate release responsibilities.",
+    "Six local Node processes against hosted persistence are independent process instances, not evidence of six distinct Netlify function instances.",
+    "The previous webhook secret is accepted only until 2026-11-20T12:40:53.298Z. Expiry is checked per request; legitimate old retries keep the provider retry window."
+  ],
+  "remainingFirst35": {
+    "409": "Real provider delayed, duplicated and out-of-order transport delivery plus genuine refund callback acceptance remains open. The provider rejected the previous refund attempt; no additional refund was attempted. Synthetic/process races and real captured/paid events are not substituted for these missing scenarios.",
+    "65": "Required private-repository branch checks remain unavailable on the current GitHub plan (HTTP 403). Prepared configuration is unapplied; billing and repository visibility are unchanged. Mobile Lighthouse release budgets remain failed on the last completed full run.",
+    "749": "Complete integration acceptance remains open for the missing provider retry/refund scenarios and unresolved release-suite failure; unavailable infrastructure is not counted as passing."
+  }
+}

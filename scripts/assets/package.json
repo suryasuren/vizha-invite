@@ -1,0 +1,9 @@
+{
+  "name": "vizha-asset-migration-tools",
+  "private": true,
+  "type": "module",
+  "description": "Operator-only R2 inventory, migration and verification tooling",
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1172.0"
+  }
+}

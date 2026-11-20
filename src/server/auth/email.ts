@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { decodeJSONBody, readRequestBody } from "../request-body.js";
 import { BackendError, type BackendConfig } from "../environment";
 export function otpSender(
   config: BackendConfig,
@@ -19,8 +20,11 @@ export function otpSender(
     const idempotency = createHmac("sha256", config.secret)
       .update(`${email}:${otp}:${Math.floor(Date.now() / 300000)}`)
       .digest("hex");
+    const signal = AbortSignal.timeout(15000);
     const response = await request("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${config.emailKey}`,
         "Content-Type": "application/json",
@@ -33,13 +37,41 @@ export function otpSender(
         text: `Your Vizha Invites sign-in code is ${otp}. It expires in 5 minutes and can be used once. Do not share it. If you did not request this code, ignore this email.`,
         html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:32px;color:#231f20"><h1 style="color:#851b40;font-size:24px">Vizha Invites</h1><h2>Your sign-in code</h2><p>Enter this code to continue:</p><p style="font-size:32px;letter-spacing:8px;font-weight:bold;color:#851b40">${otp}</p><p>Valid for 5 minutes. This code can be used once.</p><p>Do not share this code. If you did not request it, you can ignore this email.</p></div>`,
       }),
-      signal: AbortSignal.timeout(15000),
+      signal,
     });
+    const unavailable = () =>
+      new BackendError(
+        "We couldn’t send your code. Please try again shortly.",
+        503,
+        "EMAIL_UNAVAILABLE",
+      );
+    let acknowledgement;
+    try {
+      if (
+        !/^application\/json(?:;|$)/i.test(
+          response.headers.get("content-type") || "",
+        )
+      )
+        throw unavailable();
+      acknowledgement = decodeJSONBody(
+        await readRequestBody(
+          {
+            headers: response.headers,
+            body: response.body,
+            signal,
+          },
+          64 * 1024,
+        ),
+      );
+    } catch {
+      void response.body?.cancel().catch(() => {});
+      throw unavailable();
+    }
     if (!response.ok) {
       if (response.status === 403 && /@resend\.dev\b/i.test(config.emailFrom)) {
-        const details = await response.json().catch(() => ({}));
+        const details = acknowledgement;
         if (
-          typeof details.message === "string" &&
+          typeof details?.message === "string" &&
           /only send testing emails to your own email/i.test(details.message)
         )
           throw new BackendError(
@@ -48,11 +80,12 @@ export function otpSender(
             "EMAIL_TEST_RECIPIENT",
           );
       }
-      throw new BackendError(
-        "We couldn’t send your code. Please try again shortly.",
-        503,
-        "EMAIL_UNAVAILABLE",
-      );
+      throw unavailable();
     }
+    if (
+      typeof acknowledgement?.id !== "string" ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(acknowledgement.id)
+    )
+      throw unavailable();
   };
 }

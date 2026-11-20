@@ -15,10 +15,9 @@ import initializeText from "@/features/studio/controller/studio-text.js";
 import initializeAdvanced from "@/features/studio/controller/studio-advanced.js";
 import mountStudio from "@/features/studio/controller/studio.js";
 import qrcode from "./vendor/qrcode-generator.cjs";
-import jsQR from "./vendor/jsQR.cjs";
 
-export async function initialize(scope) {
-  const services = { qrcode, jsQR };
+export async function initialize(scope, catalogue) {
+  const services = { qrcode };
   initializeNetwork(scope, services);
   initializeTypography(scope, services);
   initializePreview(scope, services);
@@ -33,7 +32,14 @@ export async function initialize(scope) {
   initializeText(scope, services);
   initializeAdvanced(scope, services);
   services.cart = createAccountCart(scope, services.VizhaStudio.validate);
-  services.catalogue = await loadCatalogue(scope);
+  const design = Number(
+    new URLSearchParams(location.search).get("design") || "1101",
+  );
+  services.catalogue =
+    catalogue ||
+    (Number.isSafeInteger(design) && design > 0 && design <= 2147483647
+      ? await loadCatalogue(scope, design)
+      : { products: [], featuredIds: [], homeFeaturedIds: [] });
   await services.cart.ready;
   if (scope.disposed) return;
   await mountStudio(scope, services);

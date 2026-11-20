@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-The production preview uses http://localhost:5175. `npm start` serves the production build on port 5173. Deploy with a Next.js-compatible host; `.next/` replaces the former `dist/` build.
+The production preview uses http://127.0.0.1:5175. `npm start` serves the production build on port 5173. Deploy with a Next.js-compatible host; `.next/` replaces the former `dist/` build.
 
 Set `SITE_URL` to the real deployment origin before building to generate canonical URLs and the public sitemap. The server requires its environment-specific PostgreSQL configuration for the catalogue and authenticated cart. Credentials are never provided to the browser. Test checkout requires the server-only Razorpay configuration below.
 

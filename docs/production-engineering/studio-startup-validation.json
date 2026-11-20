@@ -1,0 +1,961 @@
+{
+  "state": "CI FOUND WEBKIT RESIZE ERROR; CORRECTION VERIFIED LOCALLY; CLEAN CI PENDING",
+  "checkedAt": "2026-11-20T04:26:10.473559+00:00",
+  "scope": "Performance and editor regression work within original rows 31\u2013100. No new completed checklist item or release approval.",
+  "change": [
+    "Extract the existing document validation/rendering factory and shared in-memory/local draft recovery store without changing their contracts.",
+    "Render one validated background image while the editor controller loads; preserve stored artwork and skip unreadable storage, unavailable designs, cart edits and saved projects.",
+    "Keep preview inert and editing disabled until the full controller completes; dispose early artwork on failure, timeout or navigation.",
+    "Preserve exact canvas scale after DOM patching; CSS attribute serialization had rounded reused transforms."
+  ],
+  "sourceDigests": {
+    "src/features/studio/StudioSurface.tsx": "f7557ce2d4b388a68bf4c02c98c36a6c3552e98c3668945992e8c87d245e02c4",
+    "src/features/studio/initialize-preview.js": "c3cb44cc94723fd1699d42d938d3162bd7d72c25100ab906f2fa1136e7158643",
+    "src/features/studio/initialize.js": "a7be77e25aad9002ec406046f769aac329ce8b17ccc504e6e928a206a522ebfa",
+    "src/features/studio/controller/studio-document.js": "18b46e1035ca53861a2e082a7ef4f7cfa0bb11468996703e4b81e3c90c64738e",
+    "src/features/studio/controller/studio-document-model.js": "4efc4bc534fde3b7697827a12dbafd41bd0d2a649d0c34976fc454127e7f42b5",
+    "src/features/studio/controller/studio-drafts.js": "9941cc8f8226c70241617a5e7ef965a4b280e8b6c321acdcd929be3bda0b5312",
+    "src/features/studio/controller/studio.js": "4e20bb723d22d64092fa6d12087a829a4031814812c122ebc49186ac693a9bde",
+    "tests/migration/studio-startup.mjs": "bc0f2e5b76525f1e99979425459a69d524bf9c25ac108f54fbbd111c5d2ef3ff",
+    "tests/migration/studio-render-parity.mjs": "296095929491def6d2f77f02470841e89d5dd7e6a6fac574d8af8a98c75a0478",
+    "scripts/backend/quality.ts": "590d27d2e7e413d8078df7b95b36b6223b6c30ba43168a23303eda173970a796"
+  },
+  "validation": {
+    "types": "PASS",
+    "lint": "PASS",
+    "format": "PASS",
+    "unitTests": {
+      "passed": 246,
+      "failed": 0
+    },
+    "databaseTests": {
+      "passed": 83,
+      "failed": 0
+    },
+    "domainTests": {
+      "passed": 60,
+      "failed": 0
+    },
+    "documentModelParity": {
+      "status": "PASS",
+      "inputs": 505,
+      "validDocuments": 503,
+      "identicalMarkupComparisons": 3018
+    },
+    "startup": [
+      {
+        "browser": "chromium",
+        "test": "fresh",
+        "status": "PASS",
+        "previewMs": 216,
+        "readyMs": 297
+      },
+      {
+        "browser": "chromium",
+        "test": "custom",
+        "status": "PASS",
+        "previewMs": 129,
+        "readyMs": 208
+      },
+      {
+        "browser": "chromium",
+        "test": "corrupt",
+        "status": "PASS",
+        "previewMs": 228,
+        "readyMs": 305
+      },
+      {
+        "browser": "chromium",
+        "test": "blocked",
+        "status": "PASS",
+        "previewMs": 231,
+        "readyMs": 310
+      },
+      {
+        "browser": "chromium",
+        "test": "cart-edit",
+        "status": "PASS",
+        "previewMs": 227,
+        "readyMs": 254
+      },
+      {
+        "browser": "chromium",
+        "test": "saved-project",
+        "status": "PASS",
+        "previewMs": 223,
+        "readyMs": 301
+      },
+      {
+        "browser": "chromium",
+        "test": "navigate-away",
+        "status": "PASS",
+        "previewMs": 127,
+        "readyMs": 284
+      },
+      {
+        "browser": "chromium",
+        "test": "module-failure",
+        "status": "PASS",
+        "previewMs": 108,
+        "readyMs": 1042
+      },
+      {
+        "browser": "chromium",
+        "test": "timeout",
+        "status": "PASS",
+        "previewMs": 126,
+        "readyMs": 15694
+      },
+      {
+        "browser": "firefox",
+        "test": "fresh",
+        "status": "PASS",
+        "previewMs": 606,
+        "readyMs": 717
+      },
+      {
+        "browser": "firefox",
+        "test": "custom",
+        "status": "PASS",
+        "previewMs": 135,
+        "readyMs": 172
+      },
+      {
+        "browser": "firefox",
+        "test": "corrupt",
+        "status": "PASS",
+        "previewMs": 490,
+        "readyMs": 521
+      },
+      {
+        "browser": "firefox",
+        "test": "blocked",
+        "status": "PASS",
+        "previewMs": 227,
+        "readyMs": 345
+      },
+      {
+        "browser": "firefox",
+        "test": "cart-edit",
+        "status": "PASS",
+        "previewMs": 222,
+        "readyMs": 255
+      },
+      {
+        "browser": "firefox",
+        "test": "saved-project",
+        "status": "PASS",
+        "previewMs": 234,
+        "readyMs": 338
+      },
+      {
+        "browser": "firefox",
+        "test": "navigate-away",
+        "status": "PASS",
+        "previewMs": 136,
+        "readyMs": 248
+      },
+      {
+        "browser": "firefox",
+        "test": "module-failure",
+        "status": "PASS",
+        "previewMs": 140,
+        "readyMs": 1107
+      },
+      {
+        "browser": "firefox",
+        "test": "timeout",
+        "status": "PASS",
+        "previewMs": 121,
+        "readyMs": 15772
+      },
+      {
+        "browser": "webkit",
+        "test": "fresh",
+        "status": "PASS",
+        "previewMs": 180,
+        "readyMs": 300
+      },
+      {
+        "browser": "webkit",
+        "test": "custom",
+        "status": "PASS",
+        "previewMs": 139,
+        "readyMs": 218
+      },
+      {
+        "browser": "webkit",
+        "test": "corrupt",
+        "status": "PASS",
+        "previewMs": 237,
+        "readyMs": 268
+      },
+      {
+        "browser": "webkit",
+        "test": "blocked",
+        "status": "PASS",
+        "previewMs": 236,
+        "readyMs": 363
+      },
+      {
+        "browser": "webkit",
+        "test": "cart-edit",
+        "status": "PASS",
+        "previewMs": 234,
+        "readyMs": 262
+      },
+      {
+        "browser": "webkit",
+        "test": "saved-project",
+        "status": "PASS",
+        "previewMs": 238,
+        "readyMs": 363
+      },
+      {
+        "browser": "webkit",
+        "test": "navigate-away",
+        "status": "PASS",
+        "previewMs": 132,
+        "readyMs": 285
+      },
+      {
+        "browser": "webkit",
+        "test": "module-failure",
+        "status": "PASS",
+        "previewMs": 137,
+        "readyMs": 1077
+      },
+      {
+        "browser": "webkit",
+        "test": "timeout",
+        "status": "PASS",
+        "previewMs": 141,
+        "readyMs": 15725
+      }
+    ],
+    "renderParity": [
+      {
+        "width": 1440,
+        "changed": 0,
+        "htmlSame": true,
+        "imagesSame": true,
+        "canvasSame": true
+      },
+      {
+        "width": 390,
+        "changed": 0,
+        "htmlSame": true,
+        "imagesSame": true,
+        "canvasSame": true
+      }
+    ],
+    "visualComparison": {
+      "total": 38,
+      "exactMatches": 38,
+      "changedPixels": 0,
+      "threshold": 0
+    },
+    "otherProductionSuites": [
+      "navigation: PASS in Chromium, Firefox and WebKit, including storage-full recovery and rapid navigation",
+      "personalization: PASS in three engines",
+      "regression: PASS in three engines after precision fix",
+      "content-security: PASS",
+      "loading: PASS",
+      "delivery-download: PASS"
+    ],
+    "exports": {
+      "status": "PASS",
+      "invitations": 3,
+      "originalResolutionPages": 6,
+      "privatePayloadsReopened": 3,
+      "duplicateSends": 0,
+      "provider": "captured; no email sent"
+    }
+  },
+  "cleanup": {
+    "startup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_dad2e5d856f24f4886b83bb541bd5587",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "database": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_e6a9f7f96d0d4efe99f74cff7a84a1aa",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    }
+  },
+  "http1Lighthouse": [
+    {
+      "file": "_-desktop.json",
+      "lcpMs": 1065.4940000000001,
+      "performance": 0.98,
+      "contentValid": true
+    },
+    {
+      "file": "_-mobile.json",
+      "lcpMs": 3449.5177499999995,
+      "performance": 0.91,
+      "contentValid": true
+    },
+    {
+      "file": "_e-invitations_-desktop.json",
+      "lcpMs": 836.6045000000001,
+      "performance": 0.99,
+      "contentValid": true
+    },
+    {
+      "file": "_e-invitations_-mobile.json",
+      "lcpMs": 3689.83525,
+      "performance": 0.88,
+      "contentValid": true
+    },
+    {
+      "file": "_studio_-desktop.json",
+      "lcpMs": 707.49725,
+      "performance": 1,
+      "contentValid": true
+    },
+    {
+      "file": "_studio_-mobile.json",
+      "lcpMs": 3379.556,
+      "performance": 0.92,
+      "contentValid": true
+    }
+  ],
+  "unchangedBudgetFailures": [
+    {
+      "route": "/",
+      "profile": "mobile",
+      "metric": "largest-contentful-paint",
+      "actual": 3449.5177499999995,
+      "target": 2500,
+      "status": "FAIL"
+    },
+    {
+      "route": "/e-invitations/",
+      "profile": "mobile",
+      "metric": "largest-contentful-paint",
+      "actual": 3689.83525,
+      "target": 2500,
+      "status": "FAIL"
+    },
+    {
+      "route": "/e-invitations/",
+      "profile": "mobile",
+      "metric": "performance",
+      "actual": 0.88,
+      "target": 0.9,
+      "status": "FAIL"
+    },
+    {
+      "route": "/studio/?design=1&language=ta",
+      "profile": "mobile",
+      "metric": "largest-contentful-paint",
+      "actual": 3379.556,
+      "target": 2500,
+      "status": "FAIL"
+    }
+  ],
+  "performanceScope": "Local single-run samples on a shared Mac running the independent 100-user soak. The final studio HTTP/1.1 LCP is 3380ms versus 4738ms in the earlier adopted-font run. This is lab evidence, not field or hosted acceptance.",
+  "http2DiagnosticBeforePrecisionFix": {
+    "summary": [
+      {
+        "transport": "http1",
+        "route": "/",
+        "lcp": 3442.39175,
+        "score": 0.91,
+        "contentValid": true,
+        "errors": [],
+        "protocols": [
+          "http/1.1"
+        ],
+        "bytes": 554780
+      },
+      {
+        "transport": "http1",
+        "route": "/e-invitations/",
+        "lcp": 3687.332999999999,
+        "score": 0.88,
+        "contentValid": true,
+        "errors": [],
+        "protocols": [
+          "http/1.1"
+        ],
+        "bytes": 457669
+      },
+      {
+        "transport": "http1",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 3682.18475,
+        "score": 0.89,
+        "contentValid": true,
+        "errors": [],
+        "protocols": [
+          "http/1.1",
+          "data"
+        ],
+        "bytes": 602519
+      },
+      {
+        "transport": "http2",
+        "route": "/",
+        "lcp": 2404.0190000000002,
+        "score": 0.98,
+        "contentValid": true,
+        "errors": [],
+        "protocols": [
+          "h2"
+        ],
+        "bytes": 525195
+      },
+      {
+        "transport": "http2",
+        "route": "/e-invitations/",
+        "lcp": 2479.8473,
+        "score": 0.97,
+        "contentValid": true,
+        "errors": [],
+        "protocols": [
+          "h2"
+        ],
+        "bytes": 429533
+      },
+      {
+        "transport": "http2",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 2273.4438,
+        "score": 0.99,
+        "contentValid": true,
+        "errors": [],
+        "protocols": [
+          "h2",
+          "data"
+        ],
+        "bytes": 540303
+      }
+    ],
+    "proxyProtocols": {
+      "2.0": 278
+    }
+  },
+  "http2Limit": "The diagnostic uses a loopback TLS proxy with an ephemeral certificate, unchanged mobile throttling and actual negotiated h2. It does not replace the existing CI gate or verify hosted performance.",
+  "rejectedIterations": [
+    "Full controller prewarming at module evaluation caused delayed-module WebKit failures; start that load inside page initialization.",
+    "Early artwork exposed rounded serialized transforms: 925 desktop pixels differed. The final precise transform assignment restores all 38 exact screenshots.",
+    "The first persistent-failure test aborted only one request and encountered the framework automatic retry; the corrected case keeps the outage active until explicit recovery."
+  ],
+  "remaining": [
+    "Clean CI must verify the WebKit correction before affected acceptance hashes are refreshed.",
+    "Matching corrected staging artifact acceptance.",
+    "Original mobile LCP gates still fail.",
+    "Primary release acceptance awaits the owner-selected deployment-credit reset."
+  ],
+  "artifacts": "/private/tmp/vizha-studio-firstpaint/performance-results/studio-preview-final",
+  "ciCandidate": {
+    "commit": "0e8314cab07eadcb0fa68115c6415c15d7d893e3",
+    "backendRun": 44674656879,
+    "frontendRun": 44674656919,
+    "backendPassedSuites": 9,
+    "frontendPassedSuites": 25,
+    "failures": [
+      "WebKit browser-injection and responsive checks: ResizeObserver loop completed with undelivered notifications.",
+      "Original mobile Lighthouse budgets remain incomplete."
+    ],
+    "cleanup": "Backend and frontend owned quality/database fixtures removed successfully.",
+    "artifacts": "/private/tmp/vizha-batch1-readiness/performance-results/ci-0e8314c"
+  },
+  "resizeCorrection": {
+    "checkedAt": "2026-11-20T06:39:46.455295+00:00",
+    "state": "LOCAL PASS; CLEAN CI REQUIRED",
+    "changes": [
+      "Begin stage observation after initial layout and skip fitting when the exact zoom is unchanged.",
+      "Stop disposed editor startup before repainting, saving a draft, or opening a delayed project."
+    ],
+    "sourceDigests": {
+      "scripts/backend/quality.ts": "4b5a8f32dd261c76b114bbdebcacb1439183166729f5d3f36b8b714fb3e6c02f",
+      "src/features/studio/controller/studio.js": "5c616d45bcab0218bbdb1193e5f8f7ee44406b0dd12b0cb7efe9132dffc2e9fa",
+      "src/features/studio/controller/studio-advanced.js": "f1fdfdea9e5d00f0f15545f50af5793d02d7a85e3ba1ce98dffaa829c397b7c5",
+      "tests/migration/studio-startup.mjs": "981824793a69b39c52bf05eb98e70bbdb175d33e4163e01f5db9e79d148f8adf",
+      "tests/migration/studio-resize.mjs": "fcbfde940a633e98f2a73b78e06b2db709944aea801e996b670a168660244e0e"
+    },
+    "startupCases": 30,
+    "resizeCases": [
+      {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "chromium",
+        "viewport": {
+          "width": 320,
+          "height": 740
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "firefox",
+        "viewport": {
+          "width": 320,
+          "height": 740
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      },
+      {
+        "browser": "webkit",
+        "viewport": {
+          "width": 320,
+          "height": 740
+        },
+        "status": "PASS",
+        "checks": [
+          "Startup with motion enabled",
+          "Fitted resize across desktop/mobile breakpoints",
+          "Manual zoom retained",
+          "Fit restored",
+          "Navigation cleanup",
+          "No browser errors"
+        ]
+      }
+    ],
+    "responsiveCases": 132,
+    "security": "PASS in Chromium, Firefox and WebKit",
+    "editorRegression": "PASS in three engines",
+    "pixelComparison": [
+      {
+        "name": "_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 5274720,
+        "ratio": 0
+      },
+      {
+        "name": "_-1440-search.png",
+        "status": "FAIL",
+        "changedPixels": 22,
+        "totalPixels": 5274720,
+        "ratio": 4.170837504170838e-06
+      },
+      {
+        "name": "_-1440-preview.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 5274720,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2180160,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-1440-search.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2180160,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-1440-preview.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2180160,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-1440-filtered.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2076480,
+        "ratio": 0
+      },
+      {
+        "name": "_login_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1296000,
+        "ratio": 0
+      },
+      {
+        "name": "_login_-1440-invalid-email.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1296000,
+        "ratio": 0
+      },
+      {
+        "name": "_account_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1296000,
+        "ratio": 0
+      },
+      {
+        "name": "_studio_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1297440,
+        "ratio": 0
+      },
+      {
+        "name": "_studio_-1440-preview.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1297440,
+        "ratio": 0
+      },
+      {
+        "name": "_help_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 3284640,
+        "ratio": 0
+      },
+      {
+        "name": "_about_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2495520,
+        "ratio": 0
+      },
+      {
+        "name": "_printing_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 3369600,
+        "ratio": 0
+      },
+      {
+        "name": "_privacy_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 8876160,
+        "ratio": 0
+      },
+      {
+        "name": "_shipping_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 3369600,
+        "ratio": 0
+      },
+      {
+        "name": "_refunds_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 3340800,
+        "ratio": 0
+      },
+      {
+        "name": "_terms_-1440-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 4047840,
+        "ratio": 0
+      },
+      {
+        "name": "_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2522520,
+        "ratio": 0
+      },
+      {
+        "name": "_-390-search.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2522520,
+        "ratio": 0
+      },
+      {
+        "name": "_-390-preview.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 2522520,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 879060,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-390-search.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 879060,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-390-preview.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 879060,
+        "ratio": 0
+      },
+      {
+        "name": "_e-invitations-390-filtered.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 789360,
+        "ratio": 0
+      },
+      {
+        "name": "_login_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 432900,
+        "ratio": 0
+      },
+      {
+        "name": "_login_-390-invalid-email.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 445770,
+        "ratio": 0
+      },
+      {
+        "name": "_account_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 432900,
+        "ratio": 0
+      },
+      {
+        "name": "_studio_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 331500,
+        "ratio": 0
+      },
+      {
+        "name": "_studio_-390-preview.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 331500,
+        "ratio": 0
+      },
+      {
+        "name": "_help_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1415310,
+        "ratio": 0
+      },
+      {
+        "name": "_about_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 966810,
+        "ratio": 0
+      },
+      {
+        "name": "_printing_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1224990,
+        "ratio": 0
+      },
+      {
+        "name": "_privacy_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 4396470,
+        "ratio": 0
+      },
+      {
+        "name": "_shipping_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1224990,
+        "ratio": 0
+      },
+      {
+        "name": "_refunds_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1402050,
+        "ratio": 0
+      },
+      {
+        "name": "_terms_-390-initial.png",
+        "status": "PASS",
+        "changedPixels": 0,
+        "totalPixels": 1661400,
+        "ratio": 0
+      }
+    ],
+    "pixelScope": "All four editor screenshots match exactly. Overall 37/38 match; the unchanged home-search screenshot has 22 pixels differing by at most two color-channel levels. No tolerance changed or blanket 38/38 claim.",
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_e6d88ed858c1431f8644f4839c6408f7",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "artifacts": "/private/tmp/vizha-studio-firstpaint/performance-results/studio-resize-fix"
+  }
+}

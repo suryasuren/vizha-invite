@@ -1,0 +1,795 @@
+{
+  "state": "HOSTED PREVIEW VALIDATED; BACKEND CI PASS; FRONTEND CI PENDING; MOBILE BUDGET OPEN",
+  "checkedAt": "2026-11-20T02:54:11.417275+00:00",
+  "scope": "Item 774: earlier shared font stylesheet loading with the existing static fonts. Full mobile performance acceptance remains open.",
+  "change": [
+    "Import the existing font stylesheet once from the root layout, allowing Next to discover and cache it with shared styles.",
+    "Remove duplicate per-route font stylesheet links. Keep the standalone stylesheet for export rendering.",
+    "Use root-relative asset paths so the same declarations work in both stylesheet locations. Update the existing generator accordingly."
+  ],
+  "fontAssetsChanged": false,
+  "fontBinariesBundledIntoNextChunks": false,
+  "sourceDigests": {
+    "public/assets/fonts.css": "1bf9d360bac86ba32fd6830077a7869db1726c91b10858774197339c6baddad7",
+    "scripts/performance/subset-fonts.py": "6d775759709e498b382b42250a767453c3c3142c5c1d41da372cbc85d955c394",
+    "src/app/about/page.tsx": "743b221534f09d80e539ec6431c99a028dec08de9f1bd587e7f0d6bf9a0e7662",
+    "src/app/account/page.tsx": "9d3433903597b2394aad10a8afcd556d691e868f41d77281ce106dbd29352636",
+    "src/app/cart/page.tsx": "46b0a60b3503777ba2e3cb99ffd494f09cfa697e8657b78aba8694922755e910",
+    "src/app/e-invitations/page.tsx": "e08bc1337a44032f823d7b8b00dbc4afcf3e2cf453f7d00ee15999c2c1283d71",
+    "src/app/help/page.tsx": "23627ab7d870fe54cbf18d27d14098b3a7ad7550a057506491999116cb75982e",
+    "src/app/layout.tsx": "7c866150e47820db167946fb93531a64e93a07d2c2cbf5efc52896ca927c8f9e",
+    "src/app/login/page.tsx": "964f06b41abbcf39477bfdcc35497c69053328b7741008e640e840e1541a734f",
+    "src/app/not-found.tsx": "e550189f857fcb847f0b3c3af0909df8899533e9e100948ca9349cf0d6313e83",
+    "src/app/page.tsx": "639787f73424ed0e0cd32499e48d9308e04aec82b6371298bdada7f29bcd08e1",
+    "src/app/privacy/page.tsx": "ede63806251f5f9643740a2d919f189985c642dc07ace2ca06cf081a2580dca0",
+    "src/app/refunds/page.tsx": "fe690e514ad4ee5572507fff318d6d580035733a8ba312642e2a87b4d763f0cd",
+    "src/app/shipping/page.tsx": "276f7c0da55b8f985af4ff6c6e9f925e069bb1e7617307cd493357060a81f1ee",
+    "src/app/terms/page.tsx": "856eb1ee7e055e8c934d627be81e445276bebd551b813b6d5f1c47102f46df01",
+    "src/features/studio/StudioSurface.tsx": "df483e4dbfe7078cc6f502a47969f74f6324097151bdc6128e365d961cc2cbc2",
+    "tests/migration/navigation.mjs": "6228b08845508c36477dd6549be619d78a0b2d901c9e1b241f937e6fe05fc815"
+  },
+  "localValidation": {
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "format": "PASS",
+    "finalSuites": [
+      {
+        "suite": "audit",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "page-initialization",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "content-security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "loading",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "regression",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "lighthouse",
+        "status": "FAIL",
+        "exitCode": 1
+      }
+    ],
+    "earlierAdditionalSuites": {
+      "personalization": "PASS",
+      "delivery-worker": "PASS; original-resolution exports and captured provider, no email sent"
+    },
+    "visual": {
+      "baseline": "Retained studio-firstpaint-final screenshots; final rendered UI from the prior experiment matched the original controller.",
+      "total": 38,
+      "identical": 38,
+      "changedPixels": 0,
+      "initialAttempt": "37/38 identical; 22 pixels differed at the desktop search input outline. Final unmodified UI run is 38/38 identical; no tolerance was relaxed."
+    },
+    "subsetGenerator": {
+      "status": "PASS",
+      "fontFiles": [
+        {
+          "font": "font-0.woff2",
+          "identicalBytes": true,
+          "sha256": "75ec7ff209855ed96cbce9ee389a203b7dc80a67913f5eac9b9cd66f0dea6db9"
+        },
+        {
+          "font": "font-1.woff2",
+          "identicalBytes": true,
+          "sha256": "5bcf554092fb17d82977777f2310b399f8b42c94f5f1b2481ab8bb8925a738b9"
+        },
+        {
+          "font": "font-2.woff2",
+          "identicalBytes": true,
+          "sha256": "c3a591e78054da9ab002c118102f37bf315e992d2ddb460b16de12ec104f770c"
+        },
+        {
+          "font": "font-3.woff2",
+          "identicalBytes": true,
+          "sha256": "dd1f220a06007c91f290b1f27e88271107da4ca77af2ab4eacaa1b696e8ff6f7"
+        },
+        {
+          "font": "font-4.woff2",
+          "identicalBytes": true,
+          "sha256": "6dbe0a4fa07e9595106d8d229565371ccfbe822aa2d36b0e16f8248dfc233085"
+        },
+        {
+          "font": "font-5.woff2",
+          "identicalBytes": true,
+          "sha256": "829c292784d4607692752f0a8e341cc87b7f9eea8c4dec0f56be099880611355"
+        },
+        {
+          "font": "font-6.woff2",
+          "identicalBytes": true,
+          "sha256": "b43d2ca338d1c74782fd1eb68417a815d2d8eef988da740b7f8e9570526ced1c"
+        },
+        {
+          "font": "font-7.woff2",
+          "identicalBytes": true,
+          "sha256": "32659f1ae4e52a3b3fe84d8a44197447d19bd0ca5bffe36aecca38af436fd556"
+        },
+        {
+          "font": "font-8.woff2",
+          "identicalBytes": true,
+          "sha256": "af1cbda7d5b4482c4c6da1f279e87cc027e4dc686ed067f9a269de97b6e188cd"
+        },
+        {
+          "font": "font-9.woff2",
+          "identicalBytes": true,
+          "sha256": "6f6fe9f72b494828247764ff6e680366ad0209f601dcbb541c69e391d6f55fda"
+        },
+        {
+          "font": "reference-0.woff2",
+          "identicalBytes": true,
+          "sha256": "e70914bc8ddd0dc57eaf7657a638fbe59d0c516010eb94bc1985bbc2a1a5d4f5"
+        },
+        {
+          "font": "reference-1.woff2",
+          "identicalBytes": true,
+          "sha256": "b628ac73b96e71ea180659c32b76de31d715a4937357f3734d3d967cae408877"
+        },
+        {
+          "font": "reference-2.woff2",
+          "identicalBytes": true,
+          "sha256": "33e5efb9c4f251450e7b8aafe841bcac861e76a1828626bd6fb9a682c9e4651b"
+        },
+        {
+          "font": "reference-3.woff2",
+          "identicalBytes": true,
+          "sha256": "07954975a0db4df096039f3d98e02680f0423a60833b016ff9764d4bf2feb5e8"
+        }
+      ],
+      "stylesheetIdentical": true
+    },
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_c0f529e35f95463a9e722dcce5d5aab2",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    }
+  },
+  "lighthouse": [
+    {
+      "route": "/",
+      "profile": "mobile",
+      "contentValid": true,
+      "scores": {
+        "performance": 0.91,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metrics": {
+        "first-contentful-paint": 1353.9536,
+        "largest-contentful-paint": 3443.8839999999996,
+        "cumulative-layout-shift": 0.004391206921721238,
+        "total-blocking-time": 4.5,
+        "speed-index": 1353.9536,
+        "server-response-time": 7
+      }
+    },
+    {
+      "route": "/e-invitations/",
+      "profile": "mobile",
+      "contentValid": true,
+      "scores": {
+        "performance": 0.88,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metrics": {
+        "first-contentful-paint": 1204.3311,
+        "largest-contentful-paint": 3687.9933,
+        "cumulative-layout-shift": 0.07130050182873514,
+        "total-blocking-time": 4.5,
+        "speed-index": 1204.3311,
+        "server-response-time": 5
+      }
+    },
+    {
+      "route": "/studio/?design=1&language=ta",
+      "profile": "mobile",
+      "contentValid": true,
+      "scores": {
+        "performance": 0.83,
+        "accessibility": 0.96,
+        "best-practices": 0.96,
+        "seo": 1
+      },
+      "metrics": {
+        "first-contentful-paint": 1204.2728,
+        "largest-contentful-paint": 4737.8184,
+        "cumulative-layout-shift": 0.001082915822683121,
+        "total-blocking-time": 3.5000000000004547,
+        "speed-index": 1480.8942807642393,
+        "server-response-time": 7
+      }
+    },
+    {
+      "route": "/",
+      "profile": "desktop",
+      "contentValid": true,
+      "scores": {
+        "performance": 0.98,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metrics": {
+        "first-contentful-paint": 324.7827,
+        "largest-contentful-paint": 1049.5653999999997,
+        "cumulative-layout-shift": 0.0025501823125064125,
+        "total-blocking-time": 0,
+        "speed-index": 324.7827,
+        "server-response-time": 6
+      }
+    },
+    {
+      "route": "/e-invitations/",
+      "profile": "desktop",
+      "contentValid": true,
+      "scores": {
+        "performance": 0.99,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metrics": {
+        "first-contentful-paint": 284.164,
+        "largest-contentful-paint": 853.492,
+        "cumulative-layout-shift": 0.04349170682432201,
+        "total-blocking-time": 0,
+        "speed-index": 284.164,
+        "server-response-time": 5
+      }
+    },
+    {
+      "route": "/studio/?design=1&language=ta",
+      "profile": "desktop",
+      "contentValid": true,
+      "scores": {
+        "performance": 0.99,
+        "accessibility": 1,
+        "best-practices": 0.96,
+        "seo": 1
+      },
+      "metrics": {
+        "first-contentful-paint": 283.7914,
+        "largest-contentful-paint": 936.1134500000005,
+        "cumulative-layout-shift": 0.03976535269445516,
+        "total-blocking-time": 0,
+        "speed-index": 398.2550012946514,
+        "server-response-time": 5
+      }
+    }
+  ],
+  "performanceDecision": "Retain the simpler loading path: two local mobile measurements give home LCP 3446ms and 3444ms, versus the same-host baseline 4143ms. Catalogue 3688ms and editor 4738ms still fail the unchanged 2500ms target; all desktop budgets pass. These local measurements are not hosted capacity acceptance.",
+  "invalidAttempt": "Initial navigation test expected the removed standalone font link. Updated the expected route stylesheet list and added an actual loaded-Manrope assertion; all three browser engines pass.",
+  "environment": "Local production build sharing the Mac with the running 100-user soak. No Netlify primary deployment, email, payment or refund call.",
+  "artifacts": {
+    "directory": "/private/tmp/vizha-studio-firstpaint/performance-results/font-css-import-final",
+    "log": "/private/tmp/vizha-font-css-import-final.log",
+    "generator": "/private/tmp/vizha-font-subset-check/result.json"
+  },
+  "hosted": {
+    "checkedAt": "2026-11-20T03:00:55.743395+00:00",
+    "source": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "deployId": "6affb695e9612bc7092e4f7e",
+    "url": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
+    "pages": [
+      {
+        "checkedAt": "2026-11-20T02:58:50.433Z",
+        "path": "/",
+        "fontShared": true,
+        "status": "PASS",
+        "styles": [
+          {
+            "path": "/assets/fonts.css",
+            "status": 200,
+            "sha256Matches": true
+          },
+          {
+            "path": "/_next/static/chunks/0pi7io_n1zthe.css",
+            "status": 200,
+            "sha256Matches": true
+          }
+        ],
+        "healthStatus": 200,
+        "healthReady": true,
+        "catalogueStatus": 200,
+        "firstDesignId": 1,
+        "ready": true,
+        "workspaceBusy": null,
+        "canvasObjects": 0,
+        "canvasImagesReady": true,
+        "horizontalOverflow": false
+      },
+      {
+        "checkedAt": "2026-11-20T03:00:01.665Z",
+        "path": "/e-invitations/",
+        "fontShared": true,
+        "status": "PASS",
+        "styles": [
+          {
+            "path": "/assets/fonts.css",
+            "status": 200,
+            "sha256Matches": true
+          },
+          {
+            "path": "/_next/static/chunks/0pi7io_n1zthe.css",
+            "status": 200,
+            "sha256Matches": true
+          }
+        ],
+        "healthStatus": 200,
+        "healthReady": true,
+        "catalogueStatus": 200,
+        "firstDesignId": 1,
+        "ready": true,
+        "workspaceBusy": null,
+        "canvasObjects": 0,
+        "canvasImagesReady": true,
+        "horizontalOverflow": false
+      },
+      {
+        "checkedAt": "2026-11-20T02:57:49.783Z",
+        "path": "/studio/",
+        "fontShared": true,
+        "status": "PASS",
+        "styles": [
+          {
+            "path": "/assets/fonts.css",
+            "status": 200,
+            "sha256Matches": true
+          },
+          {
+            "path": "/_next/static/chunks/0pi7io_n1zthe.css",
+            "status": 200,
+            "sha256Matches": true
+          }
+        ],
+        "healthStatus": 200,
+        "healthReady": true,
+        "catalogueStatus": 200,
+        "firstDesignId": 1,
+        "ready": true,
+        "workspaceBusy": "false",
+        "canvasObjects": 23,
+        "canvasImagesReady": true,
+        "horizontalOverflow": false
+      }
+    ],
+    "previewOpened": true,
+    "previewClosed": true,
+    "primary": {
+      "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+      "primaryDeployId": "6aff37f411011c64004d4ada",
+      "primaryUnchanged": true
+    },
+    "scope": "Existing guest browser; public asset bytes, loaded fonts, health, catalogue, editor images and preview. No account mutation, email, payment or refund."
+  },
+  "subsequentQRInvestigation": {
+    "state": "NOT ADOPTED",
+    "source": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "reason": "The on-demand editor import did not remove the eager QR vendor dependency from shared imported-template.js. That synchronous helper also prepares persisted purchase snapshots and delivery documents; changing only editor handlers adds asynchronous behavior without reducing initial downloads. Prototype reverted.",
+    "test": "Cold-start assertion detected an actual vendor chunk before any QR action; delayed-chunk scenarios blocked initial loading. Run stopped rather than accepting incomplete evidence.",
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_0d25b7e73f984076a9a9fa51621d00be",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "patch": "/private/tmp/vizha-studio-firstpaint/performance-results/qr-lazy-rejected.patch",
+    "log": "/private/tmp/vizha-qr-lazy.log"
+  },
+  "subsequentCataloguePriorityInvestigation": {
+    "state": "NOT ADOPTED",
+    "checkedAt": "2026-11-20T03:11:23.930182+00:00",
+    "source": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "scope": "Preload only the first catalogue cover and lower the decorative lotus priority; preserve all image sources and geometry.",
+    "result": "All nine browser/viewport checks match the responsive source and record one successful cover response across all width variants. Catalogue mobile LCP remained 3688ms, matching the prior 3688ms. No useful measured performance gain; prototype reverted.",
+    "network": [
+      {
+        "browser": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "chromium",
+        "width": 768,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=640&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "firefox",
+        "width": 768,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=640&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "webkit",
+        "width": 390,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "webkit",
+        "width": 768,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "webkit",
+        "width": 1440,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=640&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      }
+    ],
+    "lighthouse": [
+      {
+        "route": "/",
+        "lcpMs": 3444.09825,
+        "score": 0.91,
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "lcpMs": 3687.9857500000003,
+        "score": 0.88,
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "lcpMs": 4665.6,
+        "score": 0.83,
+        "contentValid": true
+      }
+    ],
+    "suites": [
+      {
+        "suite": "audit",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "lighthouse",
+        "status": "FAIL",
+        "exitCode": 1
+      }
+    ],
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_ff3d10776ee542419e467a433e2e617c",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "artifacts": "/private/tmp/vizha-studio-firstpaint/performance-results/catalogue-priority",
+    "patch": "/private/tmp/vizha-studio-firstpaint/performance-results/catalogue-priority-rejected.patch",
+    "limits": "Mobile-only diagnostic intentionally does not satisfy full desktop/mobile release coverage. Mobile LCP remains above 2500ms."
+  },
+  "subsequentRouteCSSBundleInvestigation": {
+    "state": "REJECTED AND REVERTED",
+    "scope": "Concatenate the existing route styles in their original order; no declarations removed.",
+    "mobile": [
+      {
+        "route": "/",
+        "lcpMs": 3442.5051999999996,
+        "score": 0.91,
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "lcpMs": 4065.4461,
+        "score": 0.86,
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "lcpMs": 4589.603699999999,
+        "score": 0.84,
+        "contentValid": true
+      }
+    ],
+    "comparison": "Home was unchanged versus adopted shared-font loading, catalogue regressed from 3688ms to 4065ms, editor improved only from 4738ms to 4590ms. No consistent overall gain.",
+    "functional": "Accessibility audit and three-engine navigation passed; this does not override the performance regression.",
+    "archive": "/private/tmp/vizha-studio-firstpaint/performance-results/route-css-bundle-rejected",
+    "sourcePatchSha256": "8a73a9304d722fd50129308324fb2544984411ec0d504d97d01fa0e4a7d14df8",
+    "runtimeChangesRetained": false,
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_b718bc35278946f79124d7c740c8295a",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    }
+  },
+  "ci": {
+    "sourceCommit": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "backend": {
+      "run": 44664112435,
+      "state": "SUCCESS",
+      "completedAt": "2026-11-20T03:14:23Z"
+    },
+    "frontend": {
+      "run": 44664112377,
+      "state": "IN_PROGRESS"
+    },
+    "sameApplicationSourceCI": {
+      "sourceCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+      "run": 44668011020,
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44668011020",
+      "state": "FUNCTIONAL CHECKS PASS; MOBILE PERFORMANCE FAILS",
+      "checkedAt": "2026-11-20T04:06:50.090671+00:00",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "catalogue-templates",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "photo-uploads",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "download-network",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-download",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "audit",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "page-initialization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart-navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "notifications",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "payments",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "personalization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "session-sync",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-worker",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "content-security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "motion",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "regression",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "responsive",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "loading",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "lighthouse",
+          "status": "FAIL",
+          "exitCode": 1
+        }
+      ],
+      "failedBudgets": [
+        {
+          "route": "/",
+          "profile": "mobile",
+          "metric": "largest-contentful-paint",
+          "actual": 3597.9749999999995,
+          "target": 2500,
+          "status": "FAIL"
+        },
+        {
+          "route": "/e-invitations/",
+          "profile": "mobile",
+          "metric": "largest-contentful-paint",
+          "actual": 3757.6465,
+          "target": 2500,
+          "status": "FAIL"
+        },
+        {
+          "route": "/e-invitations/",
+          "profile": "mobile",
+          "metric": "performance",
+          "actual": 0.86,
+          "target": 0.9,
+          "status": "FAIL"
+        },
+        {
+          "route": "/studio/?design=1&language=ta",
+          "profile": "mobile",
+          "metric": "largest-contentful-paint",
+          "actual": 5158.934350000001,
+          "target": 2500,
+          "status": "FAIL"
+        },
+        {
+          "route": "/studio/?design=1&language=ta",
+          "profile": "mobile",
+          "metric": "performance",
+          "actual": 0.8,
+          "target": 0.9,
+          "status": "FAIL"
+        }
+      ],
+      "cleanup": {
+        "quality/quality-database-isolation.json": {
+          "state": "REMOVED",
+          "status": "PASS",
+          "database": "vizha_test_b8b375e0c95d482cafcec58b3d8a5043",
+          "removed": true,
+          "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+        },
+        "backend/backend-database-isolation.json": {
+          "state": "REMOVED",
+          "status": "PASS",
+          "database": "vizha_test_f2d7e1eade4b41f3917a8e7533193d69",
+          "removed": true,
+          "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+        }
+      },
+      "scope": "All 25 functional suites pass. Mobile LCP and catalogue/editor performance scores fail unchanged gates. No product release approval or new completed control."
+    }
+  }
+}

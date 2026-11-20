@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
 import { SiteBody } from "@/components/SiteBody";
 import { RouteMotion } from "@/components/RouteMotion";
+import "../../public/assets/fonts.css";
 import "./motion.css";
 import "./focus.css";
 import "./notifications.css";
@@ -20,7 +22,12 @@ export const viewport: Viewport = {
   themeColor: "#FFFFFF",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  await connection();
   return (
     <html lang="en">
       <SiteBody>

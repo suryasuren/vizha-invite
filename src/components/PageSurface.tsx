@@ -11,7 +11,9 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BrowserScope } from "@/lib/browser-scope";
 import { notify, dismissNotification } from "@/lib/notifications";
+import { initializePage } from "@/lib/page-initialization";
 import { pendingRouteStyles } from "@/lib/route-styles";
+import { observeSessionChanges } from "@/lib/browser/session-sync";
 
 const features = {
   storefront: () => import("@/features/storefront/initialize"),
@@ -26,20 +28,30 @@ type Props = {
   feature: keyof typeof features;
   styles: string[];
   children: ReactNode;
+  initializer?: (scope: BrowserScope) => unknown;
 };
 
-function Surface({ feature, styles, children }: Props) {
+function Surface({ feature, styles, children, initializer }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [failed, setFailed] = useState(false);
 
   useLayoutEffect(() => {
     if (!root.current) return;
+    delete root.current.dataset.ready;
     document.documentElement.classList.add("js");
     const scope = new BrowserScope(root.current, (href, replace) => {
       if (!scope.canNavigate()) return;
       if (replace) router.replace(href);
       else router.push(href);
+    });
+    observeSessionChanges(scope, () => {
+      if (scope.disposed) return;
+      // Remove old private UI immediately and release pending writes/leave guards.
+      // A new document also discards the router cache and all in-memory drafts.
+      if (root.current) root.current.style.display = "none";
+      scope.dispose();
+      window.location.reload();
     });
     const warmed = new Set<string>();
     const warmDestination = (event: Event) => {
@@ -94,6 +106,7 @@ function Surface({ feature, styles, children }: Props) {
       if (
         !link ||
         link.hasAttribute("download") ||
+        link.hasAttribute("data-native-navigation") ||
         (link.target && link.target !== "_self") ||
         link.dataset.info
       )
@@ -137,6 +150,10 @@ function Surface({ feature, styles, children }: Props) {
     };
     window.addEventListener("click", guardNavigation, true);
     window.addEventListener("click", navigate);
+    scope.onDispose(() => {
+      window.removeEventListener("click", navigate);
+      window.removeEventListener("click", guardNavigation, true);
+    });
     // Manually scoped route styles may still be loading after client navigation.
     // Do not open a dialog or measure invitation text against the outgoing CSS.
     const pendingStyles = styles.flatMap((href) => {
@@ -156,30 +173,29 @@ function Surface({ feature, styles, children }: Props) {
         }),
       ];
     });
-    void Promise.all([features[feature](), Promise.all(pendingStyles)])
-      .then(([module]) => {
-        if (!scope.disposed)
-          return Promise.resolve(module.initialize(scope)).then(() => {
-            if (!scope.disposed && root.current)
-              root.current.dataset.ready = "true";
-          });
-      })
-      .catch((error) => {
-        if (!scope.disposed) {
-          console.error("Page initialization failed", error);
-          setFailed(true);
-          notify("This page couldn’t finish loading. Please try again.");
-        }
-      });
+    initializePage({
+      scope,
+      load: initializer
+        ? () => Promise.resolve({ initialize: initializer })
+        : features[feature],
+      styles: Promise.all(pendingStyles),
+      onReady: () => {
+        if (root.current) root.current.dataset.ready = "true";
+        setFailed(false);
+      },
+      onError: (error) => {
+        console.error("Page initialization failed", error);
+        setFailed(true);
+        notify("This page couldn’t finish loading. Please try again.");
+      },
+    });
     return () => {
       scope.dispose();
       dismissNotification();
-      window.removeEventListener("click", navigate);
-      window.removeEventListener("click", guardNavigation, true);
       document.body.classList.remove("dialog-open");
       delete document.body.dataset.mobilePanel;
     };
-  }, [feature, router, styles]);
+  }, [feature, router, styles, initializer]);
 
   return (
     <div ref={root} style={{ display: "contents" }}>

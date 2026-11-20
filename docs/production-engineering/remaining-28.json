@@ -1,0 +1,177 @@
+{
+  "scope": "28 incomplete items in first 100 batch-order items excluding Testing and CI/CD",
+  "target": 28,
+  "uiChangesAllowed": false,
+  "completionRule": "Implementation and item-specific hosted acceptance must pass; no inferred percentages or substitutions.",
+  "items": [
+    {
+      "id": 42,
+      "topic": "SQL Injection",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Parameterized SQL plus hostile owner/category values; SAST request-to-SQL rule; HTTP pagination attacks. Remaining: Hosted security/edge review and full route inventory regression."
+    },
+    {
+      "id": 43,
+      "topic": "XSS",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Profile rejects stored markup; rendering escapes text; CSP enforcement and URL-to-HTML SAST rule. Remaining: Hosted CSP/header parity and complete stored/reflected/DOM attack review."
+    },
+    {
+      "id": 44,
+      "topic": "CSRF",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Authenticated missing/foreign/cross-site origin probes return 403 and preserve cart state. Remaining: Deployed HTTPS cookie/domain and trusted-proxy verification."
+    },
+    {
+      "id": 45,
+      "topic": "SSRF",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Renderer restricts exact Supabase project, public bucket, path, MIME, byte count and checksum; no redirects; private-address adversarial tests. Remaining: Hosted renderer egress and complete outbound dependency review."
+    },
+    {
+      "id": 48,
+      "topic": "IAM",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Hosted custom application/migration roles retain least privilege; restored role rejects catalogue writes; environment identity verified. Remaining: Hosting/Supabase IAM inventory, access review and secret rotation acceptance."
+    },
+    {
+      "id": 49,
+      "topic": "TLS",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Both application-to-pooler and pooler-to-database TLS 1.3 verified; SSL enforcement enabled; unauthenticated plaintext startup rejected. Certificate lifecycle and release-domain acceptance remain."
+    },
+    {
+      "id": 50,
+      "topic": "Encryption at Rest",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Existing encrypted payment/payload stores; private backup directories/files restricted and Git-ignored. Remaining: Hosted storage/backup encryption and key-management evidence; native local pg_dump archive itself is not encrypted."
+    },
+    {
+      "id": 51,
+      "topic": "Encryption in Transit",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Verified encrypted DB hops and deployed HTTPS private-photo transfers. Complete worker/provider transport inventory and release acceptance remain."
+    },
+    {
+      "id": 52,
+      "topic": "WAF",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Application schema/body/origin/rate protections exist; no fabricated WAF configuration. Remaining: Configure and verify actual hosting WAF rules, logging and false-positive handling."
+    },
+    {
+      "id": 53,
+      "topic": "DDoS Protection",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Bounded requests, database pool and application rate limits exercised locally. Remaining: Verify platform DDoS protection and edge limits; local load is not DDoS certification."
+    },
+    {
+      "id": 58,
+      "topic": "HTTP/2 & HTTP/3",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Discovered Netlify endpoint responds over HTTP/2 in a read-only curl probe. Remaining: Verify reviewed release protocol negotiation and HTTP/3/fallback support with hosting evidence."
+    },
+    {
+      "id": 59,
+      "topic": "TCP vs UDP",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: HTTPS and PostgreSQL transport use provider-managed network paths; application does not open public UDP services. Remaining: Document deployed TCP/TLS and optional QUIC/UDP paths, fallback and provider firewall configuration."
+    },
+    {
+      "id": 60,
+      "topic": "DNS",
+      "state": "IN PROGRESS \u2014 B21 BATCH03",
+      "acceptance": "B21: Supabase pooler resolves and connects; configured Netlify website resolves over HTTPS. Remaining: Verify staging/production DNS ownership, records, TTLs, certificate validation and rollback routing."
+    },
+    {
+      "id": 266,
+      "topic": "Fetch API",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Bounded transport, three-engine hosted degraded-response cases and real R2 recovery passed. Full provider timing/recovery acceptance remains."
+    },
+    {
+      "id": 268,
+      "topic": "REST API Integration",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: 26 endpoint contracts and hosted private-photo integration passed. Full provider timing/recovery acceptance remains."
+    },
+    {
+      "id": 271,
+      "topic": "API Contract Validation",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Generated runtime browser/server contracts cover 26 operations; 60 hosted version/negotiation checks and malformed-response browser cases pass. Broader provider timing acceptance remains."
+    },
+    {
+      "id": 280,
+      "topic": "API Rate-Limit Handling",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Three-engine deployed browser Retry-After recovery and navigation cancellation passed. Full provider-specific overload recovery remains."
+    },
+    {
+      "id": 281,
+      "topic": "HTTP Status Handling",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Hosted browser errors, standardized statuses and no mutation replay pass. Remaining full provider-specific failure acceptance is not inferred."
+    },
+    {
+      "id": 282,
+      "topic": "Network Error Classification",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Explicit malformed-schema/version, HTML, timeout, cancellation and network-error classification tested in all three hosted browser engines. Broader provider recovery acceptance remains."
+    },
+    {
+      "id": 283,
+      "topic": "Request Correlation IDs",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Server-generated correlation IDs and private retained logs verified on the current deployment. Full item acceptance reconciliation remains."
+    },
+    {
+      "id": 284,
+      "topic": "API Version Compatibility",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "acceptance": "B35: Version-1 JSON API compatibility across all 26 application operations, with legacy clients that omit the version header and explicit version-1 clients. Unknown versions fail before business mutation. Acceptance passed; see evidence/b35.json. Product release approval remains separate."
+    },
+    {
+      "id": 285,
+      "topic": "Content Negotiation",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "acceptance": "B35: JSON response negotiation for all 26 application operations, including explicit exclusions and media-range specificity. Unsupported representations return the standard 406 response. Acceptance passed; see evidence/b35.json. Product release approval remains separate."
+    },
+    {
+      "id": 286,
+      "topic": "File Upload Progress",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "acceptance": "B35: Acknowledged-byte progress for private customer photos and operator design-source transfers. Guest photo imports remain local. A transfer reports 100% only after full checksum verification. Acceptance passed; see evidence/b35.json. Product release approval remains separate."
+    },
+    {
+      "id": 287,
+      "topic": "Chunked Uploads",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "acceptance": "B35: Bounded immutable chunks for signed-in customer originals (5 MiB, 512 KiB chunks, 12 photos/account) and operator sources (8 MiB multipart parts, 2 GiB safety ceiling). The ceiling is not a throughput guarantee. Acceptance passed; see evidence/b35.json. Product release approval remains separate."
+    },
+    {
+      "id": 288,
+      "topic": "Resumable Uploads",
+      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "acceptance": "B35: Resumption of both approved workflows after interrupted or lost acknowledgements, with file identity verification, conflict rejection, cleanup and no duplicate gallery/canvas/business effects. Acceptance passed; see evidence/b35.json. Product release approval remains separate."
+    },
+    {
+      "id": 289,
+      "topic": "Download Management",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Private original restoration verifies whole-file SHA-256. Complete customer download/export flow acceptance remains."
+    },
+    {
+      "id": 295,
+      "topic": "Backpressure on the Client",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Bounded FIFO requests, capped catalogue paging and sequential uploads implemented and tested. Complete remaining client workload acceptance remains."
+    },
+    {
+      "id": 296,
+      "topic": "Content Security Policy",
+      "state": "IN PROGRESS \u2014 B35 SCOPED EVIDENCE",
+      "acceptance": "B35: Current deployed nonce/inline-script rejection and navigation pass in all three engines. Full stored/reflected/DOM attack and release review remain."
+    }
+  ],
+  "approvedWorkflowClarification": "Both operator sources and private account originals; guest imports stay local. Existing photo-panel status wording may explain this behavior."
+}

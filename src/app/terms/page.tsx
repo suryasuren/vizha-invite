@@ -12,7 +12,6 @@ export default function Page() {
     <PageSurface
       feature="information"
       styles={[
-        "/assets/fonts.css",
         "/styles.css",
         "/assets/storefront.css",
         "/assets/premium.css",

@@ -69,7 +69,7 @@ export type StorefrontProduct = {
   language: string;
   languageLabel: string;
   languages: string[];
-  template: string;
+  template: string | null;
   templateDocument: Record<string, unknown> | null;
   templateRevision: string | null;
   pageCount: number;
@@ -86,21 +86,22 @@ export async function storefrontCatalogue(
   pool: Pool,
   page = 1,
   designIds?: number[],
+  includeDocuments = true,
 ) {
   const { rows } = await pool.query(
     `SELECT p.id,p.legacy_design_id,p.code,p.name,p.description,p.preview_image,
-    p.template_key,p.metadata,p.status,r.document AS template_document,r.revision AS template_revision,v.unit_amount,t.code AS type_code,
+    p.template_key,p.metadata,p.status,r.document AS template_document,p.metadata->>'templateRevision' AS template_revision,v.unit_amount,t.code AS type_code,
     (p.status='active' AND t.status='available' AND v.status='active') AS available,
     coalesce((SELECT jsonb_agg(c.slug ORDER BY c.sort_order,c.slug) FROM product_category_links l
       JOIN product_categories c ON c.id=l.category_id WHERE l.product_id=p.id AND c.status='active'),'[]') AS categories
     FROM products p JOIN product_types t ON t.id=p.type_id
-    LEFT JOIN product_template_revisions r ON r.product_id=p.id AND r.revision=p.metadata->>'templateRevision'
+    LEFT JOIN product_template_revisions r ON $3::boolean AND r.product_id=p.id AND r.revision=p.metadata->>'templateRevision'
     JOIN product_variants v ON v.product_id=p.id AND v.is_default
     WHERE p.legacy_design_id IS NOT NULL AND
       (($2::integer[] IS NULL AND p.status='active' AND t.status='available' AND v.status='active')
         OR p.legacy_design_id=ANY($2::integer[]))
     ORDER BY p.code,p.id LIMIT 51 OFFSET $1`,
-    [(page - 1) * 50, designIds ?? null],
+    [(page - 1) * 50, designIds ?? null, includeDocuments],
   );
   const labels: Record<string, string> = {
     ta: "Tamil",

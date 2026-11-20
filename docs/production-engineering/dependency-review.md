@@ -1,0 +1,11 @@
+# Dependency review
+
+The pull request author owns dependency changes and remediation; the repository maintainer owns release approval. Review direct and transitive package changes, source/registry URLs, integrity entries, install scripts, licenses and upstream maintenance before merging a lockfile update. Keep supported framework versions and run the affected application tests. Do not use forced major-version downgrades or vulnerability suppressions to obtain a passing report.
+
+The security workflow installs the committed lockfile with `npm ci`, records a CycloneDX inventory including development and optional dependencies, and runs the full `npm audit --audit-level=high`. It retains both reports on the exact CI revision. High/critical findings and registry/tool failures fail the job; no `continue-on-error` or success fallback is configured. A dependency report does not prove that every vulnerable path is reachable, or that an application is free of vulnerabilities.
+
+For each pull request and before a release, the reviewer checks the dependency job and inventory. The maintainer should also run the workflow manually at least weekly on the maintained branch, because advisory changes can affect an unchanged lockfile. A failing audit requires upstream evidence and an applicable remediation, followed by a clean rerun. Record withdrawn advisories separately from patched dependencies. Any unresolved finding remains visible in the release evidence; the current process has no waiver mechanism.
+
+The prior picomatch finding `GHSA-fc5q-39xc-vjpf` was withdrawn upstream on 18 November 2026 at 15:38:56 UTC. The unchanged lockfile subsequently produced zero findings in [the clean dependency job](https://github.com/suryasuren/vizha-invite/actions/runs/44355616683/job/134982799946). This is an upstream advisory disposition, not a patch. The [official advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) and earlier failing CI evidence remain part of the review history.
+
+Required-check enforcement and production artifact promotion remain separate release controls. The private repository's current GitHub plan does not support the attempted branch-protection configuration. Passing this workflow does not enforce merge restrictions or approve deployment.

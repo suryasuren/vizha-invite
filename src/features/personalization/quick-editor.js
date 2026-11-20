@@ -6,6 +6,10 @@ import {
   importedLinkError,
 } from "./imported-template.js";
 import { createInvitation, textSnapshot, wording } from "./storage";
+import {
+  ensureTemplate,
+  cancelTemplateLoad,
+} from "../storefront/catalogue-client.js";
 
 export function initializeQuickEditor(
   scope,
@@ -25,12 +29,14 @@ export function initializeQuickEditor(
   let cartConfirmed = false;
   let committing = false;
   const drafts = new Map();
+  let openRequest = 0;
+  scope.listen(dialog, "close", () => {
+    openRequest++;
+    cancelTemplateLoad(scope);
+  });
   const sample = (p, language) =>
     services.InvitationPreview.content(p, language);
   const find = (id) => products.find((p) => p.id === Number(id));
-  function savedWording() {
-    return null;
-  }
   function error(message) {
     const target = $("#personalization-status") || $("#cart-status");
     if (target) target.textContent = message;
@@ -50,7 +56,8 @@ export function initializeQuickEditor(
     if (active && content && product) return;
     // React refresh/effect replay can retain an open dialog while replacing its
     // controller. Reconnect it to the same working copy before accepting input.
-    product = find(dialog.dataset.productId);
+    if (!product || String(product.id) !== dialog.dataset.productId)
+      product = find(dialog.dataset.productId);
     const language = dialog.dataset.invitationLanguage;
     const initial = product && sample(product, language);
     if (!initial)
@@ -58,10 +65,7 @@ export function initializeQuickEditor(
     const item = dialog.dataset.invitationEditId
       ? store.working(dialog.dataset.invitationEditId)
       : null;
-    content = wording(
-      initial,
-      item?.basic || savedWording(product.id, language),
-    );
+    content = wording(initial, item?.basic);
     dialog
       .querySelectorAll("[data-wording]")
       .forEach((input) => updateWording(input.dataset.wording, input.value));
@@ -102,7 +106,6 @@ export function initializeQuickEditor(
     // Keep keyboard focus on the confirmation; repeated submissions are ignored.
     button.setAttribute("aria-disabled", "true");
     button.innerHTML = `<span class="quick-cart-confirmation"><svg class="quick-cart-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10 3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${updating ? "Cart updated" : "Added to cart"}</span></span>`;
-    button.focus({ preventScroll: true });
     error("");
     window.dispatchEvent(
       new CustomEvent("vizha:cart-change", {
@@ -143,10 +146,18 @@ export function initializeQuickEditor(
       .join("");
     $("#personalize-form").scrollTop = 0;
   }
-  function open(p, language, item) {
+  async function open(p, language, item) {
     if (!p) return;
+    const request = ++openRequest;
     if (item?.document && isImportedTemplate(p))
       p = { ...p, templateDocument: item.document };
+    try {
+      p = await ensureTemplate(scope, p);
+    } catch (e) {
+      if (!scope.disposed && e.name !== "AbortError") error(e.message);
+      return;
+    }
+    if (scope.disposed || request !== openRequest) return;
     if (p.languages && !p.languages.includes(language))
       language = p.languages[0];
     cartConfirmed = false;
@@ -165,8 +176,7 @@ export function initializeQuickEditor(
     item ||= remembered;
     previewItem = null;
     product = p;
-    const draft = savedWording(p.id, language);
-    content = wording(sample(p, language), item?.basic || draft);
+    content = wording(sample(p, language), item?.basic);
     active = item || createInvitation(p.id, language, textSnapshot(content));
     dialog.dataset.invitationEditId = active.id;
     drafts.set(`${p.id}:${language}`, active);
@@ -268,6 +278,7 @@ export function initializeQuickEditor(
       if (!scope.disposed) {
         button.disabled = false;
         button.setAttribute("aria-busy", "false");
+        if (cartConfirmed) button.focus({ preventScroll: true });
       }
     }
   });
@@ -330,13 +341,21 @@ export function initializeQuickEditor(
       event.returnValue = "";
     }
   });
-  scope.queueMicrotask(() => {
+  scope.queueMicrotask(async () => {
     if (!dialog.open || dialog.dataset.view !== "personalize" || active) return;
     try {
+      product = await ensureTemplate(scope, find(dialog.dataset.productId));
+      if (
+        scope.disposed ||
+        !dialog.open ||
+        dialog.dataset.view !== "personalize" ||
+        active
+      )
+        return;
       ensureSession();
-      open(product, active.language, active);
+      await open(product, active.language, active);
     } catch (e) {
-      error(e.message);
+      if (!scope.disposed && e.name !== "AbortError") error(e.message);
     }
   });
   return {
@@ -346,7 +365,7 @@ export function initializeQuickEditor(
       const remembered = drafts.get(`${id}:${language}`);
       if (previewItem?.design === id)
         return remembered?.id === previewItem.id ? remembered.basic : null;
-      return remembered?.basic || savedWording(id, language);
+      return remembered?.basic || null;
     },
     restore(params) {
       if (params.get("cart") === "1") {

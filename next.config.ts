@@ -1,17 +1,25 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./src/server/content-security.js";
 
 const storageProject =
   process.env[
     `${process.env.APP_ENV === "production" ? "PRODUCTION" : "STAGING"}_SUPABASE_PROJECT_REF`
   ] || "";
-const storageImageOrigin = /^[a-z]{20}$/.test(storageProject)
-  ? ` https://${storageProject}.supabase.co`
-  : "";
 
 const config: NextConfig = {
   trailingSlash: true,
+  images: {
+    localPatterns: [{ pathname: "/assets/**", search: "" }],
+    maximumRedirects: 0,
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840],
+  },
   distDir:
-    process.env.VIZHA_BACKEND_TEST === "true" ? ".next-backend-test" : ".next",
+    process.env.VIZHA_BACKEND_TEST === "true"
+      ? process.env.VIZHA_QUALITY_TEST === "true"
+        ? ".next-quality-test"
+        : ".next-backend-test"
+      : ".next",
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
   // Keep the Netlify server function under its 250 MB limit: these folders are
@@ -28,6 +36,7 @@ const config: NextConfig = {
       ".taste-skill/**",
       ".payment-data/**",
       ".next-backend-test/**",
+      ".next-quality-test/**",
       ".git/**",
       "node_modules/@img/sharp-libvips-darwin*/**",
       "node_modules/playwright/**",
@@ -92,24 +101,19 @@ const config: NextConfig = {
             : []),
           {
             key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
-              "style-src 'self' 'unsafe-inline'",
-              `img-src 'self' data: blob: https://*.razorpay.com https://*.razorpay.in${storageImageOrigin}`,
-              `font-src 'self' data: blob:${storageImageOrigin}`,
-              `connect-src 'self' https://*.razorpay.com https://*.razorpay.in${storageImageOrigin}${process.env.NODE_ENV === "development" ? " ws:" : ""}`,
-              "frame-src https://*.razorpay.com https://*.razorpay.in",
-              "object-src 'none'",
-              "base-uri 'self'",
-              "frame-ancestors 'none'",
-              "form-action 'self'",
-            ].join("; "),
+            value: contentSecurityPolicy({ storageProject }),
           },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(), microphone=()" },
+        ],
+      },
+      {
+        source: "/downloads/invitations/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
         ],
       },
     ];

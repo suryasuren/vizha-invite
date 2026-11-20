@@ -1,0 +1,1608 @@
+{
+  "bucket": "vizha-sources-staging",
+  "objects": [
+    {
+      "source": "design-assets/references/e-invitations/artwork.json",
+      "key": "sources/5328662b9d293034a130c98463a861ed22df100b2613a1629e6bde76590dd250/artwork.json",
+      "sha256": "5328662b9d293034a130c98463a861ed22df100b2613a1629e6bde76590dd250",
+      "bytes": 776,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/e-invitations/desktop.png",
+      "key": "sources/14aa23fae641670f8e19d2e6461185fbe59dda4ccd48534f0ed6b2640b4ad214/desktop.png",
+      "sha256": "14aa23fae641670f8e19d2e6461185fbe59dda4ccd48534f0ed6b2640b4ad214",
+      "bytes": 555236,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations/full-width-hero-mobile.png",
+      "key": "sources/772186a383fcba4867c241d0c41fe1d75e224dc1edbe430f2e5b01991d3e5986/full-width-hero-mobile.png",
+      "sha256": "772186a383fcba4867c241d0c41fe1d75e224dc1edbe430f2e5b01991d3e5986",
+      "bytes": 243871,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations/full-width-hero.png",
+      "key": "sources/40a2ca9adb8ea8e1b4143ee873e0be7230f7e7a01a5c5c666b9de6fc24cca896/full-width-hero.png",
+      "sha256": "40a2ca9adb8ea8e1b4143ee873e0be7230f7e7a01a5c5c666b9de6fc24cca896",
+      "bytes": 745198,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations/hero-1440.png",
+      "key": "sources/327f0b2c244fae227c666c206693e1609aa5bcfd864b6a86119201dfde2d3062/hero-1440.png",
+      "sha256": "327f0b2c244fae227c666c206693e1609aa5bcfd864b6a86119201dfde2d3062",
+      "bytes": 733170,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations/hero-390.png",
+      "key": "sources/643c5f4b1175e2e4e413acc3e24063cfa46f5917e66cbb926abe1556f24ea224/hero-390.png",
+      "sha256": "643c5f4b1175e2e4e413acc3e24063cfa46f5917e66cbb926abe1556f24ea224",
+      "bytes": 244155,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations/mobile-filters.png",
+      "key": "sources/25496625bdec5922901f1ab4c0458951996b3b1c61dfe3b60e4897589e8962a9/mobile-filters.png",
+      "sha256": "25496625bdec5922901f1ab4c0458951996b3b1c61dfe3b60e4897589e8962a9",
+      "bytes": 160644,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations/mobile.png",
+      "key": "sources/5ae1517ea58d79cf35962bd9beaba2101bbe7f037ef4c396428853bd27adeafe/mobile.png",
+      "sha256": "5ae1517ea58d79cf35962bd9beaba2101bbe7f037ef4c396428853bd27adeafe",
+      "bytes": 220705,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations/verification.json",
+      "key": "sources/7f90ece338737b0b204766f71b673cb088c39a04963df926d79ad43be47a8122/verification.json",
+      "sha256": "7f90ece338737b0b204766f71b673cb088c39a04963df926d79ad43be47a8122",
+      "bytes": 4851,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/1440.png",
+      "key": "sources/820512b5396d6bf022fa58729abf19af352e9238657a9adbc7188276defa6883/1440.png",
+      "sha256": "820512b5396d6bf022fa58729abf19af352e9238657a9adbc7188276defa6883",
+      "bytes": 586453,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/320.png",
+      "key": "sources/86edbbe7fb3b48b283f6dd3d1412044c6439f5cb36343c3abe70e45a52b0a9bc/320.png",
+      "sha256": "86edbbe7fb3b48b283f6dd3d1412044c6439f5cb36343c3abe70e45a52b0a9bc",
+      "bytes": 132630,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/390.png",
+      "key": "sources/8acf8d0ee9466317c94265ffe8b719045e41158ed4e96c469ebfc0e60cc27948/390.png",
+      "sha256": "8acf8d0ee9466317c94265ffe8b719045e41158ed4e96c469ebfc0e60cc27948",
+      "bytes": 157366,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/768.png",
+      "key": "sources/6e9b6b3fd19378e1d8fa9e19a16089b82cc5ac7c99e3c33ce42d3189b601175f/768.png",
+      "sha256": "6e9b6b3fd19378e1d8fa9e19a16089b82cc5ac7c99e3c33ce42d3189b601175f",
+      "bytes": 288128,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/before-desktop.png",
+      "key": "sources/398e423312a50bf48c643b5b580e627c46ca073bb7af053a87b8b237c5898a54/before-desktop.png",
+      "sha256": "398e423312a50bf48c643b5b580e627c46ca073bb7af053a87b8b237c5898a54",
+      "bytes": 559033,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/before-mobile.png",
+      "key": "sources/10a025f210ef7b81e0bbea18b2f8e6b97f633ee7e4968a221c8d2fc6c8c59c67/before-mobile.png",
+      "sha256": "10a025f210ef7b81e0bbea18b2f8e6b97f633ee7e4968a221c8d2fc6c8c59c67",
+      "bytes": 219145,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/desktop.png",
+      "key": "sources/baab2185e5ee3cfdc7a4a50d0c41bbd392ef7996e704832861ba4849871ceb0d/desktop.png",
+      "sha256": "baab2185e5ee3cfdc7a4a50d0c41bbd392ef7996e704832861ba4849871ceb0d",
+      "bytes": 585200,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/direction/direction.json",
+      "key": "sources/75cd58be5117850b24e604e549c2517e2c88557ec1faa5989bbdeda62a3ad321/direction.json",
+      "sha256": "75cd58be5117850b24e604e549c2517e2c88557ec1faa5989bbdeda62a3ad321",
+      "bytes": 24214,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/desktop-fold.jpg",
+      "key": "sources/96b92ee7e3508c5b478ceb967c2d1383065847a79262c5d349f84a39408b9b62/desktop-fold.jpg",
+      "sha256": "96b92ee7e3508c5b478ceb967c2d1383065847a79262c5d349f84a39408b9b62",
+      "bytes": 127991,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/desktop-page-01.jpg",
+      "key": "sources/794299f82362845d78c9e520b159f772c591a62441457b6a72df754babd09975/desktop-page-01.jpg",
+      "sha256": "794299f82362845d78c9e520b159f772c591a62441457b6a72df754babd09975",
+      "bytes": 168380,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/desktop-page-02.jpg",
+      "key": "sources/ef27556fda3e7209c46c5073ef016d34861f78d54d84264336d3e3632516a296/desktop-page-02.jpg",
+      "sha256": "ef27556fda3e7209c46c5073ef016d34861f78d54d84264336d3e3632516a296",
+      "bytes": 170031,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/desktop-page-03.jpg",
+      "key": "sources/be791e58d04aac2a71fdef04b5ad034646e704ce58572ff3e13f9e8349ec95bc/desktop-page-03.jpg",
+      "sha256": "be791e58d04aac2a71fdef04b5ad034646e704ce58572ff3e13f9e8349ec95bc",
+      "bytes": 29466,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/mobile-fold.jpg",
+      "key": "sources/1bb4f3ba5ef39b3159959090da57ac51966013528b9ca78ec8ee99c841d5ee13/mobile-fold.jpg",
+      "sha256": "1bb4f3ba5ef39b3159959090da57ac51966013528b9ca78ec8ee99c841d5ee13",
+      "bytes": 44711,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/mobile-page-01.jpg",
+      "key": "sources/5ef809ef8dc03eaa081580c3652461549a9b0e03a43feecd6df937d92c9f4543/mobile-page-01.jpg",
+      "sha256": "5ef809ef8dc03eaa081580c3652461549a9b0e03a43feecd6df937d92c9f4543",
+      "bytes": 321737,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/mobile-page-02.jpg",
+      "key": "sources/878f5040289080bd0ea748d5c57b91b9cfad6be625a085c4fc7a428ece7320a7/mobile-page-02.jpg",
+      "sha256": "878f5040289080bd0ea748d5c57b91b9cfad6be625a085c4fc7a428ece7320a7",
+      "bytes": 154167,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/report.json",
+      "key": "sources/a404c24da7f02ad894f1692f635a023ed0f0d90bd824ec4aa47e42cb4900f949/report.json",
+      "sha256": "a404c24da7f02ad894f1692f635a023ed0f0d90bd824ec4aa47e42cb4900f949",
+      "bytes": 41947,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/tablet-fold.jpg",
+      "key": "sources/0b0cd6eb5b66dfb9232454bfdd4f7de1c2709d6ef69ecd3e345f3c928002fdf4/tablet-fold.jpg",
+      "sha256": "0b0cd6eb5b66dfb9232454bfdd4f7de1c2709d6ef69ecd3e345f3c928002fdf4",
+      "bytes": 83985,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/tablet-page-01.jpg",
+      "key": "sources/13c5637bba513f0e5021107fe3df5c0c1c78bce32abf8bb249416c5b7c0a375f/tablet-page-01.jpg",
+      "sha256": "13c5637bba513f0e5021107fe3df5c0c1c78bce32abf8bb249416c5b7c0a375f",
+      "bytes": 239127,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/inspection/tablet-page-02.jpg",
+      "key": "sources/910d28c8402d2cbb8f7dec4b56ec7c133fad8687e2829a4bf29d6449c4c3943d/tablet-page-02.jpg",
+      "sha256": "910d28c8402d2cbb8f7dec4b56ec7c133fad8687e2829a4bf29d6449c4c3943d",
+      "bytes": 93698,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/mobile.png",
+      "key": "sources/bbe43c39b2e5c6eb7d592b999bfef38ce04dd1a9f4fda12a4429c35f1288a7bc/mobile.png",
+      "sha256": "bbe43c39b2e5c6eb7d592b999bfef38ce04dd1a9f4fda12a4429c35f1288a7bc",
+      "bytes": 160523,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/e-invitations-redesign/verification.json",
+      "key": "sources/4622f0f50bd141bbdba58a1bd53e41410c6c728393243412b46c543885d748e4/verification.json",
+      "sha256": "4622f0f50bd141bbdba58a1bd53e41410c6c728393243412b46c543885d748e4",
+      "bytes": 2214,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-ceremony-prompt.json",
+      "key": "sources/fde866e99e2a8ef89d46a609619601ff5393b037bbfec4a9bf645c1a08279554/hero-ceremony-prompt.json",
+      "sha256": "fde866e99e2a8ef89d46a609619601ff5393b037bbfec4a9bf645c1a08279554",
+      "bytes": 1434,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-compact-variety-prompt.json",
+      "key": "sources/06434c2c655fe20ecfba50f4e136a0b0d7c764872190fc81810dc4b4c9bd0bd4/hero-compact-variety-prompt.json",
+      "sha256": "06434c2c655fe20ecfba50f4e136a0b0d7c764872190fc81810dc4b4c9bd0bd4",
+      "bytes": 2038,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-interactive-prompt.json",
+      "key": "sources/5f5a8e479fc4408e2fdeecbac31bbee25df96d564c7cf2517aede58150b93d1e/hero-interactive-prompt.json",
+      "sha256": "5f5a8e479fc4408e2fdeecbac31bbee25df96d564c7cf2517aede58150b93d1e",
+      "bytes": 1024,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-invitation-formats-prompt.json",
+      "key": "sources/9ae7afc01d31b35be2a8bd712ec094e83902d98d431b7e84ce1d097c6909867f/hero-invitation-formats-prompt.json",
+      "sha256": "9ae7afc01d31b35be2a8bd712ec094e83902d98d431b7e84ce1d097c6909867f",
+      "bytes": 2021,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-invitation-raised-prompt.json",
+      "key": "sources/07f249b40c762e9a2f3ce9df26bdaee7dfc29143a0b0fb6b6ee3314fe31ece3b/hero-invitation-raised-prompt.json",
+      "sha256": "07f249b40c762e9a2f3ce9df26bdaee7dfc29143a0b0fb6b6ee3314fe31ece3b",
+      "bytes": 1244,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-invitation-reference-prompt.json",
+      "key": "sources/cf3af45699b324dea858d445ef9f77d63bf2143a175342e19a66553408971e82/hero-invitation-reference-prompt.json",
+      "sha256": "cf3af45699b324dea858d445ef9f77d63bf2143a175342e19a66553408971e82",
+      "bytes": 2386,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-invitation-showcase-prompt.json",
+      "key": "sources/ba15777884fe6080876544b627b1bcaff676e642ab5251931e62074e74778b10/hero-invitation-showcase-prompt.json",
+      "sha256": "ba15777884fe6080876544b627b1bcaff676e642ab5251931e62074e74778b10",
+      "bytes": 2216,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-options/01-overlapping-invitations.png",
+      "key": "sources/00e8b7946acc393db38ce7cbc72f69c191f73bf92e15e205a4e6b4bc0c1e6d94/01-overlapping-invitations.png",
+      "sha256": "00e8b7946acc393db38ce7cbc72f69c191f73bf92e15e205a4e6b4bc0c1e6d94",
+      "bytes": 1411508,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/hero-options/02-jasmine-branch.png",
+      "key": "sources/2cda0bcf05cae903950a2a011176b0732a3b2675d53a51bc11b6b2759e87caae/02-jasmine-branch.png",
+      "sha256": "2cda0bcf05cae903950a2a011176b0732a3b2675d53a51bc11b6b2759e87caae",
+      "bytes": 1278529,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/hero-options/03-phone-preview.png",
+      "key": "sources/8a5c0c053d90cdd77cb1d885c947af7cc9cba1d9b242693d58fdb752cee71122/03-phone-preview.png",
+      "sha256": "8a5c0c053d90cdd77cb1d885c947af7cc9cba1d9b242693d58fdb752cee71122",
+      "bytes": 1323634,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/hero-options/prompts.json",
+      "key": "sources/06e131a5410ed8586d8548e65b0d586b776702f10ec392345e103e7828dd7ff6/prompts.json",
+      "sha256": "06e131a5410ed8586d8548e65b0d586b776702f10ec392345e103e7828dd7ff6",
+      "bytes": 106,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-slab-left-prompt.json",
+      "key": "sources/0641be360a72b5f68079aea39ae4a4f80781dbb98e898cee76841432693a8b9f/hero-slab-left-prompt.json",
+      "sha256": "0641be360a72b5f68079aea39ae4a4f80781dbb98e898cee76841432693a8b9f",
+      "bytes": 1316,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/hero-tablet-ribbon-prompt.json",
+      "key": "sources/3725770e2561b90f67473ab52cfbe1c22e54878ffcb1defe2b659eb45d002da4/hero-tablet-ribbon-prompt.json",
+      "sha256": "3725770e2561b90f67473ab52cfbe1c22e54878ffcb1defe2b659eb45d002da4",
+      "bytes": 2047,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/login-folded-invitation-prompt.json",
+      "key": "sources/7648e8b8d7f8f6954a5eefacb1b8cd0efa477fa5eabae99901e8570837233f56/login-folded-invitation-prompt.json",
+      "sha256": "7648e8b8d7f8f6954a5eefacb1b8cd0efa477fa5eabae99901e8570837233f56",
+      "bytes": 1667,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/login-invitation-showcase-prompt.json",
+      "key": "sources/2f0217ebde3c740f13ff42a6fd92d4403c9f3fa9ede09ce7cf86109ebbdcd552/login-invitation-showcase-prompt.json",
+      "sha256": "2f0217ebde3c740f13ff42a6fd92d4403c9f3fa9ede09ce7cf86109ebbdcd552",
+      "bytes": 1706,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompt-p1-emblem.json",
+      "key": "sources/493b9182994f1bd881b6cf0ffedeaa61ae786fa2513437996fbb2601c54074d5/prompt-p1-emblem.json",
+      "sha256": "493b9182994f1bd881b6cf0ffedeaa61ae786fa2513437996fbb2601c54074d5",
+      "bytes": 618,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompt-p7-emblem.json",
+      "key": "sources/50a25e0aa473e284ae682fb41f02686ce63c7cd66a7acb4eb316fd50410d29da/prompt-p7-emblem.json",
+      "sha256": "50a25e0aa473e284ae682fb41f02686ce63c7cd66a7acb4eb316fd50410d29da",
+      "bytes": 754,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompts-09-14.json",
+      "key": "sources/ea8f35ee4df8da8b107b5c90a1913d457e2d1bf1791374733659861e5491e9bf/prompts-09-14.json",
+      "sha256": "ea8f35ee4df8da8b107b5c90a1913d457e2d1bf1791374733659861e5491e9bf",
+      "bytes": 8987,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompts-p1-production.json",
+      "key": "sources/96ed767b6917d2678c945df905244633629c296fedd38502a2dc6fb80d8b53c9/prompts-p1-production.json",
+      "sha256": "96ed767b6917d2678c945df905244633629c296fedd38502a2dc6fb80d8b53c9",
+      "bytes": 1385,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompts-peacock-P5-P8.json",
+      "key": "sources/00679598c63cb7bceef854fb509f5ddfae84417c77d8227076e85bb9092e206e/prompts-peacock-P5-P8.json",
+      "sha256": "00679598c63cb7bceef854fb509f5ddfae84417c77d8227076e85bb9092e206e",
+      "bytes": 6459,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompts-peacock-P9-P12.json",
+      "key": "sources/920d45096c6ffabecf23c5d4640592efc5489e0676d39e9479acd2f61ccb3f6d/prompts-peacock-P9-P12.json",
+      "sha256": "920d45096c6ffabecf23c5d4640592efc5489e0676d39e9479acd2f61ccb3f6d",
+      "bytes": 6684,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompts-peacock.json",
+      "key": "sources/3795105ae8aea77af071515f6d4d2cc165450b7e54877bc539b2739601092fb3/prompts-peacock.json",
+      "sha256": "3795105ae8aea77af071515f6d4d2cc165450b7e54877bc539b2739601092fb3",
+      "bytes": 7164,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/prompts.json",
+      "key": "sources/346f79ca15bbbd523f216a8923301e28b5028e68338e49cf5ffd9f3cc8bbda4b/prompts.json",
+      "sha256": "346f79ca15bbbd523f216a8923301e28b5028e68338e49cf5ffd9f3cc8bbda4b",
+      "bytes": 13794,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-01.png",
+      "key": "sources/dc37433d0ebccfa74ea53ed4a05166be41051e53c28630c61c6d70410e360269/vizha-logo-01.png",
+      "sha256": "dc37433d0ebccfa74ea53ed4a05166be41051e53c28630c61c6d70410e360269",
+      "bytes": 1319624,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-02.png",
+      "key": "sources/4483615a803ee57ed7899829d656f848a76f825365934d9fd3942c41d3189ebe/vizha-logo-02.png",
+      "sha256": "4483615a803ee57ed7899829d656f848a76f825365934d9fd3942c41d3189ebe",
+      "bytes": 1242350,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-03.png",
+      "key": "sources/c8796dca9ae4a62d5ec6410c887ce75edaa5f30bf99956c99a416a53533ab806/vizha-logo-03.png",
+      "sha256": "c8796dca9ae4a62d5ec6410c887ce75edaa5f30bf99956c99a416a53533ab806",
+      "bytes": 1223421,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-04.png",
+      "key": "sources/7a9ae68aa247350c10c73170c8b22ae53f4ae75e2525d554bcca4dfa12e3ffa7/vizha-logo-04.png",
+      "sha256": "7a9ae68aa247350c10c73170c8b22ae53f4ae75e2525d554bcca4dfa12e3ffa7",
+      "bytes": 1288040,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-05.png",
+      "key": "sources/0d2bfe8bb25224a1f25f15af874df44f594f2aa5d11196495585a05f71a5e127/vizha-logo-05.png",
+      "sha256": "0d2bfe8bb25224a1f25f15af874df44f594f2aa5d11196495585a05f71a5e127",
+      "bytes": 1320628,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-06.png",
+      "key": "sources/35be6ad2ee3ca4c693d40c4cd40951c497e889934c483d7b5001606b8f2ac0b0/vizha-logo-06.png",
+      "sha256": "35be6ad2ee3ca4c693d40c4cd40951c497e889934c483d7b5001606b8f2ac0b0",
+      "bytes": 1307191,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-07.png",
+      "key": "sources/8777167c37e0a4e888445c6fb057098c724697e36c318127e6e30f3f4e91c120/vizha-logo-07.png",
+      "sha256": "8777167c37e0a4e888445c6fb057098c724697e36c318127e6e30f3f4e91c120",
+      "bytes": 1179158,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-08.png",
+      "key": "sources/e7cfb18ea8c9d65fa7e68cceebded8f5b243bf445e176f045dde18283e39a32f/vizha-logo-08.png",
+      "sha256": "e7cfb18ea8c9d65fa7e68cceebded8f5b243bf445e176f045dde18283e39a32f",
+      "bytes": 1358934,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-09.png",
+      "key": "sources/69fba3fe2b40809f8b8edf905307be8a0db3e9fa64103b410c230927ed810484/vizha-logo-09.png",
+      "sha256": "69fba3fe2b40809f8b8edf905307be8a0db3e9fa64103b410c230927ed810484",
+      "bytes": 1303359,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-10.png",
+      "key": "sources/eba4b2f153f7eb0c3d18eb2f9675744424396a16dcc2dff5a862a804728ed624/vizha-logo-10.png",
+      "sha256": "eba4b2f153f7eb0c3d18eb2f9675744424396a16dcc2dff5a862a804728ed624",
+      "bytes": 1363394,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-11.png",
+      "key": "sources/ce3e066eefbb6dd69458412b966501d8d3fdd317143d72c5c2ec3daf89d418bc/vizha-logo-11.png",
+      "sha256": "ce3e066eefbb6dd69458412b966501d8d3fdd317143d72c5c2ec3daf89d418bc",
+      "bytes": 1365078,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-12.png",
+      "key": "sources/637d3966c1d5f0668d5d041921ccba4e46cfcecbbaed342431a3ea40fa4b0927/vizha-logo-12.png",
+      "sha256": "637d3966c1d5f0668d5d041921ccba4e46cfcecbbaed342431a3ea40fa4b0927",
+      "bytes": 1282146,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-13.png",
+      "key": "sources/b59043548ca03e7f30cf26d33744932049bb93af8426bb4a0648d3c0b156a837/vizha-logo-13.png",
+      "sha256": "b59043548ca03e7f30cf26d33744932049bb93af8426bb4a0648d3c0b156a837",
+      "bytes": 1261132,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-14.png",
+      "key": "sources/c2a7a39eb89ebb940e45d653fddcfd9fb36e546a31c202ee2202828f25f86350/vizha-logo-14.png",
+      "sha256": "c2a7a39eb89ebb940e45d653fddcfd9fb36e546a31c202ee2202828f25f86350",
+      "bytes": 1323859,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-15.png",
+      "key": "sources/f856f5afcfac8ae177ddbc3ddc85d94c71405bc7d622b03ff0eb9ff27257f344/vizha-logo-15.png",
+      "sha256": "f856f5afcfac8ae177ddbc3ddc85d94c71405bc7d622b03ff0eb9ff27257f344",
+      "bytes": 1170765,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-16.png",
+      "key": "sources/f09c86ecdc2f4a80617204ff30c95e6ef88b7df1885c029b9f2e55bae9470354/vizha-logo-16.png",
+      "sha256": "f09c86ecdc2f4a80617204ff30c95e6ef88b7df1885c029b9f2e55bae9470354",
+      "bytes": 1197442,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-17.png",
+      "key": "sources/e3a4270a5ab9d3d7cc8138f518d9a7d26c0f0e2c0a7704fa6a1b97c13d50d7da/vizha-logo-17.png",
+      "sha256": "e3a4270a5ab9d3d7cc8138f518d9a7d26c0f0e2c0a7704fa6a1b97c13d50d7da",
+      "bytes": 1268864,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P1.png",
+      "key": "sources/2b0a1bf3de7e731ca42bddbd9dd2ef91a50dd09b1f6e625037b8b3c1369affd6/vizha-logo-P1.png",
+      "sha256": "2b0a1bf3de7e731ca42bddbd9dd2ef91a50dd09b1f6e625037b8b3c1369affd6",
+      "bytes": 1234903,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P10.png",
+      "key": "sources/76434fa4fb1d3f0367f016744490b328a9efbc0c72385cc2a3c8acf1d7b1c004/vizha-logo-P10.png",
+      "sha256": "76434fa4fb1d3f0367f016744490b328a9efbc0c72385cc2a3c8acf1d7b1c004",
+      "bytes": 1334075,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P11.png",
+      "key": "sources/d544a8b6c8a5cb30b35966ad5e2f8ad422eeb3a1efc584d5c6a15287a74e0fa2/vizha-logo-P11.png",
+      "sha256": "d544a8b6c8a5cb30b35966ad5e2f8ad422eeb3a1efc584d5c6a15287a74e0fa2",
+      "bytes": 1433747,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P12.png",
+      "key": "sources/6308fe6ee41db7097d7739f11d0ee099f4191f3d1053ec2c968edc973c898fdc/vizha-logo-P12.png",
+      "sha256": "6308fe6ee41db7097d7739f11d0ee099f4191f3d1053ec2c968edc973c898fdc",
+      "bytes": 1244770,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P2.png",
+      "key": "sources/1818e87ce9ae34edc38cddcf5ced2ede842405ad0bbdf4a5b3fba6fe378383d0/vizha-logo-P2.png",
+      "sha256": "1818e87ce9ae34edc38cddcf5ced2ede842405ad0bbdf4a5b3fba6fe378383d0",
+      "bytes": 1347211,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P3.png",
+      "key": "sources/86f199611926b77fc120ca000ecce345d5e24de57835a7f85ceed6faa0931f58/vizha-logo-P3.png",
+      "sha256": "86f199611926b77fc120ca000ecce345d5e24de57835a7f85ceed6faa0931f58",
+      "bytes": 1258180,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P4.png",
+      "key": "sources/5c7fe5dcd11cf5db89ce87bbf6a482ce68b7fe9d244d583bb020c2e5b7336112/vizha-logo-P4.png",
+      "sha256": "5c7fe5dcd11cf5db89ce87bbf6a482ce68b7fe9d244d583bb020c2e5b7336112",
+      "bytes": 1259152,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P5.png",
+      "key": "sources/6c0b81d8b8a15b6cc9ae7a385ee98c88d2719c89e20654c4fcfc804134f7d14a/vizha-logo-P5.png",
+      "sha256": "6c0b81d8b8a15b6cc9ae7a385ee98c88d2719c89e20654c4fcfc804134f7d14a",
+      "bytes": 1317160,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P6.png",
+      "key": "sources/e42539473a9e0121fce5e941c9ab2b88337644c1ce7eb982ffa580ce28070857/vizha-logo-P6.png",
+      "sha256": "e42539473a9e0121fce5e941c9ab2b88337644c1ce7eb982ffa580ce28070857",
+      "bytes": 1318882,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P7.png",
+      "key": "sources/4a3feba0410f1cc9267fd4e88599e195f4e467dd9ed31b986aa8031ae9e2976a/vizha-logo-P7.png",
+      "sha256": "4a3feba0410f1cc9267fd4e88599e195f4e467dd9ed31b986aa8031ae9e2976a",
+      "bytes": 1279828,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P8.png",
+      "key": "sources/4bb8c8f28c692283753ea06d36809f5378bb93260e3d6d1e6b5252c7fcf84f9f/vizha-logo-P8.png",
+      "sha256": "4bb8c8f28c692283753ea06d36809f5378bb93260e3d6d1e6b5252c7fcf84f9f",
+      "bytes": 1318825,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/references/logo-concepts/vizha-logo-P9.png",
+      "key": "sources/33e2ca0926d39ef766685280894ffc9472dc8736b67af0dfd032bcbf0c8987e3/vizha-logo-P9.png",
+      "sha256": "33e2ca0926d39ef766685280894ffc9472dc8736b67af0dfd032bcbf0c8987e3",
+      "bytes": 1246145,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/_hero-options.html",
+      "key": "sources/fb2b9c8810aec46990fe94a6d62a3d2284e5d830e9c2b431680577afa38b5de9/_hero-options.html",
+      "sha256": "fb2b9c8810aec46990fe94a6d62a3d2284e5d830e9c2b431680577afa38b5de9",
+      "bytes": 13590,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/artwork/altar-candles.png",
+      "key": "sources/7e49f558eff4873d8fd1365a78f959ce72db756cd251d8a13e98b0fc9d093670/altar-candles.png",
+      "sha256": "7e49f558eff4873d8fd1365a78f959ce72db756cd251d8a13e98b0fc9d093670",
+      "bytes": 2495077,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/angel-lily.png",
+      "key": "sources/9540350728cbd8e59c244032a47e8561e50f122d265b62477e6109371c346a23/angel-lily.png",
+      "sha256": "9540350728cbd8e59c244032a47e8561e50f122d265b62477e6109371c346a23",
+      "bytes": 3004828,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/chalice-wheat.png",
+      "key": "sources/3c725352e29be81510abd9f5a11cbe3ccf7ce2052b56dbe105b3b7e2a508b722/chalice-wheat.png",
+      "sha256": "3c725352e29be81510abd9f5a11cbe3ccf7ce2052b56dbe105b3b7e2a508b722",
+      "bytes": 1780537,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/chapel-floral-arch.png",
+      "key": "sources/5493a15db9bcf87b9b044c5295e40cf411c366158479892f24afbeff58124c7b/chapel-floral-arch.png",
+      "sha256": "5493a15db9bcf87b9b044c5295e40cf411c366158479892f24afbeff58124c7b",
+      "bytes": 1650821,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/christian-wedding-couple.png",
+      "key": "sources/944163f900ac560e3caa01506145fb998123cd8f5ec3e8b2f33f9f363769669b/christian-wedding-couple.png",
+      "sha256": "944163f900ac560e3caa01506145fb998123cd8f5ec3e8b2f33f9f363769669b",
+      "bytes": 2889146,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-garland-exchange.png",
+      "key": "sources/3e1a193a24e55f74d17cdde599dcfaa7c56f789787e7b9033c945ea2d53a4089/couple-garland-exchange.png",
+      "sha256": "3e1a193a24e55f74d17cdde599dcfaa7c56f789787e7b9033c945ea2d53a4089",
+      "bytes": 2913090,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-oonjal.png",
+      "key": "sources/6009f4f6e4add643b38e6c5d7d6dae26353ffd9a84e910afff4d524d22ea0f8b/couple-oonjal.png",
+      "sha256": "6009f4f6e4add643b38e6c5d7d6dae26353ffd9a84e910afff4d524d22ea0f8b",
+      "bytes": 2619612,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-rear-view.png",
+      "key": "sources/824e62cc1fc1232cc2946599f55c8d75e34e934290ae72c154852b00212f7590/couple-rear-view.png",
+      "sha256": "824e62cc1fc1232cc2946599f55c8d75e34e934290ae72c154852b00212f7590",
+      "bytes": 3065290,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-seated-ceremony-v2.png",
+      "key": "sources/18a56c72c5173ab2b94068283d266adf6a3420c23ad357e028b361340388d906/couple-seated-ceremony-v2.png",
+      "sha256": "18a56c72c5173ab2b94068283d266adf6a3420c23ad357e028b361340388d906",
+      "bytes": 2577822,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-seated-ceremony.png",
+      "key": "sources/08a1d5bd0f5e3d3b6ea8d1503857eb9a372659ce0fca551cdf7adbf14aa86566/couple-seated-ceremony.png",
+      "sha256": "08a1d5bd0f5e3d3b6ea8d1503857eb9a372659ce0fca551cdf7adbf14aa86566",
+      "bytes": 2848335,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-thali-ceremony.png",
+      "key": "sources/fd3de4f8a7a0940c6484a602c73fd879e5655ea3c3d82780d13738287eb2c36b/couple-thali-ceremony.png",
+      "sha256": "fd3de4f8a7a0940c6484a602c73fd879e5655ea3c3d82780d13738287eb2c36b",
+      "bytes": 2410382,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-vanakkam.png",
+      "key": "sources/ca1f4d2b0d68333fa3d34c350dc98f649fd7a8e6bfb1a1ea28693fe4797ddec7/couple-vanakkam.png",
+      "sha256": "ca1f4d2b0d68333fa3d34c350dc98f649fd7a8e6bfb1a1ea28693fe4797ddec7",
+      "bytes": 2857485,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/couple-walking-together.png",
+      "key": "sources/58bc690828620c3a8b05bec463a01ccf7a4299464ad56c910aa2f7fb968389f0/couple-walking-together.png",
+      "sha256": "58bc690828620c3a8b05bec463a01ccf7a4299464ad56c910aa2f7fb968389f0",
+      "bytes": 2820563,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/durga-lotus.png",
+      "key": "sources/2f9a488349968663193f5f3d8f663106b85e1b47a0460efd2cd796c3802f53d7/durga-lotus.png",
+      "sha256": "2f9a488349968663193f5f3d8f663106b85e1b47a0460efd2cd796c3802f53d7",
+      "bytes": 2811866,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/engagement-couple.png",
+      "key": "sources/d2111cbb412d3bac4fd663a39fbb3a6d3d3568088e6e512eaec3a2b612af909b/engagement-couple.png",
+      "sha256": "d2111cbb412d3bac4fd663a39fbb3a6d3d3568088e6e512eaec3a2b612af909b",
+      "bytes": 2708426,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/ganesha-lotus.png",
+      "key": "sources/648e54d677106fedb6b6e65621116d8e7eb7dba3ceff214160618e82a1900b7a/ganesha-lotus.png",
+      "sha256": "648e54d677106fedb6b6e65621116d8e7eb7dba3ceff214160618e82a1900b7a",
+      "bytes": 2559646,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/golden-vimanam.png",
+      "key": "sources/9a3b1a55f02c6987d4d4ba143643b9802592f1f0b9ca8b0ad2ccafd89c1667ad/golden-vimanam.png",
+      "sha256": "9a3b1a55f02c6987d4d4ba143643b9802592f1f0b9ca8b0ad2ccafd89c1667ad",
+      "bytes": 2157608,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/hanuman-blessing.png",
+      "key": "sources/c9604953d54e53b0cad5d3dbc80bb931b353bf6ec2f4140c6e12c0624f52240f/hanuman-blessing.png",
+      "sha256": "c9604953d54e53b0cad5d3dbc80bb931b353bf6ec2f4140c6e12c0624f52240f",
+      "bytes": 2409498,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/holy-family.png",
+      "key": "sources/6d714252bc09f959d7fe754917795ff4d7bc281c0b09ea5e97d2b8a356432166/holy-family.png",
+      "sha256": "6d714252bc09f959d7fe754917795ff4d7bc281c0b09ea5e97d2b8a356432166",
+      "bytes": 2706990,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/ivory-church.png",
+      "key": "sources/bdec486d9d60eb509dceb44b2514a5af615c7dc8e8b8c94e50412ccdbda5464c/ivory-church.png",
+      "sha256": "bdec486d9d60eb509dceb44b2514a5af615c7dc8e8b8c94e50412ccdbda5464c",
+      "bytes": 1961738,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/jesus-blessing.png",
+      "key": "sources/a0c5e2ea2ecd44f5fa4035f0e0daeb3a7ea21bf568343071f3225adf67ea86ee/jesus-blessing.png",
+      "sha256": "a0c5e2ea2ecd44f5fa4035f0e0daeb3a7ea21bf568343071f3225adf67ea86ee",
+      "bytes": 2345119,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/krishna-flute.png",
+      "key": "sources/f59d4c2c2beea96dc9976bcdf44a0a138f21d926fcc81e1f588d69a424c63c9e/krishna-flute.png",
+      "sha256": "f59d4c2c2beea96dc9976bcdf44a0a138f21d926fcc81e1f588d69a424c63c9e",
+      "bytes": 2332853,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/lakshmi-lotus.png",
+      "key": "sources/2b22f558b024ab71b44afccdd1681480741794ccaee18c16d896370429d66b7f/lakshmi-lotus.png",
+      "sha256": "2b22f558b024ab71b44afccdd1681480741794ccaee18c16d896370429d66b7f",
+      "bytes": 2259127,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/lily-cross.png",
+      "key": "sources/59c04d7c7ee01ff4f21e0d0f9edf7e7569441b85f2cc8a51785b97699d908811/lily-cross.png",
+      "sha256": "59c04d7c7ee01ff4f21e0d0f9edf7e7569441b85f2cc8a51785b97699d908811",
+      "bytes": 1752148,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/lotus-deepa.png",
+      "key": "sources/c8ae952d7072be892cfc54aa30d1b5cd1c413ff97afda98878e86e2ac34af34e/lotus-deepa.png",
+      "sha256": "c8ae952d7072be892cfc54aa30d1b5cd1c413ff97afda98878e86e2ac34af34e",
+      "bytes": 1777496,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/mary-and-child.png",
+      "key": "sources/9e72762ae163fc9ecb236d2ef6d087225e56dafec7ef5ad99a29b0d1168fc713/mary-and-child.png",
+      "sha256": "9e72762ae163fc9ecb236d2ef6d087225e56dafec7ef5ad99a29b0d1168fc713",
+      "bytes": 2675661,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/murugan-peacock.png",
+      "key": "sources/a976ae8b2bfc33e3beecb50f04ea101b12c1e1818860e19f447e368206cf49ff/murugan-peacock.png",
+      "sha256": "a976ae8b2bfc33e3beecb50f04ea101b12c1e1818860e19f447e368206cf49ff",
+      "bytes": 1988793,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/nataraja-ring.png",
+      "key": "sources/37ba5912338027c4bf4d0c0261b4fac1ebc56d7b170811dd6d2d740319a7f33f/nataraja-ring.png",
+      "sha256": "37ba5912338027c4bf4d0c0261b4fac1ebc56d7b170811dd6d2d740319a7f33f",
+      "bytes": 2507436,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/nikah-floral-arch.png",
+      "key": "sources/0b6fd299aa07fefe84480206ccfa4a9fe0d82c092c59badfa26bcd1149e79586/nikah-floral-arch.png",
+      "sha256": "0b6fd299aa07fefe84480206ccfa4a9fe0d82c092c59badfa26bcd1149e79586",
+      "bytes": 1380966,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/nikah-wedding-couple.png",
+      "key": "sources/04f290794d402dd2fc32e017cc73d73faf423b28097673e71279e1c442a9c70b/nikah-wedding-couple.png",
+      "sha256": "04f290794d402dd2fc32e017cc73d73faf423b28097673e71279e1c442a9c70b",
+      "bytes": 3074594,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/open-bible-lilies.png",
+      "key": "sources/f63deba924a56343e938b4e3f9908659a3903d7176a07e6a8948093a05912e1d/open-bible-lilies.png",
+      "sha256": "f63deba924a56343e938b4e3f9908659a3903d7176a07e6a8948093a05912e1d",
+      "bytes": 2963155,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/peace-dove.png",
+      "key": "sources/3f51176ecd877eca5e00575cf70c1d0e1bc5ea865fe2c66ac32b9869c24d6695/peace-dove.png",
+      "sha256": "3f51176ecd877eca5e00575cf70c1d0e1bc5ea865fe2c66ac32b9869c24d6695",
+      "bytes": 2154566,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/pearl-rosary.png",
+      "key": "sources/f59a733c18609a6b56f01f2315d4ec0cea1972b464230d329e152d71224dd2e7/pearl-rosary.png",
+      "sha256": "f59a733c18609a6b56f01f2315d4ec0cea1972b464230d329e152d71224dd2e7",
+      "bytes": 2015747,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/pierced-gold-lantern.png",
+      "key": "sources/49c66f88bf859258848b9173de341e61b3e1f34d5d58aa613f7ecef1b19d4a4a/pierced-gold-lantern.png",
+      "sha256": "49c66f88bf859258848b9173de341e61b3e1f34d5d58aa613f7ecef1b19d4a4a",
+      "bytes": 2113751,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/praying-hands-rosary.png",
+      "key": "sources/b573599aa38837bcaeb0a8a56b3fdf3cb06c9089cb52b13b42bfe239d8249909/praying-hands-rosary.png",
+      "sha256": "b573599aa38837bcaeb0a8a56b3fdf3cb06c9089cb52b13b42bfe239d8249909",
+      "bytes": 1679894,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/prompts.json",
+      "key": "sources/b098b17fb1f1e1139549906e7f49449177caf7869e7fdafaf4a4d868828ce94d/prompts.json",
+      "sha256": "b098b17fb1f1e1139549906e7f49449177caf7869e7fdafaf4a4d868828ce94d",
+      "bytes": 260865,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/artwork/reception-couple.png",
+      "key": "sources/15a71eff4d37ee27819946802e35e2a9d30e684ba9ef0478c2ec54bd32ef4d92/reception-couple.png",
+      "sha256": "15a71eff4d37ee27819946802e35e2a9d30e684ba9ef0478c2ec54bd32ef4d92",
+      "bytes": 3035179,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/reviewed.json",
+      "key": "sources/6751211cbb60a0120e7191a805cc7f4c77c68958cb6c28e5aceec6620dab33df/reviewed.json",
+      "sha256": "6751211cbb60a0120e7191a805cc7f4c77c68958cb6c28e5aceec6620dab33df",
+      "bytes": 1248,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/artwork/rose-cross-wreath.png",
+      "key": "sources/93717fa839441e8e74269ea9296cc338f2f13ecb51d1fe19f4f43faeadf06ad0/rose-cross-wreath.png",
+      "sha256": "93717fa839441e8e74269ea9296cc338f2f13ecb51d1fe19f4f43faeadf06ad0",
+      "bytes": 2273425,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/sacred-kalash.png",
+      "key": "sources/fbb3c3c3b9b137fb7dc5ba0f6bc809f132dff9081f97d719dc5a05e62439580a/sacred-kalash.png",
+      "sha256": "fbb3c3c3b9b137fb7dc5ba0f6bc809f132dff9081f97d719dc5a05e62439580a",
+      "bytes": 1933749,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/saraswati-veena.png",
+      "key": "sources/cc08ad4fc4696686e2fd9b581fe59577748806c841944d11c08e14bb1e12c9cb/saraswati-veena.png",
+      "sha256": "cc08ad4fc4696686e2fd9b581fe59577748806c841944d11c08e14bb1e12c9cb",
+      "bytes": 2673970,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/shiva-parvati.png",
+      "key": "sources/cccf0fe1453d0d0e207b068f76109029fe0138cb2195bbb393072735ce298fee/shiva-parvati.png",
+      "sha256": "cccf0fe1453d0d0e207b068f76109029fe0138cb2195bbb393072735ce298fee",
+      "bytes": 2894443,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/silk-wedding-couple.png",
+      "key": "sources/777240a4e2822cc247f153ffcba6474c3c39d1fdef713bce68614c30488c172d/silk-wedding-couple.png",
+      "sha256": "777240a4e2822cc247f153ffcba6474c3c39d1fdef713bce68614c30488c172d",
+      "bytes": 2769515,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/tamil-gopuram.png",
+      "key": "sources/7f0984d6c5d495cbb83b84a79f5c1352e63a266e94c62215b660a461c074484b/tamil-gopuram.png",
+      "sha256": "7f0984d6c5d495cbb83b84a79f5c1352e63a266e94c62215b660a461c074484b",
+      "bytes": 2752991,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/tulsi-brindavan.png",
+      "key": "sources/00f7ad5c835e64e32de1193fe3e4b7953311996579ca05d3ce364a9637dc1600/tulsi-brindavan.png",
+      "sha256": "00f7ad5c835e64e32de1193fe3e4b7953311996579ca05d3ce364a9637dc1600",
+      "bytes": 1810860,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/unity-candles.png",
+      "key": "sources/7904472c2061d888970c38517e09dc95992bcc5c625ecb962027de9061dc93cd/unity-candles.png",
+      "sha256": "7904472c2061d888970c38517e09dc95992bcc5c625ecb962027de9061dc93cd",
+      "bytes": 1619741,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/artwork/vel-peacock-feathers.png",
+      "key": "sources/a32cfb0dba6190fb0d4d14c0e033d66f4d77af8ef97b92e30051655b150f303c/vel-peacock-feathers.png",
+      "sha256": "a32cfb0dba6190fb0d4d14c0e033d66f4d77af8ef97b92e30051655b150f303c",
+      "bytes": 2293082,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/fonts/font-0.ttf",
+      "key": "sources/14efb9443652199ade5bc6ba8637b4084acce40a58368a3808f84f55667e3e90/font-0.ttf",
+      "sha256": "14efb9443652199ade5bc6ba8637b4084acce40a58368a3808f84f55667e3e90",
+      "bytes": 293244,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-1.ttf",
+      "key": "sources/8ddad6fd245858b13f48aeb9977c0f2531469571ca6b7a98ef490d7f549ade58/font-1.ttf",
+      "sha256": "8ddad6fd245858b13f48aeb9977c0f2531469571ca6b7a98ef490d7f549ade58",
+      "bytes": 293312,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-10.ttf",
+      "key": "sources/0d36491d4b3b945d1b4d1258755e79b67cc6fffd9614531bf17fbfe532bd55f8/font-10.ttf",
+      "sha256": "0d36491d4b3b945d1b4d1258755e79b67cc6fffd9614531bf17fbfe532bd55f8",
+      "bytes": 77724,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-11.ttf",
+      "key": "sources/d7853d6d87d47ea4266bbd3aac3aedfd8f760f6bdbb2fc3a3cf390d96e283682/font-11.ttf",
+      "sha256": "d7853d6d87d47ea4266bbd3aac3aedfd8f760f6bdbb2fc3a3cf390d96e283682",
+      "bytes": 77872,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-2.ttf",
+      "key": "sources/6d37a86241a25d63f8fe6018b4c083449886b7165c1acb15edd0f574f690ecf7/font-2.ttf",
+      "sha256": "6d37a86241a25d63f8fe6018b4c083449886b7165c1acb15edd0f574f690ecf7",
+      "bytes": 290236,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-3.ttf",
+      "key": "sources/1724047c8988ca5155bff667bc48fa52e97d57aabc6b42eebbf986f21a4be20b/font-3.ttf",
+      "sha256": "1724047c8988ca5155bff667bc48fa52e97d57aabc6b42eebbf986f21a4be20b",
+      "bytes": 290496,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-4.ttf",
+      "key": "sources/69e7ae35cba23d962227b86f99217c250e642e4c6f6104b4f3ec465039e4e2d8/font-4.ttf",
+      "sha256": "69e7ae35cba23d962227b86f99217c250e642e4c6f6104b4f3ec465039e4e2d8",
+      "bytes": 290392,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-5.ttf",
+      "key": "sources/a13d9b41b0a471ce58f0e46d377fa3cc76615e4632c3b15eb397caadf7a13f0a/font-5.ttf",
+      "sha256": "a13d9b41b0a471ce58f0e46d377fa3cc76615e4632c3b15eb397caadf7a13f0a",
+      "bytes": 94972,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-6.ttf",
+      "key": "sources/f433e5d333be1128d8ec8a28b8aadd0314d10e14e4105406076666bc830fc15d/font-6.ttf",
+      "sha256": "f433e5d333be1128d8ec8a28b8aadd0314d10e14e4105406076666bc830fc15d",
+      "bytes": 95060,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-7.ttf",
+      "key": "sources/6bad1a774228464cc88b8b0271555b266f7a3c64a7bedf15e165fdab4f6ac0ce/font-7.ttf",
+      "sha256": "6bad1a774228464cc88b8b0271555b266f7a3c64a7bedf15e165fdab4f6ac0ce",
+      "bytes": 95096,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-8.ttf",
+      "key": "sources/b9584e099e0e7f1e1e914c3037aabb9010c50346a3ce8df5eeeeecc0563044d8/font-8.ttf",
+      "sha256": "b9584e099e0e7f1e1e914c3037aabb9010c50346a3ce8df5eeeeecc0563044d8",
+      "bytes": 94928,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/font-9.ttf",
+      "key": "sources/b8f802f05b322a7345805f5b89f8bb976604cc719a91530918d5ce3c47160950/font-9.ttf",
+      "sha256": "b8f802f05b322a7345805f5b89f8bb976604cc719a91530918d5ce3c47160950",
+      "bytes": 95688,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/invitation-devanagari-0.ttf",
+      "key": "sources/6abdb6fc569ae72fd1de0ea25726dc316345c3ad82959a1f51c533d0f4c48f63/invitation-devanagari-0.ttf",
+      "sha256": "6abdb6fc569ae72fd1de0ea25726dc316345c3ad82959a1f51c533d0f4c48f63",
+      "bytes": 232848,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/invitation-kannada-0.ttf",
+      "key": "sources/97925665add967b0a46e17cca06019ea2e4a72b0cecfe7d651bd4477a0b5da8b/invitation-kannada-0.ttf",
+      "sha256": "97925665add967b0a46e17cca06019ea2e4a72b0cecfe7d651bd4477a0b5da8b",
+      "bytes": 171696,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/invitation-malayalam-0.ttf",
+      "key": "sources/68110aadf0a414e6931cd003e2389fad52a2cd1290c3eca6dec57f9d4b863d33/invitation-malayalam-0.ttf",
+      "sha256": "68110aadf0a414e6931cd003e2389fad52a2cd1290c3eca6dec57f9d4b863d33",
+      "bytes": 104432,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/invitation-tamil-0.ttf",
+      "key": "sources/caf7e84e93a6c35afb53cac2e18ae3d656cde7d749503a2103cbe9f1ac423ce9/invitation-tamil-0.ttf",
+      "sha256": "caf7e84e93a6c35afb53cac2e18ae3d656cde7d749503a2103cbe9f1ac423ce9",
+      "bytes": 88736,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/invitation-telugu-0.ttf",
+      "key": "sources/71d903d80b7223a6edb712272cbf70eebd0a7a0db71a4f483136eb6689d9628c/invitation-telugu-0.ttf",
+      "sha256": "71d903d80b7223a6edb712272cbf70eebd0a7a0db71a4f483136eb6689d9628c",
+      "bytes": 242212,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/reference-0.ttf",
+      "key": "sources/284891c74c258cff7233962e048d9470bfb9fc326b53dd0bca408789297c3409/reference-0.ttf",
+      "sha256": "284891c74c258cff7233962e048d9470bfb9fc326b53dd0bca408789297c3409",
+      "bytes": 82304,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/reference-1.ttf",
+      "key": "sources/913ee3631949ee1b4fb2601269412fca5775eb994d4f87be2c366c94ac123dc5/reference-1.ttf",
+      "sha256": "913ee3631949ee1b4fb2601269412fca5775eb994d4f87be2c366c94ac123dc5",
+      "bytes": 82204,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/reference-2.ttf",
+      "key": "sources/50fe1039eb3ff208d027a4867d3f53bd288bba76273a718578f7b3ec0feec388/reference-2.ttf",
+      "sha256": "50fe1039eb3ff208d027a4867d3f53bd288bba76273a718578f7b3ec0feec388",
+      "bytes": 82332,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/fonts/reference-3.ttf",
+      "key": "sources/ab11e54157d73f44a5f21e04cf9b0d41a8ddd4cd2a975e052de0c928dad507eb/reference-3.ttf",
+      "sha256": "ab11e54157d73f44a5f21e04cf9b0d41a8ddd4cd2a975e052de0c928dad507eb",
+      "bytes": 100200,
+      "mimeType": "font/ttf"
+    },
+    {
+      "source": "design-assets/source/hero-ceremony.webp",
+      "key": "sources/6bab362e32a49c40a44d2310eb7b1e6a81db559ffcfbf29b4cd7f1381ddb5920/hero-ceremony.webp",
+      "sha256": "6bab362e32a49c40a44d2310eb7b1e6a81db559ffcfbf29b4cd7f1381ddb5920",
+      "bytes": 148344,
+      "mimeType": "image/webp"
+    },
+    {
+      "source": "design-assets/source/hero-compact-variety.webp",
+      "key": "sources/2a1ad92795aa0188a0af5bb540e51827d6c3254a1620500875baebca523ab537/hero-compact-variety.webp",
+      "sha256": "2a1ad92795aa0188a0af5bb540e51827d6c3254a1620500875baebca523ab537",
+      "bytes": 160312,
+      "mimeType": "image/webp"
+    },
+    {
+      "source": "design-assets/source/hero-interactive-backdrop.webp",
+      "key": "sources/046deb0178dbbb9775bc2abd5b048086fe5fba3c94b95098fa049af412f1d72a/hero-interactive-backdrop.webp",
+      "sha256": "046deb0178dbbb9775bc2abd5b048086fe5fba3c94b95098fa049af412f1d72a",
+      "bytes": 52256,
+      "mimeType": "image/webp"
+    },
+    {
+      "source": "design-assets/source/hero-invitation-film.mp4",
+      "key": "sources/27ae3100936939bb2dc6f8b49508c67eb721e14813949d9403ba2b9b542e6e1c/hero-invitation-film.mp4",
+      "sha256": "27ae3100936939bb2dc6f8b49508c67eb721e14813949d9403ba2b9b542e6e1c",
+      "bytes": 436361,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/hero-invitation-formats.webp",
+      "key": "sources/2ffeccbfa54ba03feb66f1c100785d518f1eac177a8d7fd41de8b6388bfe386f/hero-invitation-formats.webp",
+      "sha256": "2ffeccbfa54ba03feb66f1c100785d518f1eac177a8d7fd41de8b6388bfe386f",
+      "bytes": 150412,
+      "mimeType": "image/webp"
+    },
+    {
+      "source": "design-assets/source/hero-invitation-raised.png",
+      "key": "sources/74781c1c353af1e675135898339645242d17ba6101054b7ff0076f58fed727e7/hero-invitation-raised.png",
+      "sha256": "74781c1c353af1e675135898339645242d17ba6101054b7ff0076f58fed727e7",
+      "bytes": 1851402,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/hero-invitation-reference.png",
+      "key": "sources/55d55fccc08be3411e39af2af0bb8f4f5f9b223c46129c97af0865cfbc8b45ec/hero-invitation-reference.png",
+      "sha256": "55d55fccc08be3411e39af2af0bb8f4f5f9b223c46129c97af0865cfbc8b45ec",
+      "bytes": 1809649,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/hero-invitation-showcase.png",
+      "key": "sources/8831cc9c2dd52f2bc362e4832bfb79ce668687d14071cbaf641356ea039bcee4/hero-invitation-showcase.png",
+      "sha256": "8831cc9c2dd52f2bc362e4832bfb79ce668687d14071cbaf641356ea039bcee4",
+      "bytes": 2192824,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/hero-invitation-showcase.webp",
+      "key": "sources/458c9b3b3fe4fccfdde663c5d9267100cbe3c5acae0564bc15308d3b5fd8fdf1/hero-invitation-showcase.webp",
+      "sha256": "458c9b3b3fe4fccfdde663c5d9267100cbe3c5acae0564bc15308d3b5fd8fdf1",
+      "bytes": 213168,
+      "mimeType": "image/webp"
+    },
+    {
+      "source": "design-assets/source/hero-slab-left.webp",
+      "key": "sources/9ce41bfad280d42b6a1245a6724388155a851d1400c99f64cd839bf9e106394e/hero-slab-left.webp",
+      "sha256": "9ce41bfad280d42b6a1245a6724388155a851d1400c99f64cd839bf9e106394e",
+      "bytes": 158454,
+      "mimeType": "image/webp"
+    },
+    {
+      "source": "design-assets/source/hero-tablet-ribbon.png",
+      "key": "sources/ca834311018c448773b4d720797c19371bc8b44e46e0e2faca4ee7d6e2baca96/hero-tablet-ribbon.png",
+      "sha256": "ca834311018c448773b4d720797c19371bc8b44e46e0e2faca4ee7d6e2baca96",
+      "bytes": 1555488,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/CONVERSION.txt",
+      "key": "sources/661d0b91e43a7e85d068f69874f4bb1b2be2084adc51b654732a29f4e9eaf45a/CONVERSION.txt",
+      "sha256": "661d0b91e43a7e85d068f69874f4bb1b2be2084adc51b654732a29f4e9eaf45a",
+      "bytes": 2150,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/build-template.mjs",
+      "key": "sources/ef71c0431e5906586e0c5e3d740a172782c532c58e0973c5dbc00ad2ac3f8635/build-template.mjs",
+      "sha256": "ef71c0431e5906586e0c5e3d740a172782c532c58e0973c5dbc00ad2ac3f8635",
+      "bytes": 2942,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/export-psd.jsx",
+      "key": "sources/dd307b37aac71cd1fa8a3bd68da1de5f892ebf25b840b2f32750066b8f10e2fc/export-psd.jsx",
+      "sha256": "dd307b37aac71cd1fa8a3bd68da1de5f892ebf25b840b2f32750066b8f10e2fc",
+      "bytes": 3603,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/layers.json",
+      "key": "sources/8b6d412e5be2cc18a0760e3de302b7c1c90b5639342306e59415b3b0f0c5ae12/layers.json",
+      "sha256": "8b6d412e5be2cc18a0760e3de302b7c1c90b5639342306e59415b3b0f0c5ae12",
+      "bytes": 18227,
+      "mimeType": "application/octet-stream"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-0.png",
+      "key": "sources/64a424c9e5945097ee16adabb108e979a7078b36544848bfcd5cbcfb85959941/p1-layer-0.png",
+      "sha256": "64a424c9e5945097ee16adabb108e979a7078b36544848bfcd5cbcfb85959941",
+      "bytes": 9455211,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-1.png",
+      "key": "sources/67ca33de3fb90ca542f77d9f4a7d628075e833d19e574e30e19c8ec67139b7dc/p1-layer-1.png",
+      "sha256": "67ca33de3fb90ca542f77d9f4a7d628075e833d19e574e30e19c8ec67139b7dc",
+      "bytes": 543055,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-10.png",
+      "key": "sources/4b9a0ac31bc809d80623ae4ef4e62afd0ac582d88d2f1b28c5695be29e78a608/p1-layer-10.png",
+      "sha256": "4b9a0ac31bc809d80623ae4ef4e62afd0ac582d88d2f1b28c5695be29e78a608",
+      "bytes": 312468,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-11.png",
+      "key": "sources/193716f5065bc182447941f5090cffa4586d04b3a4959818aca7a71941681ffe/p1-layer-11.png",
+      "sha256": "193716f5065bc182447941f5090cffa4586d04b3a4959818aca7a71941681ffe",
+      "bytes": 107559,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-2.png",
+      "key": "sources/d0e7ffe12c0c62ba3aa3575e1a3bfa66c78ab0ee2765f9cb8eea190269f06e1b/p1-layer-2.png",
+      "sha256": "d0e7ffe12c0c62ba3aa3575e1a3bfa66c78ab0ee2765f9cb8eea190269f06e1b",
+      "bytes": 1320954,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-3.png",
+      "key": "sources/393e052d71084711a818af51dd1d37d5c8589d344b622edb676cfd1bbdf153aa/p1-layer-3.png",
+      "sha256": "393e052d71084711a818af51dd1d37d5c8589d344b622edb676cfd1bbdf153aa",
+      "bytes": 132012,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-4.png",
+      "key": "sources/92c636bc41b933583378cebc03a7617a1be8d6eade639130d6a05d55575b8ced/p1-layer-4.png",
+      "sha256": "92c636bc41b933583378cebc03a7617a1be8d6eade639130d6a05d55575b8ced",
+      "bytes": 682949,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-5.png",
+      "key": "sources/f5ed9de842f426d034604f7d7d3a451dc6546a10b8fd24cac4e33b53a204c533/p1-layer-5.png",
+      "sha256": "f5ed9de842f426d034604f7d7d3a451dc6546a10b8fd24cac4e33b53a204c533",
+      "bytes": 105065,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-6.png",
+      "key": "sources/51ec83ee2648f8c0f4709a508388eb864010d65a0e96c16d187572550cd5fcab/p1-layer-6.png",
+      "sha256": "51ec83ee2648f8c0f4709a508388eb864010d65a0e96c16d187572550cd5fcab",
+      "bytes": 27210,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-7.png",
+      "key": "sources/1f6b381290826c8e86c9fe54c317a4c0b16fad751ecb343872a012f1c0f789f5/p1-layer-7.png",
+      "sha256": "1f6b381290826c8e86c9fe54c317a4c0b16fad751ecb343872a012f1c0f789f5",
+      "bytes": 693233,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-8.png",
+      "key": "sources/0445acabe0ab5591c0b8e2355d06e0710873205203285a763d56c8295c30803f/p1-layer-8.png",
+      "sha256": "0445acabe0ab5591c0b8e2355d06e0710873205203285a763d56c8295c30803f",
+      "bytes": 745096,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p1-layer-9.png",
+      "key": "sources/8c1820348968af58cb76e771b0f96497a0b5c2e163fe9549a7b2c49816da7a37/p1-layer-9.png",
+      "sha256": "8c1820348968af58cb76e771b0f96497a0b5c2e163fe9549a7b2c49816da7a37",
+      "bytes": 373873,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-0.png",
+      "key": "sources/a70c77d1b550550f8755202a98c8dbd6120784fee8b7ffc1916a52594cc10f59/p2-layer-0.png",
+      "sha256": "a70c77d1b550550f8755202a98c8dbd6120784fee8b7ffc1916a52594cc10f59",
+      "bytes": 9455211,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-1.png",
+      "key": "sources/0b55d5a0253c8d966eae011b1df42aa0d648a1e97dbc24c136a3619882bccbc0/p2-layer-1.png",
+      "sha256": "0b55d5a0253c8d966eae011b1df42aa0d648a1e97dbc24c136a3619882bccbc0",
+      "bytes": 543055,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-10.png",
+      "key": "sources/164b69ad663ae286c9ba460768c9ce6a9d047d952e0340ea02af4cfd89472f15/p2-layer-10.png",
+      "sha256": "164b69ad663ae286c9ba460768c9ce6a9d047d952e0340ea02af4cfd89472f15",
+      "bytes": 154038,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-11.png",
+      "key": "sources/ce426d88d7ead1e988411d1b04d68c28cf92924b6a4f4d51bdddbd99ff04da36/p2-layer-11.png",
+      "sha256": "ce426d88d7ead1e988411d1b04d68c28cf92924b6a4f4d51bdddbd99ff04da36",
+      "bytes": 107559,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-12.png",
+      "key": "sources/7cc3cde2784fd2b07ccc18e4b2b032abcf85ed9b44e93761fcce167a2191dca5/p2-layer-12.png",
+      "sha256": "7cc3cde2784fd2b07ccc18e4b2b032abcf85ed9b44e93761fcce167a2191dca5",
+      "bytes": 2054,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-13.png",
+      "key": "sources/7443f013e2094ed75008c9cfa844d200a9ea1abffac821d1c3635f4efe70b5a5/p2-layer-13.png",
+      "sha256": "7443f013e2094ed75008c9cfa844d200a9ea1abffac821d1c3635f4efe70b5a5",
+      "bytes": 2054,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-14.png",
+      "key": "sources/2cb45be92324ba95d2e5cb4514f5d314485ff930b994d9bc6752f33c7f08b778/p2-layer-14.png",
+      "sha256": "2cb45be92324ba95d2e5cb4514f5d314485ff930b994d9bc6752f33c7f08b778",
+      "bytes": 2349,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-2.png",
+      "key": "sources/0f6c5a5d1da5ababb3427d42f8b2e89aa845e1164550cd7e1779555784fc22ea/p2-layer-2.png",
+      "sha256": "0f6c5a5d1da5ababb3427d42f8b2e89aa845e1164550cd7e1779555784fc22ea",
+      "bytes": 613661,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-3.png",
+      "key": "sources/9641d1026129d5f683acea2ef0bd6aa444755d795b5877f85dac9deb01b97085/p2-layer-3.png",
+      "sha256": "9641d1026129d5f683acea2ef0bd6aa444755d795b5877f85dac9deb01b97085",
+      "bytes": 69968,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-33.png",
+      "key": "sources/6f4f95b5df19e937ab38a01f843fde08bcef67ffb01fedbea934ba7633f0737f/p2-layer-33.png",
+      "sha256": "6f4f95b5df19e937ab38a01f843fde08bcef67ffb01fedbea934ba7633f0737f",
+      "bytes": 154008,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-34.png",
+      "key": "sources/327787d64726538ef4ca8534649b735f3793e40b22c6533648098971f8131852/p2-layer-34.png",
+      "sha256": "327787d64726538ef4ca8534649b735f3793e40b22c6533648098971f8131852",
+      "bytes": 1762,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-35.png",
+      "key": "sources/44ffaf12a897e9cbd4667614c52e8fac39fdbdd6049f3342aca2862072e576c7/p2-layer-35.png",
+      "sha256": "44ffaf12a897e9cbd4667614c52e8fac39fdbdd6049f3342aca2862072e576c7",
+      "bytes": 1837,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-36.png",
+      "key": "sources/13fbfb73f6e792bb8e84cb41756e1db7c76ccaa9261c27e182774b80f220a2bf/p2-layer-36.png",
+      "sha256": "13fbfb73f6e792bb8e84cb41756e1db7c76ccaa9261c27e182774b80f220a2bf",
+      "bytes": 1762,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-37.png",
+      "key": "sources/4a9cc7352856782c981f858569024796dbe8dc2f40bb607ecbd671892d2fe3c3/p2-layer-37.png",
+      "sha256": "4a9cc7352856782c981f858569024796dbe8dc2f40bb607ecbd671892d2fe3c3",
+      "bytes": 1837,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-38.png",
+      "key": "sources/719d719a340a6bcdbd6fdebcde5f3358105fe4942df2842cf99e60af730f983d/p2-layer-38.png",
+      "sha256": "719d719a340a6bcdbd6fdebcde5f3358105fe4942df2842cf99e60af730f983d",
+      "bytes": 1831,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-39.png",
+      "key": "sources/266b1b9081bfeeab1e694363c55f6c1dedb6b209089997b5ab9bb399aa84f1b9/p2-layer-39.png",
+      "sha256": "266b1b9081bfeeab1e694363c55f6c1dedb6b209089997b5ab9bb399aa84f1b9",
+      "bytes": 1846,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-4.png",
+      "key": "sources/74a33f20b800329a026deaab5d5d7e9d324d0644b42a9ea141247ca98bb2ba4d/p2-layer-4.png",
+      "sha256": "74a33f20b800329a026deaab5d5d7e9d324d0644b42a9ea141247ca98bb2ba4d",
+      "bytes": 256422,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-40.png",
+      "key": "sources/541aa1b1a87e10edf4e8bdc6809892c45df47248dec75339f03d7b768f47c4a8/p2-layer-40.png",
+      "sha256": "541aa1b1a87e10edf4e8bdc6809892c45df47248dec75339f03d7b768f47c4a8",
+      "bytes": 1831,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-41.png",
+      "key": "sources/2ca5864eb657eb335772e5430b2cc2f5053b392a81c6a128a5189fb5e008a458/p2-layer-41.png",
+      "sha256": "2ca5864eb657eb335772e5430b2cc2f5053b392a81c6a128a5189fb5e008a458",
+      "bytes": 1846,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-43.png",
+      "key": "sources/f12eee4926cedb9ee23c13ebd8c32a197a6d1cffdd34ccc12b7ba9d304bec309/p2-layer-43.png",
+      "sha256": "f12eee4926cedb9ee23c13ebd8c32a197a6d1cffdd34ccc12b7ba9d304bec309",
+      "bytes": 154008,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-44.png",
+      "key": "sources/22c821608cbc77c0855b44110dbc802954522cfa7ad5389ab95cf4be16d8c870/p2-layer-44.png",
+      "sha256": "22c821608cbc77c0855b44110dbc802954522cfa7ad5389ab95cf4be16d8c870",
+      "bytes": 1762,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-45.png",
+      "key": "sources/313dbee352dbb4ee1eee813d2bce82d8637b45b92bfa0b52ef1da1ab92536d19/p2-layer-45.png",
+      "sha256": "313dbee352dbb4ee1eee813d2bce82d8637b45b92bfa0b52ef1da1ab92536d19",
+      "bytes": 1837,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-46.png",
+      "key": "sources/1f7c6b7bc04c4a65303167c888fbbbb36dd437665ffade7b4c54b146d8c82c48/p2-layer-46.png",
+      "sha256": "1f7c6b7bc04c4a65303167c888fbbbb36dd437665ffade7b4c54b146d8c82c48",
+      "bytes": 1762,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-47.png",
+      "key": "sources/5637692dcc1d787dffb3f4fde3faffbf7b66c4629fb637cac5ec41682b7bbb7d/p2-layer-47.png",
+      "sha256": "5637692dcc1d787dffb3f4fde3faffbf7b66c4629fb637cac5ec41682b7bbb7d",
+      "bytes": 1837,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-48.png",
+      "key": "sources/32743d1490ac54c7d61b532b87383a6149fa7fd919b7ef55a4a1632ba1971e71/p2-layer-48.png",
+      "sha256": "32743d1490ac54c7d61b532b87383a6149fa7fd919b7ef55a4a1632ba1971e71",
+      "bytes": 1831,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-49.png",
+      "key": "sources/0877495d8e5ff4125288e116ef764bb7d70cab398cae0d1b4c738d73e5a08183/p2-layer-49.png",
+      "sha256": "0877495d8e5ff4125288e116ef764bb7d70cab398cae0d1b4c738d73e5a08183",
+      "bytes": 1846,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-5.png",
+      "key": "sources/45a5bb90dfe75cdd0e8a6169a741c3fa30c8a852d9312a141d1841a8f374abbd/p2-layer-5.png",
+      "sha256": "45a5bb90dfe75cdd0e8a6169a741c3fa30c8a852d9312a141d1841a8f374abbd",
+      "bytes": 50365,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-50.png",
+      "key": "sources/a9282099af20a238c5505d8e2560695ff620b2d76e708f61b32795af2d2c3417/p2-layer-50.png",
+      "sha256": "a9282099af20a238c5505d8e2560695ff620b2d76e708f61b32795af2d2c3417",
+      "bytes": 1831,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-51.png",
+      "key": "sources/6cb3261df8702cd3fa8d3486907bac5cbcef0a99a87a1f6225b34baf322ddcf9/p2-layer-51.png",
+      "sha256": "6cb3261df8702cd3fa8d3486907bac5cbcef0a99a87a1f6225b34baf322ddcf9",
+      "bytes": 1846,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-52.png",
+      "key": "sources/eb06ee52364e1b12a7650fc765108149c82097ef77f8dbed9d4f2174e86afba7/p2-layer-52.png",
+      "sha256": "eb06ee52364e1b12a7650fc765108149c82097ef77f8dbed9d4f2174e86afba7",
+      "bytes": 2103,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-53.png",
+      "key": "sources/0afa81e9ee3cff6a152e85454f7bfffe56a83eb8b09a79b9e48b909259f7c2a8/p2-layer-53.png",
+      "sha256": "0afa81e9ee3cff6a152e85454f7bfffe56a83eb8b09a79b9e48b909259f7c2a8",
+      "bytes": 2103,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-54.png",
+      "key": "sources/f17d2eb77077515b80cedc1a347168172433cb5b2653497217f275c345143233/p2-layer-54.png",
+      "sha256": "f17d2eb77077515b80cedc1a347168172433cb5b2653497217f275c345143233",
+      "bytes": 3373,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-6.png",
+      "key": "sources/7058215a7aaeb12263a1a4aa81c7ec6b12c8bb4626dcd000ad459bbae9888f4a/p2-layer-6.png",
+      "sha256": "7058215a7aaeb12263a1a4aa81c7ec6b12c8bb4626dcd000ad459bbae9888f4a",
+      "bytes": 21520,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-7.png",
+      "key": "sources/75fdc5e74aaa85f02264554978f7ca405c3e5bdf005c5ea63f203c2dbf02c4b4/p2-layer-7.png",
+      "sha256": "75fdc5e74aaa85f02264554978f7ca405c3e5bdf005c5ea63f203c2dbf02c4b4",
+      "bytes": 693233,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-8.png",
+      "key": "sources/324531da9491d4393ce61442c6cfd0f01423babba917ee9e579b9f554c1e5cb8/p2-layer-8.png",
+      "sha256": "324531da9491d4393ce61442c6cfd0f01423babba917ee9e579b9f554c1e5cb8",
+      "bytes": 745096,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/p2-layer-9.png",
+      "key": "sources/fa5c15dd47281c85d53dd7b57ceffffc6c27ff7e94f1790922d3e31f5ae64023/p2-layer-9.png",
+      "sha256": "fa5c15dd47281c85d53dd7b57ceffffc6c27ff7e94f1790922d3e31f5ae64023",
+      "bytes": 183545,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/page-1.jpg",
+      "key": "sources/51f7ce10eba11ab5a392fbefc52fa434e1821a2695dda3b1ec2e387b5f6c16b4/page-1.jpg",
+      "sha256": "51f7ce10eba11ab5a392fbefc52fa434e1821a2695dda3b1ec2e387b5f6c16b4",
+      "bytes": 1884419,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/source/invitation-0001/page-2.jpg",
+      "key": "sources/b24bd00d666f7b93c373f5cdd49dd49fb665e72ec9954d107ee62b55b4381e3b/page-2.jpg",
+      "sha256": "b24bd00d666f7b93c373f5cdd49dd49fb665e72ec9954d107ee62b55b4381e3b",
+      "bytes": 1783314,
+      "mimeType": "image/jpeg"
+    },
+    {
+      "source": "design-assets/source/occasion-illustrations.webp",
+      "key": "sources/0fdadab8eb2dbb5fb635e2c3e7d27eb36331d6865636f43bed138140d38e360e/occasion-illustrations.webp",
+      "sha256": "0fdadab8eb2dbb5fb635e2c3e7d27eb36331d6865636f43bed138140d38e360e",
+      "bytes": 437056,
+      "mimeType": "image/webp"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/baby-shower.svg",
+      "key": "sources/988fb5445993d7466c15a997ab38c820270257b6bac82f893f37d6babf3a8309/baby-shower.svg",
+      "sha256": "988fb5445993d7466c15a997ab38c820270257b6bac82f893f37d6babf3a8309",
+      "bytes": 5132,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/birthday.svg",
+      "key": "sources/c61add6da6d06bd088e4d7a11e9f99e22a1cd0ddb14a7e35283182e7836e1fd4/birthday.svg",
+      "sha256": "c61add6da6d06bd088e4d7a11e9f99e22a1cd0ddb14a7e35283182e7836e1fd4",
+      "bytes": 6450,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/ear-piercing.svg",
+      "key": "sources/c63bf7bc0a0659b55b4d41f07c3d092e528720339eef5ab93d6d89642cb20e6e/ear-piercing.svg",
+      "sha256": "c63bf7bc0a0659b55b4d41f07c3d092e528720339eef5ab93d6d89642cb20e6e",
+      "bytes": 5432,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/engagement.svg",
+      "key": "sources/dc69f6adae6a3446fceacfaf952dc05f57341baf14c6a5f6ae8c80d51e6aea66/engagement.svg",
+      "sha256": "dc69f6adae6a3446fceacfaf952dc05f57341baf14c6a5f6ae8c80d51e6aea66",
+      "bytes": 5090,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/housewarming.svg",
+      "key": "sources/d31217ac578a92f66fb692d8c381a6c41ab35ff168139c0771177b99cc35ad8f/housewarming.svg",
+      "sha256": "d31217ac578a92f66fb692d8c381a6c41ab35ff168139c0771177b99cc35ad8f",
+      "bytes": 6373,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/manjal-neerattu-vizha.svg",
+      "key": "sources/e3c7b58aaa62c0828dfc8773695e5e9a4495e173380f8d938227482cd6aa8039/manjal-neerattu-vizha.svg",
+      "sha256": "e3c7b58aaa62c0828dfc8773695e5e9a4495e173380f8d938227482cd6aa8039",
+      "bytes": 5805,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/naming.svg",
+      "key": "sources/a69896a7c6a80be73a05bbd86bab85306bfef283de5e7fbcab0df73d38ac280c/naming.svg",
+      "sha256": "a69896a7c6a80be73a05bbd86bab85306bfef283de5e7fbcab0df73d38ac280c",
+      "bytes": 6739,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-masks/wedding.svg",
+      "key": "sources/5165c5ef4be13b11b8552443a572b06bd341ce6aacd17f8a820a166c553e1662/wedding.svg",
+      "sha256": "5165c5ef4be13b11b8552443a572b06bd341ce6aacd17f8a820a166c553e1662",
+      "bytes": 5079,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/occasion-splash.svg",
+      "key": "sources/fd692cebed2d85e7990685ff03045c091dbcbfcad06f2d26dc492fe66e16b094/occasion-splash.svg",
+      "sha256": "fd692cebed2d85e7990685ff03045c091dbcbfcad06f2d26dc492fe66e16b094",
+      "bytes": 11689,
+      "mimeType": "image/svg+xml"
+    },
+    {
+      "source": "design-assets/source/vizha-logo-p1-light.png",
+      "key": "sources/b2157c2036dc153f2fbc81f5b65eced49bf1ef9ea8621e5901745a8f883bf97e/vizha-logo-p1-light.png",
+      "sha256": "b2157c2036dc153f2fbc81f5b65eced49bf1ef9ea8621e5901745a8f883bf97e",
+      "bytes": 775160,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/vizha-logo-p1.png",
+      "key": "sources/e07606528800fb41619665fd28beb800d895c68816f1ba60b3bc8cda88d2303b/vizha-logo-p1.png",
+      "sha256": "e07606528800fb41619665fd28beb800d895c68816f1ba60b3bc8cda88d2303b",
+      "bytes": 673481,
+      "mimeType": "image/png"
+    },
+    {
+      "source": "design-assets/source/vizha-p1-emblem.png",
+      "key": "sources/1fb353f840ee0dced112d576611fae87853521ebd455dd1a32cfd4fa2a338ece/vizha-p1-emblem.png",
+      "sha256": "1fb353f840ee0dced112d576611fae87853521ebd455dd1a32cfd4fa2a338ece",
+      "bytes": 1348914,
+      "mimeType": "image/png"
+    }
+  ]
+}

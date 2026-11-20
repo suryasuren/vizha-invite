@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata, Viewport } from "next";
 import { PageSurface } from "@/components/PageSurface";
 import { CatalogueView } from "@/features/storefront/CatalogueView";
+import { CatalogueSnapshot } from "@/features/storefront/CatalogueSnapshot";
 export const metadata: Metadata = pageMetadata("/e-invitations/", {
   title: "E-invitations — Vizha Invites",
   description:
@@ -12,19 +13,19 @@ export const metadata: Metadata = pageMetadata("/e-invitations/", {
 export const dynamic = "force-dynamic";
 export default async function Page() {
   const { pool } = await readyBackend();
-  const { products } = await storefrontCatalogue(pool);
+  const catalogue = await storefrontCatalogue(pool, 1, undefined, false);
   return (
     <PageSurface
       feature="storefront"
       styles={[
-        "/assets/fonts.css",
         "/styles.css",
         "/assets/storefront.css",
         "/assets/premium.css",
         "/assets/catalogue-gallery.css",
       ]}
     >
-      <CatalogueView products={products} />
+      <CatalogueView products={catalogue.products} />
+      <CatalogueSnapshot data={catalogue} />
     </PageSurface>
   );
 }

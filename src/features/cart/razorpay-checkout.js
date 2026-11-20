@@ -1,3 +1,4 @@
+import { requestJSON } from "../../lib/browser/http.js";
 let checkoutScript;
 
 export function loadRazorpay() {
@@ -66,22 +67,31 @@ export function initializeRazorpay(scope, { prepare, onPaid }) {
     $("#cart-check-payment").disabled = value;
   };
   async function request(action, body) {
-    const response = await fetch(`/api/payments/${action}/`, {
-      method: body ? "POST" : "GET",
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(30000),
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      if (["UNAUTHENTICATED", "PROFILE_REQUIRED"].includes(result.code))
+    try {
+      return await requestJSON(
+        scope,
+        `/api/payments/${action}/`,
+        {
+          method: body ? "POST" : "GET",
+          headers: body ? { "Content-Type": "application/json" } : undefined,
+          body: body ? JSON.stringify(body) : undefined,
+        },
+        {
+          timeoutMs: 30000,
+          maxBytes: 65536,
+          message: "Payment status could not be checked.",
+        },
+      );
+    } catch (error) {
+      if (
+        !scope.disposed &&
+        ["UNAUTHENTICATED", "PROFILE_REQUIRED"].includes(error.code)
+      )
         scope.navigate("/login/?next=/cart/");
-      throw new Error(result.error || "Payment status could not be checked.");
+      throw error;
     }
-    return result;
   }
+
   function remember(orderId) {
     pending = orderId;
     if (!scope.disposed) $("#cart-check-payment").hidden = false;

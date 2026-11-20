@@ -7,11 +7,13 @@ import {
   prepareInvitationDelivery,
   resolveDeliveryDocument,
   orderedPages,
-  deliverOrder,
 } from "../../src/server/delivery/prepare.js";
 import { importedContent } from "../../src/features/personalization/imported-template.js";
 
 import { product } from "../fixtures/imported-product.mjs";
+import { randomBytes, createHash } from "node:crypto";
+import { publishDeliveryDownload } from "../../scripts/lib/publish-delivery.mjs";
+import { spawnSync } from "node:child_process";
 const item = () => ({
   id: "cart-one",
   design: 1,
@@ -169,73 +171,88 @@ test("email escapes customer content and rejects unsafe download links", () => {
   );
 });
 
-function ledger() {
-  const jobs = new Map();
-  return {
-    jobs,
-    async claim(orderId, itemId) {
-      const key = `${orderId}/${itemId}`;
-      if (jobs.has(key)) return null;
-      jobs.set(key, { status: "claimed" });
-      return key;
-    },
-    async prepared(key, payload) {
-      jobs.set(key, { status: "prepared", payload });
-    },
-    async accepted(key, id) {
-      jobs.set(key, { status: "accepted", id });
-    },
-    async failed(key, status) {
-      jobs.set(key, { status });
+test("an oversized real two-page PNG delivery is published without changing any image byte", async () => {
+  const image = await sharp(randomBytes(1440 * 1920 * 3), {
+    raw: { width: 1440, height: 1920, channels: 3 },
+  })
+    .png()
+    .toBuffer();
+  const purchased = { ...item(), id: "12345678-1234-1234-1234-123456789012" };
+  let published = 0;
+  const storage = {
+    async publish(id, archive, fingerprint) {
+      published++;
+      assert.equal(id, purchased.id);
+      assert.match(fingerprint, /^[a-f0-9]{64}$/);
+      const chunks = [];
+      for await (const chunk of archive.open()) chunks.push(chunk);
+      const zip = Buffer.concat(chunks);
+      assert.equal(zip.length, archive.bytes);
+      const verified = spawnSync(
+        "python3",
+        [
+          "-c",
+          [
+            "import sys,io,zipfile,json,hashlib",
+            "z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))",
+            "assert z.testzip() is None",
+            "print(json.dumps([hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()]))",
+          ].join("\n"),
+        ],
+        { input: zip, encoding: "utf8" },
+      );
+      assert.equal(verified.status, 0, verified.stderr);
+      const hash = createHash("sha256").update(image).digest("hex");
+      assert.deepEqual(JSON.parse(verified.stdout), [hash, hash]);
+      return { expiresAt: "2026-12-20T00:00:00.000Z", bytes: archive.bytes };
     },
   };
-}
-
-test("three cart invitations send three distinct emails; repeated fulfillment does not re-send", async () => {
-  const paid = order();
-  paid.items = [1, 2, 3].map((n) => ({ ...item(), id: `cart-${n}` }));
-  const store = ledger(),
-    messages = [];
-  const deps = {
-    orders: { getPaidOrder: async () => paid },
-    ledger: store,
-    prepare,
-    send: async (message, key) => {
-      messages.push({ message, key });
-      return { id: `email-${messages.length}` };
-    },
-  };
-  const result = await deliverOrder(paid.id, deps);
-  assert.equal(result.filter((r) => r.status === "accepted").length, 3);
-  assert.equal(new Set(messages.map((m) => m.key)).size, 3);
-  assert(messages.every((m) => m.message.attachments.length === 2));
-  await deliverOrder(paid.id, deps);
-  assert.equal(messages.length, 3);
-  paid.paymentStatus = "pending";
-  await assert.rejects(deliverOrder(paid.id, deps), /verified paid order/);
-});
-
-test("an uncertain send is held for reconciliation and does not block other invitations", async () => {
-  const paid = order();
-  paid.items.push({ ...item(), id: "cart-two" });
-  const store = ledger();
-  let calls = 0;
-  const result = await deliverOrder(paid.id, {
-    orders: { getPaidOrder: async () => paid },
-    ledger: store,
-    prepare,
-    send: async () => {
-      if (++calls === 1) throw Error("timeout");
-      return { id: "email-two" };
-    },
+  const result = await prepareInvitationDelivery({
+    order: order(),
+    item: purchased,
+    product,
+    siteURL,
+    render: async (doc) =>
+      (await render(doc)).map((p) => ({ ...p, png: image })),
+    publishDownload: (pages) =>
+      publishDeliveryDownload({
+        itemId: purchased.id,
+        pages,
+        siteURL: new URL(siteURL).origin,
+        storage,
+      }),
   });
-  assert.deepEqual(
-    result.map((r) => r.status),
-    ["needs-reconciliation", "accepted"],
+  assert.equal(published, 1);
+  assert.equal(result.message.attachments.length, 0);
+  assert.equal(result.pages.length, 2);
+  assert(
+    result.message.text.includes(`/downloads/invitations/${purchased.id}/`),
   );
-  assert.equal(
-    store.jobs.get("order-one/cart-one").status,
-    "needs-reconciliation",
+  assert(result.message.text.includes("2026-12-20"));
+  assert(!result.message.text.includes("X-Amz"));
+  const failure = {
+    ...storage,
+    publish: async () => {
+      throw Error("Storage unavailable");
+    },
+  };
+  await assert.rejects(
+    prepareInvitationDelivery({
+      order: order(),
+      item: purchased,
+      product,
+      siteURL,
+      render: async (doc) =>
+        (await render(doc)).map((p) => ({ ...p, png: image })),
+      publishDownload: (pages) =>
+        publishDeliveryDownload({
+          itemId: purchased.id,
+          pages,
+          siteURL: new URL(siteURL).origin,
+          storage: failure,
+        }),
+    }),
+    /Storage unavailable/,
   );
 });
 
@@ -273,4 +290,88 @@ test("Resend defaults to test-only sending and keeps keys on the server", async 
     rejected(message, "test-key"),
     (e) => e.retryable && !e.message.includes("private provider details"),
   );
+});
+
+test("delivery cancellation reaches the provider request and stops stalled acknowledgements", async () => {
+  const env = {
+    RESEND_API_KEY: "test-secret",
+    RESEND_TEST_EMAIL: "owner@example.com",
+  };
+  const message = (await prepare(order(), item())).message;
+  const cancelled = AbortSignal.abort();
+  let calls = 0;
+  const send = createResendSender(env, async () => {
+    calls++;
+    throw Error("Unexpected request");
+  });
+  await assert.rejects(send(message, "job/one", cancelled));
+  assert.equal(calls, 0);
+  for (const phase of ["request", "body"]) {
+    const controller = new AbortController();
+    let entered;
+    const started = new Promise((resolve) => {
+      entered = resolve;
+    });
+    let observedSignal;
+    let streamCancelled = false;
+    const sender = createResendSender(env, async (_url, init) => {
+      observedSignal = init.signal;
+      if (phase === "request")
+        return new Promise((_resolve, reject) => {
+          init.signal.addEventListener(
+            "abort",
+            () => reject(Error("Aborted")),
+            { once: true },
+          );
+          entered();
+        });
+      return new Response(
+        new ReadableStream({
+          pull() {
+            entered();
+            return new Promise(() => {});
+          },
+          cancel() {
+            streamCancelled = true;
+          },
+        }),
+      );
+    });
+    const pending = sender(message, "job/one", controller.signal);
+    const rejection = assert.rejects(pending);
+    await started;
+    controller.abort();
+    await rejection;
+    assert.equal(observedSignal.aborted, true);
+    if (phase === "body") assert.equal(streamCancelled, true);
+  }
+});
+
+test("delivery acknowledgements are bounded and invalid provider data stays private", async () => {
+  const env = {
+    RESEND_API_KEY: "test-secret",
+    RESEND_TEST_EMAIL: "owner@example.com",
+  };
+  const message = (await prepare(order(), item())).message;
+  for (const body of [
+    "private customer details",
+    '"private customer details"',
+    "null",
+    JSON.stringify({ id: "private\ncustomer details" }),
+    JSON.stringify({ id: "x".repeat(129) }),
+    JSON.stringify({ id: "valid", extra: "x".repeat(65536) }),
+  ]) {
+    const sender = createResendSender(env, async () => new Response(body));
+    await assert.rejects(sender(message, "job/one"), (error) => {
+      assert(!error.message.includes("private customer"));
+      return /Email provider/.test(error.message);
+    });
+  }
+  let calls = 0;
+  const sender = createResendSender(env, async () => {
+    calls++;
+    return Response.json({ id: "valid" });
+  });
+  await assert.rejects(sender(message, "invalid\r\nkey"));
+  assert.equal(calls, 0);
 });

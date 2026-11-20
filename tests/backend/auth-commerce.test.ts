@@ -1,6 +1,8 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
 import { backendConfig } from "../../src/server/environment";
 import {
   createPool,
@@ -9,6 +11,12 @@ import {
 import { createAuthentication } from "../../src/server/auth/factory";
 import { otpSender } from "../../src/server/auth/email";
 import { handleAuth } from "../../src/server/auth/handler";
+import { consumeRate, rateKey } from "../../src/server/auth/rate-limit";
+import {
+  limitOperation,
+  requestPolicies,
+  trustedClientAddress,
+} from "../../src/server/request-limits";
 import { getCart, saveCart } from "../../src/server/commerce/cart";
 import {
   commerceHooks,
@@ -18,10 +26,14 @@ import {
 import { GET as cartGet, PUT as cartPut } from "../../src/app/api/cart/route";
 import { GET as ordersGet } from "../../src/app/api/orders/route";
 import { POST as profilePost } from "../../src/app/api/profile/route";
+import { GET as sessionGet } from "../../src/app/api/session/route";
+import { GET as paymentConfigGet } from "../../src/app/api/payments/config/route.js";
+import { responseSchemas } from "../../src/server/api/contracts.js";
 import { backend } from "../../src/server/runtime";
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
-  !new URL(process.env.STAGING_DATABASE_URL!).pathname.endsWith("_staging_test")
+  new URL(process.env.STAGING_DATABASE_URL!).pathname !==
+    "/" + testDatabaseName()
 )
   throw Error("Isolated test database required.");
 const base = backendConfig();
@@ -80,6 +92,60 @@ test("environment guard rejects production in development and cross-environment 
     }),
   );
 });
+test("shared payment limits serialize concurrent attempts and reuse expired records", async () => {
+  const key = rateKey(config.secret, `payment:${randomUUID()}:orders`);
+  const attempts = await Promise.all(
+    Array.from({ length: 8 }, () => consumeRate(pool, key, 3, 1)),
+  );
+  assert.equal(attempts.filter((result) => result.allowed).length, 1);
+  assert(
+    attempts
+      .filter((result) => !result.allowed)
+      .every((result) => result.retryAfter! >= 1 && result.retryAfter! <= 3),
+  );
+  await pool.query(
+    "UPDATE request_limits SET expires_at=now()-interval '1 second' WHERE key=$1",
+    [key],
+  );
+  assert.equal((await consumeRate(pool, key, 3, 1)).allowed, true);
+  const records = await pool.query(
+    "SELECT count FROM request_limits WHERE key=$1",
+    [key],
+  );
+  assert.equal(records.rowCount, 1);
+  assert.equal(records.rows[0].count, 1);
+});
+test("Retry-After uses current database time after an older transaction snapshot", async () => {
+  const client = await pool.connect();
+  const key = rateKey(config.secret, `clock-probe:${randomUUID()}`);
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_sleep(0.02)");
+    await client.query(
+      "INSERT INTO request_limits(key,count,expires_at) VALUES($1,1,clock_timestamp()+interval '3 seconds')",
+      [key],
+    );
+    const staleClock = await client.query(
+      "SELECT ceil(extract(epoch from (expires_at-now())))::int AS seconds FROM request_limits WHERE key=$1",
+      [key],
+    );
+    assert.equal(staleClock.rows[0].seconds, 4);
+    const result = await consumeRate(
+      client as unknown as typeof pool,
+      key,
+      3,
+      1,
+    );
+    assert.equal(result.allowed, false);
+    assert(result.retryAfter! >= 1 && result.retryAfter! <= 3);
+  } finally {
+    try {
+      await client.query("ROLLBACK");
+    } finally {
+      client.release();
+    }
+  }
+});
 test("Google/password endpoints and cross-origin OTP requests are rejected", async () => {
   assert.equal(
     (await call("sign-in/social", { provider: "google" })).status,
@@ -107,14 +173,58 @@ test("Google/password endpoints and cross-origin OTP requests are rejected", asy
   );
   assert.equal(deliveries.length, 0);
 });
+test("invalid authentication DTOs fail before delivery, verification or rate-state writes", async () => {
+  const counts = () =>
+    pool.query(
+      "SELECT (SELECT count(*)::int FROM auth_verifications) AS verifications, (SELECT count(*)::int FROM request_limits) AS limits",
+    );
+  const before = (await counts()).rows;
+  for (const email of [
+    null,
+    [],
+    {},
+    1,
+    "invalid",
+    "a".repeat(255) + "@example.com",
+  ]) {
+    for (const path of [
+      "email-otp/send-verification-otp",
+      "sign-in/email-otp",
+    ]) {
+      const response = await call(path, { email, otp: "123456" });
+      assert.equal(response.status, 400);
+      assert.equal((await response.json()).code, "INVALID_EMAIL");
+    }
+  }
+  for (const otp of [
+    null,
+    [],
+    {},
+    123456,
+    "12345",
+    "1234567",
+    "１２３４５６",
+    " 123456",
+  ]) {
+    const response = await call("sign-in/email-otp", { email: testEmail, otp });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, "INVALID_OTP");
+  }
+  assert.deepEqual((await counts()).rows, before);
+  assert.equal(deliveries.length, 0);
+});
 test("OTP is six digits, hashed, expires in five minutes; resend is rate-limited", async () => {
   await clearRate();
   assert.equal(
-    (await call("email-otp/send-verification-otp", { email: testEmail }))
-      .status,
+    (
+      await call("email-otp/send-verification-otp", {
+        email: ` ${testEmail.toUpperCase()} `,
+      })
+    ).status,
     200,
   );
   assert.match(deliveries[0].otp, /^\d{6}$/);
+  assert.equal(deliveries[0].email, testEmail);
   const { rows } = await pool.query(
     'SELECT value,"expiresAt" FROM auth_verifications ORDER BY "createdAt" DESC LIMIT 1',
   );
@@ -325,7 +435,154 @@ test("application role cannot change schema, migration history, or environment i
   );
   assert.equal(rows[0].relrowsecurity, true);
 });
+test("request limits ignore forged proxy headers and reject writes before mutation", async () => {
+  const forged = new Request(config.origin, {
+    headers: {
+      "x-forwarded-for": "203.0.113.1",
+      "x-real-ip": "203.0.113.2",
+      "x-nf-client-connection-ip": "203.0.113.3",
+    },
+  });
+  assert.equal(trustedClientAddress(forged, false, false), "unknown");
+  assert.equal(trustedClientAddress(forged, true, true), "127.0.0.1");
+  assert.equal(trustedClientAddress(forged, false, true), "203.0.113.3");
+  for (const address of ["", "spoofed", "203.0.113.1, 203.0.113.2"])
+    assert.equal(
+      trustedClientAddress(
+        new Request(config.origin, {
+          headers: { "x-nf-client-connection-ip": address },
+        }),
+        false,
+        true,
+      ),
+      "unknown",
+    );
+  await clearRate();
+  const key = rateKey(
+    config.secret,
+    `${config.environment}:cart:write:${userId}`,
+  );
+  await pool.query(
+    "INSERT INTO request_limits(key,count,expires_at) VALUES($1,$2,now()+interval '60 seconds')",
+    [key, requestPolicies["cart:write"].maximum],
+  );
+  const before = await getCart(pool, userId);
+  const response = await cartPut(
+    new Request(`${config.origin}/api/cart/`, {
+      method: "PUT",
+      headers: { ...headers, Cookie: cookie },
+      body: "malformed body",
+    }),
+  );
+  assert.equal(response.status, 429);
+  assert.equal((await response.json()).code, "RATE_LIMITED");
+  assert(Number(response.headers.get("retry-after")) > 0);
+  assert.match(response.headers.get("cache-control")!, /no-store/);
+  assert.deepEqual(await getCart(pool, userId), before);
+  await limitOperation(pool, config, "cart:read", userId);
+  await limitOperation(pool, config, "cart:write", "another-account");
+  await pool.query(
+    "UPDATE request_limits SET expires_at=now()-interval '1 second' WHERE key=$1",
+    [key],
+  );
+  await limitOperation(pool, config, "cart:write", userId);
+  await clearRate();
+});
+test("session renewal returns the renewed browser cookie with its server expiry", async () => {
+  const original = await auth.api.getSession({
+    headers: new Headers({ cookie }),
+    query: { disableRefresh: true, disableCookieCache: true },
+  });
+  assert(original);
+  const aged = await pool.query(
+    `UPDATE auth_sessions SET "expiresAt"=now()+interval '5 days',
+      "updatedAt"=now()-interval '2 days'
+      WHERE "userId"=$1 AND id=$2 RETURNING id,"expiresAt"`,
+    [userId, original.session.id],
+  );
+  assert.equal(aged.rowCount, 1);
+  const protectedResponse = await cartGet(
+    new Request(`${config.origin}/api/cart/`, { headers: { Cookie: cookie } }),
+  );
+  assert.equal(protectedResponse.status, 200);
+  const paymentEnvironment = {
+    RAZORPAY_MODE: "test",
+    RAZORPAY_KEY_ID: "rzp_test_sessionregression",
+    RAZORPAY_KEY_SECRET: "local-no-provider-access",
+    PAYMENT_DATA_KEY: "ab".repeat(32),
+    PAYMENT_STORE: "local",
+  };
+  const previousEnvironment = Object.fromEntries(
+    Object.keys(paymentEnvironment).map((key) => [key, process.env[key]]),
+  );
+  try {
+    Object.assign(process.env, paymentEnvironment);
+    const paymentResponse = await paymentConfigGet(
+      new Request(`${config.origin}/api/payments/config/`, {
+        headers: { Cookie: cookie },
+      }),
+    );
+    assert.equal(paymentResponse.status, 200);
+    assert.equal(paymentResponse.headers.getSetCookie().length, 0);
+  } finally {
+    for (const [key, value] of Object.entries(previousEnvironment)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+  const afterRead = await pool.query(
+    'SELECT "expiresAt" FROM auth_sessions WHERE id=$1',
+    [original.session.id],
+  );
+  assert.deepEqual(
+    afterRead.rows[0].expiresAt,
+    aged.rows[0].expiresAt,
+    "Authorization reads must not renew a session without forwarding its cookie",
+  );
+  const response = await sessionGet(
+    new Request(`${config.origin}/api/session/`, {
+      headers: { Cookie: cookie },
+    }),
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("cache-control")!, /no-store/);
+  assert.equal((await response.json()).user.id, userId);
+  const renewed = await pool.query(
+    'SELECT "expiresAt" FROM auth_sessions WHERE id=$1',
+    [aged.rows[0].id],
+  );
+  assert(renewed.rows[0].expiresAt > aged.rows[0].expiresAt);
+  const sessionCookie = response.headers
+    .getSetCookie()
+    .find((value) => value.includes("session_token="));
+  assert(sessionCookie, "Server renewal must reach the browser cookie jar");
+  assert.match(sessionCookie, /max-age=604800/i);
+  assert.match(sessionCookie, /httponly/i);
+  assert.match(sessionCookie, /samesite=lax/i);
+  const repeated = await sessionGet(
+    new Request(`${config.origin}/api/session/`, {
+      headers: { Cookie: cookie },
+    }),
+  );
+  assert.equal(repeated.status, 200);
+  assert.equal(
+    repeated.headers.getSetCookie().length,
+    0,
+    "A fresh session must not refresh its cookie on every read",
+  );
+});
 test("logout revokes session and makes protected resources unavailable", async () => {
+  const sessionResponse = await sessionGet(
+    new Request(`${config.origin}/api/session/`, {
+      headers: { Cookie: cookie },
+    }),
+  );
+  assert.equal(sessionResponse.status, 200);
+  const sessionBody = await sessionResponse.json();
+  assert(responseSchemas.session.safeParse(sessionBody).success);
+  assert.equal(sessionBody.user.id, userId);
+  assert.equal(sessionBody.needsOnboarding, false);
+  assert(!JSON.stringify(sessionBody).includes('"token"'));
   assert.equal((await call("sign-out", {}, cookie)).status, 200);
   assert.equal(
     await auth.api.getSession({ headers: new Headers({ cookie }) }),
@@ -341,6 +598,115 @@ test("logout revokes session and makes protected resources unavailable", async (
     ).status,
     401,
   );
+  assert.deepEqual(
+    await (
+      await sessionGet(
+        new Request(`${config.origin}/api/session/`, {
+          headers: { Cookie: cookie },
+        }),
+      )
+    ).json(),
+    { user: null },
+  );
+  assert.equal((await call("sign-out", {}, cookie)).status, 200);
+});
+test("concurrent session renewal cannot recreate a revoked database session", async () => {
+  await clearRate();
+  assert.equal(
+    (await call("email-otp/send-verification-otp", { email: testEmail }))
+      .status,
+    200,
+  );
+  const signed = await call("sign-in/email-otp", {
+    email: testEmail,
+    otp: deliveries.at(-1)!.otp,
+  });
+  assert.equal(signed.status, 200);
+  const raceCookie = signed.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const original = await auth.api.getSession({
+    headers: new Headers({ Cookie: raceCookie }),
+    query: { disableRefresh: true, disableCookieCache: true },
+  });
+  assert(original);
+  await pool.query(
+    "UPDATE auth_sessions SET \"expiresAt\"=now()+interval '5 days' WHERE id=$1",
+    [original.session.id],
+  );
+  const read = () =>
+    sessionGet(
+      new Request(`${config.origin}/api/session/`, {
+        headers: { Cookie: raceCookie },
+      }),
+    );
+  const pending = Array.from({ length: 8 }, read);
+  const logout = await call("sign-out", {}, raceCookie);
+  assert.equal(logout.status, 200);
+  for (const response of await Promise.all(pending)) {
+    assert.equal(
+      response.status,
+      200,
+      "Overlapping reads may finish signed in or guest, never as an infrastructure error",
+    );
+    assert(responseSchemas.session.safeParse(await response.json()).success);
+  }
+  for (let i = 0; i < 3; i++)
+    assert.deepEqual(await (await read()).json(), { user: null });
+  assert.equal(
+    (
+      await pool.query("SELECT 1 FROM auth_sessions WHERE id=$1", [
+        original.session.id,
+      ])
+    ).rowCount,
+    0,
+  );
+});
+test("expired database sessions are rejected on protected routes without cached-cookie access", async () => {
+  await clearRate();
+  assert.equal(
+    (await call("email-otp/send-verification-otp", { email: testEmail }))
+      .status,
+    200,
+  );
+  const response = await call("sign-in/email-otp", {
+    email: testEmail,
+    otp: deliveries.at(-1)!.otp,
+  });
+  assert.equal(response.status, 200);
+  const expiredCookie = response.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
+  const before = await auth.api.getSession({
+    headers: new Headers({ Cookie: expiredCookie }),
+    query: { disableCookieCache: true },
+  });
+  assert(before);
+  const remaining = new Date(before.session.expiresAt).getTime() - Date.now();
+  assert(remaining > 6.9 * 86400000 && remaining <= 7 * 86400000);
+  await pool.query(
+    "UPDATE auth_sessions SET \"expiresAt\"=now()-interval '1 second' WHERE id=$1",
+    [before.session.id],
+  );
+  const request = (path: string) =>
+    new Request(`${config.origin}/api/${path}/`, {
+      headers: { Cookie: expiredCookie },
+    });
+  assert.equal((await cartGet(request("cart"))).status, 401);
+  assert.equal((await ordersGet(request("orders"))).status, 401);
+  const expired = await sessionGet(request("session"));
+  assert(
+    expired.headers
+      .getSetCookie()
+      .some(
+        (value) => value.includes("session_token=") && /max-age=0/i.test(value),
+      ),
+  );
+  assert.deepEqual(await expired.json(), {
+    user: null,
+  });
 });
 test("mail configuration reload refreshes the allowlist without creating another database pool", () => {
   const original = process.env.STAGING_EMAIL_ALLOWLIST;
@@ -463,4 +829,95 @@ test("checkout recovery uses the signed-in account and exact current cart, exclu
     },
   });
   assert.equal(await checkoutRecoveryOrder(pool, owner), null);
+});
+
+test("OTP delivery requires a bounded valid provider acknowledgement", async () => {
+  const email = `ack-${randomUUID()}@example.com`;
+  const deliveryConfig = { ...config, emailAllowlist: [email] };
+  const replies = [
+    () => new Response("private provider response", { status: 200 }),
+    () => Response.json({}),
+    () => Response.json({ id: 123 }),
+    () => Response.json({ id: "x".repeat(129) }),
+    () => Response.json(null),
+    () =>
+      new Response('{"id":', {
+        headers: { "Content-Type": "application/json" },
+      }),
+    () =>
+      new Response(new Uint8Array([0xff, 0xfe]), {
+        headers: { "Content-Type": "application/json" },
+      }),
+    () => Response.json({ id: "ok", private: "x".repeat(65536) }),
+    () =>
+      Response.json({ message: "private provider rejection" }, { status: 503 }),
+  ];
+  for (const reply of replies) {
+    let calls = 0;
+    const sender = otpSender(deliveryConfig, async () => {
+      calls++;
+      return reply();
+    });
+    await assert.rejects(sender({ email, otp: "123456" }), (error: unknown) => {
+      assert(error instanceof Error);
+      assert.equal((error as { code?: string }).code, "EMAIL_UNAVAILABLE");
+      assert(!error.message.includes("private"));
+      return true;
+    });
+    assert.equal(
+      calls,
+      1,
+      "uncertain email delivery is not retried automatically",
+    );
+  }
+  const accepted = otpSender(deliveryConfig, async (url, init) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    assert.equal(init?.redirect, "error");
+    assert.equal(init?.cache, "no-store");
+    return Response.json({ id: "valid-provider-ack" });
+  });
+  await accepted({ email, otp: "123456" });
+});
+
+test("OTP messages never follow provider redirects and recover without automatic replay", async () => {
+  let redirect = true;
+  let requests = 0;
+  let forwarded = 0;
+  const server = createServer((request, response) => {
+    request.resume();
+    if (request.url === "/unexpected") forwarded++;
+    else requests++;
+    if (redirect && request.url !== "/unexpected") {
+      response.writeHead(307, { Location: "/unexpected" });
+      response.end();
+    } else {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end('{"id":"generated-acknowledgement"}');
+    }
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  try {
+    const address = server.address();
+    assert(address && typeof address !== "string");
+    const email = `redirect-${randomUUID()}@example.invalid`;
+    const sender = otpSender(
+      { ...config, emailAllowlist: [email] },
+      async (url, init) => {
+        assert.equal(url, "https://api.resend.com/emails");
+        return fetch(`http://127.0.0.1:${address.port}/emails`, init);
+      },
+    );
+    await assert.rejects(sender({ email, otp: "123456" }));
+    assert.equal(requests, 1);
+    assert.equal(forwarded, 0);
+    redirect = false;
+    await sender({ email, otp: "123456" });
+    assert.equal(requests, 2);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
 });

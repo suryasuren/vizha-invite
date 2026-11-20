@@ -12,7 +12,7 @@ const services = {};
 initializeDocument({}, services);
 export const deliveryDocument = services.VizhaStudio;
 
-// Freeze these snapshots in a trusted order store when checkout is implemented.
+// Resolve the immutable purchase snapshot, never the buyer's later edits.
 // Never resolve an order from the buyer's current browser cart at send time.
 export function resolveDeliveryDocument(item, product) {
   let raw;
@@ -63,6 +63,7 @@ export async function prepareInvitationDelivery({
   render,
   siteURL,
   downloadURL,
+  publishDownload,
 }) {
   if (
     !order.id ||
@@ -112,6 +113,12 @@ export async function prepareInvitationDelivery({
   });
   const attached =
     pages.reduce((sum, p) => sum + p.content.length, 0) < attachmentBudget;
+  let downloadExpiresAt;
+  if (!attached && !downloadURL && publishDownload) {
+    const published = await publishDownload(pages);
+    downloadURL = published.url;
+    downloadExpiresAt = published.expiresAt;
+  }
   if (!attached && !downloadURL)
     throw new Error(
       "This invitation needs private download storage before it can be emailed; all pages have been preserved.",
@@ -123,6 +130,7 @@ export async function prepareInvitationDelivery({
     pages,
     siteURL,
     downloadURL,
+    downloadExpiresAt,
     attached,
   });
   const key = createHash("sha256")
@@ -148,48 +156,4 @@ export async function prepareInvitationDelivery({
         : [],
     },
   };
-}
-
-// Run only in a trusted worker with an authoritative order + atomic durable ledger.
-// A Next client/cart request must never call this directly or assert payment status.
-export async function deliverOrder(orderId, { orders, ledger, prepare, send }) {
-  const order = await orders.getPaidOrder(orderId);
-  if (!order || order.id !== orderId || order.paymentStatus !== "paid")
-    throw new Error(
-      "A verified paid order is required for invitation delivery.",
-    );
-  if (
-    !order.items?.length ||
-    new Set(order.items.map((i) => i.id)).size !== order.items.length
-  )
-    throw new Error("Order item IDs must be unique.");
-  const results = [];
-  for (const item of order.items) {
-    // claim must be atomic; accepted or uncertain jobs must not be claimed again.
-    const claim = await ledger.claim(order.id, item.id);
-    if (!claim) {
-      results.push({ itemId: item.id, status: "already-claimed" });
-      continue;
-    }
-    let requesting = false;
-    try {
-      const delivery = await prepare(order, item);
-      await ledger.prepared(claim, delivery);
-      requesting = true;
-      const result = await send(delivery.message, delivery.key);
-      await ledger.accepted(claim, result.id);
-      results.push({
-        itemId: item.id,
-        status: "accepted",
-        providerId: result.id,
-      });
-    } catch {
-      // A timeout or failed ledger write can follow a successful provider send.
-      // Keep it for reconciliation, never blindly re-send after the 24h key window.
-      const status = requesting ? "needs-reconciliation" : "preparation-failed";
-      await ledger.failed(claim, status);
-      results.push({ itemId: item.id, status });
-    }
-  }
-  return results;
 }

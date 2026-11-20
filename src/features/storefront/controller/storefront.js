@@ -1,3 +1,4 @@
+import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import { notify as showNotification } from "@/lib/notifications";
 import { initializeInvitationDialog } from "../../personalization/invitation-dialog";
 import { fitInvitationWording } from "../../personalization/fit-wording";
@@ -9,7 +10,12 @@ import {
 import { initializeCatalogueTabs } from "../catalogue-tabs";
 import { initializeQuickEditor } from "../../personalization/quick-editor";
 import { wording } from "../../personalization/storage";
-import { loadCatalogue as fetchCatalogue, assetURL } from "../catalogue-client";
+import {
+  loadCatalogue as fetchCatalogue,
+  assetURL,
+  ensureTemplate,
+  cancelTemplateLoad,
+} from "../catalogue-client";
 export default function initialize(scope, services) {
   const catalogue = services.catalogue;
   document.documentElement.classList.add("js");
@@ -252,8 +258,23 @@ export default function initialize(scope, services) {
         )
       : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`;
   }
-  function showPreview(p, message, requestedLanguage, focusTab = false) {
+  let previewRequest = 0;
+  function cancelPreview() {
+    previewRequest++;
+    cancelTemplateLoad(scope);
+  }
+  scope.listen(dialog, "close", cancelPreview);
+  async function showPreview(p, message, requestedLanguage, focusTab = false) {
     if (!p) return;
+    const request = ++previewRequest;
+    try {
+      p = await ensureTemplate(scope, p);
+    } catch (error) {
+      if (!scope.disposed && error.name !== "AbortError")
+        showNotification(error.message, "error");
+      return;
+    }
+    if (scope.disposed || request !== previewRequest) return;
     const requested =
       requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
     const language =
@@ -324,6 +345,7 @@ export default function initialize(scope, services) {
   }
   function showPersonalize(p, language) {
     if (!p) return;
+    previewRequest++;
     language = language || previewLanguages.get(p.id) || catalogueLanguage();
     if (p.languages && !p.languages.includes(language))
       language = p.languages[0];
@@ -406,6 +428,7 @@ export default function initialize(scope, services) {
     true,
   );
   function showInfo(view) {
+    cancelPreview();
     if (view === "cart") {
       quickEditor.cart();
       return;
@@ -535,6 +558,7 @@ export default function initialize(scope, services) {
             : "Use your location or choose a state to find a language that feels like home.";
   }
   function showLanguageSettings() {
+    cancelPreview();
     languageReturnProduct =
       dialog.open && dialog.dataset.view === "preview"
         ? products.find((p) => String(p.id) === dialog.dataset.productId)
@@ -865,10 +889,10 @@ export default function initialize(scope, services) {
       railItems
         .map(
           (p, i) =>
-            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}, ${formatPrice(p)}"><span class="fs-artwork"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" ${i < 5 ? "" : 'loading="lazy" '}decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span><span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
+            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px")} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span> <span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
         )
         .join("") +
-      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
+      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
     if (replaceChangedMarkup(rail, markup)) {
       railActive = -1;
       goToSlide(0, true);
@@ -946,7 +970,7 @@ export default function initialize(scope, services) {
       scope.cancelAnimationFrame(frame);
       frame = scope.requestAnimationFrame(updateRail);
     };
-    rail?.addEventListener("scroll", schedule, {
+    scope.listen(rail, "scroll", schedule, {
       passive: true,
     });
     let railWidth = innerWidth;
@@ -956,13 +980,13 @@ export default function initialize(scope, services) {
       if (railActive >= 0) goToSlide(railActive, true);
       updateTabsFade();
     });
-    scope
-      .querySelector("[data-rail-prev]")
-      ?.addEventListener("click", () => goToSlide(railActive - 1));
-    scope
-      .querySelector("[data-rail-next]")
-      ?.addEventListener("click", () => goToSlide(railActive + 1));
-    rail?.addEventListener("keydown", (event) => {
+    scope.listen(scope.querySelector("[data-rail-prev]"), "click", () =>
+      goToSlide(railActive - 1),
+    );
+    scope.listen(scope.querySelector("[data-rail-next]"), "click", () =>
+      goToSlide(railActive + 1),
+    );
+    scope.listen(rail, "keydown", (event) => {
       const moves = {
         ArrowLeft: railActive - 1,
         ArrowRight: railActive + 1,
@@ -974,7 +998,7 @@ export default function initialize(scope, services) {
         goToSlide(moves[event.key]);
       }
     });
-    rail?.addEventListener("focusin", (event) => {
+    scope.listen(rail, "focusin", (event) => {
       const slide = event.target.closest(".fs-slide");
       if (
         slide &&
@@ -983,7 +1007,8 @@ export default function initialize(scope, services) {
       )
         goToSlide(Number(slide.dataset.index));
     });
-    rail?.addEventListener(
+    scope.listen(
+      rail,
       "click",
       (event) => {
         if (dragMoved) {
@@ -1004,7 +1029,7 @@ export default function initialize(scope, services) {
     );
     let drag = null,
       dragMoved = false;
-    rail?.addEventListener("pointerdown", (event) => {
+    scope.listen(rail, "pointerdown", (event) => {
       if (event.pointerType !== "mouse" || event.button !== 0) return;
       drag = {
         x: event.clientX,
@@ -1013,7 +1038,7 @@ export default function initialize(scope, services) {
       };
       dragMoved = false;
     });
-    rail?.addEventListener("pointermove", (event) => {
+    scope.listen(rail, "pointermove", (event) => {
       if (!drag || event.pointerId !== drag.id) return;
       const dx = event.clientX - drag.x;
       if (!dragMoved && Math.abs(dx) < 6) return;
@@ -1032,14 +1057,14 @@ export default function initialize(scope, services) {
       updateRail();
       goToSlide(railActive);
     };
-    rail?.addEventListener("pointerup", endDrag);
-    rail?.addEventListener("pointercancel", endDrag);
-    rail?.addEventListener("dragstart", (event) => event.preventDefault());
+    scope.listen(rail, "pointerup", endDrag);
+    scope.listen(rail, "pointercancel", endDrag);
+    scope.listen(rail, "dragstart", (event) => event.preventDefault());
     const tabs = $(".fs-tabs");
-    tabs?.addEventListener("scroll", updateTabsFade, {
+    scope.listen(tabs, "scroll", updateTabsFade, {
       passive: true,
     });
-    tabs?.addEventListener("click", (event) => {
+    scope.listen(tabs, "click", (event) => {
       const tab = event.target.closest("button");
       if (tab)
         tab.scrollIntoView({
@@ -1075,59 +1100,28 @@ export default function initialize(scope, services) {
         badge.textContent = saved.size;
         badge.hidden = !saved.size;
       });
-    scope
-      .querySelectorAll('[data-open="saved"]')
-      .forEach((button) =>
-        button.setAttribute(
-          "aria-label",
-          `Saved invitations${saved.size ? `, ${saved.size} saved` : ""}`,
-        ),
+    scope.querySelectorAll('[data-open="saved"]').forEach((button) => {
+      const label =
+        (button.querySelector(".sidebar-action-label") || button).textContent
+          .replace(/\s+/g, " ")
+          .trim() || "Saved invitations";
+      button.setAttribute(
+        "aria-label",
+        `${label}${saved.size ? `, ${saved.size} saved` : ""}`,
       );
+    });
   }
   function notify(message, tone = "info") {
     showNotification(message, tone);
   }
   function openDialog(view) {
+    cancelPreview();
     dialog.dataset.view = view;
     if (view === "search") {
       searchLimit = 12;
       $("#dialog-content").innerHTML =
         `<div class="dialog-content-panel sx-panel"><h2 id="dialog-title">Find an invitation</h2><label class="search-field sx-field">${icon("search")}<input id="invitation-search" type="search" placeholder="Wedding, Tamil, Seemantham…" aria-label="Search invitation designs" autocomplete="off"></label><div class="sx-chips" role="group" aria-label="Quick searches"><button type="button" data-search-chip="wedding" aria-pressed="false">Wedding</button><button type="button" data-search-chip="engagement" aria-pressed="false">Engagement</button><button type="button" data-search-chip="birthday" aria-pressed="false">Birthday</button><button type="button" data-search-chip="housewarming" aria-pressed="false">Housewarming</button><button type="button" data-search-chip="baby shower" aria-pressed="false">Baby shower</button><button type="button" data-search-chip="tamil" aria-pressed="false">Tamil</button><button type="button" data-search-chip="telugu" aria-pressed="false">Telugu</button><button type="button" data-search-chip="hindi" aria-pressed="false">Hindi</button><button type="button" data-search-chip="english" aria-pressed="false">English</button></div><div class="sx-body"></div><p class="fs-sr" id="sx-status" role="status" aria-live="polite"></p></div>`;
-      let searchFrame = 0;
-      scope.listen($("#invitation-search"), "input", () => {
-        searchLimit = 12;
-        scope.cancelAnimationFrame(searchFrame);
-        searchFrame = scope.requestAnimationFrame(() => {
-          if (dialog.open && dialog.dataset.view === "search") renderSearch();
-        });
-      });
-      scope.listen($(".sx-panel"), "click", (event) => {
-        const chip = event.target.closest(
-          "[data-search-chip],[data-search-term]",
-        );
-        const input = $("#invitation-search");
-        if (chip) {
-          const term = chip.dataset.searchChip || chip.dataset.searchTerm;
-          input.value =
-            input.value.trim().toLocaleLowerCase() === term ? "" : term;
-          searchLimit = 12;
-          renderSearch();
-          const box = $(".sx-panel").closest("dialog");
-          if (box) box.scrollTop = 0;
-          return;
-        }
-        if (event.target.closest("[data-search-more]")) {
-          searchLimit += 12;
-          renderSearch();
-          return;
-        }
-        if (event.target.closest("[data-search-clear]")) {
-          input.value = "";
-          searchLimit = 12;
-          renderSearch();
-          input.focus();
-        }
-      });
+      scope.cancelAnimationFrame(searchFrame);
       renderSearch();
     } else if (view === "saved") renderSaved();
     if (!dialog.open) dialog.showModal();
@@ -1136,6 +1130,44 @@ export default function initialize(scope, services) {
     if (view === "search") $("#invitation-search").focus();
   }
   let searchLimit = 12;
+  let searchFrame = 0;
+  scope.listen($("#dialog-content"), "input", (event) => {
+    if (
+      dialog.dataset.view !== "search" ||
+      !event.target.matches("#invitation-search")
+    )
+      return;
+    searchLimit = 12;
+    scope.cancelAnimationFrame(searchFrame);
+    searchFrame = scope.requestAnimationFrame(() => {
+      if (dialog.open && dialog.dataset.view === "search") renderSearch();
+    });
+  });
+  scope.listen($("#dialog-content"), "click", (event) => {
+    if (dialog.dataset.view !== "search") return;
+    const chip = event.target.closest("[data-search-chip],[data-search-term]");
+    const input = $("#invitation-search");
+    if (chip) {
+      const term = chip.dataset.searchChip || chip.dataset.searchTerm;
+      input.value = input.value.trim().toLocaleLowerCase() === term ? "" : term;
+      searchLimit = 12;
+      renderSearch();
+      const box = $(".sx-panel").closest("dialog");
+      if (box) box.scrollTop = 0;
+      return;
+    }
+    if (event.target.closest("[data-search-more]")) {
+      searchLimit += 12;
+      renderSearch();
+      return;
+    }
+    if (event.target.closest("[data-search-clear]")) {
+      input.value = "";
+      searchLimit = 12;
+      renderSearch();
+      input.focus();
+    }
+  });
   function compactCard(p) {
     const name = escapeHTML(p.name);
     const occasion = escapeHTML(
@@ -1186,7 +1218,7 @@ export default function initialize(scope, services) {
                 .slice(0, 3)
                 .map(
                   (p) =>
-                    `<img src="${escapeHTML(p.image)}" alt="" loading="lazy" decoding="async">`,
+                    `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`,
                 )
                 .join(
                   "",
@@ -1390,12 +1422,12 @@ export default function initialize(scope, services) {
     });
   });
   let catalogueSearchTimer;
-  $("#catalogue-search")?.addEventListener("input", () => {
+  scope.listen($("#catalogue-search"), "input", () => {
     scope.clearTimeout(catalogueSearchTimer);
     catalogueSearchTimer = scope.setTimeout(renderProducts, 150);
   });
-  $("#catalogue-sort")?.addEventListener("change", renderProducts);
-  $(".filter-tabs")?.addEventListener("keydown", (event) => {
+  scope.listen($("#catalogue-sort"), "change", renderProducts);
+  scope.listen($(".filter-tabs"), "keydown", (event) => {
     const tabs = [...scope.querySelectorAll("[data-filter]")];
     const current = tabs.indexOf(document.activeElement);
     if (current < 0) return;
@@ -1732,7 +1764,7 @@ export default function initialize(scope, services) {
   });
   if (location.hash && !scope.getElementById(location.hash.slice(1)))
     openRetiredSection(location.hash);
-  $("#invitation-finder")?.addEventListener("submit", (event) => {
+  scope.listen($("#invitation-finder"), "submit", (event) => {
     event.preventDefault();
     locale.choose($("#finder-language").value);
     setFilter($("#finder-occasion").value);
@@ -1843,6 +1875,7 @@ export default function initialize(scope, services) {
       scope.getElementById(`${field.id}-trigger`).title = value;
     }
     function openPicker(field) {
+      cancelPreview();
       activeField = field;
       finderFields.forEach((item) =>
         scope
@@ -1941,7 +1974,8 @@ export default function initialize(scope, services) {
     });
   })();
   let themePickerOpen = false;
-  $("#theme-filter-trigger")?.addEventListener("click", () => {
+  scope.listen($("#theme-filter-trigger"), "click", () => {
+    cancelPreview();
     themePickerOpen = true;
     dialog.dataset.view = "theme-picker";
     const options = Object.entries(designThemes)

@@ -1,5 +1,7 @@
 import nextEnv from "@next/env";
+import assert from "node:assert/strict";
 import { backendConfig } from "../../src/server/environment";
+import { assertDatabaseSchema } from "../../src/server/database/schema";
 import {
   createPool,
   assertDatabaseIdentity,
@@ -10,10 +12,24 @@ try {
   const pool = createPool(config);
   try {
     await assertDatabaseIdentity(pool, config);
+    await assertDatabaseSchema(pool);
+    const timeouts = await pool.query(
+      "SELECT current_setting('statement_timeout') AS statement, current_setting('idle_in_transaction_session_timeout') AS idle",
+    );
+    assert.equal(
+      timeouts.rows[0].statement,
+      "15s",
+      "Statement deadline mismatch",
+    );
+    assert.equal(
+      timeouts.rows[0].idle,
+      "15s",
+      "Idle transaction deadline mismatch",
+    );
     await pool.query("SELECT 1 FROM users LIMIT 1");
     await pool.query("SELECT 1 FROM orders LIMIT 1");
     console.log(
-      `Environment: ${config.environment}; database identity and schema: verified`,
+      `Environment: ${config.environment}; database identity, schema and server deadlines: verified`,
     );
   } finally {
     await pool.end();

@@ -1,12 +1,17 @@
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
 export class ViewMotion {
-  private preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private preference = window.matchMedia(reducedMotionQuery);
   private active = new Map<
     string,
     { element: HTMLElement; animation: Animation }
   >();
   private disposed = false;
+  private get reducedMotion() {
+    return window.matchMedia(reducedMotionQuery).matches;
+  }
   private onPreferenceChange = () => {
-    if (this.preference.matches) this.cancel();
+    if (this.reducedMotion) this.cancel();
   };
 
   constructor() {
@@ -24,7 +29,7 @@ export class ViewMotion {
     previous?.animation.cancel();
     if (
       this.disposed ||
-      this.preference.matches ||
+      this.reducedMotion ||
       !element?.isConnected ||
       !element.animate
     )
@@ -53,7 +58,7 @@ export class ViewMotion {
     this.cancel(group);
     if (
       this.disposed ||
-      this.preference.matches ||
+      this.reducedMotion ||
       !element.isConnected ||
       !element.animate
     )

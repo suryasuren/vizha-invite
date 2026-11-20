@@ -1,0 +1,5650 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Vizha Invite first-party API",
+    "version": "1.0.0",
+    "description": "Existing /api routes are compatibility version 1. Additive fields may be introduced; clients must ignore unknown response fields. Breaking changes require an explicit new version and migration window. See docs/api/README.md for gates and exclusions."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/photo-uploads/": {
+      "get": {
+        "operationId": "listPhotos",
+        "summary": "list Photos",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/photoUploadsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session",
+        "x-rate-policy": "180 per minute per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      },
+      "post": {
+        "operationId": "startPhoto",
+        "summary": "start Photo",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/photoStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/photoUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session-origin",
+        "x-rate-policy": "120 per minute per account; 12 photos per account, 5 MiB each.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Account and SHA-256 identity deduplicate starts. Pending uploads expire after seven days.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      }
+    },
+    "/api/photo-uploads/{id}/": {
+      "get": {
+        "operationId": "photoStatus",
+        "summary": "photo Status",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/photoUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session",
+        "x-rate-policy": "180 per minute per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      },
+      "patch": {
+        "operationId": "labelPhoto",
+        "summary": "label Photo",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/photoLabelsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/photoUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session-origin",
+        "x-rate-policy": "120 per minute per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Replace the photo's display labels; no automatic mutation retries.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      },
+      "delete": {
+        "operationId": "removePhoto",
+        "summary": "remove Photo",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/authResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session-origin",
+        "x-rate-policy": "120 per minute per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Idempotent removal. Failed object cleanup retains a tombstone for scheduled retry.",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      }
+    },
+    "/api/photo-uploads/{id}/chunks/{part}/": {
+      "get": {
+        "operationId": "readPhotoChunk",
+        "summary": "read Photo Chunk",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          },
+          {
+            "name": "part",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/photoChunkResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session",
+        "x-rate-policy": "180 per minute per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only; completed photos only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      },
+      "put": {
+        "operationId": "putPhotoChunk",
+        "summary": "put Photo Chunk",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          },
+          {
+            "name": "part",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/photoChunkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/photoUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session-origin",
+        "x-rate-policy": "120 per minute per account; 512 KiB decoded chunk limit.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Immutable chunk identity; same bytes reconcile a lost acknowledgement; different bytes return 409.",
+        "x-body-limit-bytes": 700000,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      }
+    },
+    "/api/photo-uploads/{id}/complete/": {
+      "post": {
+        "operationId": "completePhoto",
+        "summary": "complete Photo",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/photoUploadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session-origin",
+        "x-rate-policy": "120 per minute per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "All chunk and whole-file checksums verified before complete. Repeating completion is safe.",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+      }
+    },
+    "/api/health/": {
+      "get": {
+        "operationId": "health",
+        "summary": "health",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/healthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported explicit API version.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorResponse"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Accept excludes application/json.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database identity/schema unavailable.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/healthResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-policy": "public",
+        "x-rate-policy": "Global hosted ingress limit applies; no account required.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/session/": {
+      "get": {
+        "operationId": "session",
+        "summary": "session",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/sessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "optional",
+        "x-rate-policy": "No account-based limit; global hosted ingress limit applies.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/auth/email-otp/send-verification-otp/": {
+      "post": {
+        "operationId": "sendOTP",
+        "summary": "send O T P",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/otpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/authResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "origin",
+        "x-rate-policy": "1 per 60 seconds and 10 per hour per email; shared authentication IP limit 60/minute.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "No automatic retry; resend rotates the challenge.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/auth/sign-in/email-otp/": {
+      "post": {
+        "operationId": "signIn",
+        "summary": "sign In",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/signInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/authResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "origin",
+        "x-rate-policy": "15 attempts per 300 seconds per email; 5 attempts per OTP; shared authentication IP limit 60/minute.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Challenge consumed once; a replay cannot create another session.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/auth/sign-out/": {
+      "post": {
+        "operationId": "signOut",
+        "summary": "sign Out",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/signOutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/authResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "optional-origin",
+        "x-rate-policy": "Shared authentication IP limit 60/minute.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Revocation is repeatable; signed-out state is final.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/profile/": {
+      "post": {
+        "operationId": "saveProfile",
+        "summary": "save Profile",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/profileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/profileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "session-origin",
+        "x-rate-policy": "10 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Upsert profile; each successful call records an audit event.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/cart/": {
+      "get": {
+        "operationId": "readCart",
+        "summary": "read Cart",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/cartResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded",
+        "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      },
+      "put": {
+        "operationId": "replaceCart",
+        "summary": "replace Cart",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/cartWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded-origin",
+        "x-rate-policy": "60 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Compare revision; a stale retry returns 409; refetch before retry.",
+        "x-body-limit-bytes": 4194304,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/cart/items/{id}/": {
+      "put": {
+        "operationId": "saveCartItem",
+        "summary": "save Cart Item",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cartItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/cartResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded-origin",
+        "x-rate-policy": "60 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Compare expectedUpdatedAt; stale writes return 409. Item.id must equal path id.",
+        "x-body-limit-bytes": 4194304,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      },
+      "delete": {
+        "operationId": "removeCartItem",
+        "summary": "remove Cart Item",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cartItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/cartResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded-origin",
+        "x-rate-policy": "60 per 60 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Compare expectedUpdatedAt; removing an absent item succeeds without incrementing revision.",
+        "x-body-limit-bytes": 4194304,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/catalogue/": {
+      "get": {
+        "operationId": "catalogue",
+        "summary": "catalogue",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "description": "Single decimal value only; no leading zero, sign, whitespace or duplicate parameter. Fixed page size: 50 catalogue, 20 orders. hasMore uses one lookahead row. Stable ordering within a read; offset pages can shift under concurrent changes."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,79}$"
+            },
+            "description": "One active category slug; unknown valid slug returns an empty page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "public, max-age=30"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/catalogueResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "public",
+        "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/storefront/catalogue/": {
+      "get": {
+        "operationId": "storefront",
+        "summary": "storefront",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "description": "Single decimal value only; no leading zero, sign, whitespace or duplicate parameter. Fixed page size: 50 catalogue, 20 orders. hasMore uses one lookahead row. Stable ordering within a read; offset pages can shift under concurrent changes."
+          },
+          {
+            "name": "summary",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Explicit true returns metadata with a null templateDocument; legacy requests retain full documents. Exactly one true/false value."
+          },
+          {
+            "name": "design",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "description": "Fetch one editor design and its current document. Requires page 1 and cannot combine with summary=true. Unknown designs return an empty result. Availability is still checked at purchase."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/storefrontResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "public",
+        "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/orders/": {
+      "get": {
+        "operationId": "orders",
+        "summary": "orders",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            },
+            "description": "Single decimal value only; no leading zero, sign, whitespace or duplicate parameter. Fixed page size: 50 catalogue, 20 orders. hasMore uses one lookahead row. Stable ordering within a read; offset pages can shift under concurrent changes."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ordersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded",
+        "x-rate-policy": "120 per 60 seconds per account; catalogue uses the trusted client address.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
+    },
+    "/api/payments/config/": {
+      "get": {
+        "operationId": "paymentConfig",
+        "summary": "payment Config",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/paymentConfigResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "optional",
+        "x-rate-policy": "No account-based limit; global hosted ingress limit applies. Cross-site browser requests rejected.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "read-only",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+        "x-production-checkout": "Disabled until production payment and delivery release acceptance."
+      }
+    },
+    "/api/payments/orders/": {
+      "post": {
+        "operationId": "createPaymentOrder",
+        "summary": "create Payment Order",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/paymentOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/paymentOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded-origin",
+        "x-rate-policy": "1 per 3 seconds per account.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Server SHA-256 fingerprint of account and canonical persisted purchase. Immutable claim prevents repeated provider POST; uncertain results require reconciliation.",
+        "x-body-limit-bytes": 4194304,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+        "x-production-checkout": "Disabled until production payment and delivery release acceptance."
+      }
+    },
+    "/api/payments/status/": {
+      "post": {
+        "operationId": "paymentStatus",
+        "summary": "payment Status",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/paymentStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/paymentStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded-origin",
+        "x-rate-policy": "1 per second per account/action.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Reconcile provider state into durable order/payment records; repeated calls cannot duplicate purchases.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+        "x-production-checkout": "Disabled until production payment and delivery release acceptance."
+      }
+    },
+    "/api/payments/verify/": {
+      "post": {
+        "operationId": "verifyPayment",
+        "summary": "verify Payment",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/paymentVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/paymentStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "onboarded-origin",
+        "x-rate-policy": "1 per second per account/action.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "HMAC plus provider reconciliation; repeated confirmations cannot duplicate purchases.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+        "x-production-checkout": "Disabled until production payment and delivery release acceptance."
+      }
+    },
+    "/api/payments/webhook/": {
+      "post": {
+        "operationId": "paymentWebhook",
+        "summary": "payment Webhook",
+        "security": [
+          {
+            "webhookSignature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "x-razorpay-event-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,100}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webhookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "webhook",
+        "x-rate-policy": "Provider retries retained; ingress budget must be configured at the edge.",
+        "x-hosted-ingress-policy": "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
+        "x-idempotency-policy": "Signature over exact raw bytes; acknowledge only after durable inbox insertion. A bounded scheduled worker reconciles authoritative provider state before marking the event processed. Duplicate IDs with changed bytes are rejected; concurrent effects remain guarded by database constraints. No timestamp cutoff: delayed legitimate retries remain valid.",
+        "x-body-limit-bytes": 1048576,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+        "x-production-checkout": "Disabled until production payment and delivery release acceptance."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "photoStartRequest": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70,
+            "pattern": "^[^\\x00-\\x1f<>]+$"
+          }
+        },
+        "required": [
+          "sha256",
+          "bytes",
+          "mimeType",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "photoChunkRequest": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "base64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 699052,
+            "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          }
+        },
+        "required": [
+          "sha256",
+          "base64"
+        ],
+        "additionalProperties": false
+      },
+      "photoLabelsRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70,
+            "pattern": "^[^\\x00-\\x1f<>]+$"
+          },
+          "collection": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[^\\x00-\\x1f<>]*$"
+          }
+        },
+        "required": [
+          "name",
+          "collection"
+        ],
+        "additionalProperties": false
+      },
+      "profileRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "Andaman and Nicobar Islands",
+              "Andhra Pradesh",
+              "Arunachal Pradesh",
+              "Assam",
+              "Bihar",
+              "Chandigarh",
+              "Chhattisgarh",
+              "Dadra and Nagar Haveli and Daman and Diu",
+              "Delhi",
+              "Goa",
+              "Gujarat",
+              "Haryana",
+              "Himachal Pradesh",
+              "Jammu and Kashmir",
+              "Jharkhand",
+              "Karnataka",
+              "Kerala",
+              "Ladakh",
+              "Lakshadweep",
+              "Madhya Pradesh",
+              "Maharashtra",
+              "Manipur",
+              "Meghalaya",
+              "Mizoram",
+              "Nagaland",
+              "Odisha",
+              "Puducherry",
+              "Punjab",
+              "Rajasthan",
+              "Sikkim",
+              "Tamil Nadu",
+              "Telangana",
+              "Tripura",
+              "Uttar Pradesh",
+              "Uttarakhand",
+              "West Bengal"
+            ]
+          },
+          "whatsappMobile": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "mobile",
+          "state",
+          "whatsappMobile"
+        ],
+        "additionalProperties": false
+      },
+      "cartRequest": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,80}$"
+                },
+                "design": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "language": {
+                  "type": "string",
+                  "enum": [
+                    "ta",
+                    "te",
+                    "kn",
+                    "ml",
+                    "hi",
+                    "en"
+                  ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "basic",
+                    "studio"
+                  ]
+                },
+                "basic": {},
+                "document": {},
+                "updatedAt": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "version",
+                "id",
+                "design",
+                "language",
+                "origin",
+                "updatedAt"
+              ],
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "revision",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "cartItemRequest": {
+        "type": "object",
+        "properties": {
+          "expectedUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number",
+                "const": 1
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9-]{1,80}$"
+              },
+              "design": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "language": {
+                "type": "string",
+                "enum": [
+                  "ta",
+                  "te",
+                  "kn",
+                  "ml",
+                  "hi",
+                  "en"
+                ]
+              },
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "basic",
+                  "studio"
+                ]
+              },
+              "basic": {},
+              "document": {},
+              "updatedAt": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "version",
+              "id",
+              "design",
+              "language",
+              "origin",
+              "updatedAt"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "expectedUpdatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "otpRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": {}
+      },
+      "signInRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "otp": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "email",
+          "otp"
+        ],
+        "additionalProperties": {}
+      },
+      "signOutRequest": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/signOutRequest"
+            }
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/signOutRequest"
+            }
+          }
+        ]
+      },
+      "paymentStatusRequest": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^order_[A-Za-z0-9]+$"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": {}
+      },
+      "paymentVerifyRequest": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^order_[A-Za-z0-9]+$"
+          },
+          "razorpay_order_id": {
+            "type": "string",
+            "pattern": "^order_[A-Za-z0-9]+$"
+          },
+          "razorpay_payment_id": {
+            "type": "string",
+            "pattern": "^pay_[A-Za-z0-9]+$"
+          },
+          "razorpay_signature": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "orderId",
+          "razorpay_order_id",
+          "razorpay_payment_id",
+          "razorpay_signature"
+        ],
+        "additionalProperties": {}
+      },
+      "paymentOrderRequest": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,80}$"
+                },
+                "updatedAt": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "updatedAt"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "phone": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "phone",
+              "country"
+            ],
+            "additionalProperties": {}
+          },
+          "coupon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "details"
+        ],
+        "additionalProperties": {}
+      },
+      "webhookRequest": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "payload": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "additionalProperties": {}
+      },
+      "photoUploadResponse": {
+        "type": "object",
+        "properties": {
+          "upload": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5242880
+              },
+              "mimeType": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 70
+              },
+              "collection": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "complete"
+                ]
+              },
+              "chunkBytes": {
+                "type": "number",
+                "const": 524288
+              },
+              "parts": {
+                "maxItems": 10,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                }
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "id",
+              "sha256",
+              "bytes",
+              "mimeType",
+              "name",
+              "collection",
+              "state",
+              "chunkBytes",
+              "parts",
+              "expiresAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "upload"
+        ],
+        "additionalProperties": false
+      },
+      "photoUploadsResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uploads": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5242880
+                },
+                "mimeType": {
+                  "type": "string",
+                  "enum": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 70
+                },
+                "collection": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "complete"
+                  ]
+                },
+                "chunkBytes": {
+                  "type": "number",
+                  "const": 524288
+                },
+                "parts": {
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9
+                  }
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "sha256",
+                "bytes",
+                "mimeType",
+                "name",
+                "collection",
+                "state",
+                "chunkBytes",
+                "parts",
+                "expiresAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "uploads"
+        ],
+        "additionalProperties": false
+      },
+      "photoChunkResponse": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "base64": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 699052,
+            "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          }
+        },
+        "required": [
+          "sha256",
+          "base64"
+        ],
+        "additionalProperties": false
+      },
+      "errorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "UNAVAILABLE",
+              "SCHEMA_MISMATCH",
+              "INVALID_REQUEST",
+              "INVALID_QUERY",
+              "UNSUPPORTED_API_VERSION",
+              "NOT_ACCEPTABLE",
+              "INVALID_ORIGIN",
+              "UNAUTHENTICATED",
+              "PROFILE_REQUIRED",
+              "INVALID_PROFILE",
+              "INVALID_EMAIL",
+              "INVALID_OTP",
+              "STAGING_RECIPIENT",
+              "EMAIL_TEST_RECIPIENT",
+              "EMAIL_UNAVAILABLE",
+              "AUTH_FAILED",
+              "INVALID_CART",
+              "CART_FULL",
+              "CART_CONFLICT",
+              "NOT_FOUND",
+              "REQUEST_TIMEOUT",
+              "CONFLICT",
+              "RATE_LIMITED",
+              "PROVIDER_UNAVAILABLE"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "error",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "healthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "authResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "expiresIn": {
+            "type": "number",
+            "const": 300
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      },
+      "sessionResponse": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "user": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "user"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "user": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "email",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "profile": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "mobile": {
+                        "type": "string"
+                      },
+                      "state": {
+                        "type": "string"
+                      },
+                      "whatsapp_mobile": {
+                        "type": "string"
+                      },
+                      "onboarding_completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "mobile",
+                      "state",
+                      "whatsapp_mobile",
+                      "onboarding_completed_at"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "needsOnboarding": {
+                "type": "boolean"
+              },
+              "environment": {
+                "type": "string",
+                "enum": [
+                  "staging",
+                  "production"
+                ]
+              }
+            },
+            "required": [
+              "user",
+              "profile",
+              "needsOnboarding",
+              "environment"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "profileResponse": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "mobile": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "whatsappMobile": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "mobile",
+              "state",
+              "whatsappMobile"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "profile"
+        ],
+        "additionalProperties": false
+      },
+      "cartResponse": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,80}$"
+                },
+                "design": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "language": {
+                  "type": "string",
+                  "enum": [
+                    "ta",
+                    "te",
+                    "kn",
+                    "ml",
+                    "hi",
+                    "en"
+                  ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "basic",
+                    "studio"
+                  ]
+                },
+                "basic": {},
+                "document": {},
+                "updatedAt": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "version",
+                "id",
+                "design",
+                "language",
+                "origin",
+                "updatedAt"
+              ],
+              "additionalProperties": {}
+            }
+          },
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "catalogProductId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "price": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unitAmount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "format": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "language": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "languageLabel": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "languages": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "template": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "templateDocument": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "templateRevision": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pageCount": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "collection": {
+                  "type": "string"
+                },
+                "searchTerms": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "catalogProductId",
+                "code",
+                "name",
+                "description",
+                "image",
+                "categories",
+                "price",
+                "unitAmount",
+                "format",
+                "language",
+                "languageLabel",
+                "languages",
+                "template",
+                "templateDocument",
+                "templateRevision",
+                "pageCount",
+                "collection",
+                "searchTerms",
+                "status",
+                "available",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "revision",
+          "items",
+          "userId",
+          "products"
+        ],
+        "additionalProperties": false
+      },
+      "cartWriteResponse": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9-]{1,80}$"
+                },
+                "design": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "language": {
+                  "type": "string",
+                  "enum": [
+                    "ta",
+                    "te",
+                    "kn",
+                    "ml",
+                    "hi",
+                    "en"
+                  ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "basic",
+                    "studio"
+                  ]
+                },
+                "basic": {},
+                "document": {},
+                "updatedAt": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "version",
+                "id",
+                "design",
+                "language",
+                "origin",
+                "updatedAt"
+              ],
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "revision",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "catalogueResponse": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "products": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "designId": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "slug": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "previewImage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "productType": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variantId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "sku": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "unitAmount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "currency": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slug": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "slug",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "designId",
+                "code",
+                "slug",
+                "name",
+                "description",
+                "previewImage",
+                "productType",
+                "variantId",
+                "sku",
+                "unitAmount",
+                "currency",
+                "categories"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "productTypes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name",
+                "description",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "name",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "page",
+          "hasMore",
+          "products",
+          "productTypes",
+          "categories"
+        ],
+        "additionalProperties": false
+      },
+      "storefrontResponse": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "catalogProductId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "price": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unitAmount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "format": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "language": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "languageLabel": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "languages": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "template": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "templateDocument": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "templateRevision": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pageCount": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "collection": {
+                  "type": "string"
+                },
+                "searchTerms": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "catalogProductId",
+                "code",
+                "name",
+                "description",
+                "image",
+                "categories",
+                "price",
+                "unitAmount",
+                "format",
+                "language",
+                "languageLabel",
+                "languages",
+                "template",
+                "templateDocument",
+                "templateRevision",
+                "pageCount",
+                "collection",
+                "searchTerms",
+                "status",
+                "available",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "featuredIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "homeFeaturedIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "products",
+          "page",
+          "hasMore",
+          "featuredIds",
+          "homeFeaturedIds"
+        ],
+        "additionalProperties": false
+      },
+      "ordersResponse": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "orders": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "orderId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "test",
+                    "live"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "currency": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "subtotal": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "discount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "tax": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "paidAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "paymentId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "method": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "status": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "refundedAmount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "verifiedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      }
+                    },
+                    "required": [
+                      "paymentId",
+                      "method",
+                      "amount",
+                      "status",
+                      "refundedAmount",
+                      "verifiedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "productId": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "productId"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "orderId",
+                "mode",
+                "status",
+                "currency",
+                "amount",
+                "subtotal",
+                "discount",
+                "tax",
+                "createdAt",
+                "paidAt",
+                "payments",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "page",
+          "hasMore",
+          "orders"
+        ],
+        "additionalProperties": false
+      },
+      "paymentConfigResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "const": true
+          },
+          "mode": {
+            "type": "string",
+            "const": "test"
+          },
+          "pendingOrderId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "mode",
+          "pendingOrderId"
+        ],
+        "additionalProperties": false
+      },
+      "paymentStatusResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "pending",
+              "paid",
+              "failed",
+              "refunded"
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "const": "test"
+          },
+          "paymentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "status",
+          "orderId",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "paymentOrderResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "pending",
+              "paid",
+              "failed",
+              "refunded"
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "const": "test"
+          },
+          "paymentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "keyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currency": {
+            "type": "string",
+            "const": "INR"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "subtotal": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "discount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "tax": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "subtotal",
+              "discount",
+              "tax",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "prefill": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "contact": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "contact"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "status",
+          "orderId",
+          "mode",
+          "amount",
+          "keyId",
+          "currency",
+          "totals",
+          "prefill"
+        ],
+        "additionalProperties": false
+      },
+      "webhookResponse": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error406": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error408": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "Wait Retry-After seconds before another attempt.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error502": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "See error.code; failed mutations must not be blindly replayed.",
+        "headers": {
+          "X-API-Version": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          "X-Request-ID": {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server-generated correlation identifier. Incoming values are ignored."
+          },
+          "Cache-Control": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "no-store, private"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/errorResponse"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Secure-vizha-production.session_token",
+        "description": "HttpOnly, Secure, SameSite=Lax. Staging uses vizha-staging; local HTTP omits __Secure-. Tokens are never returned in JSON."
+      },
+      "webhookSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-razorpay-signature",
+        "description": "HMAC SHA-256 of exact raw request bytes using configured current or previous webhook secret."
+      }
+    }
+  },
+  "x-error-codes": {
+    "UNAVAILABLE": [
+      503
+    ],
+    "SCHEMA_MISMATCH": [
+      503
+    ],
+    "INVALID_REQUEST": [
+      400,
+      413,
+      415
+    ],
+    "INVALID_QUERY": [
+      400
+    ],
+    "UNSUPPORTED_API_VERSION": [
+      400
+    ],
+    "NOT_ACCEPTABLE": [
+      406
+    ],
+    "INVALID_ORIGIN": [
+      403
+    ],
+    "UNAUTHENTICATED": [
+      401
+    ],
+    "PROFILE_REQUIRED": [
+      403
+    ],
+    "INVALID_PROFILE": [
+      400
+    ],
+    "INVALID_EMAIL": [
+      400
+    ],
+    "INVALID_OTP": [
+      400
+    ],
+    "STAGING_RECIPIENT": [
+      403
+    ],
+    "EMAIL_TEST_RECIPIENT": [
+      503
+    ],
+    "EMAIL_UNAVAILABLE": [
+      500,
+      503
+    ],
+    "AUTH_FAILED": [
+      400,
+      401,
+      403,
+      422,
+      500,
+      503
+    ],
+    "INVALID_CART": [
+      400,
+      409
+    ],
+    "CART_FULL": [
+      400
+    ],
+    "CART_CONFLICT": [
+      409
+    ],
+    "NOT_FOUND": [
+      404
+    ],
+    "REQUEST_TIMEOUT": [
+      408
+    ],
+    "CONFLICT": [
+      409
+    ],
+    "RATE_LIMITED": [
+      429
+    ],
+    "PROVIDER_UNAVAILABLE": [
+      502
+    ]
+  },
+  "x-route-exceptions": {
+    "/api/auth/{unavailablePath}/": "Catch-all GET and non-allowlisted POST return 404 NOT_FOUND. No generic Better Auth endpoints are exposed.",
+    "/api/dev/review-email/": "Development-only operator tool. GET 404 when disabled; POST 403 in production before spawning or sending. Not a production email API.",
+    "HEAD/OPTIONS": "Next automatically supplies HEAD for GET handlers and OPTIONS with Allow. Unsupported verbs return framework 405 with empty body. Do not parse these as JSON errors."
+  }
+}

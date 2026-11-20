@@ -1,6 +1,0 @@
-{
-  "tool": "built-in image_gen",
-  "source": "assets/hero-invitation-formats.webp",
-  "asset": "assets/hero-slab-left.webp",
-  "prompt": "Use case: precise-object-edit. Edit target: the provided Vizha Invites hero image. Make ONLY a small layout adjustment: translate the marble oval slab and its entire supported display (phone, upright Tamil invitation card, burgundy envelope, laptop, brass lamp and white flowers) approximately 85 pixels LEFT on this 1920-pixel-wide canvas, without changing their sizes, relative arrangement or vertical positions. This must leave more visible blush background space between the slab's right end and the image's right edge. Most important invariant: the burgundy saree with gold border in the bottom-right corner must remain EXACTLY in its original position, shape, size, folds, colours and placement; do not move the saree with the slab. Reconstruct only the newly exposed floor/background with matching blush lighting and natural contact shadows. Preserve the huge empty left area for website copy, preserve all corner foliage in its original location, preserve all text and artwork on devices and invitations, keep the camera angle and image dimensions. No new objects, no redesign, no additional writing. A subtle left translation of the display only; saree stationary."
-}

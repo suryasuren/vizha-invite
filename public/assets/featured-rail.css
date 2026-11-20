@@ -44,7 +44,7 @@ html body[data-page] .fs-save svg {width:16px;height:16px;fill:none;stroke:curre
 html body[data-page] .fs-save:hover {background:#eddee4}
 html body[data-page] .fs-save[aria-pressed=true] {background:var(--maroon);color:white}
 html body[data-page] .fs-save[aria-pressed=true] svg {fill:currentColor}
-.fs-footer {display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:24px;font:500 11px/1.4 'Manrope',sans-serif;color:#847478}
+.fs-footer {display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:24px;font:500 11px/1.4 'Manrope',sans-serif;color:#807074}
 .fs-position {font-variant-numeric:tabular-nums}
 .fs-card-end {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;height:100%;min-height:320px;padding:24px;background:#faf6f3;border:1px solid #eee5df;border-radius:6px;color:var(--maroon)}
 .fs-end-stack {position:relative;width:100%;height:180px;margin-bottom:10px}

@@ -1,0 +1,79 @@
+{
+  "verifiedAt": "2026-11-19T13:59:01.528710+00:00",
+  "sourceCommit": "2b83a51ac8ae7d0830c94cfed2fe91e94310a0e1",
+  "site": "https://vizha-readiness-1a7b6313.netlify.app",
+  "deployId": "6afefeeafc887f681c78b0f3",
+  "applicationCutoverComplete": true,
+  "repositoryAssetCleanupComplete": true,
+  "productReleaseApproved": false,
+  "imagesServedFromR2": 233,
+  "hostedChecks": {
+    "verifiedImages": 233,
+    "matchingBytesAndSHA256": 233,
+    "matchingMIMETypes": 233,
+    "originalURLsPreserved": true,
+    "cdnCacheHitObserved": true
+  },
+  "ui": {
+    "screens": 8,
+    "browserErrors": 0,
+    "brokenImages": 0,
+    "unchangedDimensions": 8,
+    "pixelExactScreens": 7,
+    "desktopHomeRasterization": "188012 channel-level pixel differences; 0 pixels differ at pixelmatch threshold 0.1. Layout, image source bytes, text and UI code are unchanged."
+  },
+  "exports": {
+    "pages": [
+      {
+        "page": 0,
+        "width": 1440,
+        "height": 1920,
+        "bytes": 3810269,
+        "sha256": "dcf324308495c7cb3d72b4c749b2bfbab0b2a4477e074c278bdaa59f6547216d"
+      },
+      {
+        "page": 1,
+        "width": 1440,
+        "height": 1920,
+        "bytes": 2707738,
+        "sha256": "e04125f1a59299bc990e7a0ee0aab124a02aa5ba058790eeb16fca755342ba53"
+      }
+    ],
+    "byteIdenticalToBaseline": true,
+    "nativeResolutionR2ImageIncluded": true
+  },
+  "privateRestore": {
+    "source": "design-assets/source/invitation-0001/p2-layer-34.png",
+    "bytes": 1762,
+    "sha256": "327787d64726538ef4ca8534649b735f3793e40b22c6533648098971f8131852",
+    "passed": true
+  },
+  "unitTests": {
+    "localPassed": 179,
+    "cleanCIUnitStep": "success",
+    "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44537859385/job/135607987591",
+    "overallBackendWorkflow": "success"
+  },
+  "size": {
+    "before": {
+      "publicBytes": 55561132,
+      "sourceBytes": 203883683,
+      "staticBytes": 56786599
+    },
+    "after": {
+      "publicBytes": 5936566,
+      "sourceBytes": 346,
+      "staticBytes": 7162033
+    },
+    "removedFiles": 462,
+    "removedBytes": 253508249,
+    "staticReductionBytes": 49624566,
+    "staticReductionPercent": 87.39
+  },
+  "retained": {
+    "localFonts": 56,
+    "reason": "Offline rendering and stable first-load typography",
+    "publishedInvitationMedia": "Existing Supabase immutable records remain in use; these were already outside the bundle.",
+    "gitHistory": "Unchanged"
+  }
+}

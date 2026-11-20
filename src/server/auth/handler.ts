@@ -1,20 +1,19 @@
-import { z } from "zod";
 import type { readyBackend } from "../runtime";
 import { BackendError } from "../environment";
-import { apiError, privateJSON, readJSON, requireOrigin } from "../http";
+import { apiError, readJSON, requireOrigin } from "../http";
 import { consumeRate, rateKey } from "./rate-limit";
+import { trustedClientAddress } from "../request-limits";
+import { contractJSON, requestSchemas } from "../api/contracts.js";
+import { authErrorCode } from "../api/errors.js";
 type Runtime = Awaited<ReturnType<typeof readyBackend>>;
 const allowed = new Set([
   "/email-otp/send-verification-otp",
   "/sign-in/email-otp",
   "/sign-out",
 ]);
-const emailSchema = z
-  .string()
-  .trim()
-  .email()
-  .max(254)
-  .transform((v) => v.toLowerCase());
+const emailSchema = requestSchemas.otp.shape.email.transform((v: string) =>
+  v.toLowerCase(),
+);
 export async function handleAuth(
   request: Request,
   getRuntime: () => Promise<Runtime>,
@@ -24,7 +23,11 @@ export async function handleAuth(
       .replace(/^\/api\/auth/, "")
       .replace(/\/$/, "");
     if (request.method !== "POST" || !allowed.has(path))
-      return privateJSON({ error: "This sign-in method is unavailable." }, 404);
+      return contractJSON(
+        "error",
+        { error: "This sign-in method is unavailable.", code: "NOT_FOUND" },
+        404,
+      );
     const runtime = await getRuntime();
     const { config, pool, auth } = runtime;
     requireOrigin(request, config);
@@ -63,7 +66,8 @@ export async function handleAuth(
             max,
           );
           if (!result.allowed)
-            return privateJSON(
+            return contractJSON(
+              "error",
               {
                 error: "Please wait before requesting another code.",
                 code: "RATE_LIMITED",
@@ -73,7 +77,7 @@ export async function handleAuth(
             );
         }
       } else {
-        if (typeof input.otp !== "string" || !/^\d{6}$/.test(input.otp))
+        if (!requestSchemas.signIn.shape.otp.safeParse(input.otp).success)
           throw new BackendError(
             "Enter the six-digit code from your email.",
             400,
@@ -87,7 +91,8 @@ export async function handleAuth(
           15,
         );
         if (!result.allowed)
-          return privateJSON(
+          return contractJSON(
+            "error",
             {
               error: "Too many attempts. Please try again later.",
               code: "RATE_LIMITED",
@@ -101,11 +106,7 @@ export async function handleAuth(
     // Never trust arbitrary forwarded headers. Netlify supplies this header; local requests share a safe bucket.
     headers.set(
       "x-vizha-client-ip",
-      config.local
-        ? "127.0.0.1"
-        : process.env.NETLIFY
-          ? request.headers.get("x-nf-client-connection-ip") || "unknown"
-          : "unknown",
+      trustedClientAddress(request, config.local),
     );
     headers.delete("content-length");
     const response = await auth.handler(
@@ -121,12 +122,14 @@ export async function handleAuth(
     safeHeaders.delete("content-length");
     if (response.ok) {
       // The authentication cookie is HttpOnly. Do not expose the library's session token in JSON.
-      return new Response(
-        JSON.stringify({
+      return contractJSON(
+        "auth",
+        {
           ok: true,
           expiresIn: path.includes("send-verification") ? 300 : undefined,
-        }),
-        { status: response.status, headers: safeHeaders },
+        },
+        response.status,
+        safeHeaders,
       );
     }
     let code = "AUTH_FAILED";
@@ -141,10 +144,12 @@ export async function handleAuth(
           : path.includes("sign-in/email-otp")
             ? "The code is incorrect or has expired. Please check your email or request a new code."
             : "We couldn’t complete sign-in. Please try again shortly.";
-    return new Response(JSON.stringify({ error: message, code }), {
-      status: response.status,
-      headers: safeHeaders,
-    });
+    return contractJSON(
+      "error",
+      { error: message, code: authErrorCode(code, response.status) },
+      response.status,
+      safeHeaders,
+    );
   } catch (error) {
     return apiError(error);
   }

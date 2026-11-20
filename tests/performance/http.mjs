@@ -32,15 +32,20 @@ async function test(name, fn) {
     results.push({ name, status: "FAIL", error: error.message });
   }
 }
-await test("Next HTML compression, cache validation and security headers", async () => {
+await test("Dynamic HTML compression, private caching and security headers", async () => {
   const raw = await get("/"),
     gz = await get("/", { "Accept-Encoding": "gzip" });
   assert.equal(raw.status, 200);
   assert.equal(gz.headers["content-encoding"], "gzip");
-  assert.deepEqual(gunzipSync(gz.body), raw.body);
-  assert(raw.headers.etag);
+  assert.match(gunzipSync(gz.body).toString(), /data-page="home"/);
+  assert.match(raw.body.toString(), /data-page="home"/);
+  assert.match(raw.headers["cache-control"], /no-store/);
+  const asset = await get("/assets/fonts.css");
+  assert.equal(asset.status, 200);
+  assert(asset.headers.etag);
   assert.equal(
-    (await get("/", { "If-None-Match": raw.headers.etag })).status,
+    (await get("/assets/fonts.css", { "If-None-Match": asset.headers.etag }))
+      .status,
     304,
   );
   assert.equal(raw.headers["x-content-type-options"], "nosniff");
@@ -71,6 +76,52 @@ await test("Clean catalogue URL and legacy redirect preserve query parameters", 
   assert.match(catalogue.body.toString(), /href="\/e-invitations\/"/);
   assert(!catalogue.body.toString().includes("/e-invitations.html"));
   return "Clean route renders with the original theme; legacy query values retained";
+});
+await test("API references are server-generated on success and rejection", async () => {
+  const references = [];
+  for (const [path, status] of [
+    ["/api/health/", 200],
+    ["/api/session/", 200],
+    ["/api/cart/", 401],
+    ["/api/orders/", 401],
+    ["/api/catalogue/?page=-1", 400],
+    ["/api/storefront/catalogue/?page=-1", 400],
+    ["/api/auth/sign-in/email-otp/", 404],
+    ["/api/payments/config/", 200],
+  ]) {
+    const response = await get(path, {
+      "X-Request-ID": "customer-supplied-not-trusted",
+    });
+    assert.equal(response.status, status, path);
+    assert.match(response.headers["x-request-id"], /^[a-f0-9-]{36}$/);
+    references.push(response.headers["x-request-id"]);
+  }
+  assert.equal(new Set(references).size, references.length);
+  return { covered: references.length };
+});
+await test("Paginated API routes reject ambiguous query values with consistent codes", async () => {
+  let covered = 0;
+  for (const path of [
+    "/api/catalogue/",
+    "/api/storefront/catalogue/",
+    "/api/orders/",
+  ]) {
+    for (const query of [
+      "page=",
+      "page=1&page=2",
+      "page=0x10",
+      "page=1e2",
+      "page=10001",
+    ]) {
+      const response = await get(`${path}?${query}`);
+      assert.equal(response.status, 400);
+      assert.equal(JSON.parse(response.body.toString()).code, "INVALID_QUERY");
+      assert.match(response.headers["cache-control"], /no-store/);
+      assert.match(response.headers["x-request-id"], /^[a-f0-9-]{36}$/);
+      covered++;
+    }
+  }
+  return { covered };
 });
 await mkdir("performance-results", { recursive: true });
 await writeFile(

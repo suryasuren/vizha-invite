@@ -50,13 +50,20 @@ export function StudioView() {
           </button>
         </div>
 
-        <button
-          id="preview-button"
-          className="primary"
-          type="button"
-          disabled={true}
-        >
+        <button id="preview-button" type="button" disabled={true}>
           Preview <span aria-hidden="true">↗</span>
+        </button>
+        <button
+          type="button"
+          data-tool="add-to-cart"
+          id="add-to-cart-button"
+          className="primary"
+          disabled
+        >
+          Add to cart
+        </button>
+        <button type="button" data-tool="help" className="studio-help-button">
+          Help
         </button>
       </header>
       <main className="studio-workspace" id="workspace" aria-busy="true">
@@ -308,17 +315,35 @@ export function StudioView() {
         <section className="canvas-panel" aria-label="Invitation workspace">
           <div className="canvas-toolbar">
             <span id="canvas-label">Your invitation</span>
-            <span id="canvas-hint">Select text or artwork to edit</span>
+            <div className="canvas-tools">
+              <button type="button" data-tool="select-mode" aria-pressed="true">
+                Select
+              </button>
+              <button type="button" data-tool="pan-mode" aria-pressed="false">
+                Pan
+              </button>
+              <button type="button" data-tool="guides" aria-pressed="false">
+                Guides
+              </button>
+            </div>
+            <span id="canvas-hint">Select an element to edit</span>
           </div>
 
           <div id="stage" className="stage" tabIndex={-1}>
-            <div id="canvas-wrap">
-              <div className="studio-loading" role="status">
-                Preparing your invitation…
-              </div>
+            <div
+              className="studio-loading studio-initial-loading"
+              role="status"
+            >
+              Preparing your invitation…
             </div>
+            <div id="canvas-wrap" />
           </div>
 
+          <div
+            id="page-strip"
+            className="page-strip"
+            aria-label="Invitation pages"
+          />
           <footer className="canvas-footer">
             <span>Watermarked preview</span>
             <div className="zoom-controls">
@@ -333,6 +358,13 @@ export function StudioView() {
               </button>
               <button type="button" id="zoom-fit">
                 Fit
+              </button>
+              <button
+                type="button"
+                data-tool="zoom-100"
+                aria-label="View at 100 percent"
+              >
+                100%
               </button>
             </div>
           </footer>

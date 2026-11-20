@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
-import { createRequire } from "node:module";
+import { installAxe } from "../helpers/accessibility.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
-const require = createRequire(import.meta.url);
+import { authenticateTestContext } from "../helpers/test-auth.ts";
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
 assert(["127.0.0.1", "localhost"].includes(new URL(base).hostname));
 await mkdir("performance-results", { recursive: true });
@@ -17,6 +17,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   await context.addInitScript(() =>
     sessionStorage.setItem("vizha-nav-location-asked", "1"),
   );
+  const { email } = await authenticateTestContext(context, base);
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -34,12 +35,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         error: error.stack,
       });
     }
-    console.log(
-      results.at(-1).status,
-      name,
-      title,
-      results.at(-1).error?.split("\n")[0] || "",
+    await writeFile(
+      "performance-results/cart.json",
+      JSON.stringify(results, null, 2),
     );
+    console.log(results.at(-1).status, name, title, results.at(-1).error || "");
+    if (results.at(-1).status === "FAIL") throw new Error(`${name}: ${title}`);
   };
   try {
     await check("dedicated empty cart and header navigation", async () => {
@@ -55,15 +56,17 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       assert.equal(await page.locator("#cart-layout").isVisible(), false);
     });
     await check(
-      "saved invitation, exclusive GST and real guest validation",
+      "saved invitation, exclusive GST and checkout contact validation",
       async () => {
         await page.locator(".cart-empty a").click();
         await page.waitForURL("**/e-invitations/");
         await ready();
-        await page.locator('[data-preview="1216"]').first().click();
-        await page.locator('[data-preview-language="en"]').click();
+        await page.locator('[data-preview="1"]').first().click();
+        await page.locator('[data-preview-language="ta"]').click();
         await page.locator("[data-personalize]").first().click();
-        await page.locator("#quick-person-0").fill("Ananya");
+        await page
+          .locator('[data-wording="template-p1-layer-14"]')
+          .fill("Ananya");
         await page.locator("[data-quick-add]").click();
         await page.locator('[data-cart-state="saved"]').waitFor();
         assert.equal(new URL(page.url()).pathname, "/e-invitations/");
@@ -97,8 +100,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.locator("#cart-shipping-fields").isVisible(),
           false,
         );
-        await page.locator(".cart-review").click();
-        assert(await page.locator("#cart-details-dialog").isVisible());
+        await page.locator("#cart-pay").click();
+        await page.locator("#cart-details-dialog").waitFor();
         await page.locator("#cart-save-details").click();
         await page.waitForFunction(
           () =>
@@ -120,7 +123,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           "cart-name",
         );
         await page.locator("#cart-name").fill("Ananya Kumar");
-        await page.locator("#cart-email").fill("ananya@example.com");
+        await page.locator("#cart-email").fill(email);
         await page.locator("#cart-phone").fill("9876543210");
         await page.locator("#cart-save-details").click();
         await page.waitForFunction(
@@ -186,7 +189,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           "true",
         );
         assert(await page.locator("#cart-save-details").isDisabled());
-        assert(await page.locator(".cart-save-spinner").isVisible());
+        assert(
+          await page
+            .locator("#cart-save-details .cart-save-spinner")
+            .isVisible(),
+        );
         assert(await page.locator("#cart-name").isDisabled());
         await page.keyboard.press("Escape");
         assert(await page.locator("#cart-details-dialog").isVisible());
@@ -202,22 +209,22 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.locator("#cart-contact-summary").innerText(),
           /Ananya Kumar/,
         );
-        await page.locator("input[value=card]").check();
-        await page.locator(".cart-review").click();
-        assert(await page.locator("#cart-reviewed").isVisible());
-        assert.match(
-          await page.locator("#cart-reviewed-details").innerText(),
-          /Card selected · ₹293.82/,
-        );
-        assert(await page.locator("#cart-reviewed button").isDisabled());
         assert.equal(
-          await page.evaluate(() =>
-            Object.keys(localStorage).some((k) =>
-              localStorage.getItem(k).includes("ananya@example.com"),
-            ),
+          await page.locator(".cart-review, #cart-reviewed").count(),
+          0,
+        );
+        assert.match(await page.locator("#cart-pay").innerText(), /293.82/);
+        assert.equal(
+          await page.evaluate(
+            (customerEmail) =>
+              Object.keys(localStorage).some((k) =>
+                localStorage.getItem(k).includes(customerEmail),
+              ),
+            email,
           ),
           false,
         );
+        await page.locator(".cart-coupon-disclosure summary").click();
         await page.locator("#cart-coupon").fill("NOTAPPROVED");
         await page.locator(".cart-coupon-disclosure summary").click();
         assert.equal(await page.locator("#cart-coupon").isVisible(), false);
@@ -311,7 +318,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert(await page.locator("#cart-details-dialog").isVisible());
         assert(await page.locator("#cart-save-details").isEnabled());
         assert.equal(
-          await page.locator(".cart-save-spinner").isVisible(),
+          await page
+            .locator("#cart-save-details .cart-save-spinner")
+            .isVisible(),
           false,
         );
         assert.match(
@@ -334,7 +343,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       },
     );
     await check(
-      "optional invoice, region changes, consent and wallet preference survive reload",
+      "optional invoice, region changes and consent survive reload",
       async () => {
         await page.locator("#cart-edit-details").click();
         assert.equal(
@@ -356,19 +365,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.locator("#cart-whatsappUpdates").check();
         await page.locator("#cart-save-details").click();
         await page.locator("#cart-details-dialog").waitFor({ state: "hidden" });
-        await page.locator("input[value=wallet]").check();
-        await page.locator(".cart-review").click();
+
         assert.match(
           await page.locator("#cart-contact-summary").innerText(),
           /GST invoice[\s\S]*Example Studio[\s\S]*33ABCDE1234F1Z5[\s\S]*12 Sample Road, Chennai/,
-        );
-        assert.match(
-          await page.locator("#cart-reviewed-details").innerText(),
-          /Wallet selected/,
-        );
-        assert.doesNotMatch(
-          await page.locator("#cart-reviewed-details").innerText(),
-          /ananya@example.com|12 Sample Road/,
         );
         await page.reload();
         await ready();
@@ -376,7 +376,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.locator("#cart-contact-summary").innerText(),
           /Example Studio/,
         );
-        assert(await page.locator("input[value=wallet]").isChecked());
         await page.locator("#cart-edit-details").click();
         assert(await page.locator("#cart-invoiceRequested").isChecked());
         assert(await page.locator("#cart-invoice-fields").isVisible());
@@ -397,13 +396,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert(await page.locator("#cart-gstin").isDisabled());
         await page.locator("#cart-save-details").click();
         await page.locator("#cart-details-dialog").waitFor({ state: "hidden" });
-        await page.locator(".cart-review").click();
         assert.match(
-          await page.locator("#cart-reviewed-details").innerText(),
+          await page.locator("#cart-contact-summary").innerText(),
           /London, United Kingdom/,
         );
         assert.doesNotMatch(
-          await page.locator("#cart-reviewed-details").innerText(),
+          await page.locator("#cart-contact-summary").innerText(),
           /Example Studio/,
         );
         await page.locator("#cart-edit-details").click();
@@ -415,8 +413,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.locator("#cart-whatsappUpdates").uncheck();
         await page.locator("#cart-save-details").click();
         await page.locator("#cart-details-dialog").waitFor({ state: "hidden" });
-        await page.locator("input[value=card]").check();
-        assert.equal(await page.locator("#cart-reviewed").isVisible(), false);
+        assert.equal(await page.locator("#cart-reviewed").count(), 0);
       },
     );
     await check(
@@ -425,10 +422,14 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.locator("[data-cart-edit]").click();
         assert.equal(new URL(page.url()).pathname, "/cart/");
         assert.equal(
-          await page.locator("#quick-person-0").inputValue(),
+          await page
+            .locator('[data-wording="template-p1-layer-14"]')
+            .inputValue(),
           "Ananya",
         );
-        await page.locator("#quick-person-0").fill("Anika");
+        await page
+          .locator('[data-wording="template-p1-layer-14"]')
+          .fill("Anika");
         await page.locator("[data-quick-add]").click();
         await page.locator('[data-cart-state="saved"]').waitFor();
         assert(await page.locator("#content-dialog").isVisible());
@@ -443,18 +444,14 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.locator("[data-cart-item]").innerText(),
           /Anika/,
         );
-        assert.equal(await page.locator("#cart-reviewed").isVisible(), false);
+        assert.equal(await page.locator("#cart-reviewed").count(), 0);
         await page.reload();
         await ready();
         assert.equal(
           await page.locator("#cart-name").inputValue(),
           "Ananya Kumar",
         );
-        assert.equal(
-          await page.locator("#cart-email").inputValue(),
-          "ananya@example.com",
-        );
-        assert(await page.locator("input[value=card]").isChecked());
+        assert.equal(await page.locator("#cart-email").inputValue(), email);
       },
     );
     await check(
@@ -477,15 +474,13 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             await page.evaluate(() => document.documentElement.scrollWidth),
             width,
           );
-          const button = await page.locator(".cart-review").boundingBox();
+          const button = await page.locator("#cart-pay").boundingBox();
           assert(button && button.x >= 0 && button.x + button.width <= width);
           if (width > 1100) {
             const canvas = await page.locator(".cart-page").boundingBox();
             assert(Math.abs(canvas.width - width * 0.8) < 1);
           }
-          await page.addScriptTag({
-            path: require.resolve("axe-core/axe.min.js"),
-          });
+          await installAxe(page);
           const violations = await page.evaluate(async () =>
             (
               await window.axe.run(document.querySelector("#main"), {
@@ -572,14 +567,15 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       },
     );
     await check(
-      "cross-tab removal updates totals and clears review; storage failure retries",
+      "cross-tab removal refreshes totals on focus; server failure retries",
       async () => {
-        await page.locator(".cart-review").click();
         await page.locator("#cart-edit-details").click();
         const other = await context.newPage();
         await other.goto(`${base}/cart/`);
         await other.locator("[data-ready=true]").waitFor();
         await other.locator("[data-cart-remove]").click();
+        await page.bringToFront();
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
         await page.locator(".cart-empty").waitFor();
         assert.equal(await page.locator("#cart-layout").isVisible(), false);
         assert.equal(
@@ -593,27 +589,17 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           false,
         );
         await other.close();
-        await page.evaluate(() => {
-          window.originalGet = Storage.prototype.getItem;
-          window.originalKey = Storage.prototype.key;
-          Storage.prototype.getItem = () => {
-            throw Error("Storage blocked");
-          };
-          Storage.prototype.key = () => {
-            throw Error("Storage blocked");
-          };
-          // Add a storage key so enumeration must access storage.key().
-          localStorage.setItem("cart-test", "1");
-          window.dispatchEvent(new Event("storage"));
-        });
+        await page.route("**/api/cart/", (route) =>
+          route.fulfill({
+            status: 503,
+            json: { error: "Cart temporarily unavailable." },
+          }),
+        );
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
         await page.locator("[data-cart-retry]").waitFor();
-        await page.evaluate(() => {
-          Storage.prototype.getItem = window.originalGet;
-          Storage.prototype.key = window.originalKey;
-          localStorage.removeItem("cart-test");
-        });
+        await page.unroute("**/api/cart/");
         await page.locator("[data-cart-retry]").click();
-        assert(await page.locator(".cart-empty a").isVisible());
+        await page.locator(".cart-empty a").waitFor();
         assert.deepEqual(errors, []);
       },
     );

@@ -156,6 +156,66 @@ test("server pricing ignores browser amounts, rejects unavailable products and i
   assert.throws(() => prepareOrder(invalid), /contact/);
   assert.throws(() => prepareOrder({ ...payload(), coupon: "FREE" }), /coupon/);
 });
+test("invalid purchase documents are rejected before claiming or contacting the payment provider", async (t) => {
+  const f = await setup(t);
+  const document = {
+    version: 1,
+    design: 1,
+    language: "en",
+    layers: [{ id: "title", type: "text", text: "Our celebration" }],
+  };
+  const invalid = [
+    undefined,
+    { invalid: true },
+    { ...document, design: 2 },
+    { ...document, language: "ta" },
+    { ...document, layers: [] },
+    { ...document, layers: [...document.layers, { type: "script" }] },
+    { ...document, pages: [{ layers: null }] },
+    { ...document, pages: Array.from({ length: 12 }, () => ({ ...document })) },
+    { ...document, layers: [{ type: "image", src: "blob:temporary" }] },
+    {
+      ...document,
+      layers: [{ type: "image", src: "https://example.com/a.png" }],
+    },
+    { ...document, pages: [{ ...document, pages: [{ ...document }] }] },
+  ];
+  for (const content of invalid) {
+    const input = payload();
+    input.items[0] = { ...input.items[0], origin: "studio", document: content };
+    await assert.rejects(
+      f.service.create(input, "owner"),
+      /saved content is invalid/,
+    );
+  }
+  const missingWording = payload();
+  delete missingWording.items[0].basic;
+  await assert.rejects(
+    f.service.create(missingWording, "owner"),
+    /saved content is invalid/,
+  );
+  assert.equal(f.posts(), 0);
+  assert.deepEqual(
+    await readdir(f.directory),
+    [],
+    "invalid work must not leave durable claims",
+  );
+
+  const input = payload();
+  input.items[0] = {
+    ...input.items[0],
+    origin: "studio",
+    document: { ...document, pages: [{ ...document, pageId: "second" }] },
+  };
+  const prepared = prepareOrder(input);
+  assert.equal(prepared.items[0].document.pages.length, 1);
+  assert.equal(prepared.items[0].document.layers[0].text, "Our celebration");
+  assert.equal(
+    input.items[0].document.layers[0].size,
+    undefined,
+    "validation must not mutate caller content",
+  );
+});
 test("durable encrypted inserts are atomic, survive new instances and reject corrupt ciphertext", async (t) => {
   const f = await setup(t);
   const outcomes = await Promise.all(
@@ -311,6 +371,79 @@ test("lost callbacks recover, failed retries reuse orders, refunds are not paid"
     "refunded",
   );
 });
+test("reconciliation rejects foreign, malformed and duplicate payments before changing state", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment();
+  const payment = await f.api("payments/pay_fixture");
+  for (const items of [
+    null,
+    {},
+    [null],
+    [payment, payment],
+    [{ ...payment, order_id: "order_foreign", amount_refunded: 100 }],
+    [{ ...payment, currency: "USD", status: "failed" }],
+    [{ ...payment, amount: "29382" }],
+    [{ ...payment, amount_refunded: -1 }],
+    [{ ...payment, amount_refunded: payment.amount + 1 }],
+    [{ ...payment, captured: "true" }],
+    [{ ...payment, status: "unrecognized" }],
+    [{ ...payment, id: ["pay_fixture"] }],
+  ]) {
+    const observed = [];
+    const service = paymentService({
+      config,
+      store: f.store,
+      api: (path, body) =>
+        path === "orders/order_fixture/payments"
+          ? { items }
+          : f.api(path, body),
+      onReconciled: async (...args) => observed.push(args),
+    });
+    await assert.rejects(service.status("order_fixture", "owner"));
+    assert.deepEqual(observed, []);
+    assert.equal(await f.store.get("paid-order_fixture"), null);
+  }
+});
+test("invalid order states and coercible identifiers cannot reach payment decisions", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  const observed = [];
+  let calls = 0;
+  const service = paymentService({
+    config,
+    store: f.store,
+    api: (...args) => {
+      calls++;
+      return f.api(...args);
+    },
+    onReconciled: async (...args) => observed.push(args),
+  });
+  for (const id of [null, 1, ["order_fixture"], {}])
+    await assert.rejects(service.status(id, "owner"), { status: 400 });
+  await assert.rejects(
+    service.verify(
+      { ...verification(), razorpay_payment_id: ["pay_fixture"] },
+      "owner",
+    ),
+    { status: 400 },
+  );
+  assert.equal(calls, 0);
+  for (const change of [
+    { status: null },
+    { status: "unrecognized" },
+    { amount_paid: "29382" },
+    { amount_due: -1 },
+  ]) {
+    f.mutateOrder({ status: "created", amount_paid: 0, amount_due: 29382 });
+    f.mutateOrder(change);
+    await assert.rejects(service.status("order_fixture", "owner"), {
+      status: 502,
+    });
+  }
+  assert.deepEqual(observed, []);
+  assert.equal(await f.store.get("paid-order_fixture"), null);
+});
 test("webhooks authenticate original bytes, deduplicate and reconcile late failure events", async (t) => {
   const f = await setup(t);
   await f.service.create(payload(), "owner");
@@ -330,6 +463,21 @@ test("webhooks authenticate original bytes, deduplicate and reconcile late failu
     () => f.service.webhook(raw, "0".repeat(64), "event1"),
     /signature/,
   );
+  const corrupt = Buffer.concat([
+    Buffer.from('{"event":"payment.captured","name":"'),
+    Buffer.from([0xc3]),
+    Buffer.from('"}'),
+  ]);
+  await assert.rejects(
+    () =>
+      f.service.webhook(
+        corrupt,
+        sign(corrupt, config.webhookSecrets[0]),
+        "corrupt-event",
+      ),
+    /Invalid event/,
+  );
+  assert.equal(await f.store.get("event-corrupt-event"), null);
   await assert.rejects(
     () =>
       f.service.webhook(
@@ -358,6 +506,96 @@ test("provider failures are sanitized; HMAC validation handles malformed input",
     () => api("orders"),
     (error) => !error.message.includes("sensitive-provider-detail"),
   );
+});
+test("webhook reconciliation failures remain retryable and concurrent replay preserves one durable event", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment();
+  let fail = true;
+  const service = paymentService({
+    config,
+    store: f.store,
+    api: f.api,
+    onReconciled: async () => {
+      if (fail) throw new Error("transient database failure");
+    },
+  });
+  const raw = Buffer.from(
+    JSON.stringify({
+      event: "payment.captured",
+      payload: { payment: { entity: { order_id: "order_fixture" } } },
+    }),
+  );
+  const signature = sign(raw, config.webhookSecrets[0]);
+  await assert.rejects(
+    service.webhook(raw, signature, "retryable"),
+    /transient/,
+  );
+  assert.equal(await f.store.get("event-retryable"), null);
+  fail = false;
+  const results = await Promise.all(
+    Array.from({ length: 8 }, () =>
+      service.webhook(raw, signature, "retryable"),
+    ),
+  );
+  assert(results.every((result) => result.received === true));
+  const event = await f.store.get("event-retryable");
+  assert.equal(event.result.status, "paid");
+  await service.webhook(raw, signature, "retryable");
+  assert.deepEqual(await f.store.get("event-retryable"), event);
+});
+test("signed webhook envelopes reject invalid shapes before claiming an event", async (t) => {
+  const f = await setup(t);
+  for (const [index, value] of [
+    null,
+    [],
+    true,
+    1,
+    "private-event-data",
+    {},
+    { event: null },
+    { event: [] },
+    { event: "" },
+    { event: "a".repeat(101) },
+    ...[null, [], true, 1, "private-payload"].map((payload) => ({
+      event: "payment.captured",
+      payload,
+    })),
+  ].entries()) {
+    const raw = Buffer.from(JSON.stringify(value));
+    const id = `invalid-shape-${index}`;
+    await assert.rejects(
+      f.service.webhook(raw, sign(raw, config.webhookSecrets[0]), id),
+      { status: 400, message: "Invalid event." },
+    );
+    assert.equal(await f.store.get(`event-${id}`), null);
+  }
+  await f.store.insert("event-existing", { processedAt: "fixture" });
+  const invalidReplay = Buffer.from(
+    JSON.stringify({ event: "payment.captured", payload: [] }),
+  );
+  await assert.rejects(
+    f.service.webhook(
+      invalidReplay,
+      sign(invalidReplay, config.webhookSecrets[0]),
+      "existing",
+    ),
+    { status: 400, message: "Invalid event." },
+  );
+  assert.deepEqual(await f.store.get("event-existing"), {
+    processedAt: "fixture",
+  });
+  const raw = Buffer.from(JSON.stringify({ event: "unsubscribed.event" }));
+  assert.deepEqual(
+    await f.service.webhook(
+      raw,
+      sign(raw, config.webhookSecrets[0]),
+      "unsupported-event",
+    ),
+    { received: true },
+  );
+  assert.equal(await f.store.get("event-unsupported-event"), null);
+  assert.equal(f.posts(), 0);
 });
 test("HTTP guards reject cross-origin requests and oversized bodies", async () => {
   assert.doesNotThrow(() =>
@@ -391,4 +629,131 @@ test("HTTP guards reject cross-origin requests and oversized bodies", async () =
       ),
     /large/,
   );
+});
+
+test("operator recovery repairs partial persistence without another provider POST", async (t) => {
+  for (const stage of ["provider", "order", "request", "database"]) {
+    const f = await setup(t);
+    let failed = false;
+    let fingerprint;
+    const store = {
+      get: (key) => f.store.get(key),
+      async insert(key, value) {
+        if (key.startsWith("claim-")) fingerprint = key.slice(6);
+        const inserted = await f.store.insert(key, value);
+        if (
+          !failed &&
+          ((stage === "order" && key.startsWith("order_")) ||
+            (stage === "request" && key.startsWith("request-")))
+        ) {
+          failed = true;
+          throw Error("Injected lost storage acknowledgement");
+        }
+        return inserted;
+      },
+    };
+    const api = async (path, body) => {
+      const result = await f.api(path, body);
+      if (!failed && stage === "provider" && body) {
+        failed = true;
+        throw Error("Injected lost provider acknowledgement");
+      }
+      return result;
+    };
+    const initial = paymentService({
+      config,
+      store,
+      api,
+      onOrder: async () => {
+        if (stage === "database" && !failed) {
+          failed = true;
+          throw Error("Injected database outage");
+        }
+      },
+    });
+    await assert.rejects(initial.create(payload(), "owner"), /Injected/);
+    assert.equal(f.posts(), 1);
+    const recovered = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        paymentService({ config, store: f.store, api: f.api }).recoverClaim(
+          fingerprint,
+          "owner",
+        ),
+      ),
+    );
+    assert(recovered.every((order) => order.orderId === "order_fixture"));
+    assert.equal(f.posts(), 1);
+    assert.equal(
+      (await f.store.get(`request-${fingerprint}`)).orderId,
+      "order_fixture",
+    );
+    await assert.rejects(f.service.recoverClaim(fingerprint, "foreign"), {
+      status: 404,
+    });
+    assert.equal(f.posts(), 1);
+  }
+});
+
+test("operator recovery refuses absent, ambiguous and corrupted claims without creating orders", async (t) => {
+  const f = await setup(t);
+  let fingerprint;
+  const service = paymentService({
+    config,
+    store: {
+      get: (key) => f.store.get(key),
+      async insert(key, value) {
+        const result = await f.store.insert(key, value);
+        if (key.startsWith("claim-")) {
+          fingerprint = key.slice(6);
+          throw Error("Stopped before provider request");
+        }
+        return result;
+      },
+    },
+    api: f.api,
+  });
+  await assert.rejects(service.create(payload(), "owner"), /Stopped/);
+  await assert.rejects(f.service.recoverClaim(fingerprint, "owner"), {
+    status: 409,
+  });
+  for (const invalid of ["", "../claim", "a".repeat(63), null])
+    await assert.rejects(f.service.recoverClaim(invalid, "owner"), {
+      status: 400,
+    });
+  await assert.rejects(f.service.recoverClaim("0".repeat(64), "owner"), {
+    status: 404,
+  });
+  const claim = await f.store.get(`claim-${fingerprint}`);
+  const broken = paymentService({
+    config,
+    store: { ...f.store, get: async () => ({ ...claim, receipt: "changed" }) },
+    api: async () => {
+      throw Error("Must reject before provider access");
+    },
+  });
+  await assert.rejects(broken.recoverClaim(fingerprint, "owner"), {
+    status: 503,
+  });
+  const ambiguous = paymentService({
+    config,
+    store: f.store,
+    api: async () => ({
+      items: [{ receipt: claim.receipt }, { receipt: claim.receipt }],
+    }),
+  });
+  await assert.rejects(ambiguous.recoverClaim(fingerprint, "owner"), {
+    status: 409,
+  });
+  assert.equal(f.posts(), 0);
+  assert.deepEqual(await f.store.get(`claim-${fingerprint}`), claim);
+});
+
+test("concurrent persistence cannot attach a provider ID already owned by different content", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  const before = await f.store.get("order_fixture");
+  const changed = payload();
+  changed.items[0].basic.people = ["Different", "Content"];
+  await assert.rejects(f.service.create(changed, "owner"), { status: 409 });
+  assert.deepEqual(await f.store.get("order_fixture"), before);
 });

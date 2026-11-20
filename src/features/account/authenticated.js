@@ -1,5 +1,7 @@
+import { requestJSON } from "../../lib/browser/http.js";
 import { notify } from "@/lib/notifications";
 import { clearAccountCart } from "../personalization/account-cart";
+import { publishSessionChange } from "@/lib/browser/session-sync";
 const escape = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -23,18 +25,12 @@ export function initializeAccountData(scope) {
     loading = true;
     more.disabled = true;
     try {
-      const response = await scope.fetch(`/api/orders/?page=${page}`, {
-        cache: "no-store",
-        credentials: "same-origin",
-        signal: AbortSignal.timeout(15000),
-      });
-      if (response.status === 401) {
-        scope.navigate("/login/?next=/account/");
-        return;
-      }
-      const result = await response.json();
-      if (!response.ok)
-        throw Error(result.error || "Your orders could not be loaded.");
+      const result = await requestJSON(
+        scope,
+        `/api/orders/?page=${page}`,
+        {},
+        { message: "Your orders could not be loaded." },
+      );
       if (scope.disposed) return;
       if (page === 1) {
         container.replaceChildren();
@@ -66,13 +62,17 @@ export function initializeAccountData(scope) {
           month: "short",
           day: "numeric",
         });
-        card.innerHTML = `<div class="account-order-heading"><h2>${escape(order.items.map((i) => i.name).join(", "))}</h2><strong>${escape(money(order.amount, order.currency))}</strong></div><div class="account-order-meta"><span class="account-order-status">${escape(order.status)}</span><span>${escape(date)}</span>${order.mode === "test" ? "<span>Test payment</span>" : ""}</div><dl><div><dt>Order ID</dt><dd>${escape(order.orderId)}</dd></div>${order.payments.map((p) => `<div><dt>Payment ID</dt><dd>${escape(p.paymentId)}</dd></div><div><dt>Paid via</dt><dd>${escape(p.method === "unknown" ? "Not provided" : p.method.toUpperCase())}</dd></div>${p.refundedAmount ? `<div><dt>Refunded amount</dt><dd>${escape(money(p.refundedAmount, order.currency))}</dd></div>` : ""}`).join("")}</dl>`;
+        card.innerHTML = `<div class="account-order-heading"><h2>${escape(order.items.map((i) => i.name).join(", "))}</h2><strong>${escape(money(order.amount, order.currency))}</strong></div><div class="account-order-meta"><span class="account-order-status">${escape(order.status)}</span><span>${escape(date)}</span>${order.mode === "test" ? "<span>Test payment</span>" : ""}</div><dl><div><dt>Order ID</dt><dd>${escape(order.orderId)}</dd></div>${order.payments.map((p) => `<div><dt>Payment ID</dt><dd>${escape(p.paymentId)}</dd></div><div><dt>Paid via</dt><dd>${escape(!p.method || p.method === "unknown" ? "Not provided" : p.method.toUpperCase())}</dd></div>${p.refundedAmount ? `<div><dt>Refunded amount</dt><dd>${escape(money(p.refundedAmount, order.currency))}</dd></div>` : ""}`).join("")}</dl>`;
         container.append(card);
       }
       more.hidden = !result.hasMore;
       more.textContent = "Load more orders";
       page++;
     } catch (error) {
+      if (!scope.disposed && error.status === 401) {
+        scope.navigate("/login/?next=/account/");
+        return;
+      }
       if (!scope.disposed) {
         notify(error.message, "error", "account-orders");
         more.hidden = false;
@@ -95,16 +95,18 @@ export function initializeAccountData(scope) {
       button.disabled = true;
       button.textContent = "Signing out…";
       try {
-        const response = await scope.fetch("/api/auth/sign-out/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: "{}",
-          credentials: "same-origin",
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!response.ok)
-          throw Error("Sign-out could not be completed. Please try again.");
+        await requestJSON(
+          scope,
+          "/api/auth/sign-out/",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}",
+          },
+          { message: "Sign-out could not be completed. Please try again." },
+        );
         clearAccountCart();
+        publishSessionChange();
         // A full navigation clears cached private account renders after revocation.
         if (!scope.disposed)
           window.location.replace(new URL("/login/", location.origin).href);

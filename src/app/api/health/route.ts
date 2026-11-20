@@ -1,11 +1,14 @@
+import { contractJSON } from "@/server/api/contracts";
+import { observed } from "@/server/observability-next";
 import { readyBackend } from "@/server/runtime";
-import { privateJSON } from "@/server/http";
+import { assertDatabaseSchema } from "@/server/database/schema";
 export const runtime = "nodejs";
-export async function GET() {
+export const GET = observed("health.read", async () => {
   try {
-    await readyBackend();
-    return privateJSON({ status: "ready" });
+    const { pool } = await readyBackend();
+    await assertDatabaseSchema(pool);
+    return contractJSON("health", { status: "ready" });
   } catch {
-    return privateJSON({ status: "unavailable" }, 503);
+    return contractJSON("health", { status: "unavailable" }, 503);
   }
-}
+});

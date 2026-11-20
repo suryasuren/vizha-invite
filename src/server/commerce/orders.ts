@@ -2,6 +2,7 @@ import type { Pool } from "pg";
 import { transaction } from "../database/pool";
 import { BackendError } from "../environment";
 import { recordFinancials } from "./financials";
+import { syncDeliveryJobs } from "../delivery/jobs";
 type OrderRecord = {
   userId?: string;
   orderId: string;
@@ -128,6 +129,7 @@ export function commerceHooks(pool: Pool) {
         [order.id, state.status],
       );
       if (state.status === "paid" || state.status === "refunded") {
+        await syncDeliveryJobs(client, order.id);
         // Test checkout follows the same cart lifecycle; fulfilment remains
         // separate and disabled for test payments.
         // Lock the cart in the same order as saveCart. Preserve drafts edited or

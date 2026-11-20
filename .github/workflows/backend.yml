@@ -1,0 +1,58 @@
+name: Backend integrity and production browser journey
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: backend-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      APP_ENV: staging
+      VIZHA_BACKEND_TEST: "true"
+      STAGING_APP_ORIGIN: http://127.0.0.1:5176
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run api:spec:check
+      - run: node scripts/tools/install-age.mjs
+      - run: npm run test:unit
+      - run: npm run typecheck:backend
+      - name: Verify isolated database tools
+        run: bash scripts/tools/prepare-ci-postgres.sh
+      - run: npm run backend:setup
+      - run: npm run test:backend
+      - run: npx playwright install --with-deps chrome firefox webkit
+      - run: npm run build
+      - name: Test the production build on desktop and mobile
+        run: npm run test:backend:browser
+        env:
+          VIZHA_BROWSER_PRODUCTION: "true"
+      - name: Verify HTTP and API contracts against an isolated production build
+        run: npm run test:quality -- http api-contracts catalogue-templates http-recovery http-deadlines download-network delivery-download photo-uploads security load
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: backend-browser-evidence
+          path: |
+            performance-results/backend/
+            performance-results/http.json
+            performance-results/api-contracts.json
+            performance-results/catalogue-templates.json
+            performance-results/http-recovery.json
+            performance-results/http-deadlines.json
+            performance-results/download-network.json
+            performance-results/delivery-download.json
+            performance-results/photo-uploads.json
+            performance-results/security-http.json
+            performance-results/browser-injection.json
+            performance-results/load.json
+            performance-results/quality/

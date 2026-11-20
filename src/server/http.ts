@@ -1,29 +1,22 @@
-import { randomUUID } from "node:crypto";
+import { contractJSON } from "./api/contracts.js";
+import { reportFailure } from "./observability.js";
 import { BackendError, type BackendConfig } from "./environment";
-export function privateJSON(
-  value: unknown,
-  status = 200,
-  extra: Record<string, string> = {},
-) {
-  return Response.json(value, {
-    status,
-    headers: {
-      "Cache-Control": "no-store, private",
-      "X-Content-Type-Options": "nosniff",
-      Vary: "Cookie",
-      ...extra,
-    },
-  });
-}
+import {
+  readRequestBody,
+  RequestBodyError,
+  decodeJSONBody,
+} from "./request-body.js";
 export function apiError(error: unknown) {
   if (error instanceof BackendError)
-    return privateJSON(
+    return contractJSON(
+      "error",
       { error: error.message, code: error.code },
       error.status,
+      error.retryAfter ? { "Retry-After": String(error.retryAfter) } : {},
     );
-  const requestId = randomUUID();
-  console.error("Backend request failed", { requestId });
-  return privateJSON(
+  const requestId = reportFailure(error);
+  return contractJSON(
+    "error",
     {
       error: "This service is temporarily unavailable. Please try again.",
       code: "UNAVAILABLE",
@@ -47,31 +40,25 @@ export async function readJSON(
   request: Request,
   max = 16384,
 ): Promise<unknown> {
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  )
     throw new BackendError("Expected a JSON request.", 415, "INVALID_REQUEST");
-  if (Number(request.headers.get("content-length")) > max)
-    throw new BackendError("Request is too large.", 413, "INVALID_REQUEST");
-  const reader = request.body?.getReader();
-  if (!reader)
-    throw new BackendError("Missing request.", 400, "INVALID_REQUEST");
-  const chunks: Uint8Array[] = [];
-  let size = 0;
+  let body: Buffer;
   try {
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      size += part.value.length;
-      if (size > max) {
-        await reader.cancel();
-        throw new BackendError("Request is too large.", 413, "INVALID_REQUEST");
-      }
-      chunks.push(part.value);
-    }
-  } finally {
-    reader.releaseLock();
+    body = await readRequestBody(request, max);
+  } catch (error) {
+    if (error instanceof RequestBodyError)
+      throw new BackendError(
+        error.message,
+        error.status,
+        error.status === 408 ? "REQUEST_TIMEOUT" : "INVALID_REQUEST",
+      );
+    throw error;
   }
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return decodeJSONBody(body);
   } catch {
     throw new BackendError("Invalid JSON.", 400, "INVALID_REQUEST");
   }

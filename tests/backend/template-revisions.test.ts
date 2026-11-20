@@ -1,3 +1,4 @@
+import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomInt } from "node:crypto";
@@ -10,7 +11,8 @@ import { storefrontCatalogue } from "../../src/server/commerce/catalogue";
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
   new URL(process.env.STAGING_DATABASE_URL!).hostname !== "127.0.0.1" ||
-  !new URL(process.env.STAGING_DATABASE_URL!).pathname.endsWith("_staging_test")
+  new URL(process.env.STAGING_DATABASE_URL!).pathname !==
+    "/" + testDatabaseName()
 )
   throw Error("Isolated local database required.");
 test("template replacement preserves saved wording and old layouts without exposing the private master", async () => {
@@ -87,6 +89,16 @@ test("template replacement preserves saved wording and old layouts without expos
     );
     assert(!JSON.stringify(catalogue).includes("private-master"));
     assert(!JSON.stringify(catalogue).includes("secret-source.zip"));
+    const summary = await storefrontCatalogue(pool, 1, [design], false);
+    assert.equal(summary.products[0].templateDocument, null);
+    assert.equal(summary.products[0].templateRevision, "new-v2");
+    assert.deepEqual(summary.products[0], {
+      ...catalogue.products[0],
+      templateDocument: null,
+    });
+    assert(
+      JSON.stringify(summary).length < JSON.stringify(catalogue).length / 2,
+    );
     await assert.rejects(
       pool.query(
         "UPDATE product_template_revisions SET document=$1 WHERE product_id=$2",

@@ -22,6 +22,7 @@ export function invitationEmail({
   pages,
   siteURL,
   downloadURL,
+  downloadExpiresAt,
   attached = true,
 }) {
   const site = httpsURL(siteURL);
@@ -34,9 +35,16 @@ export function invitationEmail({
       " ",
     );
   const summary = `${pages.length} ${pages.length === 1 ? "page" : "pages"} · High-resolution PNG`;
+  const expiry = downloadExpiresAt ? new Date(downloadExpiresAt) : null;
+  if (expiry && !Number.isFinite(expiry.getTime()))
+    throw new Error("Invalid download availability date.");
+  const availability = expiry
+    ? ` Sign in with the account used for your purchase. Save the ZIP before ${expiry.toISOString().slice(0, 10)} (UTC); it contains all original PNG pages. Contact us through Help if you need assistance after that date.`
+    : "";
   const guidance = attached
     ? "All pages are attached to this email. Save the original PNG files to your phone or computer, then share them with your loved ones."
-    : "Your invitation images are ready to download. Open the link below to save every page in its original quality.";
+    : "Your invitation images are ready to download. Open the link below to save every page in its original quality." +
+      availability;
   const text = `Vizha Invites\n\nYour e-invitation is ready\n\nHi ${customerName},\nThank you for your order. Your personalized ${invitationName} invitation is ready.\n\nOrder #${orderNumber}\n${summary}\n\n${guidance}\n${pages.map((p, i) => `Page ${i + 1}: ${p.filename} (${p.width} × ${p.height} px)`).join("\n")}\n${download ? `\nDownload your invitation: ${download}\n` : ""}\nOrdered more than one invitation? Each design arrives in a separate email.\n\nNeed help? ${new URL("/help/", site).href}\nVizha Invites — Made for your celebration.`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f6efeb;color:#30262a;font-family:Arial,Helvetica,sans-serif">

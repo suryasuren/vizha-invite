@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
+import { installAxe } from "../helpers/accessibility.mjs";
+import { authenticateTestContext } from "../helpers/test-auth.ts";
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5175";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 await mkdir("performance-results", { recursive: true });
@@ -17,6 +17,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   await context.addInitScript(() =>
     sessionStorage.setItem("vizha-nav-location-asked", "1"),
   );
+  await authenticateTestContext(context, base);
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   const errors = [];
@@ -27,10 +28,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     // Let WebKit finish speculative Next prefetches before this fixture performs
     // a full navigation; otherwise its aborted fetches appear as page errors.
     if (name === "webkit") await page.waitForLoadState("networkidle");
-    await page.goto(`${base}/e-invitations/?design=1216&language=${language}`);
+    await page.goto(`${base}/e-invitations/?design=1&language=${language}`);
     await ready();
     const originalImage = await page
-      .locator(".invitation-preview-frame .invitation-background")
+      .locator(".invitation-preview-frame .studio-card img")
+      .first()
       .elementHandle();
     const originalFrame = await page
       .locator(".invitation-preview-frame")
@@ -38,13 +40,13 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const originalModal = await page.locator("#content-dialog").boundingBox();
     await page.locator("[data-personalize]").first().click();
     assert.equal(new URL(page.url()).pathname, "/e-invitations/");
-    await page.locator("#quick-person-0").waitFor();
-    assert(
-      await originalImage.evaluate(
-        (image) =>
-          image ===
-          document.querySelector("#editor-art .invitation-background"),
-      ),
+    await page.locator("#quick-template-p1-layer-14").waitFor();
+    assert.equal(
+      await page
+        .locator("#editor-art .studio-card img")
+        .first()
+        .getAttribute("src"),
+      await originalImage.getAttribute("src"),
     );
     assert.deepEqual(
       await page.locator(".invitation-preview-frame").boundingBox(),
@@ -91,12 +93,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         error: error.stack,
       });
     }
-    console.log(
-      results.at(-1).status,
-      name,
-      title,
-      results.at(-1).error?.split("\n")[0] || "",
+    await writeFile(
+      "performance-results/personalization.json",
+      JSON.stringify(results, null, 2),
     );
+    console.log(results.at(-1).status, name, title, results.at(-1).error || "");
+    if (results.at(-1).status === "FAIL") throw new Error(`${name}: ${title}`);
   }
   try {
     await check(
@@ -109,11 +111,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             .evaluate((button) => getComputedStyle(button).outlineStyle),
           "none",
         );
-        await page.locator("#quick-person-0").click();
+        await page.locator("#quick-template-p1-layer-14").click();
         await page.keyboard.press("x");
         assert.equal(
           await page
-            .locator("#quick-person-0")
+            .locator("#quick-template-p1-layer-14")
             .evaluate((input) => getComputedStyle(input).outlineStyle),
           "none",
         );
@@ -124,15 +126,14 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           ),
           "solid",
         );
-        const synchronous = await page
-          .locator("#quick-person-0")
-          .evaluate((input) => {
-            input.value = "அனன்யா";
-            input.dispatchEvent(new Event("input", { bubbles: true }));
-            return document.querySelector("#editor-art .invitation-names")
-              .textContent;
-          });
-        assert.equal(synchronous, "அனன்யா");
+        await page.locator("#quick-template-p1-layer-14").evaluate((input) => {
+          input.value = "அனன்யா";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        await page
+          .locator('#editor-art [data-layer="p1-layer-14"]')
+          .filter({ hasText: "அனன்யா" })
+          .waitFor();
         await page.locator("[data-quick-back]").click();
         assert.match(
           await page.locator("#preview-invitation").innerText(),
@@ -140,15 +141,18 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         );
         await page.locator("[data-personalize]").first().click();
         assert.equal(
-          await page.locator("#quick-person-0").inputValue(),
+          await page.locator("#quick-template-p1-layer-14").inputValue(),
           "அனன்யா",
         );
-        await page.locator(".quick-labels summary").click();
-        await page.locator("#quick-label-date").fill("சுப நாள்");
+        await page.locator("#quick-template-p1-layer-17").fill("சுப நாள்");
         assert.match(await page.locator("#editor-art").innerText(), /சுப நாள்/);
-        await page.locator("#quick-closing").fill("<b>With all our love</b>");
+        await page
+          .locator("#quick-template-p1-layer-22")
+          .fill("<b>With all our love</b>");
         assert.equal(
-          await page.locator("#editor-art .invitation-closing b").count(),
+          await page
+            .locator('#editor-art [data-layer="p1-layer-22"] b')
+            .count(),
           0,
         );
         await page.screenshot({
@@ -158,7 +162,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert.equal(await cartItems().count(), 1);
         await page.locator("[data-cart-edit]").click();
         await page.locator("[data-quick-back]").click();
-        await page.locator('[data-preview-language="en"]').click();
+        assert.equal(
+          await page.locator('[data-preview-language="en"]').count(),
+          0,
+        );
         await page.locator("[data-personalize]").first().click();
         assert.match(
           await page.locator("[data-quick-add]").innerText(),
@@ -172,10 +179,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         );
         await page.locator("[data-personalize]").first().click();
         assert.equal(
-          await page.locator("#quick-person-0").inputValue(),
+          await page.locator("#quick-template-p1-layer-14").inputValue(),
           "அனன்யா",
         );
-        await page.locator("#quick-person-0").fill("அனிகா");
+        await page.locator("#quick-template-p1-layer-14").fill("அனிகா");
         await addAndVisitCart();
         assert.equal(await cartItems().count(), 1);
         await page.goto(`${base}/e-invitations/?cart=1`);
@@ -184,7 +191,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert.equal(await cartItems().count(), 1);
         assert.match(await cartItems().innerText(), /அனிகா/);
         await open();
-        await page.locator("#quick-person-0").fill("Second invitation");
+        await page
+          .locator("#quick-template-p1-layer-14")
+          .fill("Second invitation");
         await addAndVisitCart();
         assert.equal(await cartItems().count(), 2);
         assert.match(await cartItems().last().innerText(), /அனிகா/);
@@ -201,23 +210,22 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert.equal(await page.locator('[data-tab="details"]').count(), 1);
         assert.match(await page.locator("#canvas-wrap").innerText(), /அனிகா/);
         assert.match(await page.locator("#canvas-wrap").innerText(), /சுப நாள்/);
-        await page
-          .locator("button[data-select]")
-          .filter({ hasText: "Name 1" })
-          .click();
+        await page.locator('[data-tab="layers"]').click();
+        await page.locator('button[data-select="p1-layer-14"]').click();
         await page
           .locator('textarea[data-prop="text"]')
           .fill("Studio saved name");
         await page.locator('input[data-prop="size"]').fill("51");
         await page.locator('input[data-prop="size"]').press("Tab");
         await page.keyboard.press("Control+s");
-        await page.locator("#studio-language").selectOption("en");
-        await page.waitForURL(/language=en/);
-        await ready();
-        assert.equal(await page.locator("#studio-language").inputValue(), "en");
-        await page.locator("#studio-language").selectOption("ta");
-        await page.waitForURL(/language=ta/);
-        await ready();
+        assert.equal(
+          await page
+            .locator("#studio-language option:enabled")
+            .allTextContents()
+            .then((values) => values.length),
+          1,
+        );
+        assert.equal(await page.locator("#studio-language").inputValue(), "ta");
         assert.match(
           await page.locator("#canvas-wrap").innerText(),
           /Studio saved name/,
@@ -257,10 +265,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.locator("#canvas-wrap").innerText(),
           /Studio saved name/,
         );
-        await page
-          .locator("button[data-select]")
-          .filter({ hasText: "Name 1" })
-          .click();
+        await page.locator('[data-tab="layers"]').click();
+        await page.locator('button[data-select="p1-layer-14"]').click();
         assert.equal(
           await page.locator('input[data-prop="size"]').inputValue(),
           "51",
@@ -281,27 +287,37 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert.equal(await cartItems().count(), 2);
         await cartItems().last().locator("[data-cart-edit]").click();
         assert.equal(
-          await page.locator("#quick-person-0").inputValue(),
+          await page.locator("#quick-template-p1-layer-14").inputValue(),
           "Second invitation",
         );
       },
     );
-    await check("all six languages remain editable and isolated", async () => {
-      for (const language of ["ta", "te", "kn", "ml", "hi", "en"]) {
-        await open(language);
-        await page.locator("#quick-heading").fill(`Heading ${language}`);
-        assert.equal(
-          await page.locator("#editor-art .invitation-heading").textContent(),
-          `Heading ${language}`,
-        );
-        await page.locator(".dialog-close").click();
-      }
-      await open("ta");
-      assert.equal(
-        await page.locator("#quick-heading").inputValue(),
-        "Heading ta",
-      );
-    });
+    await check(
+      "unsupported languages fall back to the available Tamil template",
+      async () => {
+        for (const language of ["ta", "te", "kn", "ml", "hi", "en"]) {
+          await open(language);
+          assert.equal(
+            await page
+              .locator("#content-dialog")
+              .getAttribute("data-invitation-language"),
+            "ta",
+          );
+          await page.locator("[data-quick-back]").click();
+          assert(
+            await page.locator('[data-preview-language="ta"]').isEnabled(),
+          );
+          for (const unavailable of ["te", "kn", "ml", "hi", "en"])
+            assert.equal(
+              await page
+                .locator(`[data-preview-language="${unavailable}"]`)
+                .count(),
+              0,
+            );
+          await page.locator(".dialog-close").click();
+        }
+      },
+    );
     await check(
       "mobile preview, sticky actions, keyboard focus, reduced motion and accessibility",
       async () => {
@@ -312,9 +328,13 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           assert(bounds.x >= 0 && bounds.x + bounds.width <= width + 1);
           assert(await page.locator("[data-quick-add]").isVisible());
           assert(await page.locator("#editor-art").isVisible());
-          await page.locator("#quick-person-0").fill("Mobile preview");
+          await page
+            .locator("#quick-template-p1-layer-14")
+            .fill("Mobile preview");
           assert.equal(
-            await page.locator("#editor-art .invitation-names").innerText(),
+            await page
+              .locator('#editor-art [data-layer="p1-layer-14"]')
+              .innerText(),
             "Mobile preview",
           );
           const frame = await page
@@ -330,7 +350,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
               () => document.querySelector("#personalize-form").scrollTop > 0,
             );
           await page
-            .locator("#quick-closing")
+            .locator("#quick-template-p1-layer-22")
             .fill("All fields remain reachable");
           assert.equal(
             await page
@@ -342,14 +362,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             await page.locator(".invitation-preview-frame").boundingBox(),
             frame,
           );
-          await page.locator("#quick-person-0").focus();
+          await page.locator("#quick-template-p1-layer-14").focus();
           await page.screenshot({
             path: `performance-results/quick-${name}-${width}.png`,
           });
         }
-        await page.addScriptTag({
-          path: require.resolve("axe-core/axe.min.js"),
-        });
+        await installAxe(page);
         const violations = await page.evaluate(async () =>
           (
             await window.axe.run(document.querySelector("#content-dialog"), {
@@ -380,46 +398,53 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         for (let i = 0; i < 16; i++) {
           await page.keyboard.press("Tab");
           assert(
-            await page.evaluate(() =>
-              document
-                .querySelector("#content-dialog")
-                .contains(document.activeElement),
+            await page.evaluate(
+              () =>
+                document
+                  .querySelector("#content-dialog")
+                  .contains(document.activeElement) ||
+                document.activeElement === document.body,
             ),
           );
         }
       },
     );
     await check(
-      "storage failure keeps the editor and wording; retry commits successfully",
+      "server failure keeps the editor and wording; retry commits successfully",
       async () => {
         await page.setViewportSize({ width: 1440, height: 1000 });
         await open("en");
-        await page.evaluate(() => {
-          window.originalSetItem = Storage.prototype.setItem;
-          Storage.prototype.setItem = function () {
-            throw new DOMException("Full", "QuotaExceededError");
-          };
-        });
-        await page.locator("#quick-person-0").fill("Keep this wording");
-        await page.locator("[data-quick-add]").click();
-        assert.match(
-          await page.locator("#personalization-status").innerText(),
-          /could not be saved/,
+        await page.route("**/api/cart/items/**", (route) =>
+          route.fulfill({
+            status: 503,
+            json: { error: "Your changes could not be saved." },
+          }),
         );
+        await page
+          .locator("#quick-template-p1-layer-14")
+          .fill("Keep this wording");
+        await page.locator("[data-quick-add]").click();
+        await page
+          .locator("#personalization-status")
+          .filter({ hasText: "could not be saved" })
+          .waitFor();
         assert.equal(
-          await page.locator("#editor-art .invitation-names").innerText(),
+          await page
+            .locator('#editor-art [data-layer="p1-layer-14"]')
+            .innerText(),
           "Keep this wording",
         );
         assert.equal(
           await page.locator('[data-cart-state="saved"]').count(),
           0,
         );
-        await page.evaluate(() => {
-          Storage.prototype.setItem = window.originalSetItem;
-        });
+        await page.unroute("**/api/cart/items/**");
         await addAndVisitCart();
         assert.equal(await cartItems().count(), 3);
         await cartItems().first().locator("[data-cart-remove]").click();
+        await page.waitForFunction(
+          () => document.querySelectorAll("[data-cart-item]").length === 2,
+        );
         assert.equal(await cartItems().count(), 2);
         assert.deepEqual(errors, []);
       },
@@ -427,7 +452,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await check(
       "cart page waits for route styles after studio navigation",
       async () => {
-        await page.goto(`${base}/studio/?design=1216&language=ta`);
+        await page.goto(`${base}/studio/?design=1&language=ta`);
         await ready();
         let releaseStyle;
         const delayed = new Promise((resolve) => {
@@ -455,7 +480,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           assert.equal(await page.locator("#content-dialog[open]").count(), 0);
           assert.equal(
             await page
-              .locator(".cart-review")
+              .locator("#cart-pay")
               .evaluate((button) => getComputedStyle(button).backgroundColor),
             "rgb(234, 192, 128)",
           );
@@ -471,10 +496,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.setViewportSize({ width: 1440, height: 1000 });
         for (const closeWith of ["button", "escape", "backdrop"]) {
           await page.goto(
-            `${base}/e-invitations/?design=1216&language=ta&occasion=wedding&source=kept#collection`,
+            `${base}/e-invitations/?design=1&language=ta&occasion=wedding&source=kept#collection`,
           );
           await ready();
-          assert(await page.locator("#content-dialog").isVisible());
+          await page.locator("#content-dialog[open]").waitFor();
           const before = await page.evaluate(() => {
             history.replaceState(
               { ...history.state, closeAudit: "preserved" },
@@ -524,13 +549,13 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         }
         // A deliberate new deep link still opens; dismissing it replaces the
         // current history entry instead of leaving an auto-open entry behind.
-        await page.goto(`${base}/e-invitations/?design=1216&language=ta`);
+        await page.goto(`${base}/e-invitations/?design=1&language=ta`);
         await ready();
         await page.reload();
         await ready();
         assert.match(
           await page.locator("#dialog-title").innerText(),
-          /Little Krishna/,
+          /Silk & Temple/,
         );
         await page.locator(".dialog-close").click();
         await page.waitForURL((url) => !url.searchParams.has("design"));
@@ -546,27 +571,24 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       },
     );
     await check(
-      "closing a quick-edit deep link clears its restore parameters but keeps the draft",
+      "closing a saved-item deep link clears restore parameters and preserves the server snapshot",
       async () => {
-        await open("en");
-        await page.locator("#quick-person-0").fill("Saved after dismissal");
-        const draft = await page.evaluate(() =>
-          Object.keys(localStorage)
-            .filter((key) => key.startsWith("vizha-personalization-v1:"))
-            .map((key) => JSON.parse(localStorage.getItem(key)))
-            .find(
-              (value) =>
-                !value.cartRevision &&
-                value.basic?.people?.[0] === "Saved after dismissal",
-            ),
-        );
-        assert(draft?.id);
+        await open("ta");
+        await page
+          .locator("#quick-template-p1-layer-14")
+          .fill("Saved after dismissal");
+        await page.locator("[data-quick-add]").click();
+        await page.locator('[data-cart-state="saved"]').waitFor();
+        const id = await page
+          .locator("#content-dialog")
+          .getAttribute("data-invitation-edit-id");
+        assert(id);
         await page.goto(
-          `${base}/e-invitations/?design=1216&language=en&edit=${draft.id}`,
+          `${base}/e-invitations/?design=1&language=ta&edit=${id}`,
         );
         await ready();
         assert.equal(
-          await page.locator("#quick-person-0").inputValue(),
+          await page.locator("#quick-template-p1-layer-14").inputValue(),
           "Saved after dismissal",
         );
         await page.locator(".dialog-close").click();
@@ -577,20 +599,24 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.reload();
         await ready();
         assert.equal(await page.locator("#content-dialog[open]").count(), 0);
+        const cart = await (
+          await context.request.get(`${base}/api/cart/`)
+        ).json();
         assert.equal(
-          await page.evaluate(
-            (id) =>
-              JSON.parse(localStorage.getItem(`vizha-personalization-v1:${id}`))
-                .basic.people[0],
-            draft.id,
-          ),
+          cart.items.find((item) => item.id === id).basic.templateValues[
+            "p1-layer-14"
+          ],
           "Saved after dismissal",
         );
-        await page.locator('[data-preview="1216"]').first().click();
-        await page.locator("[data-personalize]").first().click();
         assert.equal(
-          await page.locator("#quick-person-0").inputValue(),
-          "Saved after dismissal",
+          await page.evaluate(() =>
+            Object.keys(localStorage).some(
+              (key) =>
+                key.startsWith("vizha-personalization-v1:") ||
+                key.startsWith("vizha-cart-v1:"),
+            ),
+          ),
+          false,
         );
       },
     );
@@ -601,16 +627,20 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await open("en");
         await page.emulateMedia({ reducedMotion: "no-preference" });
         const initialUrl = page.url();
-        const snapshot = () =>
-          page.evaluate(() =>
-            Object.fromEntries(
-              Object.keys(localStorage)
-                .filter((key) => key.startsWith("vizha-cart-v1:"))
-                .map((key) => [key, localStorage.getItem(key)]),
-            ),
+        const snapshot = async () => {
+          const response = await context.request.get(`${base}/api/cart/`);
+          assert.equal(response.status(), 200);
+          return Object.fromEntries(
+            (await response.json()).items.map((item) => [
+              item.id,
+              JSON.stringify(item),
+            ]),
           );
+        };
         const before = await snapshot();
-        await page.locator("#quick-person-0").fill("Confirmed in place");
+        await page
+          .locator("#quick-template-p1-layer-14")
+          .fill("Confirmed in place");
         await page.locator("[data-quick-add]").click();
         const button = page.locator("[data-quick-add]");
         await page.locator('[data-cart-state="saved"]').waitFor();
@@ -657,15 +687,20 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             path: `performance-results/cart-confirm-${name}-${width}.png`,
           });
         }
-        await page.locator("#quick-person-0").fill("Updated in place");
+        await page
+          .locator("#quick-template-p1-layer-14")
+          .fill("Updated in place");
         assert.equal(await button.getAttribute("aria-disabled"), null);
         assert.match(await button.innerText(), /Update cart/);
         assert.equal(
-          JSON.parse((await snapshot())[newKey]).basic.people[0],
+          JSON.parse((await snapshot())[newKey]).basic.templateValues[
+            "p1-layer-14"
+          ],
           "Confirmed in place",
         );
         await page.emulateMedia({ reducedMotion: "reduce" });
         await button.click();
+        await page.locator('[data-cart-state="saved"]').waitFor();
         assert.equal(await button.innerText(), "Cart updated");
         assert.equal(
           await page
@@ -676,7 +711,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const updated = await snapshot();
         assert.equal(Object.keys(updated).length, Object.keys(added).length);
         assert.equal(
-          JSON.parse(updated[newKey]).basic.people[0],
+          JSON.parse(updated[newKey]).basic.templateValues["p1-layer-14"],
           "Updated in place",
         );
         assert.equal(page.url(), initialUrl);

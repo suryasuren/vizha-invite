@@ -1,0 +1,82 @@
+{
+  "state": "REJECTED AND REVERTED",
+  "checkedAt": "2026-11-20T03:39:58.796804+00:00",
+  "scope": "Preload the three existing Invitation Tamil font files on a fresh imported-template editor route. No font bytes, layout or wording changed.",
+  "results": {
+    "summary": [
+      {
+        "transport": "http1",
+        "route": "/",
+        "lcp": 3453.21775,
+        "score": 0.91,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1"],
+        "bytes": 554376
+      },
+      {
+        "transport": "http1",
+        "route": "/e-invitations/",
+        "lcp": 3765.43225,
+        "score": 0.88,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1"],
+        "bytes": 457789
+      },
+      {
+        "transport": "http1",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 4523.348925,
+        "score": 0.84,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["http/1.1", "data"],
+        "bytes": 600083
+      },
+      {
+        "transport": "http2",
+        "route": "/",
+        "lcp": 2404.901,
+        "score": 0.98,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 524641
+      },
+      {
+        "transport": "http2",
+        "route": "/e-invitations/",
+        "lcp": 2819.367,
+        "score": 0.95,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 429453
+      },
+      {
+        "transport": "http2",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 3121.2595,
+        "score": 0.94,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2", "data"],
+        "bytes": 538822
+      }
+    ],
+    "proxyProtocols": {
+      "2.0": 277
+    }
+  },
+  "baseline": "docs/production-engineering/http2-performance-diagnostic.json",
+  "decision": "Font discovery moved from about 98ms to 24ms in the observed unthrottled trace, but simulated editor LCP moved from 3048ms to 3121ms over HTTP/2. HTTP/1.1 4523ms is only a small difference from 4590ms. No consistent overall improvement and still above 2500ms.",
+  "cleanup": {
+    "state": "REMOVED",
+    "status": "PASS",
+    "database": "vizha_test_1e767ef8b4414d82950d52299133aa58",
+    "removed": true,
+    "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+  },
+  "artifactDirectory": "/private/tmp/vizha-studio-firstpaint/performance-results/studio-font-preload"
+}

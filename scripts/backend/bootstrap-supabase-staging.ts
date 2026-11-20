@@ -115,6 +115,13 @@ try {
       await client.query(
         `CREATE ROLE vizha_staging_migrations LOGIN PASSWORD '${prepared.migrationPassword}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`,
       );
+      // Transaction poolers do not preserve connection startup timeout settings.
+      await client.query(
+        "ALTER ROLE vizha_staging_app SET statement_timeout='15s'",
+      );
+      await client.query(
+        "ALTER ROLE vizha_staging_app SET idle_in_transaction_session_timeout='15s'",
+      );
       await client.query("GRANT vizha_staging_migrations TO postgres");
       await client.query("REVOKE CREATE ON SCHEMA public FROM PUBLIC");
       await client.query("GRANT USAGE ON SCHEMA public TO vizha_staging_app");

@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { statusErrorCode, errorCodes } from "./api/errors.js";
 
 export class BackendError extends Error {
   constructor(
     message: string,
     public status = 503,
-    public code = "UNAVAILABLE",
+    public code: keyof typeof errorCodes = statusErrorCode(status),
+    public readonly retryAfter?: number,
   ) {
     super(message);
   }

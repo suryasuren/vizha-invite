@@ -108,6 +108,9 @@ try {
     "order_item_financials",
     "product_template_revisions",
     "catalogue_asset_aliases",
+    "delivery_jobs",
+    "payment_webhook_inbox",
+    "customer_photo_uploads",
   ];
   // Schema privileges are established by the administrator during bootstrap.
   // A hosted migration role owns our tables, not Supabase's public schema.
@@ -122,6 +125,14 @@ try {
   const publicRoles = await client.query(
     "SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')",
   );
+  await client.query(
+    `REVOKE ALL ON public.release_schema FROM PUBLIC, ${quoted}`,
+  );
+  for (const row of publicRoles.rows)
+    await client.query(
+      `REVOKE ALL ON public.release_schema FROM "${row.rolname}"`,
+    );
+  await client.query(`GRANT SELECT ON public.release_schema TO ${quoted}`);
   for (const table of tables) {
     const name = `"${table}"`;
     await client.query(`REVOKE ALL ON ${name} FROM PUBLIC`);

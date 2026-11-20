@@ -1,43 +1,63 @@
 import { readFile } from "node:fs/promises";
 
 /** Destructive fixtures always target the isolated local test cluster. */
-export async function useLocalStagingForTests() {
+export async function useLocalStagingForTests(
+  env: NodeJS.ProcessEnv = process.env,
+  configPath = ".local/staging/local-test-environment.json",
+) {
   const keys = [
     "STAGING_DATABASE_URL",
     "STAGING_DATABASE_DIRECT_URL",
     "STAGING_DATABASE_ID",
     "STAGING_AUTH_SECRET",
   ] as const;
-  function isLocal(value: string | undefined) {
+  function isLocal(value: unknown, role: string) {
     try {
-      const url = new URL(value || "");
+      if (typeof value !== "string") return false;
+      const url = new URL(value);
       return (
+        ["postgres:", "postgresql:"].includes(url.protocol) &&
         url.hostname === "127.0.0.1" &&
         url.port === "55432" &&
-        url.pathname === "/vizha_staging"
+        url.pathname === "/vizha_staging" &&
+        url.username === role &&
+        Boolean(url.password) &&
+        !url.search &&
+        !url.hash
       );
     } catch {
       return false;
     }
   }
-  if (isLocal(process.env.STAGING_DATABASE_URL)) return;
-  let saved: Record<string, string>;
-  try {
-    saved = JSON.parse(
-      await readFile(".local/staging/local-test-environment.json", "utf8"),
-    );
-  } catch {
-    throw Error(
-      "Local test credentials are unavailable. Tests cannot run against a hosted database.",
+  function valid(
+    value: unknown,
+  ): value is Record<(typeof keys)[number], string> {
+    if (!value || typeof value !== "object" || Array.isArray(value))
+      return false;
+    const candidate = value as Record<string, unknown>;
+    return (
+      isLocal(candidate.STAGING_DATABASE_URL, "vizha_staging_app") &&
+      isLocal(
+        candidate.STAGING_DATABASE_DIRECT_URL,
+        "vizha_staging_migrations",
+      ) &&
+      keys.every(
+        (key) => typeof candidate[key] === "string" && candidate[key].trim(),
+      )
     );
   }
-  if (
-    !isLocal(saved.STAGING_DATABASE_URL) ||
-    !isLocal(saved.STAGING_DATABASE_DIRECT_URL) ||
-    keys.some((k) => !saved[k])
-  )
-    throw Error("Invalid local test database configuration.");
-  for (const key of keys) process.env[key] = saved[key];
-  process.env.STAGING_DATABASE_ROLE = "vizha_staging_app";
-  process.env.STAGING_DATABASE_CA = "";
+  let saved: unknown = env;
+  if (!valid(saved)) {
+    try {
+      saved = JSON.parse(await readFile(configPath, "utf8"));
+    } catch {
+      throw Error(
+        "Local test credentials are unavailable. Tests cannot run against a hosted database.",
+      );
+    }
+  }
+  if (!valid(saved)) throw Error("Invalid local test database configuration.");
+  for (const key of keys) env[key] = saved[key];
+  env.STAGING_DATABASE_ROLE = "vizha_staging_app";
+  env.STAGING_DATABASE_CA = "";
 }
