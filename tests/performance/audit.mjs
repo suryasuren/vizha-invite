@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { verifyStudioTargetAlternatives } from "../helpers/studio-accessibility.mjs";
 import { allPassed } from "./checks.mjs";
+import { cssEquivalence } from "../helpers/css-equivalence.mjs";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -11,6 +12,7 @@ if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw Error("Use a local isolated test server.");
 const out = `performance-results/${phase}`;
 await mkdir(out, { recursive: true });
+const compareCSS = await cssEquivalence(process.env.VIZHA_CSS_BASELINE, out);
 const cataloguePath = process.env.CATALOGUE_PATH || "/e-invitations/";
 const routes = [
   "/",
@@ -131,6 +133,8 @@ try {
           );
         });
         await page.waitForTimeout(100);
+        if (compareCSS)
+          row.checks.push(await compareCSS(page, `${slug}-${state}`));
         await page.screenshot({
           path: `${out}/${slug}-${state}.png`,
           fullPage: true,
@@ -345,6 +349,7 @@ try {
         );
         row.final = await page.evaluate(() => audit);
         row.status =
+          row.checks.some((check) => check.status === "FAIL") ||
           errors.length ||
           networkFailures.length ||
           row.accessibility.length ||
@@ -369,6 +374,9 @@ try {
     }
 } finally {
   await browser.close();
+  await compareCSS?.finish(
+    report.pages.length === routes.length * 2 && allPassed(report.pages),
+  );
 }
 console.log("Report: " + out + "/report.json");
 
