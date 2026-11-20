@@ -199,6 +199,7 @@ await withIsolatedTestDatabase(async (env) => {
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
     if (!ready) throw Error("Quality server did not become ready.");
+    process.env.VIZHA_QUALITY_SERVER_PID = String(server.pid);
     for (const suite of selected) {
       if (interrupted) break;
       let code = 0;

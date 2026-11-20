@@ -11,7 +11,13 @@
       2,
       5
     ],
-    "traffic": "Mixed catalogue, authenticated cart/profile/order reads and bounded writes; provider actions stubbed for load and verified separately in test mode."
+    "traffic": "Mixed catalogue, authenticated cart/profile/order reads and bounded writes; provider actions stubbed for load and verified separately in test mode.",
+    "localSoakResourceEnvelope": {
+      "serverRSSMiBMaximum": 512,
+      "databaseConnections": "Configured application pool maximum plus one read-only test-monitor connection",
+      "samplingSeconds": 60,
+      "scope": "Local generated-database resource acceptance, not a hosting-plan guarantee or proof of absence of all memory leaks."
+    }
   },
   "latency": {
     "firstPartyReadP95Ms": 300,

@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { backendConfig } from "../../src/server/environment.ts";
+import {
+  createPool,
+  assertDatabaseIdentity,
+} from "../../src/server/database/pool.ts";
 import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";
 import { testDatabaseName } from "../../scripts/backend/isolated-test-database.ts";
 
@@ -56,9 +63,43 @@ function percentile(values, fraction) {
   }
   return null;
 }
+const config = backendConfig();
+const monitor = createPool(config, false, 1);
+const serverPID = Number(process.env.VIZHA_QUALITY_SERVER_PID);
+assert(Number.isSafeInteger(serverPID) && serverPID > 0);
+const inspectProcess = promisify(execFile);
+async function sampleResources() {
+  const { stdout } = await inspectProcess(
+    "ps",
+    ["-o", "ppid=,rss=", "-p", String(serverPID)],
+    { timeout: 5000 },
+  );
+  const [parent, rssKiB] = stdout.trim().split(/\s+/).map(Number);
+  assert.equal(
+    parent,
+    process.ppid,
+    "The capacity probe must observe its runner's owned server.",
+  );
+  assert(Number.isFinite(rssKiB) && rssKiB > 0);
+  const { rows } = await monitor.query(
+    "SELECT count(*)::int AS connections FROM pg_stat_activity WHERE datname=current_database() AND application_name=$1",
+    ["vizha-staging"],
+  );
+  return {
+    at: new Date().toISOString(),
+    rssKiB,
+    connections: rows[0].connections,
+  };
+}
+report.resourceLimits = {
+  serverRSSMiB: 512,
+  applicationConnections: config.poolMax,
+  monitoringConnections: 1,
+};
 const users = [];
 let browser;
 try {
+  await assertDatabaseIdentity(monitor, config);
   browser = await chromium.launch({ channel: "chrome" });
   for (let i = 0; i < Math.max(...phases.map((p) => p.users)); i++) {
     controller.signal.throwIfAborted();
@@ -96,15 +137,22 @@ try {
       statuses: {},
       failures: [],
       slowSamples: [],
+      resources: [await sampleResources()],
     };
     report.phases.push(result);
+    await save();
     let checkpoint = started;
     let saving = Promise.resolve();
     function snapshot() {
       result.elapsedSeconds = Math.round((performance.now() - started) / 1000);
       result.readP95Ms = percentile(reads, 0.95);
       result.writeP95Ms = percentile(writes, 0.95);
-      saving = saving.then(save);
+      saving = saving.then(async () => {
+        result.resources.push(await sampleResources());
+        await save();
+      });
+      // Attach rejection immediately while requests continue until this phase ends.
+      void saving.catch(() => {});
     }
     await Promise.all(
       users.slice(0, phase.users).map(async (user, index) => {
@@ -135,6 +183,7 @@ try {
                   ? "/api/cart/"
                   : "/api/session/";
           const at = performance.now();
+          const startedAt = new Date().toISOString();
           result.requests++;
           try {
             const response = await fetch(origin + path, {
@@ -158,11 +207,13 @@ try {
                   }
                 : {}),
             });
+            const headersMs = Math.ceil(performance.now() - at);
             result.statuses[response.status] =
               (result.statuses[response.status] || 0) + 1;
             if (response.status >= 500) result.serverErrors++;
             if (response.status === 429) result.throttled++;
             const body = await response.json();
+            const bodyMs = Math.ceil(performance.now() - at) - headersMs;
             assert.equal(
               response.status,
               200,
@@ -190,6 +241,9 @@ try {
               result.slowSamples.push({
                 operation: write ? "cart-write" : path,
                 durationMs: latency,
+                startedAt,
+                headersMs,
+                bodyMs,
                 phaseElapsedSeconds: Math.round((at - started) / 1000),
                 requestId: response.headers.get("x-request-id"),
               });
@@ -234,7 +288,12 @@ try {
       result.writeP95Ms !== null &&
       result.readP95Ms <= 300 &&
       result.writeP95Ms <= 500 &&
-      result.serverErrors / result.requests <= 0.001
+      result.serverErrors / result.requests <= 0.001 &&
+      result.resources.every(
+        (sample) =>
+          sample.rssKiB <= 512 * 1024 &&
+          sample.connections <= config.poolMax + 1,
+      )
         ? "PASS"
         : "FAIL";
     await save();
@@ -254,6 +313,7 @@ try {
   process.exitCode = 1;
 } finally {
   await browser?.close();
+  await monitor.end();
   await save();
   process.removeListener("SIGINT", stop);
   process.removeListener("SIGTERM", stop);
