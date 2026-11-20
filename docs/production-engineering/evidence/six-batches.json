@@ -5965,5 +5965,305 @@
     "openapi": "https://github.com/suryasuren/vizha-invite/actions/runs/44650704893",
     "ledger": "https://github.com/suryasuren/vizha-invite/actions/runs/44650704897",
     "note": "The three latter checks passed. No blanket production acceptance is inferred from the passing subsets."
+  },
+  "preview35": {
+    "source": "35e3776cbab5e43e897e787316cc08ff68093d46",
+    "deployId": "6affa434a544b009dcb34036",
+    "url": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
+    "primaryDeployIdUnchanged": "6aff37f411011c64004d4ada",
+    "scope": "Protected staging alias only; test payments, disabled email, no archive writer key, no primary promotion or billing change.",
+    "home": {
+      "checkedAt": "2026-11-20T01:39:44.257Z",
+      "status": "PASS",
+      "exactCSSHashes": true,
+      "healthReady": true,
+      "catalogueStatus": 200,
+      "ready": true,
+      "horizontalOverflow": false
+    },
+    "studio": {
+      "checkedAt": "2026-11-20T01:41:43.798Z",
+      "path": "/studio/",
+      "status": "PASS",
+      "styles": [
+        {
+          "path": "/styles.css",
+          "status": 200,
+          "sha256Matches": true
+        },
+        {
+          "path": "/assets/premium.css",
+          "status": 200,
+          "sha256Matches": true
+        }
+      ],
+      "healthStatus": 200,
+      "healthReady": true,
+      "catalogueStatus": 200,
+      "firstDesignId": 1,
+      "ready": true,
+      "workspaceBusy": "false",
+      "canvasObjects": 23,
+      "canvasImagesReady": true,
+      "horizontalOverflow": false
+    },
+    "previewOpened": true,
+    "previewClosed": true
+  },
+  "activeSoak": {
+    "checkedAt": "2026-11-20T01:42:44.249617+00:00",
+    "source": "35e3776cbab5e43e897e787316cc08ff68093d46",
+    "state": "INCOMPLETE",
+    "report": {
+      "status": "INCOMPLETE",
+      "profile": "soak",
+      "scope": "Synthetic local application capacity only; not hosted capacity, availability, login throughput or provider acceptance. Shared-IP catalogue throttling remains enforced.",
+      "targets": {
+        "readP95Ms": 300,
+        "writeP95Ms": 500,
+        "maximum5xxRate": 0.001
+      },
+      "phases": [
+        {
+          "name": "soak",
+          "users": 100,
+          "seconds": 28800,
+          "status": "INCOMPLETE",
+          "requests": 11975,
+          "successful": 11975,
+          "unexpected": 0,
+          "serverErrors": 0,
+          "throttled": 0,
+          "transportErrors": 0,
+          "elapsedSeconds": 420,
+          "readP95Ms": 57,
+          "writeP95Ms": 71,
+          "statuses": {
+            "200": 11975
+          },
+          "failures": [],
+          "slowSamples": [],
+          "resources": [
+            {
+              "at": "2026-11-20T01:35:06.203Z",
+              "rssKiB": 257152,
+              "connections": 2
+            },
+            {
+              "at": "2026-11-20T01:36:06.264Z",
+              "rssKiB": 258096,
+              "connections": 4
+            },
+            {
+              "at": "2026-11-20T01:37:06.295Z",
+              "rssKiB": 199056,
+              "connections": 4
+            },
+            {
+              "at": "2026-11-20T01:38:06.307Z",
+              "rssKiB": 209920,
+              "connections": 4
+            },
+            {
+              "at": "2026-11-20T01:39:06.441Z",
+              "rssKiB": 222640,
+              "connections": 4
+            },
+            {
+              "at": "2026-11-20T01:40:06.498Z",
+              "rssKiB": 226160,
+              "connections": 4
+            },
+            {
+              "at": "2026-11-20T01:41:06.507Z",
+              "rssKiB": 253648,
+              "connections": 4
+            },
+            {
+              "at": "2026-11-20T01:42:06.512Z",
+              "rssKiB": 226800,
+              "connections": 4
+            }
+          ]
+        }
+      ],
+      "resourceLimits": {
+        "serverRSSMiB": 512,
+        "applicationConnections": 3,
+        "monitoringConnections": 1
+      }
+    },
+    "scope": "Eight-hour generated-data local workload; not hosted acceptance. The Mac idle-sleep assertion is active. A protected staging build ran on the same Mac during the first minutes; that activity is included in the observed measurements."
+  },
+  "currentSourceAcceptance35": {
+    "checkedAt": "2026-11-20T01:50:36.741700+00:00",
+    "source": "35e3776cbab5e43e897e787316cc08ff68093d46",
+    "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
+    "backend": {
+      "conclusion": "success",
+      "headSha": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "status": "completed",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688487"
+    },
+    "security": {
+      "conclusion": "success",
+      "headSha": "35e3776cbab5e43e897e787316cc08ff68093d46",
+      "status": "completed",
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688597"
+    },
+    "unitTests": 246,
+    "postgresqlTests": 83,
+    "qualitySuites": [
+      {
+        "suite": "http",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "api-contracts",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "catalogue-templates",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-recovery",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-deadlines",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "download-network",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "delivery-download",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "photo-uploads",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "load",
+        "status": "PASS",
+        "exitCode": 0
+      }
+    ],
+    "cleanup": {
+      "quality/quality-database-isolation.json": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_1e0b12cf653c4da9ad1206334f5647dd",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      },
+      "backend/backend-database-isolation.json": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_28b9f3d278174f2890902164a0b84628",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      },
+      "backend/browser-database-isolation.json": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_03ade4384efe41289f92dce45d48063e",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      }
+    },
+    "testDataRehearsal": {
+      "status": "PASS",
+      "generatedDatabases": 5,
+      "cleanupAfterSuccess": true,
+      "cleanupAfterFailure": true,
+      "cleanupAfterForcedProcessExit": true,
+      "activeConcurrentRunPreserved": true,
+      "existingDatabasesPreserved": true,
+      "malformedTargetsRejected": 7,
+      "staleCleanupSuccessCannotSurviveANewOrInterruptedRun": true,
+      "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
+    },
+    "dependencyComponents": 725,
+    "knownDependencyFindings": 0,
+    "revalidatedItems": [
+      43,
+      45,
+      53,
+      267,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      283,
+      284,
+      285,
+      286,
+      287,
+      288,
+      296,
+      376,
+      380,
+      381,
+      382,
+      384,
+      385,
+      386,
+      391,
+      393,
+      394,
+      397,
+      400,
+      401,
+      402,
+      403,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      421,
+      422,
+      423,
+      748,
+      750,
+      751,
+      753,
+      754,
+      755,
+      756,
+      757,
+      758,
+      759,
+      760,
+      764
+    ],
+    "newlyAcceptedItems": [
+      775
+    ],
+    "productReleaseApproved": false
   }
 }
