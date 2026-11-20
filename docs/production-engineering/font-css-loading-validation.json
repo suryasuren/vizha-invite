@@ -1,5 +1,5 @@
 {
-  "state": "LOCAL VALIDATION COMPLETE; CLEAN CI AND HOSTED PREVIEW PENDING",
+  "state": "LOCAL AND PROTECTED PREVIEW VALIDATED; CLEAN CI PENDING",
   "checkedAt": "2026-11-20T02:54:11.417275+00:00",
   "scope": "Item 774: earlier shared font stylesheet loading with the existing static fonts. Full mobile performance acceptance remains open.",
   "change": [
@@ -287,5 +287,117 @@
     "directory": "/private/tmp/vizha-studio-firstpaint/performance-results/font-css-import-final",
     "log": "/private/tmp/vizha-font-css-import-final.log",
     "generator": "/private/tmp/vizha-font-subset-check/result.json"
+  },
+  "hosted": {
+    "checkedAt": "2026-11-20T03:00:55.743395+00:00",
+    "source": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "deployId": "6affb695e9612bc7092e4f7e",
+    "url": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
+    "pages": [
+      {
+        "checkedAt": "2026-11-20T02:58:50.433Z",
+        "path": "/",
+        "fontShared": true,
+        "status": "PASS",
+        "styles": [
+          {
+            "path": "/assets/fonts.css",
+            "status": 200,
+            "sha256Matches": true
+          },
+          {
+            "path": "/_next/static/chunks/0pi7io_n1zthe.css",
+            "status": 200,
+            "sha256Matches": true
+          }
+        ],
+        "healthStatus": 200,
+        "healthReady": true,
+        "catalogueStatus": 200,
+        "firstDesignId": 1,
+        "ready": true,
+        "workspaceBusy": null,
+        "canvasObjects": 0,
+        "canvasImagesReady": true,
+        "horizontalOverflow": false
+      },
+      {
+        "checkedAt": "2026-11-20T03:00:01.665Z",
+        "path": "/e-invitations/",
+        "fontShared": true,
+        "status": "PASS",
+        "styles": [
+          {
+            "path": "/assets/fonts.css",
+            "status": 200,
+            "sha256Matches": true
+          },
+          {
+            "path": "/_next/static/chunks/0pi7io_n1zthe.css",
+            "status": 200,
+            "sha256Matches": true
+          }
+        ],
+        "healthStatus": 200,
+        "healthReady": true,
+        "catalogueStatus": 200,
+        "firstDesignId": 1,
+        "ready": true,
+        "workspaceBusy": null,
+        "canvasObjects": 0,
+        "canvasImagesReady": true,
+        "horizontalOverflow": false
+      },
+      {
+        "checkedAt": "2026-11-20T02:57:49.783Z",
+        "path": "/studio/",
+        "fontShared": true,
+        "status": "PASS",
+        "styles": [
+          {
+            "path": "/assets/fonts.css",
+            "status": 200,
+            "sha256Matches": true
+          },
+          {
+            "path": "/_next/static/chunks/0pi7io_n1zthe.css",
+            "status": 200,
+            "sha256Matches": true
+          }
+        ],
+        "healthStatus": 200,
+        "healthReady": true,
+        "catalogueStatus": 200,
+        "firstDesignId": 1,
+        "ready": true,
+        "workspaceBusy": "false",
+        "canvasObjects": 23,
+        "canvasImagesReady": true,
+        "horizontalOverflow": false
+      }
+    ],
+    "previewOpened": true,
+    "previewClosed": true,
+    "primary": {
+      "siteId": "1a7b6313-f39e-4e1f-bb79-1da1f0d54e34",
+      "primaryDeployId": "6aff37f411011c64004d4ada",
+      "primaryUnchanged": true
+    },
+    "scope": "Existing guest browser; public asset bytes, loaded fonts, health, catalogue, editor images and preview. No account mutation, email, payment or refund."
+  },
+  "subsequentQRInvestigation": {
+    "state": "NOT ADOPTED",
+    "source": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "reason": "The on-demand editor import did not remove the eager QR vendor dependency from shared imported-template.js. That synchronous helper also prepares persisted purchase snapshots and delivery documents; changing only editor handlers adds asynchronous behavior without reducing initial downloads. Prototype reverted.",
+    "test": "Cold-start assertion detected an actual vendor chunk before any QR action; delayed-chunk scenarios blocked initial loading. Run stopped rather than accepting incomplete evidence.",
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_0d25b7e73f984076a9a9fa51621d00be",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "patch": "/private/tmp/vizha-studio-firstpaint/performance-results/qr-lazy-rejected.patch",
+    "log": "/private/tmp/vizha-qr-lazy.log"
   }
 }
