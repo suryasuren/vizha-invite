@@ -84,6 +84,10 @@
     "scriptSHA256": "27e36d03c42e66bffd2f943c21b17869fdccb088b51636fb7fc65a8730392678"
   },
   "cleanup": {
-    "note": "Prior diagnostic exited successfully; current candidate run owns its separate database and has removed the rolling cleanup report while active."
+    "state": "REMOVED",
+    "status": "PASS",
+    "database": "vizha_test_b9ac47b66ced4517a25c94ef6eecb73d",
+    "removed": true,
+    "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
   }
 }

@@ -573,7 +573,14 @@
     "functional": "Accessibility audit and three-engine navigation passed; this does not override the performance regression.",
     "archive": "/private/tmp/vizha-studio-firstpaint/performance-results/route-css-bundle-rejected",
     "sourcePatchSha256": "8a73a9304d722fd50129308324fb2544984411ec0d504d97d01fa0e4a7d14df8",
-    "runtimeChangesRetained": false
+    "runtimeChangesRetained": false,
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_b718bc35278946f79124d7c740c8295a",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    }
   },
   "ci": {
     "sourceCommit": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",

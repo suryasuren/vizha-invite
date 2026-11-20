@@ -35,5 +35,15 @@
       "pg_restore (PostgreSQL) 16.13 (Homebrew)"
     ],
     "note": "Actual local PostgreSQL 16 toolchain; Ubuntu runner validation still pending."
-  }
+  },
+  "runnerSetup": {
+    "state": "PASS ON CLEAN UBUNTU 24.04 BACKEND RUNNER",
+    "sourceCommit": "c91796e89bc207584dedb04aa1008cc43479eb19",
+    "run": 44668010923,
+    "stepStartedAt": "2026-11-20T03:29:52Z",
+    "stepCompletedAt": "2026-11-20T03:29:53Z",
+    "databaseSetup": "PASS; completed 03:29:55Z",
+    "remaining": "Full backend and frontend suites remain in progress. Acceptance hashes have not yet been refreshed."
+  },
+  "applicationSourceChangedSinceStagedD9": false
 }
