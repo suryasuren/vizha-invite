@@ -40,7 +40,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const finished = (request) => prefetches.delete(request);
     page.on("requestfinished", finished);
     page.on("requestfailed", finished);
-    const navigate = async (url) => {
+    const settlePrefetches = async () => {
       // These are independent injection fixtures, not navigation-cancellation
       // tests. Finish any real Next prefetch before replacing its document.
       await page.mouse.move(-1, -1);
@@ -49,6 +49,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert(Date.now() < deadline, "Next prefetch did not settle");
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
+    };
+    const navigate = async (url) => {
+      await settlePrefetches();
       await page.goto(url);
     };
     const errors = [],
@@ -90,20 +93,23 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       checks.push("Search renders hostile text without creating elements");
     }
     for (const payload of payloads) {
-      const session = page.waitForResponse(
-        (response) =>
-          new URL(response.url()).pathname === "/api/session/" &&
-          response.request().method() === "GET",
-      );
-      await navigate(
-        origin +
-          "/login/?next=" +
-          encodeURIComponent("javascript:" + payload) +
-          "&error=" +
-          encodeURIComponent(payload),
-      );
+      await settlePrefetches();
+      const [session] = await Promise.all([
+        page.waitForResponse(
+          (response) =>
+            new URL(response.url()).pathname === "/api/session/" &&
+            response.request().method() === "GET",
+        ),
+        page.goto(
+          origin +
+            "/login/?next=" +
+            encodeURIComponent("javascript:" + payload) +
+            "&error=" +
+            encodeURIComponent(payload),
+        ),
+      ]);
       await page.locator("[data-ready=true]").waitFor();
-      assert.equal((await session).status(), 200);
+      assert.equal(session.status(), 200);
       await safe();
       checks.push(
         "Hostile return URL and query text do not execute or leave the origin",

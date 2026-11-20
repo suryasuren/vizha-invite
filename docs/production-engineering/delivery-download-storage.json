@@ -1,7 +1,7 @@
 {
-  "state": "LOCAL IMPLEMENTATION VERIFIED; HOSTED ACTIVATION IN PROGRESS",
+  "state": "LOCAL AND HOSTED FUNCTIONAL ACCEPTANCE PASS; CLEAN CI REVALIDATION PENDING",
   "itemId": 289,
-  "problem": "Oversized invitations previously stopped at the encoded 18 MiB attachment limit. The worker now has an optional private ZIP publisher and a same-origin authenticated download route; cloud activation remains disabled until private-storage acceptance.",
+  "problem": "Oversized invitations previously stopped at the encoded 18 MiB attachment limit. The worker now has an optional private ZIP publisher and a same-origin authenticated download route. Actual private R2 and protected-preview functional acceptance pass; primary promotion remains deferred.",
   "constraints": {
     "existingUI": "Preserve existing pages, artwork, dimensions and export pixels.",
     "quality": "Include all purchased pages at original resolution; no lossy conversion or omitted pages.",
@@ -75,7 +75,7 @@
       "removed": true,
       "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
     },
-    "limits": "Local checks pass, including the final bounded download deadline. Exact-source clean CI and actual R2 access/lifecycle/checksum/signature-expiry acceptance remain pending.",
+    "limits": "Local functional regressions, real private R2 and protected-preview owner download/isolation checks pass. The initial hosted session timeout remains recorded. Clean CI revalidation and whole-product performance/capacity/primary-release acceptance remain pending.",
     "focusedSAST": {
       "status": "PASS",
       "sourceFiles": 307,
@@ -105,9 +105,13 @@
     ]
   },
   "activationAttempt": {
-    "checkedAt": "2026-11-20T00:13:39.915540+00:00",
-    "state": "Private staging bucket created through native Cloudflare dashboard. Independent API readback confirms managed public access disabled, no custom domains, and the enabled invitations/ expiration rule at2592000 seconds while retaining the default604800-second multipart-abort rule. No objects or credentials created yet.",
-    "secretsCreated": false
+    "checkedAt": "2026-11-20T00:26:30.778Z",
+    "state": "Private bucket, lifecycle and separate scoped credentials verified. Reader-only key activated on isolated staging; writer remains private. Protected preview native download and account isolation pass. No real provider email or payment calls.",
+    "secretsCreated": true,
+    "readerExpiresAt": "2026-12-20T00:18:05Z",
+    "writerExpiresAt": "2026-12-20T00:22:16Z",
+    "readerHosting": "Isolated Netlify staging site 1a7b6313-f39e-4e1f-bb79-1da1f0d54e34, supported all-scopes environment storage. Read-only access to the staging delivery bucket. No writer credential on Netlify.",
+    "workerHosting": "Private local worker credential file, mode 0600, excluded from Git."
   },
   "ci": {
     "baseline": "51eb4c3df6061b2ca982227b01dc1af915b0638f",
@@ -115,6 +119,349 @@
     "status": "CANCELLED AT OVERALL JOB TIMEOUT",
     "startedAt": "2026-11-19T23:55:10Z",
     "completedAt": "2026-11-20T00:15:26Z",
-    "followup": "Increase overall backend job allowance from20 to35minutes for installation/build/full suite. Individual test deadlines and product performance assertions remain unchanged. New private-download implementation still requires its own clean CI run."
+    "followup": "Increase overall backend job allowance from20 to35minutes for installation/build/full suite. Individual test deadlines and product performance assertions remain unchanged. New private-download implementation still requires its own clean CI run.",
+    "implementationRun": {
+      "revision": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
+      "backend": "https://github.com/suryasuren/vizha-invite/actions/runs/44644902769",
+      "status": "FAIL: injection response waiter; unit, database, build, customer journeys and private download route passed. Corrected response waiter passes three-engine local security suite; clean CI remains required."
+    }
+  },
+  "storageAcceptance": {
+    "status": "PASS",
+    "checkedAt": "2026-11-20T00:26:30.778Z",
+    "scope": "Actual private staging R2 using generated PNG fixtures only. No customer orders, payment calls, emails or application deployment. Signed URLs and credentials are never retained in this report.",
+    "checks": [
+      {
+        "name": "Concurrent and repeated conditional publication preserves one immutable two-page archive",
+        "status": "PASS",
+        "bytes": 16622452,
+        "sha256": "abda5f5023da7c9d9ce00eb46f4d518fdacd1afcd64cad8e2b87016da8007a21"
+      },
+      {
+        "name": "Reader cannot write; neither key can list any existing asset, source or customer-photo bucket",
+        "status": "PASS"
+      },
+      {
+        "name": "Unsigned private object request is denied",
+        "status": "PASS",
+        "httpStatus": 400,
+        "providerCode": "InvalidArgument"
+      },
+      {
+        "name": "Actual signed download has private attachment headers and the exact original ZIP bytes",
+        "status": "PASS",
+        "bytes": 16622452
+      },
+      {
+        "name": "The same signed GET is rejected after its real 60-second lifetime",
+        "status": "PASS"
+      }
+    ],
+    "cleanup": {
+      "generatedObjectsRemoved": true,
+      "existingObjectsTouched": false
+    }
+  },
+  "hostedPreview": {
+    "state": "FUNCTIONAL ACCEPTANCE PASS; NOT PRIMARY-PROMOTED",
+    "origin": "https://six-batches--vizha-readiness-1a7b6313.netlify.app",
+    "deployId": "6aff9576c1c45a32850a963d",
+    "sourceCommit": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
+    "primaryPromoted": false,
+    "writerKeyOnNetlify": false,
+    "emailSends": 0,
+    "readerExpiry": "2026-12-20T00:18:05Z",
+    "nativeDownload": {
+      "status": "PASS",
+      "scope": "Native current-Chrome download through the protected deployed authenticated route, followed by R2 redirect. Generated two-page original PNGs only.",
+      "bytes": 16622452,
+      "sha256": "a45043d003bdfdeaae301e9bfab9900ae95e17f1572b89b95e9c55242404d2e1",
+      "pages": 2,
+      "dimensions": [
+        1440,
+        1920
+      ],
+      "allOriginalPNGHashesMatch": true,
+      "sourceCommit": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
+      "deployId": "6aff9576c1c45a32850a963d"
+    },
+    "initialFindings": [
+      "Background Chrome tab delayed initialization; foregrounding restored normal ready state. No CSP weakening or UI change was needed.",
+      "First browser session fetch exceeded the 20-second fixture deadline. Retained as failure evidence; later bounded health/session checks returned HTTP 200 in approximately 3\u20134 seconds. Capacity and availability acceptance is not inferred."
+    ],
+    "applicationChecks": {
+      "foreign": {
+        "action": "foreign",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Rejection tested with the intended fixture account",
+            "status": "PASS"
+          },
+          {
+            "name": "foreign purchase access rejected",
+            "status": "PASS"
+          },
+          {
+            "name": "Private response cache",
+            "status": "PASS"
+          },
+          {
+            "name": "Download referrer protection",
+            "status": "PASS"
+          },
+          {
+            "name": "MIME sniffing disabled",
+            "status": "PASS"
+          },
+          {
+            "name": "Rejection does not expose a signed URL",
+            "status": "PASS"
+          }
+        ]
+      },
+      "logout": {
+        "action": "logout",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Only a generated fixture session is signed out",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted sign-out succeeds",
+            "status": "PASS"
+          },
+          {
+            "name": "Generated session revoked",
+            "status": "PASS"
+          }
+        ]
+      },
+      "native-download": {
+        "status": "PASS",
+        "scope": "Native current-Chrome download through the protected deployed authenticated route, followed by R2 redirect. Generated two-page original PNGs only.",
+        "bytes": 16622452,
+        "sha256": "a45043d003bdfdeaae301e9bfab9900ae95e17f1572b89b95e9c55242404d2e1",
+        "pages": 2,
+        "dimensions": [
+          1440,
+          1920
+        ],
+        "allOriginalPNGHashesMatch": true,
+        "sourceCommit": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
+        "deployId": "6aff9576c1c45a32850a963d"
+      },
+      "other": {
+        "action": "other",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Only a guest is replaced by a generated fixture session",
+            "status": "PASS"
+          },
+          {
+            "name": "Account is this generated fixture",
+            "status": "PASS"
+          },
+          {
+            "name": "Real hosted sign-in accepts locally captured fixture OTP",
+            "status": "PASS"
+          },
+          {
+            "name": "Generated fixture completes the real profile endpoint",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted session belongs to the exact fixture account",
+            "status": "PASS"
+          }
+        ]
+      },
+      "download": {
+        "action": "download",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Native download belongs to the generated original owner",
+            "status": "PASS"
+          },
+          {
+            "name": "Native download started; file integrity must be verified separately",
+            "status": "PASS"
+          }
+        ]
+      },
+      "owner": {
+        "action": "owner",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Only a guest is replaced by a generated fixture session",
+            "status": "PASS"
+          },
+          {
+            "name": "Account is this generated fixture",
+            "status": "PASS"
+          },
+          {
+            "name": "Real hosted sign-in accepts locally captured fixture OTP",
+            "status": "PASS"
+          },
+          {
+            "name": "Generated fixture completes the real profile endpoint",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted session belongs to the exact fixture account",
+            "status": "PASS"
+          }
+        ]
+      },
+      "guest": {
+        "action": "guest",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Test tab is a guest",
+            "status": "PASS"
+          },
+          {
+            "name": "Guest returns to same-origin login",
+            "status": "PASS"
+          },
+          {
+            "name": "Canonical download destination preserved",
+            "status": "PASS"
+          },
+          {
+            "name": "Malformed download request rejected",
+            "status": "PASS"
+          },
+          {
+            "name": "Private response cache",
+            "status": "PASS"
+          },
+          {
+            "name": "Download referrer protection",
+            "status": "PASS"
+          },
+          {
+            "name": "MIME sniffing disabled",
+            "status": "PASS"
+          },
+          {
+            "name": "Malformed download request rejected",
+            "status": "PASS"
+          },
+          {
+            "name": "Private response cache",
+            "status": "PASS"
+          },
+          {
+            "name": "Download referrer protection",
+            "status": "PASS"
+          },
+          {
+            "name": "MIME sniffing disabled",
+            "status": "PASS"
+          }
+        ]
+      },
+      "unpaid": {
+        "action": "unpaid",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Rejection tested with the intended fixture account",
+            "status": "PASS"
+          },
+          {
+            "name": "unpaid purchase access rejected",
+            "status": "PASS"
+          },
+          {
+            "name": "Private response cache",
+            "status": "PASS"
+          },
+          {
+            "name": "Download referrer protection",
+            "status": "PASS"
+          },
+          {
+            "name": "MIME sniffing disabled",
+            "status": "PASS"
+          },
+          {
+            "name": "Rejection does not expose a signed URL",
+            "status": "PASS"
+          }
+        ]
+      },
+      "guest-first-timeout": {
+        "action": "guest",
+        "status": "FAIL",
+        "checks": [],
+        "error": "TimeoutError"
+      },
+      "refunded": {
+        "action": "refunded",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Rejection tested with the intended fixture account",
+            "status": "PASS"
+          },
+          {
+            "name": "refunded purchase access rejected",
+            "status": "PASS"
+          },
+          {
+            "name": "Private response cache",
+            "status": "PASS"
+          },
+          {
+            "name": "Download referrer protection",
+            "status": "PASS"
+          },
+          {
+            "name": "MIME sniffing disabled",
+            "status": "PASS"
+          },
+          {
+            "name": "Rejection does not expose a signed URL",
+            "status": "PASS"
+          }
+        ]
+      },
+      "owner-logout": {
+        "action": "logout",
+        "status": "PASS",
+        "checks": [
+          {
+            "name": "Only a generated fixture session is signed out",
+            "status": "PASS"
+          },
+          {
+            "name": "Hosted sign-out succeeds",
+            "status": "PASS"
+          },
+          {
+            "name": "Generated session revoked",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    "cleanup": {
+      "status": "PASS",
+      "archiveRemoved": true,
+      "sessionsRemoved": true,
+      "verificationCodesRemoved": true,
+      "immutableGeneratedPurchaseRetained": true,
+      "noProviderCalls": true,
+      "checkedAt": "2026-11-20T00:46:55.198Z",
+      "downloadedSyntheticZipRemoved": true
+    }
   }
 }
