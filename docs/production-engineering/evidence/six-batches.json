@@ -4863,7 +4863,150 @@
         "revision": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
         "backend": "https://github.com/suryasuren/vizha-invite/actions/runs/44644902769",
         "status": "FAIL: injection response waiter; unit, database, build, customer journeys and private download route passed. Corrected response waiter passes three-engine local security suite; clean CI remains required."
-      }
+      },
+      "implementationFrontend": {
+        "revision": "fde59d97545b58c48d1906ddeabb3c29ffe7a6f5",
+        "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44644902906",
+        "status": "FAIL",
+        "functionalSuitesPassed": 24,
+        "failedSuites": [
+          "security: independent browser fixture waited on an unfinished Next prefetch stream",
+          "lighthouse: mobile performance budgets remain unmet"
+        ],
+        "suites": [
+          {
+            "suite": "http",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "load",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "api-contracts",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "catalogue-templates",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "photo-uploads",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "http-recovery",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "http-deadlines",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "download-network",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "delivery-download",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "security",
+            "status": "FAIL",
+            "exitCode": 1
+          },
+          {
+            "suite": "audit",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "navigation",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "page-initialization",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "cart-navigation",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "notifications",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "payments",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "cart",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "personalization",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "session-sync",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "delivery-worker",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "content-security",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "motion",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "regression",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "responsive",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "loading",
+            "status": "PASS",
+            "exitCode": 0
+          },
+          {
+            "suite": "lighthouse",
+            "status": "FAIL",
+            "exitCode": 1
+          }
+        ]
+      },
+      "injectionFixtureFollowup": "Fresh context/document per independent hostile-input fixture now passes locally in Chromium, Firefox and WebKit with all security assertions retained. Clean CI is next."
     },
     "storageAcceptance": {
       "status": "PASS",
@@ -5203,5 +5346,370 @@
         "downloadedSyntheticZipRemoved": true
       }
     }
+  },
+  "capacitySpike": {
+    "sourceCommit": "f8f2b9f965e8ab61e340c6aa4e93db8687529e7d",
+    "report": {
+      "status": "FAIL",
+      "profile": "spike",
+      "scope": "Synthetic local application capacity only; not hosted capacity, availability, login throughput or provider acceptance. Shared-IP catalogue throttling remains enforced.",
+      "targets": {
+        "readP95Ms": 300,
+        "writeP95Ms": 500,
+        "maximum5xxRate": 0.001
+      },
+      "phases": [
+        {
+          "name": "baseline",
+          "users": 100,
+          "seconds": 120,
+          "status": "PASS",
+          "requests": 3454,
+          "successful": 3454,
+          "unexpected": 0,
+          "serverErrors": 0,
+          "throttled": 0,
+          "transportErrors": 0,
+          "elapsedSeconds": 125,
+          "readP95Ms": 66,
+          "writeP95Ms": 76,
+          "statuses": {
+            "200": 3454
+          },
+          "failures": [],
+          "slowSamples": []
+        },
+        {
+          "name": "spike",
+          "users": 500,
+          "seconds": 300,
+          "status": "FAIL",
+          "requests": 42912,
+          "successful": 41375,
+          "unexpected": 1537,
+          "serverErrors": 0,
+          "throttled": 1537,
+          "transportErrors": 0,
+          "elapsedSeconds": 305,
+          "readP95Ms": 16,
+          "writeP95Ms": 23,
+          "statuses": {
+            "200": 41375,
+            "429": 1537
+          },
+          "failures": [
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "error": "AssertionError",
+              "message": "Unexpected HTTP 429\n\n429 !== 200\n"
+            }
+          ],
+          "slowSamples": [
+            {
+              "operation": "/api/cart/",
+              "durationMs": 307,
+              "phaseElapsedSeconds": 1,
+              "requestId": "fa2fcf52-467b-4ba7-86bb-bc7c3049d94d"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 303,
+              "phaseElapsedSeconds": 1,
+              "requestId": "30e96f8d-0c68-4a5c-b32b-705b8f241c9d"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 303,
+              "phaseElapsedSeconds": 1,
+              "requestId": "234a289a-cb59-447c-aea8-2298af3cb88f"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 310,
+              "phaseElapsedSeconds": 1,
+              "requestId": "f75d8fe6-5e09-4236-aef9-18f7205b6bf9"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 308,
+              "phaseElapsedSeconds": 1,
+              "requestId": "b7b2ca17-aa52-4292-9802-659c1b247267"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 310,
+              "phaseElapsedSeconds": 1,
+              "requestId": "2f964933-073b-4ae0-b065-0e451c21d0b1"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 315,
+              "phaseElapsedSeconds": 1,
+              "requestId": "86a608ed-957c-463e-bb14-a8f3698a730c"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 314,
+              "phaseElapsedSeconds": 1,
+              "requestId": "0f352328-9274-428b-afe3-c1544bc9c20f"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 316,
+              "phaseElapsedSeconds": 1,
+              "requestId": "05135db8-27fd-48f5-a28e-373f98a3b476"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 321,
+              "phaseElapsedSeconds": 1,
+              "requestId": "18742063-cd0b-4bfc-b222-fea65f85f4bd"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 320,
+              "phaseElapsedSeconds": 1,
+              "requestId": "4a31a5ab-ce0e-43e9-a217-469aad34537c"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 317,
+              "phaseElapsedSeconds": 1,
+              "requestId": "c9c7ff8b-0724-46e9-ac72-946cd4563e49"
+            },
+            {
+              "operation": "/api/cart/",
+              "durationMs": 324,
+              "phaseElapsedSeconds": 1,
+              "requestId": "f0542249-457c-461d-a914-8675f4a0da85"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 320,
+              "phaseElapsedSeconds": 1,
+              "requestId": "d2ca879c-db27-4c48-8862-c45075cc3284"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 321,
+              "phaseElapsedSeconds": 1,
+              "requestId": "c1f72bed-e681-44f3-a2f7-b7d3e994abc0"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 323,
+              "phaseElapsedSeconds": 1,
+              "requestId": "7edd9bda-c9c4-44e9-8bfc-7fbf1b68fb81"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 304,
+              "phaseElapsedSeconds": 1,
+              "requestId": "3308dfb7-8ad8-48e2-b529-dff5723ec770"
+            },
+            {
+              "operation": "/api/storefront/catalogue/?summary=true",
+              "durationMs": 317,
+              "phaseElapsedSeconds": 1,
+              "requestId": "d8ece002-c2fb-4d9b-b5ba-be3262983794"
+            },
+            {
+              "operation": "/api/orders/",
+              "durationMs": 323,
+              "phaseElapsedSeconds": 1,
+              "requestId": "f8094d40-28ad-4c52-a6db-5aab7d165eed"
+            },
+            {
+              "operation": "/api/session/",
+              "durationMs": 307,
+              "phaseElapsedSeconds": 1,
+              "requestId": "14953e3f-e9b5-49f1-a04b-c19e1e6b5251"
+            }
+          ]
+        },
+        {
+          "name": "recovery",
+          "users": 100,
+          "seconds": 120,
+          "status": "PASS",
+          "requests": 3454,
+          "successful": 3454,
+          "unexpected": 0,
+          "serverErrors": 0,
+          "throttled": 0,
+          "transportErrors": 0,
+          "elapsedSeconds": 124,
+          "readP95Ms": 63,
+          "writeP95Ms": 92,
+          "statuses": {
+            "200": 3454
+          },
+          "failures": [],
+          "slowSamples": []
+        }
+      ]
+    },
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_20ec8452c5e948c390902a86be1ee253",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "interpretation": "Local 100\u2192500\u2192100 generated-user workload. Baseline and recovery pass. The 500-user phase has zero 5xx/transport errors and meets read/write p95 targets, but 1537 catalogue requests receive 429 because all virtual users share the trusted loopback IP. The existing rate limit remains unchanged. This is not a passing 500-user capacity or hosted spike certification."
+  },
+  "injectionFixtureIsolation": {
+    "status": "PASS",
+    "origin": "http://127.0.0.1:60709",
+    "checkedAt": "2026-11-20T00:58:11.464Z",
+    "scope": "Real public page search, return URLs and persisted browser photo metadata in three engines. Each independent fixture has fresh browser storage. No real customer data, authentication, emails or payments. Stored account data and provider payloads have separate acceptance.",
+    "results": [
+      {
+        "browser": "chromium",
+        "status": "PASS",
+        "checks": [
+          "Search renders hostile text without creating elements",
+          "Search renders hostile text without creating elements",
+          "Search renders hostile text without creating elements",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Persisted malformed photo metadata is discarded"
+        ]
+      },
+      {
+        "browser": "firefox",
+        "status": "PASS",
+        "checks": [
+          "Search renders hostile text without creating elements",
+          "Search renders hostile text without creating elements",
+          "Search renders hostile text without creating elements",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Persisted malformed photo metadata is discarded"
+        ]
+      },
+      {
+        "browser": "webkit",
+        "status": "PASS",
+        "checks": [
+          "Search renders hostile text without creating elements",
+          "Search renders hostile text without creating elements",
+          "Search renders hostile text without creating elements",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Hostile return URL and query text do not execute or leave the origin",
+          "Persisted malformed photo metadata is discarded"
+        ]
+      }
+    ]
+  },
+  "testDataReportFreshness": {
+    "status": "PASS",
+    "generatedDatabases": 5,
+    "cleanupAfterSuccess": true,
+    "cleanupAfterFailure": true,
+    "cleanupAfterForcedProcessExit": true,
+    "activeConcurrentRunPreserved": true,
+    "existingDatabasesPreserved": true,
+    "malformedTargetsRejected": 7,
+    "staleCleanupSuccessCannotSurviveANewOrInterruptedRun": true,
+    "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
   }
 }

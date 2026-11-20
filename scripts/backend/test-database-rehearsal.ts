@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { resolve } from "node:path";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import pg from "pg";
 import nextEnv from "@next/env";
 import { backendConfig } from "../../src/server/environment";
@@ -17,6 +17,10 @@ import {
 } from "./isolated-test-database";
 
 nextEnv.loadEnvConfig(process.cwd(), true);
+const cleanupReport =
+  "performance-results/backend/rehearsal-database-isolation.json";
+const readCleanupReport = async () =>
+  JSON.parse(await readFile(cleanupReport, "utf8"));
 if (process.argv.includes("--crash-fixture")) {
   await withIsolatedTestDatabase(async (env) => {
     console.log(
@@ -26,7 +30,7 @@ if (process.argv.includes("--crash-fixture")) {
       }),
     );
     await new Promise(() => setInterval(() => {}, 1000));
-  });
+  }, "rehearsal");
   process.exit(0);
 }
 const identity = randomUUID();
@@ -62,6 +66,10 @@ try {
       const config = backendConfig(env);
       const pool = createPool(config);
       created.push(new URL(config.databaseURL).pathname.slice(1));
+      const running = await readCleanupReport();
+      assert.equal(running.status, "INCOMPLETE");
+      assert.equal(running.removed, false);
+      assert.equal(running.database, created.at(-1));
       try {
         await assertDatabaseIdentity(pool, config);
         await pool.query(
@@ -82,9 +90,12 @@ try {
       } finally {
         await pool.end();
       }
-    });
+    }, "rehearsal");
     if (fail) await assert.rejects(execute, /EXPECTED_SYNTHETIC_FAILURE/);
     else await execute;
+    const cleaned = await readCleanupReport();
+    assert.equal(cleaned.status, "PASS");
+    assert.equal(cleaned.database, created.at(-1));
     assert.equal(
       (
         await admin.query("SELECT 1 FROM pg_database WHERE datname=$1", [
@@ -133,6 +144,10 @@ try {
     const stopped = once(child, "exit");
     child.kill("SIGKILL");
     await stopped;
+    const interrupted = await readCleanupReport();
+    assert.equal(interrupted.status, "INCOMPLETE");
+    assert.equal(interrupted.database, crashed.database);
+    assert.equal(interrupted.removed, false);
     assert.equal(
       (
         await admin.query("SELECT 1 FROM pg_database WHERE datname=$1", [
@@ -173,6 +188,7 @@ try {
     activeConcurrentRunPreserved: true,
     existingDatabasesPreserved: true,
     malformedTargetsRejected: 7,
+    staleCleanupSuccessCannotSurviveANewOrInterruptedRun: true,
     scope:
       "Local synthetic databases only; no hosted connection and no disabled business immutability triggers.",
   };

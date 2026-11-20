@@ -103,15 +103,42 @@ export function testDatabaseName(env: NodeJS.ProcessEnv = process.env) {
 /** Own a fresh synthetic database for exactly one test run; never reuse data. */
 export async function withIsolatedTestDatabase<T>(
   run: (env: NodeJS.ProcessEnv) => Promise<T>,
-  reportName?: "backend" | "browser" | "quality",
+  reportName?: "backend" | "browser" | "quality" | "rehearsal",
 ) {
   if (process.env.APP_ENV && process.env.APP_ENV !== "staging")
     throw Error("Temporary test databases are local staging only.");
   const env = { ...process.env };
-  await useLocalStagingForTests(env);
   const identity = randomUUID();
   const name = `vizha_test_${identity.replaceAll("-", "")}`;
   assert.match(name, /^vizha_test_[a-f0-9]{32}$/);
+  const output = reportName
+    ? resolve(
+        "performance-results",
+        reportName === "quality" ? "quality" : "backend",
+      )
+    : undefined;
+  const reportPath =
+    output && resolve(output, `${reportName}-database-isolation.json`);
+  if (output && reportPath) {
+    await mkdir(output, { recursive: true });
+    await writeFile(
+      reportPath,
+      JSON.stringify(
+        {
+          state: "RUNNING",
+          status: "INCOMPLETE",
+          database: name,
+          removed: false,
+          startedAt: new Date().toISOString(),
+          scope:
+            "Database cleanup only; this invocation has not completed cleanup.",
+        },
+        null,
+        2,
+      ),
+    );
+  }
+  await useLocalStagingForTests(env);
   for (const key of ["STAGING_DATABASE_URL", "STAGING_DATABASE_DIRECT_URL"]) {
     const url = new URL(env[key]!);
     url.pathname = `/${name}`;
@@ -200,16 +227,8 @@ export async function withIsolatedTestDatabase<T>(
             "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved.",
         };
         await writeFile(recordPath, JSON.stringify(report), { mode: 0o600 });
-        if (reportName) {
-          const output = resolve(
-            "performance-results",
-            reportName === "quality" ? "quality" : "backend",
-          );
-          await mkdir(output, { recursive: true });
-          await writeFile(
-            resolve(output, `${reportName}-database-isolation.json`),
-            JSON.stringify(report, null, 2),
-          );
+        if (reportPath) {
+          await writeFile(reportPath, JSON.stringify(report, null, 2));
         }
       }
     } finally {
