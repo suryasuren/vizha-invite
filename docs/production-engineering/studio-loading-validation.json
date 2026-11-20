@@ -1,0 +1,602 @@
+{
+  "checkedAt": "2026-11-20T01:29:35.653215+00:00",
+  "scope": "Fetch the editor controller with the studio route instead of starting a dynamic import after hydration. Existing page initialization deadline, stylesheet readiness, cleanup and session isolation remain in force.",
+  "sourceDigests": {
+    "src/app/studio/page.tsx": "dfdbdd14e9a86655d46a9c9ef15aa3f094aed83b2b571442234ee0f940d8e4ad",
+    "src/features/studio/StudioSurface.tsx": "4f5878c5272eccccea9526827d8812e248dbb1d92556fb4e02492e2339299862",
+    "src/components/PageSurface.tsx": "1e7c073cb2cb776b1481e2ab37ba3e64faff4bbf7f88d68dff9ce33559d14b06"
+  },
+  "functional": [
+    {
+      "suite": "page-initialization",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "navigation",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "personalization",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "cart",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "cart-navigation",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "session-sync",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "loading",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "audit",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "lighthouse",
+      "status": "FAIL",
+      "exitCode": 1
+    }
+  ],
+  "databaseCleanup": {
+    "state": "REMOVED",
+    "status": "PASS",
+    "database": "vizha_test_b1e73e4c1b574443adf6ad6974765163",
+    "removed": true,
+    "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+  },
+  "studioScreenshots": [
+    {
+      "name": "_studio_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1297440,
+      "ratio": 0
+    },
+    {
+      "name": "_studio_-1440-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1297440,
+      "ratio": 0
+    },
+    {
+      "name": "_studio_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 331500,
+      "ratio": 0
+    },
+    {
+      "name": "_studio_-390-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 331500,
+      "ratio": 0
+    }
+  ],
+  "fullVisualComparison": [
+    {
+      "name": "_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 5274720,
+      "ratio": 0
+    },
+    {
+      "name": "_-1440-search.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 5274720,
+      "ratio": 0
+    },
+    {
+      "name": "_-1440-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 5274720,
+      "ratio": 0
+    },
+    {
+      "name": "_e-invitations-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2180160,
+      "ratio": 0
+    },
+    {
+      "name": "_e-invitations-1440-search.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2180160,
+      "ratio": 0
+    },
+    {
+      "name": "_e-invitations-1440-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2180160,
+      "ratio": 0
+    },
+    {
+      "name": "_e-invitations-1440-filtered.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2076480,
+      "ratio": 0
+    },
+    {
+      "name": "_login_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1296000,
+      "ratio": 0
+    },
+    {
+      "name": "_login_-1440-invalid-email.png",
+      "status": "FAIL",
+      "changedPixels": 69,
+      "totalPixels": 1296000,
+      "ratio": 5.3240740740740744e-05
+    },
+    {
+      "name": "_account_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1296000,
+      "ratio": 0
+    },
+    {
+      "name": "_studio_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1297440,
+      "ratio": 0
+    },
+    {
+      "name": "_studio_-1440-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1297440,
+      "ratio": 0
+    },
+    {
+      "name": "_help_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 3284640,
+      "ratio": 0
+    },
+    {
+      "name": "_about_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2495520,
+      "ratio": 0
+    },
+    {
+      "name": "_printing_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 3369600,
+      "ratio": 0
+    },
+    {
+      "name": "_privacy_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 8876160,
+      "ratio": 0
+    },
+    {
+      "name": "_shipping_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 3369600,
+      "ratio": 0
+    },
+    {
+      "name": "_refunds_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 3340800,
+      "ratio": 0
+    },
+    {
+      "name": "_terms_-1440-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 4047840,
+      "ratio": 0
+    },
+    {
+      "name": "_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2522520,
+      "ratio": 0
+    },
+    {
+      "name": "_-390-search.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2522520,
+      "ratio": 0
+    },
+    {
+      "name": "_-390-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 2522520,
+      "ratio": 0
+    },
+    {
+      "name": "_e-invitations-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 879060,
+      "ratio": 0
+    },
+    {
+      "name": "_e-invitations-390-search.png",
+      "status": "FAIL",
+      "changedPixels": 22,
+      "totalPixels": 879060,
+      "ratio": 2.5026733101267264e-05
+    },
+    {
+      "name": "_e-invitations-390-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 879060,
+      "ratio": 0
+    },
+    {
+      "name": "_e-invitations-390-filtered.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 789360,
+      "ratio": 0
+    },
+    {
+      "name": "_login_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 432900,
+      "ratio": 0
+    },
+    {
+      "name": "_login_-390-invalid-email.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 445770,
+      "ratio": 0
+    },
+    {
+      "name": "_account_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 432900,
+      "ratio": 0
+    },
+    {
+      "name": "_studio_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 331500,
+      "ratio": 0
+    },
+    {
+      "name": "_studio_-390-preview.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 331500,
+      "ratio": 0
+    },
+    {
+      "name": "_help_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1415310,
+      "ratio": 0
+    },
+    {
+      "name": "_about_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 966810,
+      "ratio": 0
+    },
+    {
+      "name": "_printing_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1224990,
+      "ratio": 0
+    },
+    {
+      "name": "_privacy_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 4396470,
+      "ratio": 0
+    },
+    {
+      "name": "_shipping_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1224990,
+      "ratio": 0
+    },
+    {
+      "name": "_refunds_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1402050,
+      "ratio": 0
+    },
+    {
+      "name": "_terms_-390-initial.png",
+      "status": "PASS",
+      "changedPixels": 0,
+      "totalPixels": 1661400,
+      "ratio": 0
+    }
+  ],
+  "visualScope": "All four studio desktop/mobile initial/preview screenshots are pixel-identical to the previous controller with the accepted CSS cleanup. Other page raster differences remain reported; see css-cleanup-validation.json for the unchanged-style control.",
+  "measurements": {
+    "routeControllerWithOriginalCSS": [
+      {
+        "route": "/",
+        "formFactor": "mobile",
+        "scores": {
+          "performance": 0.91,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 1353.8654,
+          "largest-contentful-paint": 3522.5962000000004,
+          "cumulative-layout-shift": 0.004391206921721238,
+          "total-blocking-time": 5.5,
+          "speed-index": 1353.8654,
+          "server-response-time": 7
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "mobile",
+        "scores": {
+          "performance": 0.88,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 1204.3542,
+          "largest-contentful-paint": 3690.239699999999,
+          "cumulative-layout-shift": 0.07118275747010097,
+          "total-blocking-time": 4.5,
+          "speed-index": 1204.3542,
+          "server-response-time": 9
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "mobile",
+        "scores": {
+          "performance": 0.84,
+          "accessibility": 0.96,
+          "best-practices": 0.96,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 1207.6889,
+          "largest-contentful-paint": 4605.7556,
+          "cumulative-layout-shift": 0.001082915822683121,
+          "total-blocking-time": 4,
+          "speed-index": 1497.005415307569,
+          "server-response-time": 6
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/",
+        "formFactor": "desktop",
+        "scores": {
+          "performance": 0.98,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 326.4604,
+          "largest-contentful-paint": 1065.8415999999995,
+          "cumulative-layout-shift": 0.0025501823125064125,
+          "total-blocking-time": 0,
+          "speed-index": 326.4604,
+          "server-response-time": 8
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "desktop",
+        "scores": {
+          "performance": 0.99,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 324.9693,
+          "largest-contentful-paint": 874.9078999999999,
+          "cumulative-layout-shift": 0.043697017176225164,
+          "total-blocking-time": 0,
+          "speed-index": 324.9693,
+          "server-response-time": 6
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "desktop",
+        "scores": {
+          "performance": 0.99,
+          "accessibility": 1,
+          "best-practices": 0.96,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 285.1799,
+          "largest-contentful-paint": 959.4246250000003,
+          "cumulative-layout-shift": 0.03958904405549393,
+          "total-blocking-time": 0,
+          "speed-index": 397.0763731190841,
+          "server-response-time": 6
+        },
+        "contentValid": true
+      }
+    ],
+    "discardedFontPreloadExperiment": [
+      {
+        "route": "/",
+        "formFactor": "mobile",
+        "scores": {
+          "performance": 0.91,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 1353.567,
+          "largest-contentful-paint": 3445.9175,
+          "cumulative-layout-shift": 0.004391206921721238,
+          "total-blocking-time": 6,
+          "speed-index": 1353.567,
+          "server-response-time": 8
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "mobile",
+        "scores": {
+          "performance": 0.88,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 1205.3699,
+          "largest-contentful-paint": 3688.4247500000006,
+          "cumulative-layout-shift": 0.07130050182873514,
+          "total-blocking-time": 5,
+          "speed-index": 1205.3699,
+          "server-response-time": 7
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "mobile",
+        "scores": {
+          "performance": 0.82,
+          "accessibility": 0.96,
+          "best-practices": 0.96,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 1204.879,
+          "largest-contentful-paint": 4824.856750000001,
+          "cumulative-layout-shift": 0.001082915822683121,
+          "total-blocking-time": 5.999999999999545,
+          "speed-index": 1557.157036777714,
+          "server-response-time": 6
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/",
+        "formFactor": "desktop",
+        "scores": {
+          "performance": 0.98,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 326.9548,
+          "largest-contentful-paint": 1062.6030999999998,
+          "cumulative-layout-shift": 0.0025501823125064125,
+          "total-blocking-time": 0,
+          "speed-index": 326.9548,
+          "server-response-time": 8
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "desktop",
+        "scores": {
+          "performance": 0.99,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 285.9316,
+          "largest-contentful-paint": 837.7947999999999,
+          "cumulative-layout-shift": 0.04349170682432201,
+          "total-blocking-time": 0,
+          "speed-index": 285.9316,
+          "server-response-time": 6
+        },
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "desktop",
+        "scores": {
+          "performance": 0.99,
+          "accessibility": 1,
+          "best-practices": 0.96,
+          "seo": 1
+        },
+        "metrics": {
+          "first-contentful-paint": 284.8001,
+          "largest-contentful-paint": 968.2002749999997,
+          "cumulative-layout-shift": 0.03976535269445516,
+          "total-blocking-time": 0,
+          "speed-index": 395.19410451250644,
+          "server-response-time": 7
+        },
+        "contentValid": true
+      }
+    ]
+  },
+  "decision": "Keep the route controller loading improvement. Remove the speculative three-font preload because measured mobile LCP did not improve. No performance budgets are changed; mobile LCP remains incomplete and clean CI must measure the final combined source.",
+  "validation": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "format": "PASS"
+  }
+}

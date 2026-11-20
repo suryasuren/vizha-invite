@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getImageProps } from "next/image";
-import { PageSurface } from "@/components/PageSurface";
+import { StudioSurface } from "@/features/studio/StudioSurface";
 import { StudioView } from "@/features/studio/StudioView";
 import { CatalogueSnapshot } from "@/features/storefront/CatalogueSnapshot";
 import { storefrontCatalogue } from "@/server/commerce/catalogue";
@@ -41,17 +41,7 @@ export default async function Page({
         )
       : undefined;
   return (
-    <PageSurface
-      feature="studio"
-      styles={[
-        "/assets/fonts.css",
-        "/styles.css",
-        "/assets/storefront.css",
-        "/assets/studio.css",
-        "/assets/studio-advanced.css",
-        "/assets/studio-inspector.css",
-      ]}
-    >
+    <StudioSurface>
       <StudioView />
       {firstArtwork && (
         <link
@@ -71,7 +61,7 @@ export default async function Page({
         />
       )}
       {catalogue && <CatalogueSnapshot data={catalogue} />}
-    </PageSurface>
+    </StudioSurface>
   );
 }
 

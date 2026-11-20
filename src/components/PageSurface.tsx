@@ -28,9 +28,10 @@ type Props = {
   feature: keyof typeof features;
   styles: string[];
   children: ReactNode;
+  initializer?: (scope: BrowserScope) => unknown;
 };
 
-function Surface({ feature, styles, children }: Props) {
+function Surface({ feature, styles, children, initializer }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const [failed, setFailed] = useState(false);
@@ -174,7 +175,9 @@ function Surface({ feature, styles, children }: Props) {
     });
     initializePage({
       scope,
-      load: features[feature],
+      load: initializer
+        ? () => Promise.resolve({ initialize: initializer })
+        : features[feature],
       styles: Promise.all(pendingStyles),
       onReady: () => {
         if (root.current) root.current.dataset.ready = "true";
@@ -192,7 +195,7 @@ function Surface({ feature, styles, children }: Props) {
       document.body.classList.remove("dialog-open");
       delete document.body.dataset.mobilePanel;
     };
-  }, [feature, router, styles]);
+  }, [feature, router, styles, initializer]);
 
   return (
     <div ref={root} style={{ display: "contents" }}>

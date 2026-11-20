@@ -5818,5 +5818,152 @@
         "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
       }
     }
+  },
+  "cleanCI3c540": {
+    "source": "3c540ef580ac93035175f5bfbbe14daeb8ae926e",
+    "backend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44650704847",
+      "status": "FAIL: legacy per-row fixture cleanup; all ten requested suites passed and generated database removed"
+    },
+    "frontend": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44650704838",
+      "status": "FAIL: mobile Lighthouse; all 25 functional suites passed",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "catalogue-templates",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "photo-uploads",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "download-network",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-download",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "audit",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "page-initialization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart-navigation",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "notifications",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "payments",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "cart",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "personalization",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "session-sync",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-worker",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "content-security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "motion",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "regression",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "responsive",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "loading",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "lighthouse",
+          "status": "FAIL",
+          "exitCode": 1
+        }
+      ]
+    },
+    "security": "https://github.com/suryasuren/vizha-invite/actions/runs/44650705122",
+    "openapi": "https://github.com/suryasuren/vizha-invite/actions/runs/44650704893",
+    "ledger": "https://github.com/suryasuren/vizha-invite/actions/runs/44650704897",
+    "note": "The three latter checks passed. No blanket production acceptance is inferred from the passing subsets."
   }
 }
