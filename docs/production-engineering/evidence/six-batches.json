@@ -6093,7 +6093,8 @@
         "monitoringConnections": 1
       }
     },
-    "scope": "Eight-hour generated-data local workload; not hosted acceptance. The Mac idle-sleep assertion is active. A protected staging build ran on the same Mac during the first minutes; that activity is included in the observed measurements."
+    "scope": "Eight-hour generated-data local workload; not hosted acceptance. The Mac idle-sleep assertion is active. A protected staging build ran on the same Mac during the first minutes; that activity is included in the observed measurements.",
+    "concurrentHostWork": "Protected preview build ran during the first minutes. An isolated editor first-paint production build/browser experiment started around 02:06 UTC on the same Mac. Resource/latency samples include this activity; this is not a dedicated-host benchmark."
   },
   "currentSourceAcceptance35": {
     "checkedAt": "2026-11-20T01:50:36.741700+00:00",
@@ -6271,5 +6272,189 @@
     "sourceCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
     "evidence": "docs/production-engineering/hosted-security-boundaries.json",
     "scope": "Actual protected preview, no provider sends or customer mutations. Corrected canonical hidden-file path; initial redirect rejection retained. Full release-domain/edge and wider security acceptance remain open."
+  },
+  "cleanFrontend35": {
+    "revision": "35e3776cbab5e43e897e787316cc08ff68093d46",
+    "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44654688506",
+    "conclusion": "FAIL: mobile Lighthouse only",
+    "functionalSuitesPassed": 25,
+    "suites": [
+      {
+        "suite": "http",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "load",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "api-contracts",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "catalogue-templates",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "photo-uploads",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-recovery",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "http-deadlines",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "download-network",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "delivery-download",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "audit",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "page-initialization",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "cart-navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "notifications",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "payments",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "cart",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "personalization",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "session-sync",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "delivery-worker",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "content-security",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "motion",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "regression",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "responsive",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "loading",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "lighthouse",
+        "status": "FAIL",
+        "exitCode": 1
+      }
+    ],
+    "lighthouse": [
+      {
+        "route": "/",
+        "formFactor": "mobile",
+        "lcpMs": 2987.7999999999997,
+        "performance": 0.94
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "mobile",
+        "lcpMs": 3786.361,
+        "performance": 0.87
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "mobile",
+        "lcpMs": 5188.833800000001,
+        "performance": 0.8
+      },
+      {
+        "route": "/",
+        "formFactor": "desktop",
+        "lcpMs": 1105.4511999999997,
+        "performance": 0.98
+      },
+      {
+        "route": "/e-invitations/",
+        "formFactor": "desktop",
+        "lcpMs": 797.86125,
+        "performance": 0.99
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "formFactor": "desktop",
+        "lcpMs": 1168.3068000000003,
+        "performance": 0.97
+      }
+    ],
+    "qualityDatabaseCleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_5521b7b1b6f84a4da3eeb96824064537",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "scope": "All 25 functional suites pass; mobile LCP and catalogue/editor performance scores remain below the unchanged gates. No whole-product release approval."
   }
 }
