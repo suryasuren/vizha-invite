@@ -10,7 +10,6 @@ import {
 } from "../../src/server/database/pool";
 import { createAuthentication } from "../../src/server/auth/factory";
 import { handleAuth } from "../../src/server/auth/handler";
-import { qualityFixtureEmail } from "../../scripts/backend/quality-fixtures";
 
 // Exercise real session/profile endpoints; only OTP delivery is captured locally.
 export async function authenticateTestContext(
@@ -24,7 +23,12 @@ export async function authenticateTestContext(
   assert(generatedTestDatabase(base.databaseURL, base.databaseId));
   assert.equal(origin, base.origin);
   const pool = createPool(base);
-  const email = qualityFixtureEmail(process.env.VIZHA_QUALITY_RUN_ID || "");
+  const runId = process.env.VIZHA_QUALITY_RUN_ID || "";
+  assert.match(
+    runId,
+    /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
+  );
+  const email = `quality-${runId}-${randomUUID()}@example.invalid`;
   const config = {
     ...base,
     emailAllowlist: [email],

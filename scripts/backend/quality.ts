@@ -6,9 +6,6 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { withIsolatedTestDatabase } from "./isolated-test-database";
 import { seedTestCatalogue } from "./seed-test-catalogue";
-import { cleanupQualityFixtures } from "./quality-fixtures";
-import { backendConfig } from "../../src/server/environment";
-import { createPool } from "../../src/server/database/pool";
 
 const suites: Record<string, string[]> = {
   http: ["tests/performance/http.mjs"],
@@ -158,6 +155,7 @@ await withIsolatedTestDatabase(async (env) => {
   process.on("SIGTERM", interrupt);
   await mkdir("performance-results/quality", { recursive: true });
   await writeFile("performance-results/quality/suites.json", "[]\n");
+  await rm("performance-results/quality/fixture-cleanup.json", { force: true });
   const log = await open("performance-results/quality/server.log", "w");
   try {
     // Never overwrite an existing asset. Only this run's fixture copies are removed.
@@ -236,31 +234,8 @@ await withIsolatedTestDatabase(async (env) => {
     if (ownAssets) await rm(assets, { recursive: true });
     if (ownCover) await rm(cover);
     await log.close();
-    const fixtureConfig = backendConfig();
-    const fixturePool = createPool(fixtureConfig);
-    try {
-      const cleanup = await cleanupQualityFixtures(
-        fixturePool,
-        fixtureConfig,
-        process.env.VIZHA_QUALITY_RUN_ID!,
-      );
-      await writeFile(
-        "performance-results/quality/fixture-cleanup.json",
-        JSON.stringify(cleanup, null, 2) + "\n",
-      );
-    } catch {
-      await writeFile(
-        "performance-results/quality/fixture-cleanup.json",
-        JSON.stringify({
-          status: "FAIL",
-          message:
-            "Generated fixture cleanup failed; inspect the isolated test database.",
-        }) + "\n",
-      );
-      process.exitCode = 1;
-    } finally {
-      await fixturePool.end();
-    }
+    // The outer owner removes the entire generated database, including immutable
+    // purchase fixtures. Row deletion would violate the real order audit rules.
     process.removeListener("SIGINT", interrupt);
     process.removeListener("SIGTERM", interrupt);
   }

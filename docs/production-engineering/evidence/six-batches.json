@@ -5719,5 +5719,104 @@
     "malformedTargetsRejected": 7,
     "staleCleanupSuccessCannotSurviveANewOrInterruptedRun": true,
     "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
+  },
+  "immutableFixtureCleanup": {
+    "checkedAt": "2026-11-20T01:19:03.373396+00:00",
+    "status": "LOCAL PASS; exact-source CI pending",
+    "failedCI": {
+      "url": "https://github.com/suryasuren/vizha-invite/actions/runs/44650704847",
+      "source": "3c540ef580ac93035175f5bfbbe14daeb8ae926e",
+      "suites": [
+        {
+          "suite": "http",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "api-contracts",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "catalogue-templates",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-recovery",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "http-deadlines",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "download-network",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "delivery-download",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "photo-uploads",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "security",
+          "status": "PASS",
+          "exitCode": 0
+        },
+        {
+          "suite": "load",
+          "status": "PASS",
+          "exitCode": 0
+        }
+      ],
+      "fixtureCleanup": "FAIL: obsolete per-user deletion refuses generated immutable purchase fixture",
+      "databaseCleanup": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_9f24fa409b8a426291f1f475b342a904",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      }
+    },
+    "change": "Remove redundant row deletion now that every runner owns a fresh generated database. The guarded outer owner removes all fixture data, including immutable purchase snapshots, verifies database absence and records cleanup separately from suite results. No business trigger is disabled. Old row-cleanup helper/test are removed; database isolation success/failure/crash/preservation rehearsal remains required.",
+    "local": {
+      "backendTests": 83,
+      "backendTestsStatus": "PASS",
+      "isolationRehearsal": {
+        "status": "PASS",
+        "generatedDatabases": 5,
+        "cleanupAfterSuccess": true,
+        "cleanupAfterFailure": true,
+        "cleanupAfterForcedProcessExit": true,
+        "activeConcurrentRunPreserved": true,
+        "existingDatabasesPreserved": true,
+        "malformedTargetsRejected": 7,
+        "staleCleanupSuccessCannotSurviveANewOrInterruptedRun": true,
+        "scope": "Local synthetic databases only; no hosted connection and no disabled business immutability triggers."
+      },
+      "suites": [
+        {
+          "suite": "delivery-download",
+          "status": "PASS",
+          "exitCode": 0
+        }
+      ],
+      "databaseCleanup": {
+        "state": "REMOVED",
+        "status": "PASS",
+        "database": "vizha_test_adcde9cf6ed741a8aa14b1549c9456e9",
+        "removed": true,
+        "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+      }
+    }
   }
 }
