@@ -754,10 +754,41 @@
       "reason": "Paired mobile LCP: home 4143\u21923443ms, catalogue 3685\u21924220ms, editor 4665\u21924666ms. Preserve current font assets."
     },
     "sharedFontStylesheet": {
-      "state": "ADOPTED LOCALLY; CLEAN CI AND HOSTED PREVIEW PENDING",
+      "state": "HOSTED PREVIEW VALIDATED; BACKEND CI PASS; FRONTEND CI PENDING",
       "evidence": "docs/production-engineering/font-css-loading-validation.json",
       "visual": "38/38 exact-pixel comparisons pass; font binaries unchanged",
       "remaining": "All three mobile LCP values exceed 2500ms. No item promoted to complete."
+    },
+    "http2PerformanceDiagnostic": {
+      "state": "DIAGNOSTIC COMPLETE; MOBILE ACCEPTANCE STILL OPEN",
+      "evidence": "docs/production-engineering/http2-performance-diagnostic.json"
+    },
+    "http3Followup": {
+      "checkedAt": "2026-11-20T03:13:37.517522+00:00",
+      "exitCode": 0,
+      "headers": [
+        "HTTP/2 200",
+        "content-type: image/webp",
+        "server: cloudflare",
+        "cf-cache-status: HIT"
+      ],
+      "httpsDNS": "\\# 133 0001000001000302683200040008681549B1AC43A49E000500470045 FE0D004114002000201AFFF18F2A3849495300CAE796BA823925E9DF BDBF4B12109970AA8CFA57AE070004000100010012636C6F7564666C 6172652D6563682E636F6D0000000600202606470030340000000000 00681549B1260647003036000000000000AC43A49E",
+      "error": "",
+      "initialDNSQueryInvalid": "System dig did not recognize HTTPS as a type; the initial address-only output is discarded.",
+      "dnsType": 65,
+      "alpn": [
+        "h2"
+      ],
+      "interpretation": "The sampled HTTPS record advertises h2 only; the actual HTTP/2 response has no Alt-Svc. This does not certify HTTP/3 and does not establish that R2 never supports it."
+    },
+    "tamilFontPackaging": {
+      "state": "REJECTED AND REVERTED",
+      "evidence": "docs/production-engineering/tamil-font-packaging-experiment.json"
+    },
+    "ciPostgresSetup": {
+      "state": "LOCAL CHECKS PASS; CLEAN CI PENDING",
+      "evidence": "docs/production-engineering/ci-postgres-tools.json",
+      "acceptance": "The workflow source digest changed. Retain the previous functional evidence, but do not refresh affected acceptance hashes until the new backend CI passes."
     }
   },
   "remaining": [

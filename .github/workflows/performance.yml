@@ -23,11 +23,8 @@ jobs:
       - run: npm run lint && npm run typecheck && npm run format:check
       - run: node scripts/tools/install-age.mjs
       - run: npm run test:unit && npm run test:studio:data
-      - name: Install isolated database tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-16
-          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+      - name: Verify isolated database tools
+        run: bash scripts/tools/prepare-ci-postgres.sh
       - run: npm run backend:setup
       - run: npm run test:backend
       - run: npx playwright install --with-deps chrome firefox webkit

@@ -1,5 +1,5 @@
 {
-  "state": "LOCAL AND PROTECTED PREVIEW VALIDATED; CLEAN CI PENDING",
+  "state": "HOSTED PREVIEW VALIDATED; BACKEND CI PASS; FRONTEND CI PENDING; MOBILE BUDGET OPEN",
   "checkedAt": "2026-11-20T02:54:11.417275+00:00",
   "scope": "Item 774: earlier shared font stylesheet loading with the existing static fonts. Full mobile performance acceptance remains open.",
   "change": [
@@ -399,5 +399,192 @@
     },
     "patch": "/private/tmp/vizha-studio-firstpaint/performance-results/qr-lazy-rejected.patch",
     "log": "/private/tmp/vizha-qr-lazy.log"
+  },
+  "subsequentCataloguePriorityInvestigation": {
+    "state": "NOT ADOPTED",
+    "checkedAt": "2026-11-20T03:11:23.930182+00:00",
+    "source": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "scope": "Preload only the first catalogue cover and lower the decorative lotus priority; preserve all image sources and geometry.",
+    "result": "All nine browser/viewport checks match the responsive source and record one successful cover response across all width variants. Catalogue mobile LCP remained 3688ms, matching the prior 3688ms. No useful measured performance gain; prototype reverted.",
+    "network": [
+      {
+        "browser": "chromium",
+        "width": 390,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "chromium",
+        "width": 768,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "chromium",
+        "width": 1440,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=640&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "firefox",
+        "width": 390,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "firefox",
+        "width": 768,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "firefox",
+        "width": 1440,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=640&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "webkit",
+        "width": 390,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "webkit",
+        "width": 768,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=750&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      },
+      {
+        "browser": "webkit",
+        "width": 1440,
+        "status": "PASS",
+        "source": "http://127.0.0.1:49915/_next/image/?url=%2Fassets%2Fvow-and-bloom%2Fsilk-and-temple.webp&w=640&q=75",
+        "matchingPreload": true,
+        "matchingSizes": true,
+        "lotusPriority": "low",
+        "successfulCoverResponses": 1
+      }
+    ],
+    "lighthouse": [
+      {
+        "route": "/",
+        "lcpMs": 3444.09825,
+        "score": 0.91,
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "lcpMs": 3687.9857500000003,
+        "score": 0.88,
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "lcpMs": 4665.6,
+        "score": 0.83,
+        "contentValid": true
+      }
+    ],
+    "suites": [
+      {
+        "suite": "audit",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "navigation",
+        "status": "PASS",
+        "exitCode": 0
+      },
+      {
+        "suite": "lighthouse",
+        "status": "FAIL",
+        "exitCode": 1
+      }
+    ],
+    "cleanup": {
+      "state": "REMOVED",
+      "status": "PASS",
+      "database": "vizha_test_ff3d10776ee542419e467a433e2e617c",
+      "removed": true,
+      "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+    },
+    "artifacts": "/private/tmp/vizha-studio-firstpaint/performance-results/catalogue-priority",
+    "patch": "/private/tmp/vizha-studio-firstpaint/performance-results/catalogue-priority-rejected.patch",
+    "limits": "Mobile-only diagnostic intentionally does not satisfy full desktop/mobile release coverage. Mobile LCP remains above 2500ms."
+  },
+  "subsequentRouteCSSBundleInvestigation": {
+    "state": "REJECTED AND REVERTED",
+    "scope": "Concatenate the existing route styles in their original order; no declarations removed.",
+    "mobile": [
+      {
+        "route": "/",
+        "lcpMs": 3442.5051999999996,
+        "score": 0.91,
+        "contentValid": true
+      },
+      {
+        "route": "/e-invitations/",
+        "lcpMs": 4065.4461,
+        "score": 0.86,
+        "contentValid": true
+      },
+      {
+        "route": "/studio/?design=1&language=ta",
+        "lcpMs": 4589.603699999999,
+        "score": 0.84,
+        "contentValid": true
+      }
+    ],
+    "comparison": "Home was unchanged versus adopted shared-font loading, catalogue regressed from 3688ms to 4065ms, editor improved only from 4738ms to 4590ms. No consistent overall gain.",
+    "functional": "Accessibility audit and three-engine navigation passed; this does not override the performance regression.",
+    "archive": "/private/tmp/vizha-studio-firstpaint/performance-results/route-css-bundle-rejected",
+    "sourcePatchSha256": "8a73a9304d722fd50129308324fb2544984411ec0d504d97d01fa0e4a7d14df8",
+    "runtimeChangesRetained": false
+  },
+  "ci": {
+    "sourceCommit": "d9bbe4602106a1a8e858e5e7aec0e912bb3919a6",
+    "backend": {
+      "run": 44664112435,
+      "state": "SUCCESS",
+      "completedAt": "2026-11-20T03:14:23Z"
+    },
+    "frontend": {
+      "run": 44664112377,
+      "state": "IN_PROGRESS"
+    }
   }
 }

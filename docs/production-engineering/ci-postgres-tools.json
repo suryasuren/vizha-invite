@@ -1,0 +1,39 @@
+{
+  "state": "IMPLEMENTED; LOCAL CHECKS PASS; CLEAN RUNNER VALIDATION PENDING",
+  "checkedAt": "2026-11-20T03:25:17.306129+00:00",
+  "scope": "CI/CD and automated build/test pipeline rows within 31\u2013100.",
+  "finding": "The d9 frontend job remained at the apt database-install step for over 25 minutes. The same-commit backend log confirms PostgreSQL 16 was already installed and no package was changed by that step.",
+  "change": "Both Ubuntu 24.04 workflows verify six existing PostgreSQL tools before adding their directory to GITHUB_PATH. Missing tools fail explicitly; no package installation or service activation.",
+  "references": [
+    "https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md"
+  ],
+  "localChecks": [
+    {
+      "case": "All six tools validated before path append; spaces preserved",
+      "status": "PASS"
+    },
+    {
+      "case": "Missing restore tool fails without publishing path",
+      "status": "PASS"
+    },
+    {
+      "case": "Missing runner path fails",
+      "status": "PASS"
+    }
+  ],
+  "syntax": "bash -n PASS",
+  "workflowFormat": "Prettier PASS",
+  "remaining": "Full clean CI must run. This removes only the redundant database install; Playwright browser/system dependencies still require their normal setup. No checklist item promoted.",
+  "localInstalledTools": {
+    "status": "PASS",
+    "versions": [
+      "initdb (PostgreSQL) 16.13 (Homebrew)",
+      "pg_ctl (PostgreSQL) 16.13 (Homebrew)",
+      "postgres (PostgreSQL) 16.13 (Homebrew)",
+      "psql (PostgreSQL) 16.13 (Homebrew)",
+      "pg_dump (PostgreSQL) 16.13 (Homebrew)",
+      "pg_restore (PostgreSQL) 16.13 (Homebrew)"
+    ],
+    "note": "Actual local PostgreSQL 16 toolchain; Ubuntu runner validation still pending."
+  }
+}

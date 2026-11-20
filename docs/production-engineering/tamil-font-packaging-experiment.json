@@ -1,0 +1,425 @@
+{
+  "state": "REJECTED AND REVERTED",
+  "checkedAt": "2026-11-20T03:26:26.286558+00:00",
+  "scope": "Lossless packaging of the three retained Invitation Tamil weights; no shipped asset changed.",
+  "masters": [
+    {
+      "family": "invitation-tamil",
+      "originalBytes": 100940,
+      "variableBytes": 72936,
+      "checks": [
+        {
+          "weight": 400,
+          "codepoints": 428,
+          "missing": 0,
+          "metricsChanged": 0,
+          "outlinesChanged": 0,
+          "firstOutlineDifferences": [],
+          "tablesEqual": {
+            "GPOS": false,
+            "GSUB": true,
+            "prep": true,
+            "gasp": true
+          }
+        },
+        {
+          "weight": 600,
+          "codepoints": 428,
+          "missing": 0,
+          "metricsChanged": 0,
+          "outlinesChanged": 0,
+          "firstOutlineDifferences": [],
+          "tablesEqual": {
+            "GPOS": false,
+            "GSUB": true,
+            "prep": true,
+            "gasp": true
+          }
+        },
+        {
+          "weight": 700,
+          "codepoints": 428,
+          "missing": 0,
+          "metricsChanged": 0,
+          "outlinesChanged": 0,
+          "firstOutlineDifferences": [],
+          "tablesEqual": {
+            "GPOS": false,
+            "GSUB": true,
+            "prep": true,
+            "gasp": true
+          }
+        }
+      ]
+    }
+  ],
+  "shaping": [
+    {
+      "family": "invitation-tamil",
+      "weight": 400,
+      "shapedStrings": 181480,
+      "differences": 0,
+      "firstDifferences": [],
+      "originalSHA256": "65058dab427ce396a49fb85bbc55308635adc86eb0f7377c43632cd853f98a25",
+      "candidateSHA256": "65058dab427ce396a49fb85bbc55308635adc86eb0f7377c43632cd853f98a25"
+    },
+    {
+      "family": "invitation-tamil",
+      "weight": 600,
+      "shapedStrings": 181480,
+      "differences": 0,
+      "firstDifferences": [],
+      "originalSHA256": "cd98f278415997db450468f1638aa9cd717eeb5301f057d33d2ab66ec9342f83",
+      "candidateSHA256": "cd98f278415997db450468f1638aa9cd717eeb5301f057d33d2ab66ec9342f83"
+    },
+    {
+      "family": "invitation-tamil",
+      "weight": 700,
+      "shapedStrings": 181480,
+      "differences": 0,
+      "firstDifferences": [],
+      "originalSHA256": "16d2607f964da1540e68864dcfea03626c8e5553c0a87c6511a47b86fc65ef85",
+      "candidateSHA256": "16d2607f964da1540e68864dcfea03626c8e5553c0a87c6511a47b86fc65ef85"
+    }
+  ],
+  "alternateOfficialVariableSourceRejected": {
+    "source": "Pinned official Noto Serif Tamil source already retained in sources.json",
+    "bytes": 56192,
+    "checks": [
+      {
+        "weight": 400,
+        "missing": 0,
+        "metricsChanged": 0,
+        "outlinesChanged": 0
+      },
+      {
+        "weight": 600,
+        "missing": 0,
+        "metricsChanged": 0,
+        "outlinesChanged": 418
+      },
+      {
+        "weight": 700,
+        "missing": 0,
+        "metricsChanged": 0,
+        "outlinesChanged": 13
+      }
+    ]
+  },
+  "alternateOptimizedMastersRejected": [
+    {
+      "family": "invitation-tamil",
+      "originalBytes": 100940,
+      "variableBytes": 73568,
+      "checks": [
+        {
+          "weight": 400,
+          "codepoints": 428,
+          "missing": 0,
+          "metricsChanged": 0,
+          "outlinesChanged": 215,
+          "firstOutlineDifferences": [33, 37, 44, 46, 48],
+          "tablesEqual": {
+            "GPOS": false,
+            "GSUB": true,
+            "prep": true,
+            "gasp": true
+          }
+        },
+        {
+          "weight": 600,
+          "codepoints": 428,
+          "missing": 0,
+          "metricsChanged": 0,
+          "outlinesChanged": 0,
+          "firstOutlineDifferences": [],
+          "tablesEqual": {
+            "GPOS": false,
+            "GSUB": true,
+            "prep": true,
+            "gasp": true
+          }
+        },
+        {
+          "weight": 700,
+          "codepoints": 428,
+          "missing": 0,
+          "metricsChanged": 0,
+          "outlinesChanged": 240,
+          "firstOutlineDifferences": [33, 37, 38, 39, 46],
+          "tablesEqual": {
+            "GPOS": false,
+            "GSUB": true,
+            "prep": true,
+            "gasp": true
+          }
+        }
+      ]
+    }
+  ],
+  "browserSuites": [
+    {
+      "suite": "audit",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "navigation",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "personalization",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "delivery-worker",
+      "status": "PASS",
+      "exitCode": 0
+    },
+    {
+      "suite": "tamil-variable-http2",
+      "status": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "visual": [
+    {
+      "name": "_about_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-390-search.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-390-preview.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_login_-390-invalid-email.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-1440-preview.png",
+      "changedPixels": 102,
+      "sameSize": true
+    },
+    {
+      "name": "_refunds_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_studio_-390-preview.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_terms_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_studio_-1440-preview.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_about_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_privacy_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_studio_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_-390-search.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_studio_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_terms_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_login_-1440-invalid-email.png",
+      "changedPixels": 69,
+      "sameSize": true
+    },
+    {
+      "name": "_account_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_login_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_refunds_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_help_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_-390-preview.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_printing_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_shipping_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-1440-filtered.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_account_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_login_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_-1440-preview.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-1440-search.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_e-invitations-390-filtered.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_privacy_-390-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_-1440-search.png",
+      "changedPixels": 22,
+      "sameSize": true
+    },
+    {
+      "name": "_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_shipping_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_help_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    },
+    {
+      "name": "_printing_-1440-initial.png",
+      "changedPixels": 0,
+      "sameSize": true
+    }
+  ],
+  "mobileHTTP2": {
+    "summary": [
+      {
+        "transport": "http2",
+        "route": "/",
+        "lcp": 2405.571,
+        "score": 0.98,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 524609
+      },
+      {
+        "transport": "http2",
+        "route": "/e-invitations/",
+        "lcp": 2554.8376,
+        "score": 0.96,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2"],
+        "bytes": 429696
+      },
+      {
+        "transport": "http2",
+        "route": "/studio/?design=1&language=ta",
+        "lcp": 3012.9944,
+        "score": 0.95,
+        "contentValid": true,
+        "errors": [],
+        "protocols": ["h2", "data"],
+        "bytes": 510357
+      }
+    ],
+    "proxyProtocols": {
+      "2.0": 275
+    }
+  },
+  "decision": "Although 28,004 font bytes were saved and the editor screenshot matched, LCP only improved from 3048ms to 3013ms in the HTTP/2 sample. This small difference does not establish a repeatable improvement or meet 2500ms. Three of 38 general screenshots also differed slightly outside the editor; no tolerance relaxed. Avoid introducing another generated font asset without demonstrated benefit.",
+  "cleanup": {
+    "state": "REMOVED",
+    "status": "PASS",
+    "database": "vizha_test_445759804d924913805fd3caa1a6a866",
+    "removed": true,
+    "scope": "Database cleanup only; test results are reported separately. Only this generated local database was removed; existing databases were preserved."
+  },
+  "artifactDirectory": "/private/tmp/vizha-studio-firstpaint/performance-results/tamil-variable-rejected"
+}
