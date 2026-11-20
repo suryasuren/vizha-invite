@@ -5006,7 +5006,15 @@
           }
         ]
       },
-      "injectionFixtureFollowup": "Fresh context/document per independent hostile-input fixture now passes locally in Chromium, Firefox and WebKit with all security assertions retained. Clean CI is next."
+      "injectionFixtureFollowup": "Fresh context/document per independent hostile-input fixture now passes locally in Chromium, Firefox and WebKit with all security assertions retained. Clean CI is next.",
+      "fixtureTypeCheck": {
+        "failedRevision": "61518b38e288cd2317652989a42364b55199dfa2",
+        "backend": "https://github.com/suryasuren/vizha-invite/actions/runs/44650350168",
+        "frontend": "https://github.com/suryasuren/vizha-invite/actions/runs/44650350060",
+        "failure": "TS7006: archive callback in the new hosted fixture lacked an explicit type. Product unit tests passed; subsequent gates did not run.",
+        "fix": "Explicit archive stream/size/digest/page type added to the fixture. Local backend TypeScript check now passes; no compiler setting relaxed.",
+        "state": "AWAITING CLEAN CI"
+      }
     },
     "storageAcceptance": {
       "status": "PASS",

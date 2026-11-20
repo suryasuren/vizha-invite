@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import sharp from "sharp";
+import type { Readable } from "node:stream";
 import {
   S3Client,
   DeleteObjectCommand,
@@ -159,19 +160,28 @@ try {
         deliveryArchiveConfig("staging", "writer"),
       );
       try {
-        await withDeliveryArchive(pages, async (archive) => {
-          await store.publish(f.itemId, archive, source);
-          f.archive = {
-            bytes: archive.bytes,
-            sha256: archive.sha256,
-            pageSHA256: createHash("sha256").update(bytes).digest("hex"),
-            pageBytes: bytes.length,
-            pages: 2,
-            width: 1440,
-            height: 1920,
-          };
-          await save(f);
-        });
+        await withDeliveryArchive(
+          pages,
+          async (archive: {
+            bytes: number;
+            sha256: string;
+            contentMD5: string;
+            pages: number;
+            open(): Readable;
+          }) => {
+            await store.publish(f.itemId, archive, source);
+            f.archive = {
+              bytes: archive.bytes,
+              sha256: archive.sha256,
+              pageSHA256: createHash("sha256").update(bytes).digest("hex"),
+              pageBytes: bytes.length,
+              pages: 2,
+              width: 1440,
+              height: 1920,
+            };
+            await save(f);
+          },
+        );
       } finally {
         store.close();
       }
