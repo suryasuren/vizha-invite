@@ -1750,8 +1750,8 @@ export default function initialize(scope, services) {
           notify(status.textContent);
           return;
         }
-        if ((api.getDoc().fonts || []).length >= 4) {
-          status.textContent = "A project supports up to four uploaded fonts.";
+        if ((api.getDoc().fonts || []).length >= 8) {
+          status.textContent = "A project supports up to eight uploaded fonts.";
           notify(status.textContent);
           return;
         }

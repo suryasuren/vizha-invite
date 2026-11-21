@@ -236,7 +236,7 @@ export function createDocumentModel() {
               ) &&
               f.src.length < 2800000,
           )
-          .slice(0, 4)
+          .slice(0, 8)
       : [];
     doc.name = String(raw.name || "Invitation").slice(0, 100);
     doc.pageId =

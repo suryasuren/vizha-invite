@@ -344,12 +344,18 @@ await test(
     const fonts = [
       { name: "bad';}", src: "data:font/woff;base64,AA==" },
       { name: "Remote", src: "https://example.com/f.woff" },
-      ...Array.from({ length: 5 }, (_, i) => ({
+      ...Array.from({ length: 9 }, (_, i) => ({
         name: "Font " + i,
         src: "data:font/woff2;base64,AA==",
       })),
     ];
-    assert.equal(core.validate(document({ fonts })).fonts.length, 4);
+    assert.equal(core.validate(document({ fonts })).fonts.length, 8);
+    const five = core.validate(document({ fonts: fonts.slice(2, 7) }));
+    assert.equal(five.fonts.length, 5);
+    assert.equal(
+      core.validate(JSON.parse(JSON.stringify(five))).fonts.length,
+      5,
+    );
   },
 );
 await test(
