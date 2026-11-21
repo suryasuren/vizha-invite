@@ -20,3 +20,6 @@ performance-results/
 
 .next-backend-test/
 .next-quality-test/
+
+# Generated from editable route CSS by next.config.ts
+/public/assets/style-bundles/

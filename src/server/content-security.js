@@ -16,9 +16,9 @@ export function contentSecurityPolicy({
       : "script-src 'none'",
     // Invitation artwork and the existing interface use dynamic inline styles.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://*.razorpay.com https://*.razorpay.in${storage}`,
+    `img-src 'self' data: blob: https://*.razorpay.com https://*.razorpay.in https://assets.vizhainvites.com${storage}`,
     `font-src 'self' data: blob:${storage}`,
-    `connect-src 'self' https://*.razorpay.com https://*.razorpay.in${storage}${development ? " ws:" : ""}`,
+    `connect-src 'self' https://*.razorpay.com https://*.razorpay.in https://assets.vizhainvites.com${storage}${development ? " ws:" : ""}`,
     "frame-src https://*.razorpay.com https://*.razorpay.in",
     "object-src 'none'",
     "base-uri 'self'",

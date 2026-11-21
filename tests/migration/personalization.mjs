@@ -462,12 +462,16 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const requested = new Promise((resolve) => {
           styleRequested = resolve;
         });
-        await page.route("**/assets/premium.css", async (route) => {
-          const response = await route.fetch();
-          styleRequested();
-          await delayed;
-          await route.fulfill({ response });
-        });
+        // The cart route loads one bundled stylesheet (see style-groups.json).
+        await page.route(
+          "**/assets/style-bundles/cart-*.css",
+          async (route) => {
+            const response = await route.fetch();
+            styleRequested();
+            await delayed;
+            await route.fulfill({ response });
+          },
+        );
         try {
           await page.locator("#add-to-cart-button").click();
           await requested;
@@ -486,7 +490,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           );
         } finally {
           releaseStyle();
-          await page.unroute("**/assets/premium.css");
+          await page.unroute("**/assets/style-bundles/cart-*.css");
         }
       },
     );
@@ -659,6 +663,16 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             document.activeElement.hasAttribute("data-quick-add"),
           ),
           true,
+        );
+        // A success toast confirms the add and offers a shortcut to the cart.
+        const addedToast = page.locator(
+          '.app-notification[data-tone="success"]',
+          { hasText: "Added to your cart." },
+        );
+        await addedToast.waitFor();
+        assert.equal(
+          await addedToast.locator(".app-notification-action").innerText(),
+          "View cart",
         );
         const added = await snapshot();
         const newKey = Object.keys(added).find(

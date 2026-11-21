@@ -104,7 +104,7 @@ export function CheckoutDetailsDialog() {
               <span data-save-arrow aria-hidden="true">
                 →
               </span>
-              <span className="cart-save-spinner" aria-hidden="true" hidden />
+              <span className="vz-pending-bar" aria-hidden="true" hidden />
             </button>
           </div>
         </footer>

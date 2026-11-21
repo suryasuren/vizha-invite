@@ -1,3 +1,4 @@
+import { skeletonMarkup } from "../../../lib/loading-skeleton.js";
 import {
   loadCatalogue as fetchCatalogue,
   assetURL,
@@ -142,7 +143,7 @@ export default function initialize(scope) {
     loading = true;
     for (const container of ["#saved-designs", "#recent-designs"])
       $(container).innerHTML =
-        '<p class="notice">Loading your saved designs…</p>';
+        skeletonMarkup;
     try {
       const data = await fetchCatalogue(scope);
       if (!Array.isArray(data.products)) throw new Error("Invalid catalogue");

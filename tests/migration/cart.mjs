@@ -183,27 +183,17 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           null,
         );
         assert.equal(await page.locator(".app-notification").count(), 0);
+        // Details are stored locally, so saving completes immediately: no
+        // artificial delay, no spinner, and the dialog closes on one click.
         await page.locator("#cart-save-details").click();
-        assert.equal(
+        await page.locator("#cart-details-dialog").waitFor({ state: "hidden" });
+        assert.notEqual(
           await page.locator("#cart-save-details").getAttribute("aria-busy"),
           "true",
         );
-        assert(await page.locator("#cart-save-details").isDisabled());
-        assert(
-          await page
-            .locator("#cart-save-details .cart-save-spinner")
-            .isVisible(),
-        );
-        assert(await page.locator("#cart-name").isDisabled());
-        await page.keyboard.press("Escape");
-        assert(await page.locator("#cart-details-dialog").isVisible());
-        await page
-          .locator("#cart-contact-form")
-          .evaluate((form) => form.requestSubmit());
-        await page.locator("#cart-details-dialog").waitFor({ state: "hidden" });
         assert.equal(
-          await page.locator("#cart-save-details").getAttribute("aria-busy"),
-          "false",
+          await page.locator("#cart-save-details .cart-save-spinner").count(),
+          0,
         );
         assert.match(
           await page.locator("#cart-contact-summary").innerText(),

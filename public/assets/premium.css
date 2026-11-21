@@ -386,7 +386,6 @@ body[data-page] .language-settings select:hover {border-color:var(--maroon)}
 body[data-page] .language-settings select:focus-visible {outline:none;border-color:var(--maroon);box-shadow:0 0 0 4px rgba(104,31,53,.12)}
 body[data-page] .language-settings .state-suggestion {margin:8px 0 0;font-size:13px;color:var(--muted)}
 body[data-page] .language-settings .state-suggestion:empty {display:none}
-body[data-page] .language-settings #use-state-suggestion {align-self:flex-start;min-height:32px;margin:2px 0 0;font:700 13px/1 var(--text);color:var(--maroon)}
 body[data-page] .language-settings label[for=preferred-invitation-language] {margin-top:18px}
 body[data-page] .language-settings form>.button-primary {width:100%;min-height:48px;margin-top:22px;border-radius:999px}
 body[data-page] .language-settings .location-status {margin:12px 0 0;font-size:13px;font-weight:600;color:var(--maroon)}
@@ -700,7 +699,7 @@ body[data-page] .vz-occasions .vz-section-head h2 {font-size:clamp(25px,2.3vw,30
 .vz-occ-banners .vz-occasion-art {
  display:block;position:absolute;z-index:1;right:10px;bottom:auto;top:50%;
  width:39%;max-width:132px;height:auto;aspect-ratio:3/4;
- padding:0;border-radius:0;background:transparent image-set(url('/_next/image?url=%2Fassets%2Foccasion-ink-artwork.webp&w=640&q=75') 1x,url('/_next/image?url=%2Fassets%2Foccasion-ink-artwork.webp&w=1080&q=75') 2x) 0 0 / 400% 200% no-repeat;
+ padding:0;border-radius:0;background:transparent image-set(url('/_next/image/?url=%2Fassets%2Foccasion-ink-artwork.webp&w=640&q=75') 1x,url('/_next/image/?url=%2Fassets%2Foccasion-ink-artwork.webp&w=1080&q=75') 2x) 0 0 / 400% 200% no-repeat;
  /* Ink transitions are painted into the artwork, preserving complete subjects. */
  overflow:hidden;transform:translateY(-50%);transform-origin:50% 50%;
  transition:transform 350ms cubic-bezier(.2,.7,.2,1);

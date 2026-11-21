@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { LiveLink } from "@/components/LiveLink";
 import Link from "next/link";
 
@@ -17,9 +18,14 @@ export function StudioView() {
           ← <span>Back to design</span>
         </LiveLink>
 
-        <Link className="studio-brand" href="/" aria-label="Vizha Invites home">
-          Vizha <span>Invites</span>
-          <small>STUDIO</small>
+        <Link
+          className="studio-brand"
+          href="/"
+          aria-label="Vizha Invites Studio home"
+        >
+          {/* The space keeps "Invites STUDIO" separate in the accessible name;
+              whitespace between flex items is not rendered. */}
+          Vizha <span>Invites</span> <small>STUDIO</small>
         </Link>
 
         <div className="studio-title">
@@ -110,7 +116,13 @@ export function StudioView() {
               </button>
             ))}
           </div>
-          <section id="details-panel"></section>
+          <section id="details-panel">
+            {/* Replaced by the editor's wording form once it loads. */}
+            <LoadingSkeleton
+              kind="fields"
+              label="Loading your invitation wording…"
+            />
+          </section>
           <section id="pages-panel" hidden></section>
           <section id="colours-panel" hidden></section>
 
@@ -334,7 +346,7 @@ export function StudioView() {
               className="studio-loading studio-initial-loading"
               role="status"
             >
-              Preparing your invitation…
+              <LoadingSkeleton kind="card" label="Preparing your invitation…" />
             </div>
             <div id="canvas-wrap" />
           </div>

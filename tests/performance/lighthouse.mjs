@@ -7,11 +7,14 @@ const phase = process.env.AUDIT_PHASE || "optimized",
 if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname))
   throw Error("Use a local server.");
 const dir = `performance-results/${phase}/lighthouse`;
+// With QUALITY_HTTP2, Chrome reaches the TLS transport (pinned test key) and
+// Node metadata requests use the plain-HTTP backend behind it.
+const metadataBase = process.env.VIZHA_QUALITY_HTTP_ORIGIN || base;
 await mkdir(dir, { recursive: true });
 const summary = [];
 const staging = process.env.APP_ENV === "staging";
 const robots = staging
-  ? await fetch(new URL("/robots.txt", base)).then((r) => r.text())
+  ? await fetch(new URL("/robots.txt", metadataBase)).then((r) => r.text())
   : "";
 await writeFile(`${dir}/summary.json`, "[]\n");
 const profiles = process.env.AUDIT_PROFILES?.split(",") || lighthouseProfiles;
@@ -20,7 +23,16 @@ if (!profiles.length || profiles.some((p) => !lighthouseProfiles.includes(p)))
 for (const formFactor of profiles)
   for (const route of lighthouseRoutes) {
     const chrome = await launch({
-      chromeFlags: ["--headless=new", "--no-first-run"],
+      chromeFlags: [
+        "--headless=new",
+        "--no-first-run",
+        ...(process.env.VIZHA_TEST_TLS_SPKI
+          ? [
+              "--ignore-certificate-errors-spki-list=" +
+                process.env.VIZHA_TEST_TLS_SPKI,
+            ]
+          : []),
+      ],
       chromePath: process.env.CHROME_PATH,
     });
     try {
@@ -64,12 +76,13 @@ for (const formFactor of profiles)
         (route.split("?")[0].replaceAll("/", "_") || "home") + "-" + formFactor;
       await writeFile(`${dir}/${name}.json`, report);
       const headers = staging
-        ? (await fetch(base + route, { method: "HEAD" })).headers
+        ? (await fetch(metadataBase + route, { method: "HEAD" })).headers
         : null;
       summary.push({
         route,
         formFactor,
         version: lhr.lighthouseVersion,
+        transport: base.startsWith("https:") ? "http2" : "http1.1",
         environment: staging ? "staging" : "production",
         seoScope: staging
           ? "technical SEO; staging intentionally noindex"

@@ -38,7 +38,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const request = new Promise((resolve) => {
       requested = resolve;
     });
-    await page.route("**/assets/cart.css", async (route) => {
+    // The cart route loads one bundled stylesheet (see style-groups.json).
+    await page.route("**/assets/style-bundles/cart-*.css", async (route) => {
       const response = await route.fetch();
       requested();
       await gate;
@@ -66,7 +67,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       await page.evaluate(() => window.__navigationMarker),
       "same-document",
     );
-    await page.unroute("**/assets/cart.css");
+    await page.unroute("**/assets/style-bundles/cart-*.css");
     for (const width of [320, 390, 430, 540, 768]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => document.fonts.ready);

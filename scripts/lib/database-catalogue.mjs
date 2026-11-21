@@ -1,5 +1,7 @@
 import { tsImport } from "tsx/esm/api";
 import nextEnv from "@next/env";
+import { templateFontPath } from "../../src/server/catalogue-presentation.js";
+import {createHash} from "node:crypto";
 import { trustedRenderAsset } from "../../src/server/delivery/render-assets.js";
 
 export async function databaseCatalogue(designIds) {
@@ -59,7 +61,7 @@ export async function databaseRenderAssets(design) {
   try {
     await assertDatabaseIdentity(pool, config);
     const { rows } = await pool.query(
-      "SELECT r.assets FROM product_template_revisions r JOIN products p ON p.id=r.product_id WHERE p.legacy_design_id=$1",
+      "SELECT r.assets,r.document,r.revision FROM product_template_revisions r JOIN products p ON p.id=r.product_id WHERE p.legacy_design_id=$1",
       [design],
     );
     const ref =
@@ -69,6 +71,10 @@ export async function databaseRenderAssets(design) {
       for (const asset of Object.values(row.assets)) {
         if (trustedRenderAsset(asset, ref)) assets.set(asset.url, asset);
       }
+    for (const row of rows) for (const page of [row.document, ...(row.document.pages || [])]) for (const font of page.fonts || []) {
+      const path = templateFontPath(design,row.revision,font.src);
+      if(path) { const body = Buffer.from(font.src.split(",")[1],"base64"); assets.set(path,{body,bytes:body.length,sha256:createHash("sha256").update(body).digest("hex"),mimeType:"font/woff2"}); }
+    }
     const aliases = await pool.query(
       "SELECT path,target_url FROM catalogue_asset_aliases WHERE target_url=ANY($1::text[])",
       [[...assets.keys()]],

@@ -181,6 +181,7 @@ export default function initialize(scope, services) {
       const card = tree.content.firstElementChild;
       card.style.width = `${doc.width}px`;
       card.style.transform = `scale(${zoom})`;
+      card.style.setProperty("--studio-scale", String(zoom));
       $("#canvas-wrap").style.width = `${doc.width * zoom}px`;
       $("#canvas-wrap").style.height = `${doc.height * zoom}px`;
       const byId = new Map(doc.layers.map((l) => [l.id, l]));
@@ -200,6 +201,10 @@ export default function initialize(scope, services) {
       // Attribute serialization rounds CSS transforms; keep the fitted scale
       // precise when reusing the initial artwork node.
       $("#canvas-wrap").firstElementChild.style.transform = `scale(${zoom})`;
+      $("#canvas-wrap").firstElementChild.style.setProperty(
+        "--studio-scale",
+        String(zoom),
+      );
       inspector?.positionToolbar();
     }
     function renderLayers() {
@@ -510,9 +515,23 @@ export default function initialize(scope, services) {
             : old,
       );
       if (isImportedTemplate(product)) {
+        const template = core.validate(product.templateDocument);
+        if (!template) throw Error("This invitation template is unavailable.");
+        // Load the fonts this design actually uses, before fitting edited wording.
+        const custom = document.createElement("style");
+        custom.textContent = core.customFonts(template);
+        scope.appendBody(custom);
+        const faces = new Map(
+          template.layers
+            .filter((l) => l.type === "text")
+            .map((l) => [l.font, l]),
+        );
         await Promise.all(
-          [400, 600, 700].map((weight) =>
-            document.fonts.load(`${weight} 40px "Invitation Tamil"`, "திருமணம்"),
+          [...faces.values()].map((l) =>
+            document.fonts.load(
+              `${l.italic ? "italic" : "normal"} ${l.weight} 40px "${l.font}"`,
+              l.text || "A",
+            ),
           ),
         );
         return core.validate(importedDocument(content, product));

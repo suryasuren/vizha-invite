@@ -8,7 +8,7 @@ Build with `npm run build`, run `npm run preview`, and install browsers with `np
 - `../migration/motion.mjs` (`npm run test:motion`): rapid tab changes, retained catalogue cards, keyboard focus, account history, editor canvas preservation, animation cancellation and normal/reduced-motion preferences in Chromium, Firefox and WebKit.
 - `responsive.mjs`: 132 route/viewport checks, including touch-sized, tablet, landscape and ultrawide layouts.
 - `http.mjs`: Next HTML compression, cache validation, security headers, direct routes, redirects and 404 behavior.
-- `lighthouse.mjs`: explicit desktop/mobile lab profiles. `budgets.mjs` reports whether LCP, CLS and TBT targets pass; existing baseline failures are not waived by a migration.
+- `lighthouse.mjs`: explicit desktop/mobile lab profiles. `budgets.mjs` reports whether LCP, CLS and TBT targets pass; existing baseline failures are not waived by a migration. The local server speaks HTTP/1.1 (six queued connections in Lighthouse's simulation); production CDNs use multiplexed HTTP/2. Run `QUALITY_HTTP2=true npm run test:quality -- lighthouse` for the production-like transport. Each summary row records its `transport`.
 
 To compare two captures from the same browser, viewport and rendering settings:
 

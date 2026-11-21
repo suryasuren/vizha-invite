@@ -1,11 +1,16 @@
+import { qualityHTTP2 } from "./quality-http2.mjs";
 import nextEnv from "@next/env";
-import { constants } from "node:fs";
-import { cp, copyFile, mkdir, open, rm, writeFile } from "node:fs/promises";
+import { readFile, mkdir, open, rm, writeFile } from "node:fs/promises";
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createServer } from "node:net";
 import { withIsolatedTestDatabase } from "./isolated-test-database";
 import { seedTestCatalogue } from "./seed-test-catalogue";
+
+import {
+  readPublishedTestCatalogue,
+  seedPublishedTestCatalogue,
+} from "./published-test-catalogue";
 
 const suites: Record<string, string[]> = {
   http: ["tests/performance/http.mjs"],
@@ -50,6 +55,7 @@ const selected = process.argv.slice(2);
 if (!selected.length) selected.push(...Object.keys(suites));
 const availableSuites = {
   ...suites,
+  "published-performance": ["tests/performance/published.mjs"],
   capacity: ["tests/performance/capacity.mjs"],
 };
 const capacityDurations: Record<string, number> = {
@@ -76,10 +82,16 @@ const port = await new Promise<number>((resolve, reject) => {
     socket.close((error) => (error ? reject(error) : resolve(address.port)));
   });
 });
-const origin = `http://127.0.0.1:${port}`;
+const transport =
+  process.env.QUALITY_HTTP2 === "true" ? await qualityHTTP2(port) : null;
+const origin = transport?.origin || `http://127.0.0.1:${port}`;
+if (transport) process.env.VIZHA_TEST_TLS_SPKI = transport.spki;
 nextEnv.loadEnvConfig(process.cwd(), true);
 if (process.env.APP_ENV && process.env.APP_ENV !== "staging")
   throw Error("Quality tests are local Staging only.");
+const published = selected.includes("published-performance")
+  ? await readPublishedTestCatalogue()
+  : null;
 await withIsolatedTestDatabase(async (env) => {
   Object.assign(process.env, env);
   Object.assign(process.env, {
@@ -101,13 +113,14 @@ await withIsolatedTestDatabase(async (env) => {
     PAYMENT_DATA_KEY: randomBytes(32).toString("hex"),
     PAYMENT_STORE: "local",
     AUDIT_URL: origin,
+    // The optional HTTP/2 transport proxies this backend; Node-side metadata
+    // checks use it directly instead of trusting the loopback test certificate.
+    VIZHA_QUALITY_HTTP_ORIGIN: `http://127.0.0.1:${port}`,
   });
   await seedTestCatalogue();
+  if (published) await seedPublishedTestCatalogue(published);
   const children = new Set<ChildProcess>();
-  const assets = "public/assets/invitations/invitation-0001";
-  const cover = "public/assets/vow-and-bloom/silk-and-temple.webp";
-  let ownAssets = false,
-    ownCover = false;
+  const previousTypes = await readFile("next-env.d.ts", "utf8");
   const results: { suite: string; status: string; exitCode: number }[] = [];
   function launch(
     args: string[],
@@ -163,18 +176,6 @@ await withIsolatedTestDatabase(async (env) => {
   await rm("performance-results/quality/fixture-cleanup.json", { force: true });
   const log = await open("performance-results/quality/server.log", "w");
   try {
-    // Never overwrite an existing asset. Only this run's fixture copies are removed.
-    await mkdir("public/assets/invitations", { recursive: true });
-    await mkdir(assets);
-    ownAssets = true;
-    await cp("tests/fixtures/invitation-legacy", assets, { recursive: true });
-    await mkdir("public/assets/vow-and-bloom", { recursive: true });
-    await copyFile(
-      "tests/fixtures/invitation-legacy-cover.webp",
-      cover,
-      constants.COPYFILE_EXCL,
-    );
-    ownCover = true;
     if (await run(["node_modules/next/dist/bin/next", "build"]))
       throw Error("Quality build failed.");
     const server = launch(
@@ -193,7 +194,7 @@ await withIsolatedTestDatabase(async (env) => {
       if (server.exitCode !== null || server.signalCode)
         throw Error("Quality server exited before readiness.");
       try {
-        const response = await fetch(`${process.env.AUDIT_URL}/api/health/`, {
+        const response = await fetch(`http://127.0.0.1:${port}/api/health/`, {
           signal: AbortSignal.timeout(1000),
         });
         if (response.ok) {
@@ -237,12 +238,15 @@ await withIsolatedTestDatabase(async (env) => {
     while (children.size && Date.now() < deadline)
       await new Promise((resolve) => setTimeout(resolve, 50));
     for (const child of children) stop(child, "SIGKILL");
-    if (ownAssets) await rm(assets, { recursive: true });
-    if (ownCover) await rm(cover);
+    const generatedTypes = await readFile("next-env.d.ts", "utf8");
+    if (generatedTypes.includes(".next-quality-test/"))
+      await writeFile("next-env.d.ts", previousTypes);
     await log.close();
     // The outer owner removes the entire generated database, including immutable
     // purchase fixtures. Row deletion would violate the real order audit rules.
     process.removeListener("SIGINT", interrupt);
     process.removeListener("SIGTERM", interrupt);
   }
-}, "quality");
+}, "quality").finally(async () => {
+  await transport?.close();
+});

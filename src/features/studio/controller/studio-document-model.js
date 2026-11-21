@@ -231,9 +231,7 @@ export function createDocumentModel() {
             (f) =>
               f &&
               /^[a-zA-Z0-9 -]{1,60}$/.test(f.name) &&
-              /^data:(font\/(woff2?|ttf)|application\/(font-woff|octet-stream|x-font-ttf));base64,[A-Za-z0-9+/=]+$/.test(
-                f.src,
-              ) &&
+              (/^data:(font\/(woff2?|ttf)|application\/(font-woff|octet-stream|x-font-ttf));base64,[A-Za-z0-9+/=]+$/.test(f.src) || /^\/assets\/(catalogue\/[a-f0-9]{64}|template-fonts\/\d+\/[a-zA-Z0-9_-]{1,100}\/[a-f0-9]{64})\.woff2$/.test(f.src)) &&
               f.src.length < 2800000,
           )
           .slice(0, 8)
@@ -314,7 +312,7 @@ export function createDocumentModel() {
         !l.qr && (l.photo || l.imageEditing)
           ? `object-fit:${l.photo ? (l.photoFit === "contain" ? "contain" : "cover") : l.imageFit || "fill"};object-position:${l.cropX ?? 50}% ${l.cropY ?? 50}%;transform:scale(${l.cropZoom || 1});transform-origin:${l.cropX ?? 50}% ${l.cropY ?? 50}%;filter:brightness(${l.brightness ?? 100}%) contrast(${l.contrast ?? 100}%) saturate(${l.saturation ?? 100}%) sepia(${l.warmth || 0}%) hue-rotate(${l.hue || 0}deg);`
           : "";
-      content = `<div class="studio-image-frame" style="width:100%;height:100%;overflow:hidden;border-radius:${l.photoFrame === "circle" ? "50%" : l.photoFrame === "rounded" ? "12%" : "0"}"><img ${options.thumbnail || options.displayScale ? responsiveImageAttributes(l.src, l.w, l.h, options.thumbnail ? "22px" : `${Math.ceil(l.w * options.displayScale * (l.cropZoom || 1))}px`) : `src="${escapeHTML(l.src)}"`} ${options.thumbnail ? 'loading="lazy" fetchpriority="low"' : 'decoding="async"'} alt="${l.qr ? escapeHTML(l.label) : ""}" draggable="false" style="display:block;width:100%;height:100%;max-height:none;pointer-events:none;${photoStyle}"></div>`;
+      content = `<div class="studio-image-frame" style="width:100%;height:100%;overflow:hidden;border-radius:${l.photoFrame === "circle" ? "50%" : l.photoFrame === "rounded" ? "12%" : "0"}"><img ${(options.thumbnail || options.displayScale) && !l.qr ? responsiveImageAttributes(l.src, l.w, l.h, options.thumbnail ? "22px" : `${Math.ceil(l.w * options.displayScale * (l.cropZoom || 1))}px`) : `src="${escapeHTML(l.src)}"`} ${options.thumbnail ? 'loading="lazy" fetchpriority="low"' : 'decoding="async"'} alt="${l.qr ? escapeHTML(l.label) : ""}" draggable="false" style="display:block;width:100%;height:100%;max-height:none;pointer-events:none;${photoStyle}"></div>`;
     } else {
       const visibleText = (text) =>
         l.textCase === "capitalize" ? text.toLocaleLowerCase("en") : text;
@@ -386,7 +384,7 @@ export function createDocumentModel() {
     return (doc.fonts || [])
       .map(
         (f) =>
-          `@font-face{font-family:'${f.name}';src:url('${f.src}');font-display:block;}`,
+          `@font-face{font-family:'${f.name}';src:url('${f.src}');font-display:swap;}`,
       )
       .join("");
   }

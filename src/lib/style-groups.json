@@ -1,0 +1,39 @@
+{
+  "home": [
+    "/styles.css",
+    "/assets/storefront.css",
+    "/assets/premium.css",
+    "/assets/featured-rail.css",
+    "/assets/how-it-works.css",
+    "/assets/hero-invitation-formats.css"
+  ],
+  "catalogue": [
+    "/styles.css",
+    "/assets/storefront.css",
+    "/assets/premium.css",
+    "/assets/catalogue-gallery.css"
+  ],
+  "cart": [
+    "/styles.css",
+    "/assets/storefront.css",
+    "/assets/premium.css",
+    "/assets/cart.css"
+  ],
+  "information": [
+    "/styles.css",
+    "/assets/storefront.css",
+    "/assets/premium.css",
+    "/assets/featured-rail.css",
+    "/assets/how-it-works.css",
+    "/assets/info-pages.css"
+  ],
+  "studio": [
+    "/styles.css",
+    "/assets/storefront.css",
+    "/assets/studio.css",
+    "/assets/studio-advanced.css",
+    "/assets/studio-inspector.css"
+  ],
+  "login": ["/assets/storefront.css", "/login/login.css"],
+  "account": ["/account/account.css"]
+}

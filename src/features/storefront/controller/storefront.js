@@ -1,5 +1,6 @@
 import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import { notify as showNotification } from "@/lib/notifications";
+import { comingSoonMessage } from "@/lib/coming-soon";
 import { initializeInvitationDialog } from "../../personalization/invitation-dialog";
 import { fitInvitationWording } from "../../personalization/fit-wording";
 import {
@@ -7,7 +8,10 @@ import {
   formatPrice,
   emptyCatalogueMarkup,
 } from "../cards";
-import { initializeCatalogueTabs } from "../catalogue-tabs";
+import {
+  initializeCatalogueTabs,
+  initializeFeaturedTabs,
+} from "../catalogue-tabs";
 import { initializeQuickEditor } from "../../personalization/quick-editor";
 import { wording } from "../../personalization/storage";
 import {
@@ -21,6 +25,7 @@ export default function initialize(scope, services) {
   document.documentElement.classList.add("js");
   const $ = (selector) => scope.querySelector(selector);
   const updateTabIndicator = initializeCatalogueTabs(scope);
+  const updateFeaturedTabs = initializeFeaturedTabs(scope);
   const icon = (name) =>
     `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const escapeHTML = (value) =>
@@ -566,7 +571,7 @@ export default function initialize(scope, services) {
     const context = locale.context();
     dialog.dataset.view = "language";
     $("#dialog-content").innerHTML =
-      `<div class="language-settings"><span class="eyebrow">YOUR PLACE. YOUR LANGUAGE.</span><h2 id="dialog-title">Make yourself at home.</h2><p>We can suggest a language from your state. Your own choice always comes first.</p><div class="locate-box"><div>${icon("pin")}<span><strong>Find my state</strong><small>Allow location access when your browser asks.</small></span></div><button type="button" class="button button-outline" id="locate-state">Use my location ${icon("arrow")}</button><small>Your coordinates stay in this browser. We only remember the state suggestion.</small></div><form id="language-settings-form"><label for="visitor-state">State / union territory <span>optional</span></label><select id="visitor-state"><option value="">Choose your state</option>${locale.states.map((state) => `<option${state === context.state ? " selected" : ""}>${state}</option>`).join("")}</select><p class="state-suggestion" id="state-suggestion"></p><button type="button" class="text-link" id="use-state-suggestion" hidden>Use this suggestion ${icon("arrow")}</button><label for="preferred-invitation-language">Invitation language</label><select id="preferred-invitation-language">${languageOptions(catalogueLanguage(), false)}</select><p class="language-choice-note">All designs use this language. You can switch to another language inside any invitation preview.</p><button type="submit" class="button button-primary">Apply preference ${icon("arrow")}</button></form><p class="location-status" id="location-status" role="status" aria-live="polite"></p>${languageReturnProduct ? '<button class="text-link" data-back-to-preview>Back to invitation preview</button>' : ""}<details class="location-details"><summary>About location suggestions</summary><p>State-level suggestions can be approximate, especially near borders. Location is optional; you can always choose a language yourself. No district or address is collected.</p><p>Boundary data: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a> / DataMeet India community / Election Commission of India. Simplified for this lookup. <a href="https://creativecommons.org/licenses/by/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY 2.5 IN</a>.</p></details></div>`;
+      `<div class="language-settings"><span class="eyebrow">YOUR PLACE. YOUR LANGUAGE.</span><h2 id="dialog-title">Make yourself at home.</h2><p>We can suggest a language from your state. Your own choice always comes first.</p><div class="locate-box"><div>${icon("pin")}<span><strong>Find my state</strong><small>Allow location access when your browser asks.</small></span></div><button type="button" class="button button-outline" id="locate-state">Use my location ${icon("arrow")}</button><small>Your coordinates stay in this browser. We only remember the state suggestion.</small></div><form id="language-settings-form"><label for="visitor-state">State / union territory <span>optional</span></label><select id="visitor-state"><option value="">Choose your state</option>${locale.states.map((state) => `<option${state === context.state ? " selected" : ""}>${state}</option>`).join("")}</select><p class="state-suggestion" id="state-suggestion"></p><label for="preferred-invitation-language">Invitation language</label><select id="preferred-invitation-language">${languageOptions(catalogueLanguage(), false)}</select><p class="language-choice-note">All designs use this language. You can switch to another language inside any invitation preview.</p><button type="submit" class="button button-primary">Apply preference ${icon("arrow")}</button></form><p class="location-status" id="location-status" role="status" aria-live="polite"></p>${languageReturnProduct ? '<button class="text-link" data-back-to-preview>Back to invitation preview</button>' : ""}<details class="location-details"><summary>About location suggestions</summary><p>State-level suggestions can be approximate, especially near borders. Location is optional; you can always choose a language yourself. No district or address is collected.</p><p>Boundary data: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener noreferrer">geoBoundaries</a> / DataMeet India community / Election Commission of India. Simplified for this lookup. <a href="https://creativecommons.org/licenses/by/2.5/in/" target="_blank" rel="noopener noreferrer">CC BY 2.5 IN</a>.</p></details></div>`;
     updateStateSuggestion();
     if (!dialog.open) dialog.showModal();
     scope.motion.enter($("#dialog-content"), "dialog");
@@ -581,7 +586,6 @@ export default function initialize(scope, services) {
       : suggested
         ? `${locale.labels[suggested]} is suggested for ${state}.`
         : "Choose the language you prefer from our available collections.";
-    $("#use-state-suggestion").hidden = !suggested;
   }
   scope.listen(document, "change", (event) => {
     if (event.target.id === "visitor-state") {
@@ -623,9 +627,6 @@ export default function initialize(scope, services) {
     );
   });
   scope.listen(document, "click", async (event) => {
-    if (event.target.closest("#use-state-suggestion"))
-      $("#preferred-invitation-language").value =
-        locale.stateLanguages[$("#visitor-state").value] || catalogueLanguage();
     if (
       event.target.closest("[data-back-to-preview]") &&
       languageReturnProduct
@@ -736,7 +737,7 @@ export default function initialize(scope, services) {
           cardNodes.set(product.id, cached);
         }
         const image = cached.element.querySelector("img");
-        if (index < 5) image.loading = "eager";
+        image.loading = index === 0 ? "eager" : "lazy";
         return cached.element;
       });
       changed =
@@ -853,6 +854,7 @@ export default function initialize(scope, services) {
           String(button.dataset.homeOccasion === homeOccasion),
         ),
       );
+    updateFeaturedTabs();
     scope
       .querySelectorAll("[data-occasion-total]")
       .forEach(
@@ -889,10 +891,10 @@ export default function initialize(scope, services) {
       railItems
         .map(
           (p, i) =>
-            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px")} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span> <span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
+            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px", true)} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span> <span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
         )
         .join("") +
-      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
+      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px", true)} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
     if (replaceChangedMarkup(rail, markup)) {
       railActive = -1;
       goToSlide(0, true);
@@ -1218,7 +1220,7 @@ export default function initialize(scope, services) {
                 .slice(0, 3)
                 .map(
                   (p) =>
-                    `<img ${responsiveImageAttributes(p.image, 600, 900, "120px")} alt="" loading="lazy" fetchpriority="low" decoding="async">`,
+                    `<img ${responsiveImageAttributes(p.image, 600, 900, "120px", true)} alt="" loading="lazy" fetchpriority="low" decoding="async">`,
                 )
                 .join(
                   "",
@@ -1509,7 +1511,11 @@ export default function initialize(scope, services) {
       event.preventDefault();
       showPreview(scenes[target.dataset.scene]);
     }
-    if (target.hasAttribute("data-info")) {
+    // Coming-soon sections are announced site-wide by PageSurface.
+    if (
+      target.hasAttribute("data-info") &&
+      !comingSoonMessage(target.dataset.info)
+    ) {
       event.preventDefault();
       if (menu.open) menu.close();
       showInfo(target.dataset.info);

@@ -11,12 +11,33 @@ function loadController() {
   return controller;
 }
 
+function artworkPainted(wrap, scope, capMs = 1200) {
+  const images = [...wrap.querySelectorAll("img")].filter(
+    (image) => !image.complete,
+  );
+  if (!images.length) return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    };
+    const timer = setTimeout(finish, capMs);
+    scope.onDispose(finish);
+    let remaining = images.length;
+    for (const image of images) {
+      const settle = () => --remaining || finish();
+      image.addEventListener("load", settle, { once: true });
+      image.addEventListener("error", settle, { once: true });
+    }
+  });
+}
+
 export async function initialize(scope) {
   const params = new URLSearchParams(location.search);
   const design = Number(params.get("design") || "1101");
-  const pendingController = loadController();
-  // Observe module failures while the independent catalogue request is pending.
-  void pendingController.catch(() => {});
   const catalogue =
     Number.isSafeInteger(design) && design > 0 && design <= 2147483647
       ? await loadCatalogue(scope, design)
@@ -79,6 +100,7 @@ export async function initialize(scope) {
         const card = tree.content.firstElementChild;
         card.style.width = `${doc.width}px`;
         card.style.transform = `scale(${zoom})`;
+        card.style.setProperty("--studio-scale", String(zoom));
         wrap.style.width = `${doc.width * zoom}px`;
         wrap.style.height = `${doc.height * zoom}px`;
         wrap.inert = true;
@@ -87,6 +109,11 @@ export async function initialize(scope) {
       }
     }
   }
+  // The editor controller is large. Let the instant preview artwork (the main
+  // content) download and paint first, then load the editor right after it.
+  if (previewing) await artworkPainted(wrap, scope);
+  if (scope.disposed) return;
+  const pendingController = loadController();
   try {
     const editor = await pendingController;
     if (scope.disposed) return;

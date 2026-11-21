@@ -12,8 +12,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { BrowserScope } from "@/lib/browser-scope";
 import { notify, dismissNotification } from "@/lib/notifications";
 import { initializePage } from "@/lib/page-initialization";
+import { bundledStyles } from "@/lib/bundled-styles";
 import { pendingRouteStyles } from "@/lib/route-styles";
+import { observeDeferredImages } from "@/lib/deferred-images";
 import { observeSessionChanges } from "@/lib/browser/session-sync";
+import { afterInitialPaint } from "@/lib/after-initial-paint";
+import { comingSoonMessage } from "@/lib/coming-soon";
 
 const features = {
   storefront: () => import("@/features/storefront/initialize"),
@@ -42,9 +46,13 @@ function Surface({ feature, styles, children, initializer }: Props) {
     document.documentElement.classList.add("js");
     const scope = new BrowserScope(root.current, (href, replace) => {
       if (!scope.canNavigate()) return;
+      window.dispatchEvent(new Event("vizha:route-pending"));
       if (replace) router.replace(href);
       else router.push(href);
     });
+    if (feature === "storefront" || feature === "account") {
+      scope.onDispose(observeDeferredImages(root.current));
+    }
     observeSessionChanges(scope, () => {
       if (scope.disposed) return;
       // Remove old private UI immediately and release pending writes/leave guards.
@@ -148,6 +156,19 @@ function Surface({ feature, styles, children, initializer }: Props) {
         event.stopPropagation();
       }
     };
+    // Sections that are not available yet announce themselves with a toast.
+    const announceComingSoon = (event: Event) => {
+      const link = (event.target as Element).closest<HTMLElement>(
+        "[data-info]",
+      );
+      const message = comingSoonMessage(link?.dataset.info);
+      if (!link || !message) return;
+      event.preventDefault();
+      const menu = link.closest<HTMLDialogElement>("dialog.menu-dialog");
+      if (menu?.open) menu.close();
+      notify(message, "info", "coming-soon");
+    };
+    scope.listen(document, "click", announceComingSoon);
     window.addEventListener("click", guardNavigation, true);
     window.addEventListener("click", navigate);
     scope.onDispose(() => {
@@ -175,9 +196,11 @@ function Surface({ feature, styles, children, initializer }: Props) {
     });
     initializePage({
       scope,
+      // Server-rendered content is already visible; page controllers start
+      // once the initial paint is done instead of competing with it.
       load: initializer
         ? () => Promise.resolve({ initialize: initializer })
-        : features[feature],
+        : () => afterInitialPaint().then(features[feature]),
       styles: Promise.all(pendingStyles),
       onReady: () => {
         if (root.current) root.current.dataset.ready = "true";
@@ -190,6 +213,9 @@ function Surface({ feature, styles, children, initializer }: Props) {
       },
     });
     return () => {
+      document
+        .querySelectorAll("link[data-initial-route-style]")
+        .forEach((link) => link.remove());
       scope.dispose();
       dismissNotification();
       document.body.classList.remove("dialog-open");
@@ -224,16 +250,17 @@ function RoutedSurface(props: Props) {
 }
 
 export function PageSurface(props: Props) {
-  use(pendingRouteStyles(props.styles));
+  const styles = bundledStyles(props.styles);
+  use(pendingRouteStyles(styles));
   return (
     <>
-      {props.styles.map((href) => (
+      {styles.map((href) => (
         <link key={href} rel="stylesheet" href={href} />
       ))}
       <Suspense
         fallback={<div style={{ display: "contents" }}>{props.children}</div>}
       >
-        <RoutedSurface {...props} />
+        <RoutedSurface {...props} styles={styles} />
       </Suspense>
     </>
   );

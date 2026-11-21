@@ -1,3 +1,4 @@
+import styleBundles from "../../src/lib/style-bundles.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -190,7 +191,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             .evaluateAll((nodes) =>
               nodes.map((node) => new URL(node.href).pathname),
             ),
-          [...sharedStyles, "/assets/storefront.css", "/login/login.css"],
+          [
+            ...sharedStyles,
+            ...styleBundles["/assets/storefront.css|/login/login.css"],
+          ],
         );
         await page.goBack();
         await page.waitForURL(base + "/");

@@ -121,7 +121,7 @@ export function OrderSummary() {
           disabled
         >
           <span className="cart-action-label">
-            <span className="cart-save-spinner" aria-hidden="true" hidden />
+            <span className="vz-pending-bar" aria-hidden="true" hidden />
             <span id="cart-pay-label">Pay securely</span>
             <span id="cart-pay-arrow" aria-hidden="true">
               →

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { LiveLink } from "@/components/LiveLink";
 import Link from "next/link";
 
@@ -189,7 +190,7 @@ export function AccountView({
                   </a>
                 </div>
                 <div id="account-recent-orders" aria-live="polite">
-                  <p className="notice">Loading your orders…</p>
+                  <LoadingSkeleton label="Loading your orders…" />
                 </div>
               </section>
               <section
@@ -241,7 +242,7 @@ export function AccountView({
               </a>
             </div>
             <div id="recent-designs" className="saved-grid" aria-live="polite">
-              <p className="notice">Loading your saved designs…</p>
+              <LoadingSkeleton label="Loading your saved designs…" />
             </div>
           </section>
 
@@ -325,7 +326,7 @@ export function AccountView({
             hidden={true}
           >
             <div id="account-orders" aria-live="polite">
-              <p>Loading your purchase history…</p>
+              <LoadingSkeleton label="Loading your purchase history…" />
             </div>
             <button
               type="button"

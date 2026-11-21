@@ -95,30 +95,14 @@ body.cart-details-open {
   scrollbar-width: none;
 }
 
-.cart-save-spinner:not([hidden]) {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgb(255 255 255 / 35%);
-  border-top-color: currentColor;
-  border-radius: 50%;
-  animation: cart-save-spin 700ms linear infinite;
-}
-
 .cart-page #cart-save-details[aria-busy="true"] {
   opacity: 1;
   cursor: progress;
 }
 
-@keyframes cart-save-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
-  .cart-save-spinner:not([hidden]) {
-    animation: none;
   }
-}
 
 .cart-details-dialog-body::-webkit-scrollbar {
   display: none;

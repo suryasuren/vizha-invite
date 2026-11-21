@@ -84,7 +84,7 @@ export function evaluateLighthouse(reports) {
         );
       }
       for (const [category, target] of Object.entries({
-        performance: 0.9,
+        performance: 0.95,
         accessibility: 0.95,
         "best-practices": 0.95,
         seo: 0.95,

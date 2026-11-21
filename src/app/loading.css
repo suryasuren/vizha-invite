@@ -1,0 +1,231 @@
+.vz-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.vz-skeleton {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 24px;
+  padding: 24px 0;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.vz-skeleton-art,
+.vz-skeleton i,
+.vz-pending-bar {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e9e1dd;
+  isolation: isolate;
+}
+.vz-skeleton-art::after,
+.vz-skeleton i::after,
+.vz-pending-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    #ffffffa6 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: vz-shimmer 1.6s ease-in-out infinite;
+}
+.vz-skeleton-art {
+  min-height: 112px;
+}
+.vz-skeleton-lines,
+.vz-skeleton-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 8px 0;
+}
+.vz-skeleton i {
+  height: 16px;
+  width: 90%;
+}
+.vz-skeleton i:first-child {
+  width: 65%;
+  height: 24px;
+}
+.vz-skeleton i:last-child {
+  width: 45%;
+}
+.vz-skeleton-card {
+  display: block;
+  max-width: 360px;
+  margin: auto;
+  padding: 0;
+  aspect-ratio: 2/3;
+  background: #fffaf5;
+  border-radius: 6px;
+  position: relative;
+}
+.vz-skeleton-card .vz-skeleton-art {
+  height: 40%;
+  min-height: 0;
+  border-radius: 6px 6px 0 0;
+}
+.vz-skeleton-card .vz-skeleton-lines {
+  padding: 32px;
+}
+.vz-skeleton-card i {
+  margin: 0 auto;
+}
+.vz-skeleton-cart {
+  grid-template-columns: 180px 1fr minmax(260px, 34%);
+  min-height: 680px;
+  align-content: start;
+  gap: 32px;
+}
+.vz-skeleton-cart .vz-skeleton-art {
+  height: 260px;
+}
+.vz-skeleton-summary {
+  padding: 24px;
+  background: #f5efeb;
+  border-radius: 16px;
+  min-height: 280px;
+}
+.vz-skeleton-page {
+  margin: 80px auto;
+  max-width: 1120px;
+  min-height: 70vh;
+  padding: 24px;
+  grid-template-columns: 35% 1fr;
+}
+.vz-skeleton-page .vz-skeleton-art {
+  height: 50vh;
+}
+.vz-pending-bar:not([hidden]) {
+  width: 36px;
+  height: 8px;
+  flex-shrink: 0;
+  background: #ffffff55;
+}
+@keyframes vz-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 700px) {
+  .vz-skeleton-cart {
+    grid-template-columns: 110px 1fr;
+    min-height: 1040px;
+    gap: 20px;
+  }
+  .vz-skeleton-cart .vz-skeleton-art {
+    height: 165px;
+  }
+  .vz-skeleton-summary {
+    grid-column: 1/-1;
+    margin-top: 100px;
+  }
+  .vz-skeleton-page {
+    margin: 40px auto;
+    grid-template-columns: 1fr;
+  }
+  .vz-skeleton-page .vz-skeleton-art {
+    height: 30vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vz-skeleton-art::after,
+  .vz-skeleton i::after,
+  .vz-pending-bar::after {
+    animation: none;
+    transform: none;
+    background: none;
+  }
+}
+
+.invitation-preview-frame[aria-busy="true"],
+#cart-preview-stage[aria-busy="true"] {
+  position: relative;
+  isolation: isolate;
+}
+.invitation-preview-frame[aria-busy="true"]::after,
+#cart-preview-stage[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 10% 20%;
+  border-radius: 8px;
+  background: linear-gradient(100deg, #eee5dd 20%, #fffaf5 50%, #eee5dd 80%);
+  background-size: 200% 100%;
+  animation: preview-shimmer 1.6s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+@keyframes preview-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .invitation-preview-frame[aria-busy="true"]::after,
+  #cart-preview-stage[aria-busy="true"]::after,
+  .login-page button[aria-busy="true"]::after {
+    animation: none;
+  }
+}
+
+.vz-skeleton-page {
+  margin: 0 auto;
+  padding: 80px 24px;
+  min-height: 100vh;
+}
+
+.vz-route-loading {
+  position: fixed;
+  inset: 0;
+  background: #faf7f2;
+  z-index: 100;
+  overflow: auto;
+}
+
+img[data-deferred-src] {
+  background: linear-gradient(100deg, #f3ede7 25%, #fcf9f5 40%, #f3ede7 60%);
+  background-size: 200% 100%;
+  animation: vz-shimmer 1.6s ease-in-out infinite;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  img[data-deferred-src] {
+    animation: none;
+  }
+}
+
+/* Form-shaped skeleton (e.g. the studio wording panel). It fills the visible
+   panel so content below it does not jump when the real form arrives. */
+.vz-skeleton.vz-skeleton-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 16px 0;
+  min-height: calc(100dvh - 140px);
+}
+.vz-skeleton.vz-skeleton-fields > span {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vz-skeleton.vz-skeleton-fields i,
+.vz-skeleton.vz-skeleton-fields i:first-child,
+.vz-skeleton.vz-skeleton-fields i:last-child {
+  height: 12px;
+  width: 55%;
+}
+.vz-skeleton.vz-skeleton-fields i:last-child {
+  height: 52px;
+  width: 100%;
+}

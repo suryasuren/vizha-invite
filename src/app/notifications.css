@@ -19,10 +19,119 @@ body .app-notification {
   animation: notification-enter 180ms ease-out;
 }
 
-body .app-notification[data-tone="info"] {
-  background: #fffdf9;
-  color: #681f35;
-  border-color: #eaded5;
+/* Informational and success toasts use the brand's wine and gold (as in the announcement
+   bar and selected tabs) so they stand out on the cream pages. */
+/* Pages with the site header (114px tall on tablet/desktop) place toasts just
+   below it; pages without it (e.g. sign-in) keep them near the top. */
+body:has(.site-header) .app-notification {
+  top: max(124px, env(safe-area-inset-top));
+}
+/* The studio has its own header (68px on desktop, 108px when it wraps). */
+body:has(.studio-header) .app-notification {
+  top: max(80px, env(safe-area-inset-top));
+}
+@media (max-width: 999px) {
+  body:has(.studio-header) .app-notification {
+    top: max(118px, env(safe-area-inset-top));
+  }
+}
+/* Over an open dialog the site header is covered, so sit near the top. */
+body dialog:modal .app-notification {
+  top: max(20px, env(safe-area-inset-top));
+}
+
+body .app-notification:is([data-tone="info"], [data-tone="success"]) {
+  overflow: hidden;
+  align-items: center;
+  padding: 12px 10px 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #5b1126, #79132f);
+  color: #fff8ef;
+  font-weight: 600;
+  box-shadow: 0 18px 40px rgb(91 17 38 / 28%);
+}
+body
+  .app-notification:is([data-tone="info"], [data-tone="success"])
+  .app-notification-message {
+  padding: 2px 0;
+}
+body
+  .app-notification:is([data-tone="info"], [data-tone="success"])
+  .app-notification-icon {
+  width: 30px;
+  height: 30px;
+  margin-top: 0;
+}
+body
+  .app-notification:is([data-tone="info"], [data-tone="success"])
+  .app-notification-icon
+  circle {
+  fill: #eac080;
+  stroke: #eac080;
+}
+body
+  .app-notification:is([data-tone="info"], [data-tone="success"])
+  .app-notification-icon
+  path {
+  stroke: #5b1126;
+  stroke-width: 2.2;
+}
+body
+  .app-notification:is([data-tone="info"], [data-tone="success"])
+  .app-notification-close {
+  color: rgb(255 248 239 / 80%);
+}
+body
+  .app-notification:is([data-tone="info"], [data-tone="success"])
+  .app-notification-close:hover {
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+body
+  .app-notification:is([data-tone="info"], [data-tone="success"])
+  .app-notification-close:focus-visible {
+  outline-color: #eac080;
+}
+/* A gold line counts down until the toast closes itself. */
+body .app-notification:is([data-tone="info"], [data-tone="success"])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #eac080;
+  transform-origin: left;
+  animation: notification-countdown var(--notification-duration, 3s) linear
+    forwards;
+}
+/* Follow-up action, e.g. "View cart". */
+body .app-notification-action {
+  flex: none;
+  align-self: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #eac080;
+  color: #4f1528;
+  font: 800 13px/1 var(--text, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+body .app-notification-action:hover {
+  background: #f3d3a0;
+}
+body .app-notification-action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@keyframes notification-countdown {
+  to {
+    transform: scaleX(0);
+  }
 }
 
 body .app-notification-message {
@@ -99,9 +208,17 @@ html body :is(input, select, textarea)[aria-invalid="true"]:focus {
     right: max(12px, env(safe-area-inset-right));
     width: calc(100vw - 24px);
   }
+  /* Just below the mobile site header (141px tall). */
+  body:has(.site-header) .app-notification {
+    top: max(150px, env(safe-area-inset-top));
+  }
+  body dialog:modal .app-notification {
+    top: max(12px, env(safe-area-inset-top));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  body .app-notification {
+  body .app-notification,
+  body .app-notification:is([data-tone="info"], [data-tone="success"])::after {
     animation: none;
   }
 }

@@ -95,3 +95,11 @@
 .studio-initial-loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
 #workspace[aria-busy="false"] .studio-initial-loading{display:none}
 #canvas-wrap:empty{box-shadow:none}
+
+.studio-initial-loading{width:min(70%,360px);padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+/* Touch screens: tiny canvas artwork keeps its look but gains an invisible hit
+   area of at least 44px on screen, so it can be tapped and dragged reliably.
+   --studio-scale is the canvas zoom set by the editor. */
+@media (pointer: coarse) {
+  #canvas-wrap .studio-object::before {content:"";position:absolute;left:50%;top:50%;width:max(100%,calc(44px / var(--studio-scale,1)));height:max(100%,calc(44px / var(--studio-scale,1)));transform:translate(-50%,-50%)}
+}

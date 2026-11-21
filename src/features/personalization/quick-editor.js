@@ -116,6 +116,14 @@ export function initializeQuickEditor(
         },
       }),
     );
+    notify(
+      updating
+        ? "Your invitation has been updated in your cart."
+        : "Added to your cart.",
+      "success",
+      "cart-added",
+      { action: { label: "View cart", run: () => cart() } },
+    );
   }
   function renderWording() {
     if (isImportedTemplate(product)) {

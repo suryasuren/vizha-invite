@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import Link from "next/link";
 import { OrderSummary } from "./OrderSummary";
 import { DeliveryDetails } from "./CheckoutExtras";
@@ -7,7 +8,7 @@ import "./checkout-details-dialog.css";
 import "./invitation-preview.css";
 import { SiteShell } from "@/components/site/SiteShell";
 
-export function CartView() {
+export function CartView({ signedOut = false }: { signedOut?: boolean }) {
   return (
     <SiteShell active="/cart/" showHeader>
       <main id="main" className="cart-page" tabIndex={-1}>
@@ -22,7 +23,18 @@ export function CartView() {
         </header>
         <p id="cart-status" role="status" aria-live="polite" />
         <div id="cart-load-state">
-          <p>Loading your invitations…</p>
+          {signedOut ? (
+            // Must match the client's signed-out markup in initialize.js.
+            <section className="cart-empty">
+              <h2>Sign in to see your cart</h2>
+              <p>Your invitations are saved to your account.</p>
+              <a className="button button-primary" href="/login/?next=/cart/">
+                Continue to sign in
+              </a>
+            </section>
+          ) : (
+            <LoadingSkeleton kind="cart" label="Loading your invitations…" />
+          )}
           <noscript>
             Enable JavaScript to view invitations saved to your account.
           </noscript>

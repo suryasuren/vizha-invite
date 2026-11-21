@@ -1,0 +1,23 @@
+{
+  "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/featured-rail.css|/assets/how-it-works.css|/assets/hero-invitation-formats.css": [
+    "/assets/style-bundles/home-baec46ebc1b3e0d7.css"
+  ],
+  "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/catalogue-gallery.css": [
+    "/assets/style-bundles/catalogue-064ef8cbe06da62d.css"
+  ],
+  "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/cart.css": [
+    "/assets/style-bundles/cart-e0a397458ab59310.css"
+  ],
+  "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/featured-rail.css|/assets/how-it-works.css|/assets/info-pages.css": [
+    "/assets/style-bundles/information-ec550dcd0ad6f58d.css"
+  ],
+  "/styles.css|/assets/storefront.css|/assets/studio.css|/assets/studio-advanced.css|/assets/studio-inspector.css": [
+    "/assets/style-bundles/studio-6cced6cc846f01bb.css"
+  ],
+  "/assets/storefront.css|/login/login.css": [
+    "/assets/style-bundles/login-19cc1360e811d2aa.css"
+  ],
+  "/account/account.css": [
+    "/assets/style-bundles/account-64a1209d01ad6e9e.css"
+  ]
+}

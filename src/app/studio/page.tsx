@@ -1,5 +1,6 @@
+import { preload } from "react-dom";
 import type { Metadata, Viewport } from "next";
-import { getImageProps } from "next/image";
+import { responsiveImageProps } from "@/lib/responsive-image.js";
 import { StudioSurface } from "@/features/studio/StudioSurface";
 import { StudioView } from "@/features/studio/StudioView";
 import { CatalogueSnapshot } from "@/features/storefront/CatalogueSnapshot";
@@ -30,36 +31,43 @@ export default async function Page({
   } catch (error) {
     reportFailure(error);
   }
-  const layers = catalogue?.products[0]?.templateDocument?.layers;
-  const firstArtwork =
-    !params.edit && Array.isArray(layers)
+  // Multi-page templates keep their layers per page; the instant preview draws
+  // the first visible, non-QR image layer of the first page.
+  const template = catalogue?.products[0]?.templateDocument as
+    | {
+        layers?: Record<string, unknown>[];
+        pages?: { layers?: Record<string, unknown>[] }[];
+      }
+    | null
+    | undefined;
+  const layers = template?.layers ?? template?.pages?.[0]?.layers;
+  const firstImage =
+    !params.edit && !params.project && Array.isArray(layers)
       ? layers.find(
-          (layer) =>
-            layer.type === "image" &&
-            typeof layer.src === "string" &&
-            /^\/assets\/[a-zA-Z0-9/_.-]+\.(webp|png|jpe?g)$/.test(layer.src),
+          (layer) => layer.type === "image" && !layer.qr && !layer.hidden,
         )
       : undefined;
+  const firstArtwork =
+    typeof firstImage?.src === "string" && /assets\//.test(firstImage.src)
+      ? firstImage
+      : undefined;
+  if (firstArtwork) {
+    const image = responsiveImageProps(
+      String(firstArtwork.src),
+      Number(firstArtwork.w),
+      Number(firstArtwork.h),
+      "(max-width: 999px) calc(100vw - 64px), 420px",
+    );
+    preload(image.src, {
+      as: "image",
+      imageSrcSet: image.srcSet,
+      imageSizes: image.sizes,
+      fetchPriority: "high",
+    });
+  }
   return (
     <StudioSurface>
       <StudioView />
-      {firstArtwork && (
-        <link
-          rel="preload"
-          as="image"
-          imageSrcSet={
-            getImageProps({
-              src: String(firstArtwork.src),
-              alt: "",
-              width: Number(firstArtwork.w),
-              height: Number(firstArtwork.h),
-              sizes: "(max-width: 999px) calc(100vw - 64px), 420px",
-            }).props.srcSet
-          }
-          imageSizes="(max-width: 999px) calc(100vw - 64px), 420px"
-          fetchPriority="high"
-        />
-      )}
       {catalogue && <CatalogueSnapshot data={catalogue} />}
     </StudioSurface>
   );

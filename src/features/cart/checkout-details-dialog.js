@@ -41,7 +41,7 @@ export function initializeCheckoutDetails(
       ? "Saving…"
       : "Save details";
     button.querySelector("[data-save-arrow]").hidden = value;
-    button.querySelector(".cart-save-spinner").hidden = !value;
+    button.querySelector(".vz-pending-bar").hidden = !value;
     $(".cart-details-dialog-body").disabled = value;
     for (const control of dialog.querySelectorAll("[data-close-details]"))
       control.disabled = value;
@@ -240,35 +240,25 @@ export function initializeCheckoutDetails(
     if (result.details.invoice) next.gstin = result.details.invoice.gstin;
     dismissNotification("checkout-details");
     error.textContent = "";
-    setSaving(true);
-    // Keep feedback perceptible for this local save. A future service request
-    // should own the same pending state until its response resolves.
-    saveTimer = scope.setTimeout(() => {
-      if (!dialog.open || !canEdit()) {
-        setSaving(false);
-        close();
-        return;
-      }
-      setSaving(false);
-      if (!showValidation(validate(next).errors)) return;
-      try {
-        sessionStorage.setItem(
-          contactKey,
-          JSON.stringify({ ...next, detailsSaved: true }),
-        );
-      } catch {
-        error.textContent =
-          "Your details couldn’t be saved in this tab. Please try Save details again.";
-        $("#cart-save-details").focus({ preventScroll: true });
-        notify(error.textContent, "error", "checkout-details");
-        return;
-      }
-      committed = { ...next };
-      seed = { ...next };
-      renderSummary();
-      onSave();
-      close();
-    }, 500);
+    // Details are stored in this tab's sessionStorage, which is synchronous:
+    // save immediately without a busy state or artificial delay.
+    try {
+      sessionStorage.setItem(
+        contactKey,
+        JSON.stringify({ ...next, detailsSaved: true }),
+      );
+    } catch {
+      error.textContent =
+        "Your details couldn’t be saved in this tab. Please try Save details again.";
+      $("#cart-save-details").focus({ preventScroll: true });
+      notify(error.textContent, "error", "checkout-details");
+      return;
+    }
+    committed = { ...next };
+    seed = { ...next };
+    renderSummary();
+    onSave();
+    close();
   });
 
   writeFields(committed || seed);

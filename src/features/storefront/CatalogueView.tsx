@@ -59,7 +59,6 @@ export function CatalogueView({ products }: { products: Invitation[] }) {
                 height={1024}
                 sizes="(max-width: 560px) 165px, (max-width: 999px) 240px, 320px"
                 loading="eager"
-                fetchPriority="high"
               />{" "}
               <div className="ec-intro">
                 <h1 id="collection-title">E-invitations</h1>

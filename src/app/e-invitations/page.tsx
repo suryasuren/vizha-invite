@@ -1,3 +1,6 @@
+import { preload } from "react-dom";
+import { responsiveImageProps } from "@/lib/responsive-image.js";
+import { initialCatalogue } from "@/features/storefront/cards";
 import { readyBackend } from "@/server/runtime";
 import { storefrontCatalogue } from "@/server/commerce/catalogue";
 import { pageMetadata } from "@/lib/site-metadata";
@@ -14,6 +17,21 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const { pool } = await readyBackend();
   const catalogue = await storefrontCatalogue(pool, 1, undefined, false);
+  const first = initialCatalogue(catalogue.products)[0];
+  if (first) {
+    const image = responsiveImageProps(
+      first.image,
+      600,
+      900,
+      "(max-width: 560px) calc(100vw - 48px), (max-width: 999px) 45vw, 280px",
+    );
+    preload(image.src, {
+      as: "image",
+      imageSrcSet: image.srcSet,
+      imageSizes: image.sizes,
+      fetchPriority: "high",
+    });
+  }
   return (
     <PageSurface
       feature="storefront"

@@ -1,3 +1,4 @@
+import { skeletonMarkup } from "../../../lib/loading-skeleton.js";
 export default function initialize(scope, services) {
   services.VizhaArtworkLibrary = function (api) {
     "use strict";
@@ -232,7 +233,7 @@ export default function initialize(scope, services) {
       load.pending = true;
       loading = true;
       $("#asset-load-status").hidden = false;
-      $("#asset-load-status").textContent = "Loading artwork…";
+      $("#asset-load-status").innerHTML = skeletonMarkup;
       try {
         const data = await services.VizhaNetwork.json(
           "/assets/artwork/catalogue.json",

@@ -56,12 +56,14 @@ export async function authenticateTestContext(
     const signed = await context.request.post(
       `${origin}/api/auth/sign-in/email-otp/`,
       {
+        ignoreHTTPSErrors: process.env.QUALITY_HTTP2 === "true",
         headers: { Origin: origin },
         data: { email, otp },
       },
     );
     assert.equal(signed.status(), 200);
     const profile = await context.request.post(`${origin}/api/profile/`, {
+      ignoreHTTPSErrors: process.env.QUALITY_HTTP2 === "true",
       headers: { Origin: origin },
       data: {
         name: "Quality Customer",
@@ -96,6 +98,7 @@ export async function seedTestCart(context: BrowserContext, origin: string) {
   const response = await context.request.put(
     `${origin}/api/cart/items/${item.id}/`,
     {
+      ignoreHTTPSErrors: process.env.QUALITY_HTTP2 === "true",
       headers: { Origin: origin },
       data: { item, expectedUpdatedAt: null },
     },

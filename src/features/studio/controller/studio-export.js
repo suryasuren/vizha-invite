@@ -61,7 +61,7 @@ export default function initialize(scope, services) {
         ),
       );
       return (
-        core.customFonts(doc) +
+        core.customFonts({...doc, fonts: await Promise.all((doc.fonts || []).map(async font => ({...font, src: await embedded(font.src)})))}) +
         (
           await Promise.all(
             chosen.map(async (b) => {

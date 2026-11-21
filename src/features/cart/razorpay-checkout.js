@@ -62,7 +62,7 @@ export function initializeRazorpay(scope, { prepare, onPaid }) {
           : available
             ? `Pay ₹${(total / 100).toFixed(2)}`
             : "Pay securely";
-    $("#cart-pay .cart-save-spinner").hidden = !value;
+    $("#cart-pay .vz-pending-bar").hidden = !value;
     $("#cart-pay-arrow").hidden = value || completed || awaitingConfirmation;
     $("#cart-check-payment").disabled = value;
   };

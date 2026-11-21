@@ -81,9 +81,9 @@ body[data-page="login"] .login-submit:disabled { background: #e4ced5; color: #67
 body[data-page="login"] .login-submit[aria-busy="true"] { background: linear-gradient(105deg,#8b1b3e,#741630); color: #fff; cursor: wait; filter: none; transform: none; }
 .login-page .login-google[aria-busy="true"] { cursor: wait; transform: none; }
 .login-submit[aria-busy="true"] > svg { opacity: 0; }
-.login-page button[aria-busy="true"]::after { content: ""; position: absolute; right: 18px; width: 17px; height: 17px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: login-button-spin .8s linear infinite; }
+.login-page button[aria-busy="true"]::after { content:"";position:absolute;left:16px;right:16px;bottom:4px;height:3px;border-radius:4px;background:linear-gradient(100deg,#ffffff30 20%,#fff 50%,#ffffff30 80%);background-size:200% 100%;animation:login-shimmer 1.6s ease-in-out infinite; }
 .login-page button[aria-busy="true"] > span { animation: login-loading-label .2s ease-out both; }
-@keyframes login-button-spin { to { transform: rotate(360deg); } }
+@keyframes login-shimmer { to { background-position:-200% 0; } }
 @keyframes login-loading-label { from { opacity: .4; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
 .login-page .login-google-mark { width: 21px; height: 21px; stroke: none; }
 .login-page .login-google-status { margin-top: 14px; color: var(--login-muted); font-size: 12px; line-height: 1.7; }

@@ -1,4 +1,8 @@
 import type { Pool, PoolClient } from "pg";
+import {
+  catalogueAsset,
+  catalogueDocument,
+} from "../catalogue-presentation.js";
 import { BackendError } from "../environment";
 
 export type CheckoutProduct = {
@@ -123,7 +127,7 @@ export async function storefrontCatalogue(
       code: row.code,
       name: row.name,
       description: row.description,
-      image: row.preview_image || "",
+      image: catalogueAsset(row.preview_image || ""),
       categories: row.categories,
       price: row.unit_amount / 100,
       unitAmount: row.unit_amount,
@@ -133,7 +137,11 @@ export async function storefrontCatalogue(
       languageLabel: labels[languages[0]] || "Tamil",
       languages,
       template: row.template_key,
-      templateDocument: row.template_document || null,
+      templateDocument: catalogueDocument(
+        row.template_document,
+        row.legacy_design_id,
+        row.template_revision,
+      ),
       templateRevision: row.template_revision || null,
       pageCount: row.metadata.pageCount || 1,
       collection: row.metadata.collection || "",
