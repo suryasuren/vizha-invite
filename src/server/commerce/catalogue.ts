@@ -53,7 +53,7 @@ export async function publicCatalogue(pool: Pool, page = 1, category?: string) {
      WHERE p.status='active' AND t.status='available' AND ($2::text IS NULL OR EXISTS(
        SELECT 1 FROM product_category_links l JOIN product_categories c ON c.id=l.category_id
        WHERE l.product_id=p.id AND c.slug=$2 AND c.status='active'))
-     ORDER BY p.code,p.id LIMIT 51 OFFSET $1`,
+     ORDER BY p.created_at DESC,p.code DESC,p.id DESC LIMIT 51 OFFSET $1`,
     [(page - 1) * 50, category || null],
   );
   return { products: rows.slice(0, 50), page, hasMore: rows.length > 50 };
@@ -104,7 +104,7 @@ export async function storefrontCatalogue(
     WHERE p.legacy_design_id IS NOT NULL AND
       (($2::integer[] IS NULL AND p.status='active' AND t.status='available' AND v.status='active')
         OR p.legacy_design_id=ANY($2::integer[]))
-    ORDER BY p.code,p.id LIMIT 51 OFFSET $1`,
+    ORDER BY p.created_at DESC,p.code DESC,p.id DESC LIMIT 51 OFFSET $1`,
     [(page - 1) * 50, designIds ?? null, includeDocuments],
   );
   const labels: Record<string, string> = {

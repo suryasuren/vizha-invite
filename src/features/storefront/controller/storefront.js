@@ -68,7 +68,7 @@ export default function initialize(scope, services) {
   }
   const isHome = document.body.dataset.page === "home";
   let homeOccasion = "all";
-  let homeFeaturedIds = [1101, 1105, 1107, 1201];
+  let homeFeaturedIds = catalogue.products.map((p) => p.id);
   function openCollection(parameters = {}) {
     const query = new URLSearchParams(parameters).toString();
     scope.navigate(`/e-invitations/${query ? "?" + query : ""}`, false);
@@ -96,7 +96,6 @@ export default function initialize(scope, services) {
     ),
   );
   let catalogueRendered = false;
-  let featuredIds = featured.map((p) => p.id);
   let currentFilter = "all";
   let currentTheme = "all";
   const designThemes = {
@@ -687,19 +686,6 @@ export default function initialize(scope, services) {
           ? p.categories.some((c) => celebrations.includes(c))
           : p.categories.includes(currentFilter)),
     );
-    const recommended = [
-      ...new Set([
-        1101,
-        1105,
-        1107,
-        1201,
-        ...homeFeaturedIds,
-        ...featuredIds,
-        ...products.map((p) => p.id),
-      ]),
-    ];
-    const rank = new Map(recommended.map((id, index) => [id, index]));
-    selected.sort((a, b) => rank.get(a.id) - rank.get(b.id));
     selected = selected.filter(
       (p) => currentTheme === "all" || p.collection === currentTheme,
     );
@@ -711,8 +697,8 @@ export default function initialize(scope, services) {
     });
     const themeLabel = $("#theme-filter-value");
     if (themeLabel) themeLabel.textContent = designThemes[currentTheme];
-    const sort = $("#catalogue-sort")?.value || "price-high";
-    if (sort !== "recommended")
+    const sort = $("#catalogue-sort")?.value || "newest";
+    if (sort === "price-low" || sort === "price-high")
       selected.sort((a, b) => {
         const aPrice = Number.isFinite(a.price) ? a.price : null,
           bPrice = Number.isFinite(b.price) ? b.price : null;
@@ -787,7 +773,7 @@ export default function initialize(scope, services) {
       filter: currentFilter,
       theme: currentTheme,
       query: $("#catalogue-search")?.value || "",
-      sort: $("#catalogue-sort")?.value || "price-high",
+      sort: $("#catalogue-sort")?.value || "newest",
     };
     try {
       if (
@@ -828,16 +814,7 @@ export default function initialize(scope, services) {
     const rail = $("#featured-rail");
     if (!rail) return;
     const matching = products.filter((p) => matchesOccasion(p, homeOccasion));
-    const picked = homeFeaturedIds
-      .map((id) => products.find((p) => p.id === id))
-      .filter((p) => p && matchesOccasion(p, homeOccasion));
-    railItems = [...new Set([...picked, ...matching])].slice(0, 10);
-    const preferred = locale.context().language;
-    if (preferred !== "all")
-      railItems.sort(
-        (a, b) =>
-          Number(b.language === preferred) - Number(a.language === preferred),
-      );
+    railItems = matching.slice(0, 10);
     railTotal = matching.length;
     railLabel =
       homeOccasion === "all"
@@ -1361,17 +1338,6 @@ export default function initialize(scope, services) {
       products.splice(0, products.length, ...normalizeProducts(data.products));
       if (Array.isArray(data.homeFeaturedIds))
         homeFeaturedIds = data.homeFeaturedIds;
-      const availableIds = new Set(products.map((p) => p.id));
-      featuredIds = [
-        ...new Set(
-          (Array.isArray(data.featuredIds)
-            ? data.featuredIds
-            : featured.map((p) => p.id)
-          ).filter((id) => availableIds.has(id)),
-        ),
-      ];
-      if (!featuredIds.length)
-        featuredIds = products.slice(0, 12).map((p) => p.id);
       const status = $("#catalogue-status");
       if (status) {
         status.hidden = true;
@@ -1823,7 +1789,7 @@ export default function initialize(scope, services) {
       $("#catalogue-search").value = restoredCatalogue.query;
     if (
       $("#catalogue-sort") &&
-      ["recommended", "price-low", "price-high"].includes(
+      ["newest", "recommended", "price-low", "price-high"].includes(
         restoredCatalogue.sort,
       )
     )

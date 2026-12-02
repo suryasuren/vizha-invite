@@ -1,7 +1,6 @@
 import {
   catalogueCardMarkup,
   type Invitation,
-  initialCatalogue,
   emptyCatalogueMarkup,
 } from "./cards";
 export function CatalogueGrid({ products }: { products: Invitation[] }) {
@@ -15,7 +14,7 @@ export function CatalogueGrid({ products }: { products: Invitation[] }) {
       tabIndex={0}
       dangerouslySetInnerHTML={{
         __html:
-          initialCatalogue(products)
+          products
             .map((product, index) => catalogueCardMarkup(product, index))
             .join("") || emptyCatalogueMarkup,
       }}

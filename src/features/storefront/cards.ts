@@ -69,9 +69,3 @@ export function catalogueCardMarkup(
   const amount = formatPrice(product);
   return `<article class="product-card ec-card" data-product="${product.id}"><a class="ec-art" href="/studio/?design=${product.id}" data-preview="${product.id}" aria-label="Preview ${name}"><img ${image} alt="${name}" width="600" height="${product.id === 1 ? 800 : 900}" style="aspect-ratio:${product.id === 1 ? "3/4" : "2/3"}" ${index === 0 ? 'fetchpriority="high" ' : 'loading="lazy" fetchpriority="low" '}decoding="async"></a><div class="ec-caption"><span class="ec-price">${amount}</span><a class="ec-preview" href="/studio/?design=${product.id}" data-preview="${product.id}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a><button type="button" class="ec-save" data-save="${product.id}" aria-pressed="${saved}" aria-label="${saved ? "Unsave" : "Save"} ${name}">${icon("heart")}</button></div></article>`;
 }
-
-export function initialCatalogue(products: Invitation[]) {
-  return [...products].sort(
-    (a, b) => (b.price ?? -1) - (a.price ?? -1) || a.id - b.id,
-  );
-}
