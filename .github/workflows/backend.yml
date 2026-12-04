@@ -30,6 +30,7 @@ jobs:
         run: bash scripts/tools/prepare-ci-postgres.sh
       - run: npm run backend:setup
       - run: npm run test:backend
+      - run: npm run test:admin
       - run: npx playwright install --with-deps chrome firefox webkit
       - run: npm run build
       - name: Test the production build on desktop and mobile

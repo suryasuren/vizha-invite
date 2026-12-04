@@ -102,7 +102,11 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
   if (
     !Number.isSafeInteger(timeoutMs) ||
     timeoutMs < 1 ||
-    timeoutMs > 30000 ||
+    timeoutMs >
+      ((init.method || "GET").toUpperCase() === "POST" &&
+      /^\/api\/admin\/templates\/[a-f0-9-]{36}\/prepare\/$/.test(path)
+        ? 180000
+        : 30000) ||
     !Number.isSafeInteger(maxBytes) ||
     maxBytes < 1 ||
     maxBytes > 32 * 1024 * 1024 ||
@@ -111,6 +115,10 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
     retries > 2
   )
     throw new TypeError("Invalid HTTP request policy.");
+  // Keep private admin DTO validation out of the storefront bundle.
+  const validateResponse = path.startsWith("/api/admin/")
+    ? (await import("./admin-api-contracts.generated.js")).validateAPIResponse
+    : validateAPIResponse;
   const method = (init.method || "GET").toUpperCase();
   const headers = new Headers(init.headers);
   const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
@@ -189,7 +197,7 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
           throw Error("Invalid response envelope.");
         if (
           response.ok &&
-          (!validateAPIResponse(path, method, data) ||
+          (!validateResponse(path, method, data) ||
             (response.headers.has("x-api-version") &&
               response.headers.get("x-api-version") !== "1"))
         )

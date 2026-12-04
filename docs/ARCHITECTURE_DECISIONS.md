@@ -1,0 +1,49 @@
+# Architecture decisions
+
+Scope: the entire application. Entries record existing decisions and their tradeoffs; they do not prove a complete audit or hosted activation. Existing IDs are retained. New decisions must include date, context, choice, alternatives/tradeoffs, affected modules and verification/migration consequences.
+
+## ADR 001 — One modular Next.js application
+
+Recorded 4 December 2026. Keep the storefront, editor, account/cart and admin within the existing Next.js runtime. Route composition, feature UI, reusable browser services and server modules remain separated. Worker/operator execution has its own operational responsibilities. Top-level `frontend/`, `backend/` and `admin/` provide navigation guides; a physical multi-app migration is not implied by the documentation tree.
+
+This reuses identity, contracts, observability and deployment infrastructure. Shared changes can affect multiple journeys, so cross-feature regression checks remain necessary. Split deployables only when ownership/scaling requirements justify their added operational cost.
+
+## ADR 002 — Verified sessions and explicit admin membership
+
+Reuse Better Auth email OTP and database sessions for customer identity. A separate server-side environment allowlist authorizes the first admin module. Client/profile state cannot grant a role. Membership is currently operator-managed, and storefront/admin share the browser session. A future role-management workflow requires an explicit audited design rather than weakening this boundary.
+
+## ADR 003 — Source PSDs and published editor documents are distinct
+
+Admin completion creates a private draft product and variant. A PSD is not an executable Studio document or a customer-ready listing. Controlled publication provides reviewed covers, rendering assets and compatible revisions. This adds a preparation step but avoids selling designs that cannot be personalized/rendered correctly.
+
+## ADR 004 — Media bytes outside relational records
+
+Keep metadata, ownership, lifecycle and integrity manifests in PostgreSQL; keep public artwork and private photo/archive/source bytes in purpose-specific storage. Admin uses bounded retry-safe chunks and a local fallback only for loopback Staging. Hosting requires private object storage. This preserves database capacity but requires coordinated object/database/key recovery and old-reference compatibility.
+
+## ADR 005 — Narrow privileged draft finalization and publication
+
+Preserve the runtime role's read-only catalogue privileges. A fixed-search-path database function permits only an owned, complete source upload to atomically create a draft product, category link and default variant. Product-code allocation serializes against concurrent inserts. Low-frequency admin creation accepts that lock tradeoff; measure contention before expanding the workflow. Migration 013 adds a separate fixed-search-path publication function: a reviewed prepared revision becomes an active product atomically while retaining the draft’s category, price and business code.
+
+## ADR 006 — Preserve visual identity and record honest evidence
+
+Keep the existing public UI and interaction language unless a task requests redesign. New modules use the established brand and shared accessibility/lifecycle principles. Requirements and numerical targets are separate from measured results. The admin visual choice and its local checks remain documented in the module's review rather than defining the whole product's visual architecture.
+
+## ADR 007 — Server authority and distinct draft state
+
+Recorded 4 December 2026 from existing implementation. PostgreSQL/API state governs identity, committed carts, catalogue prices, orders and history. Standalone projects/preferences and temporary editor work retain their existing browser-local/in-memory roles. Version checks prevent stale cart writes. The tradeoff is explicit save/recovery handling under network failure; local state cannot masquerade as a committed purchase.
+
+## ADR 008 — Immutable revisions and purchased snapshots
+
+Catalogue rendering revisions and purchased order content are preserved independently of mutable product presentation. A newly published design must not change an old purchased invitation or invalidate saved references. Storage/versioning complexity is accepted to preserve rendering and financial history; cleanup needs retention/compatibility evidence.
+
+## ADR 009 — Verified finance and durable leased jobs
+
+Financial status comes from verified provider facts, not browser callbacks. Database records and encrypted provider recovery state support reconciliation. Webhook and delivery work use durable identity, leases and bounded retries. A send/charge timeout can remain uncertain rather than being replayed. This adds recovery work but prevents duplicate side effects. Live-mode acceptance is separate from existing test integration.
+
+## ADR 010 — Shared contracts and bounded transport
+
+Server schemas and operation definitions generate OpenAPI and browser validation. Shared HTTP services enforce bounded bodies, deadlines and explicit retry policy. Admin validators load separately to avoid public startup cost. Generated artifacts require synchronization; additive compatibility and failure responses need tests alongside successful DTOs.
+
+## ADR 011 — Environment isolation and evidence-based release
+
+Staging and Production use separate identities, credentials, data and storage. Migrations verify the target and checksums; destructive tests use uniquely owned disposable local databases. Reproducible builds, scoped CI gates, coordinated backup/restore and retained artifacts support release safety. Configuration/workflow files are not evidence that an environment or operational control is active.

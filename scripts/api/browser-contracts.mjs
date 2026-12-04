@@ -113,28 +113,38 @@ function compile(schema, value = "value", depth = 0) {
     throw Error(`Unsupported schema type: ${schema.type}`);
   return terms.length ? `(${terms.join(" && ")})` : "true";
 }
-const validators = Object.entries(responseSchemas).map(
-  ([name, schema]) =>
-    `${name}: value => ${compile(z.toJSONSchema(schema, { io: "output" }))}`,
-);
-const routes = operations.map(([path, method, , , output]) => {
-  const pattern = ("/api" + path)
-    .split("/")
-    .map((part) =>
-      part === "{id}"
-        ? "[a-zA-Z0-9-]{1,80}"
-        : part === "{part}"
-          ? "[0-9]"
-          : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-    )
-    .join("/");
-  const check = path.includes("{")
-    ? `new RegExp(${JSON.stringify("^" + pattern + "$")}).test(path)`
-    : `path === ${JSON.stringify("/api" + path)}`;
-  return `if (method === ${JSON.stringify(method.toUpperCase())} && ${check}) return validators.${output}(data);`;
-});
-const output = await format(
-  `// Generated from shared response schemas. Run npm run api:browser:write.
+for (const admin of [false, true]) {
+  patterns.clear();
+  const selected = operations.filter(
+    ([path]) => path.startsWith("/admin/") === admin,
+  );
+  const outputs = new Set(selected.map(([, , , , output]) => output));
+  const validators = Object.entries(responseSchemas)
+    .filter(([name]) => outputs.has(name))
+    .map(
+      ([name, schema]) =>
+        `${name}: value => ${compile(z.toJSONSchema(schema, { io: "output" }))}`,
+    );
+  const routes = selected.map(([path, method, , , output]) => {
+    const pattern = ("/api" + path)
+      .split("/")
+      .map((part) =>
+        part === "{id}"
+          ? "[a-zA-Z0-9-]{1,80}"
+          : part === "{part}"
+            ? admin
+              ? "(?:0|[1-9][0-9]{0,2})"
+              : "[0-9]"
+            : part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      )
+      .join("/");
+    const check = path.includes("{")
+      ? `new RegExp(${JSON.stringify("^" + pattern + "$")}).test(path)`
+      : `path === ${JSON.stringify("/api" + path)}`;
+    return `if (method === ${JSON.stringify(method.toUpperCase())} && ${check}) return validators.${output}(data);`;
+  });
+  const output = await format(
+    `// Generated from shared response schemas. Run npm run api:browser:write.
 ${[...patterns].map(([pattern, name]) => `const ${name} = new RegExp(${JSON.stringify(pattern)});`).join("\n")}
 const validators = {${validators.join(",\n")}};
 export function validateAPIResponse(path, method, data) {
@@ -143,12 +153,15 @@ export function validateAPIResponse(path, method, data) {
  return false;
 }
 `,
-  { parser: "babel", printWidth: 80 },
-);
-const target = "src/lib/browser/api-contracts.generated.js";
-if (process.argv.includes("--write")) await writeFile(target, output);
-else if ((await readFile(target, "utf8")) !== output)
-  throw Error("Browser API contracts are stale; run npm run api:browser:write");
-console.log(
-  `Browser contracts verified: ${operations.length} operations; ${Buffer.byteLength(output)} bytes before minification.`,
-);
+    { parser: "babel", printWidth: 80 },
+  );
+  const target = `src/lib/browser/${admin ? "admin-" : ""}api-contracts.generated.js`;
+  if (process.argv.includes("--write")) await writeFile(target, output);
+  else if ((await readFile(target, "utf8")) !== output)
+    throw Error(
+      "Browser API contracts are stale; run npm run api:browser:write",
+    );
+  console.log(
+    `Browser contracts verified: ${selected.length} operations; ${Buffer.byteLength(output)} bytes before minification.`,
+  );
+}

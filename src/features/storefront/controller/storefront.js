@@ -1780,7 +1780,8 @@ export default function initialize(scope, services) {
     if (event.key === storageKey || event.key === null) syncBrowserShortlist();
   });
   scope.listen(window, "pageshow", syncBrowserShortlist);
-  if (!isHome && restoredCatalogue) {
+  // An explicit category link takes precedence over an older saved filter.
+  if (!isHome && restoredCatalogue && !entryOccasion) {
     if (Object.hasOwn(occasionLabels, restoredCatalogue.filter))
       setFilter(restoredCatalogue.filter);
     if (Object.hasOwn(designThemes, restoredCatalogue.theme))

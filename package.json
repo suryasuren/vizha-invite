@@ -59,7 +59,9 @@
     "backend:hosted:check": "node scripts/backend/hosted-check.mjs",
     "backend:webhooks:status": "tsx scripts/backend/webhook-status.ts",
     "api:browser:check": "node scripts/api/browser-contracts.mjs",
-    "api:browser:write": "node scripts/api/browser-contracts.mjs --write"
+    "api:browser:write": "node scripts/api/browser-contracts.mjs --write",
+    "test:admin": "tsx scripts/backend/admin-test.ts",
+    "test:admin:browser": "tsx scripts/backend/admin-browser.ts"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "^5.16.6",
@@ -84,6 +86,7 @@
     "@aws-sdk/s3-request-presigner": "3.1172.0",
     "@netlify/blobs": "^11.1.9",
     "@next/env": "16.4.6",
+    "ag-psd": "34.2.3",
     "better-auth": "1.7.23",
     "kysely": "0.29.9",
     "next": "16.4.6",

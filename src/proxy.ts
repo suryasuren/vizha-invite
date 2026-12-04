@@ -6,6 +6,7 @@ export function proxy(request: NextRequest) {
   const nonce = randomBytes(16).toString("base64");
   const policy = contentSecurityPolicy({
     nonce,
+    admin: request.nextUrl.pathname.startsWith("/admin/"),
     development: process.env.NODE_ENV === "development",
     storageProject:
       process.env[

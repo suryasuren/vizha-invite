@@ -1,8 +1,9 @@
-/** @param {{nonce?: string, development?: boolean, storageProject?: string}} options */
+/** @param {{nonce?: string, development?: boolean, storageProject?: string, admin?: boolean}} options */
 export function contentSecurityPolicy({
   nonce,
   development = false,
   storageProject = "",
+  admin = false,
 } = {}) {
   if (nonce !== undefined && !/^[A-Za-z0-9+/]{22}==$/.test(nonce))
     throw Error("Invalid script nonce.");
@@ -19,7 +20,7 @@ export function contentSecurityPolicy({
     `img-src 'self' data: blob: https://*.razorpay.com https://*.razorpay.in https://assets.vizhainvites.com${storage}`,
     `font-src 'self' data: blob:${storage}`,
     `connect-src 'self' https://*.razorpay.com https://*.razorpay.in https://assets.vizhainvites.com${storage}${development ? " ws:" : ""}`,
-    "frame-src https://*.razorpay.com https://*.razorpay.in",
+    `frame-src ${admin ? "'self' " : ""}https://*.razorpay.com https://*.razorpay.in`,
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",

@@ -1,3 +1,4 @@
+import { derivedAssetResponse } from "@/server/admin/derived-assets";
 import { readTemplateFont } from "@/server/catalogue-presentation.js";
 import { qualityAsset } from "@/server/quality-assets";
 import { websiteAssetResponse } from "@/server/website-assets.js";
@@ -22,6 +23,8 @@ export async function GET(
     );
     if (stored) return stored;
     const { pool, config } = await readyBackend();
+    if (path[0] === "admin-templates")
+      return derivedAssetResponse(request, path, pool, config);
     if (path[0] === "template-fonts") {
       const font = await readTemplateFont("/assets/" + path.join("/"), pool);
       return font

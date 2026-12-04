@@ -1,0 +1,139 @@
+import { contentSecurityPolicy } from "../content-security.js";
+import {
+  prepareTemplate,
+  publishTemplate,
+  templatePreview,
+} from "./publication";
+import { adminRequestSchemas } from "./contracts.js";
+import { BackendError } from "../environment";
+import { z } from "zod";
+import { requireAdmin } from "./authorization";
+import { templateStorage } from "./storage";
+import {
+  startTemplate,
+  listTemplates,
+  putTemplatePart,
+  completeTemplate,
+  readTemplatePart,
+  discardTemplate,
+} from "./templates";
+import { apiError, readJSON, requireOrigin } from "../http";
+import { contractJSON } from "../api/contracts.js";
+import { limitOperation } from "../request-limits";
+
+type Context = { params: Promise<{ id: string; part?: string }> };
+export async function adminRoute(
+  action:
+    | "session"
+    | "list"
+    | "start"
+    | "put"
+    | "complete"
+    | "read"
+    | "discard"
+    | "prepare"
+    | "publish"
+    | "preview",
+  request: Request,
+  context?: Context,
+) {
+  let storage: ReturnType<typeof templateStorage> | undefined;
+  try {
+    const { user, pool, config } = await requireAdmin(request.headers);
+    const writing = [
+      "start",
+      "put",
+      "complete",
+      "discard",
+      "prepare",
+      "publish",
+    ].includes(action);
+    if (writing) requireOrigin(request, config);
+    await limitOperation(
+      pool,
+      config,
+      writing ? "admin:write" : "admin:read",
+      user.id,
+    );
+    if (action === "session")
+      return contractJSON("adminSession", { email: user.email });
+    if (action === "list")
+      return contractJSON(
+        "adminTemplates",
+        await listTemplates(pool, new URL(request.url).searchParams, user.id),
+      );
+    storage = templateStorage(config);
+    if (action === "start")
+      return contractJSON(
+        "adminUpload",
+        await startTemplate(pool, user.id, storage, await readJSON(request)),
+      );
+    const { id, part } = await context!.params;
+    if (!z.uuid().safeParse(id).success)
+      throw new BackendError("Template not found.", 404);
+    if (action === "prepare") {
+      await limitOperation(pool, config, "admin:prepare", user.id);
+      return contractJSON("auth", await prepareTemplate(pool, storage, id));
+    }
+    if (action === "publish") {
+      const body = adminRequestSchemas.adminTemplatePublish.safeParse(
+        await readJSON(request),
+      );
+      if (!body.success)
+        throw new BackendError(
+          "Review the prepared template before publishing.",
+          400,
+        );
+      return contractJSON(
+        "auth",
+        await publishTemplate(pool, id, body.data.revision),
+      );
+    }
+    if (action === "preview")
+      return new Response(await templatePreview(pool, id), {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Content-Security-Policy": contentSecurityPolicy({
+            storageProject:
+              process.env[
+                `${config.environment.toUpperCase()}_SUPABASE_PROJECT_REF`
+              ] || "",
+          }).replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+        },
+      });
+    const number = part && /^(0|[1-9]\d{0,2})$/.test(part) ? Number(part) : -1;
+    if (action === "put")
+      return contractJSON(
+        "adminUpload",
+        await putTemplatePart(
+          pool,
+          user.id,
+          storage,
+          id,
+          number,
+          await readJSON(request, 701000),
+        ),
+      );
+    if (action === "complete")
+      return contractJSON(
+        "adminUpload",
+        await completeTemplate(pool, user.id, storage, id),
+      );
+    if (action === "read")
+      return contractJSON(
+        "adminTemplatePart",
+        await readTemplatePart(pool, storage, id, number),
+      );
+    return contractJSON(
+      "auth",
+      await discardTemplate(pool, user.id, storage, id),
+    );
+  } catch (error) {
+    return apiError(error);
+  } finally {
+    storage?.close();
+  }
+}

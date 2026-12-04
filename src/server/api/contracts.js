@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  adminRequestSchemas,
+  adminResponseSchemas,
+} from "../admin/contracts.js";
 import { errorCodes, isErrorCodeForStatus } from "./errors.js";
 import { checkoutStates } from "../../features/cart/checkout-options.js";
 import { ResponseContractError } from "./response-error.js";
@@ -58,6 +62,7 @@ export const cartMutationSchema = object({
   item: cartItemSchema.optional(),
 });
 export const requestSchemas = {
+  ...adminRequestSchemas,
   photoStart: object({
     sha256: text.regex(/^[a-f0-9]{64}$/),
     bytes: z.number().int().min(1).max(5242880),
@@ -172,6 +177,7 @@ const photoUpload = object({
   expiresAt: timestamp,
 });
 export const responseSchemas = {
+  ...adminResponseSchemas,
   photoUpload: object({ upload: photoUpload }),
   photoUploads: object({ userId: id, uploads: z.array(photoUpload).max(12) }),
   photoChunk: object({

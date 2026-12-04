@@ -95,42 +95,6 @@ const validators = {
     value["base64"].length >= 4 &&
     value["base64"].length <= 699052 &&
     pattern3.test(value["base64"]),
-  error: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
-    typeof value["error"] === "string" &&
-    value["error"].length >= 1 &&
-    [
-      "UNAVAILABLE",
-      "SCHEMA_MISMATCH",
-      "INVALID_REQUEST",
-      "INVALID_QUERY",
-      "UNSUPPORTED_API_VERSION",
-      "NOT_ACCEPTABLE",
-      "INVALID_ORIGIN",
-      "UNAUTHENTICATED",
-      "PROFILE_REQUIRED",
-      "INVALID_PROFILE",
-      "INVALID_EMAIL",
-      "INVALID_OTP",
-      "STAGING_RECIPIENT",
-      "EMAIL_TEST_RECIPIENT",
-      "EMAIL_UNAVAILABLE",
-      "AUTH_FAILED",
-      "INVALID_CART",
-      "CART_FULL",
-      "CART_CONFLICT",
-      "NOT_FOUND",
-      "REQUEST_TIMEOUT",
-      "CONFLICT",
-      "RATE_LIMITED",
-      "PROVIDER_UNAVAILABLE",
-    ].includes(value["code"]) &&
-    typeof value["code"] === "string" &&
-    (!Object.hasOwn(value, "requestId") ||
-      (typeof value["requestId"] === "string" &&
-        pattern0.test(value["requestId"]))),
   health: (value) =>
     value !== null &&
     typeof value === "object" &&

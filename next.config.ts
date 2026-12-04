@@ -47,6 +47,15 @@ const config: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
+    "/api/admin/templates/*/prepare": [
+      "./src/server/admin/convert-psd.mjs",
+      "./src/server/admin/psd-fonts.json",
+      "./node_modules/ag-psd/**/*",
+      "./node_modules/pako/**/*",
+      "./node_modules/base64-js/**/*",
+      "./node_modules/sharp/**/*",
+      "./node_modules/@img/**/*",
+    ],
     "/downloads/invoices/*": ["./src/server/commerce/invoice-fonts/**/*"],
   },
   // Keep the Netlify server function under its 250 MB limit: these folders are
@@ -62,6 +71,7 @@ const config: NextConfig = {
       "ui-checks/**",
       ".taste-skill/**",
       ".payment-data/**",
+      ".local/private-template-files/**",
       ".next-backend-test/**",
       ".next-quality-test/**",
       ".git/**",
@@ -134,6 +144,21 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(), microphone=()" },
+        ],
+      },
+      {
+        // Only the authenticated, script-free admin preview may be framed by this site.
+        source: "/api/admin/templates/:id/preview/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy({ storageProject }).replace(
+              "frame-ancestors 'none'",
+              "frame-ancestors 'self'",
+            ),
+          },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Cache-Control", value: "private, no-store" },
         ],
       },
       {

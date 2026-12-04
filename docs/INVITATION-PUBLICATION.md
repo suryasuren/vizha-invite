@@ -1,5 +1,7 @@
 # Invitation source and publication
 
+New admin uploads now have a **Prepare template → Review & publish** workflow. See [admin preparation and publication](../admin/README.md) for supported PSD features, source privacy and activation. The operator procedure below remains relevant for complex source exports and historical first-product setup.
+
 The active Staging product is `VI-01-0001` (Digital E Invitation, Wedding).
 Its existing database UUID and numeric editor ID `1` are preserved. The public
 business code and default SKU are `VI-01-0001` and `VI-01-0001-DIGITAL`.
@@ -10,11 +12,11 @@ come from PostgreSQL. There is no bundled template fallback in application code.
 
 The permanent naming format is `VI-TT-NNNN`:
 
-| Segment | Meaning |
-| --- | --- |
-| `VI` | Vizha Invite |
-| `01` | Digital E Invitation product type |
-| `0001` | Four-digit invitation code |
+| Segment | Meaning                           |
+| ------- | --------------------------------- |
+| `VI`    | Vizha Invite                      |
+| `01`    | Digital E Invitation product type |
+| `0001`  | Four-digit invitation code        |
 
 The next digital invitations are `VI-01-0002`, `VI-01-0003`, and so on.
 Wedding, engagement and other categories do not change the `01` product-type

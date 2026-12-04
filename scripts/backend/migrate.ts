@@ -111,6 +111,7 @@ try {
     "delivery_jobs",
     "payment_webhook_inbox",
     "customer_photo_uploads",
+    "admin_template_uploads",
   ];
   // Schema privileges are established by the administrator during bootstrap.
   // A hosted migration role owns our tables, not Supabase's public schema.
@@ -166,6 +167,16 @@ try {
   await client.query(
     `REVOKE INSERT,UPDATE,DELETE ON deployment_identity,product_types,product_categories,products,product_category_links,product_variants,product_template_revisions,catalogue_asset_aliases FROM ${quoted}; REVOKE UPDATE,DELETE ON order_items,order_item_financials FROM ${quoted}`,
   );
+  for (const fn of [
+    "finalize_admin_template(uuid,text)",
+    "publish_admin_template(uuid,text)",
+  ]) {
+    await client.query(
+      `REVOKE ALL ON FUNCTION ${fn} FROM PUBLIC; GRANT EXECUTE ON FUNCTION ${fn} TO ${quoted}`,
+    );
+    for (const row of publicRoles.rows)
+      await client.query(`REVOKE ALL ON FUNCTION ${fn} FROM "${row.rolname}"`);
+  }
   await client.query("COMMIT");
   for (const name of applied) console.log(`Applied ${name}`);
   console.log(

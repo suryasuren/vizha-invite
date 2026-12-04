@@ -488,3 +488,27 @@ test("API path normalization cannot escape the API or conceal fragments and cont
       TypeError,
     );
 });
+
+test("only explicit admin preparation requests may use the extended deadline", async () => {
+  const scope = {
+    fetch: async () =>
+      new Response(JSON.stringify({ ok: true }), {
+        headers: { "Content-Type": "application/json" },
+      }),
+    signal: new AbortController().signal,
+  };
+  const path =
+    "/api/admin/templates/11111111-1111-4111-8111-111111111111/prepare/";
+  assert.deepEqual(
+    await requestJSON(scope, path, { method: "POST" }, { timeoutMs: 180000 }),
+    { ok: true },
+  );
+  await assert.rejects(
+    requestJSON(scope, path, { method: "GET" }, { timeoutMs: 180000 }),
+    /Invalid HTTP request policy/,
+  );
+  await assert.rejects(
+    requestJSON(scope, "/api/cart/", { method: "POST" }, { timeoutMs: 180000 }),
+    /Invalid HTTP request policy/,
+  );
+});

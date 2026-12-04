@@ -1,0 +1,545 @@
+import sharp from "sharp";
+import { digest } from "../../src/server/admin/storage";
+import nextEnv from "@next/env";
+import { spawn } from "node:child_process";
+import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+import { chromium, type Page } from "playwright";
+import { withIsolatedTestDatabase } from "./isolated-test-database";
+import { backendConfig } from "../../src/server/environment";
+import { createPool } from "../../src/server/database/pool";
+import { createAuthentication } from "../../src/server/auth/factory";
+import { handleAuth } from "../../src/server/auth/handler";
+import { templateStorage } from "../../src/server/admin/storage";
+
+nextEnv.loadEnvConfig(process.cwd(), true);
+await withIsolatedTestDatabase(async (env) => {
+  const email = `admin-${randomUUID()}@example.invalid`;
+  Object.assign(env, {
+    STAGING_APP_ORIGIN: "http://127.0.0.1:5177",
+    STAGING_ADMIN_EMAILS: email,
+    STAGING_ADMIN_STORAGE_BUCKET: "",
+    VIZHA_BACKEND_TEST: "true",
+  });
+  Object.assign(process.env, env);
+  const config = backendConfig(),
+    pool = createPool(config);
+  await mkdir("performance-results/admin", { recursive: true });
+  const log = await open("performance-results/admin/server.log", "w");
+  const server = spawn(
+    process.execPath,
+    [
+      "node_modules/next/dist/bin/next",
+      "dev",
+      "--webpack",
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      "5177",
+    ],
+    { env, stdio: ["ignore", log.fd, log.fd], detached: true },
+  );
+  let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
+  const reports: object[] = [],
+    errors: string[] = [];
+  try {
+    let ready = false;
+    for (let i = 0; i < 60; i++) {
+      try {
+        if ((await fetch(`${config.origin}/admin/login/`)).ok) {
+          ready = true;
+          break;
+        }
+      } catch {}
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    assert(ready, "Admin browser server ready");
+    browser = await chromium.launch({ channel: "chrome" });
+    const context = await browser.newContext({ acceptDownloads: true });
+    const page = await context.newPage();
+    page.setDefaultTimeout(20000);
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        /frame|Content Security|Refused/.test(message.text())
+      )
+        console.error(message.text());
+    });
+    let otp = "";
+    const authConfig = {
+      ...config,
+      emailAllowlist: [email],
+      emailKey: "test-only",
+      emailFrom: "Test <test@example.invalid>",
+    };
+    const auth = createAuthentication(authConfig, pool, async (data) => {
+      otp = data.otp;
+    });
+    await page.route(
+      "**/api/auth/email-otp/send-verification-otp/",
+      async (route) => {
+        const req = route.request();
+        const response = await handleAuth(
+          new Request(req.url(), {
+            method: "POST",
+            headers: req.headers(),
+            body: req.postData(),
+          }),
+          async () => ({ config: authConfig, pool, auth }),
+        );
+        await route.fulfill({
+          status: response.status,
+          headers: { "content-type": "application/json" },
+          body: await response.text(),
+        });
+      },
+    );
+    const check = async (page: Page, name: string) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      await page.screenshot({
+        path: `performance-results/admin/${name}.png`,
+        fullPage: await page.evaluate(
+          () => document.documentElement.scrollHeight > innerHeight,
+        ),
+        animations: "disabled",
+      });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      );
+      assert(!overflow, `No horizontal overflow: ${name}`);
+      await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+      const violations = await page.evaluate(async () => {
+        const result = await (
+          window as unknown as {
+            axe: {
+              run: (options: object) => Promise<{
+                violations: { id: string; impact: string; nodes: unknown[] }[];
+              }>;
+            };
+          }
+        ).axe.run({
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+        });
+        return result.violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          nodes: v.nodes.length,
+        }));
+      });
+      reports.push({ name, overflow, violations });
+      assert.deepEqual(violations, [], `Accessibility: ${name}`);
+    };
+    for (const width of [1440, 768, 390]) {
+      await page.setViewportSize({ width, height: 960 });
+      await page.goto(`${config.origin}/admin/login/`);
+      await check(page, `login-${width}`);
+    }
+    await page.goto(`${config.origin}/admin/`);
+    await page.waitForURL("**/admin/login/");
+    assert.equal(
+      (
+        await context.request.get(`${config.origin}/api/admin/templates/`)
+      ).status(),
+      401,
+    );
+    await page.getByLabel("Email address").fill(email);
+    await page.getByRole("button", { name: "Continue with email" }).click();
+    await page.getByLabel("Verification code").waitFor();
+    await page
+      .getByLabel("Verification code")
+      .fill(otp === "000000" ? "111111" : "000000");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("alert").waitFor();
+    await page.getByLabel("Verification code").fill(otp);
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.waitForURL(`${config.origin}/admin/`);
+    await page
+      .getByRole("heading", { name: "Your template library starts here" })
+      .waitFor();
+    await check(page, "empty-390");
+    await page
+      .getByRole("button", { name: "Add template", exact: true })
+      .click();
+    await page.getByRole("dialog").waitFor();
+    assert.equal(
+      await page
+        .getByLabel("Template name")
+        .evaluate((el) => el === document.activeElement),
+      true,
+    );
+    for (const width of [1440, 768, 390]) {
+      await page.setViewportSize({ width, height: 960 });
+      await check(page, `modal-${width}`);
+    }
+    await page.keyboard.press("Escape");
+    assert.equal(await page.getByRole("dialog").count(), 0);
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Add template", exact: true })
+        .evaluate((el) => el === document.activeElement),
+      true,
+    );
+    await page
+      .getByRole("button", { name: "Add template", exact: true })
+      .click();
+    await page.getByLabel("Template name").fill("Lotus Wedding · browser test");
+    await page.getByLabel("Price (INR)").fill("249.99");
+    await page
+      .locator('select[name="category"]')
+      .selectOption({ label: "Wedding" });
+    const bytes = Buffer.alloc(40 + 1400 * 1400 * 3);
+    bytes.write("8BPS");
+    bytes.writeUInt16BE(1, 4);
+    bytes.writeUInt16BE(3, 12);
+    bytes.writeUInt32BE(1400, 14);
+    bytes.writeUInt32BE(1400, 18);
+    bytes.writeUInt16BE(8, 22);
+    bytes.writeUInt16BE(3, 24);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "Lotus.psd",
+      mimeType: "image/vnd.adobe.photoshop",
+      buffer: bytes,
+    });
+    let failed = false;
+    await page.route("**/api/admin/templates/*/chunks/1/", async (route) => {
+      if (route.request().method() === "PUT" && !failed) {
+        failed = true;
+        await route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({
+            code: "UNAVAILABLE",
+            error: "Temporary test interruption.",
+          }),
+        });
+      } else await route.continue();
+    });
+    await page
+      .getByRole("button", { name: "Save template", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Retry upload" }).waitFor();
+    assert(failed);
+    await page.getByRole("button", { name: "Retry upload" }).click();
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    await page
+      .getByText("Lotus Wedding · browser test", { exact: true })
+      .waitFor();
+    for (const width of [1440, 768, 390]) {
+      await page.setViewportSize({ width, height: 960 });
+      await check(page, `library-${width}`);
+    }
+    await page.getByLabel("Search templates").fill("not-present");
+    await page
+      .getByRole("heading", { name: "No matching templates" })
+      .waitFor();
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await page
+      .getByText("Lotus Wedding · browser test", { exact: true })
+      .waitFor();
+    await page
+      .getByLabel("Filter by category")
+      .selectOption({ label: "Birthday" });
+    await page
+      .getByRole("heading", { name: "No matching templates" })
+      .waitFor();
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    const downloading = page.waitForEvent("download");
+    await page
+      .getByRole("button", {
+        name: "Download Lotus Wedding · browser test PSD",
+      })
+      .click();
+    const download = await downloading;
+    const local = await download.path();
+    assert(local);
+    assert.deepEqual(await readFile(local), bytes);
+    assert.match(download.suggestedFilename(), /^VI-01-\d{4}\.psd$/);
+    const data = await (
+      await context.request.get(`${config.origin}/api/admin/templates/`)
+    ).json();
+    assert.equal(data.templates.length, 1);
+    // Exact-source reuse is tested against a verified synthetic revision, not a forged API response.
+    const uploadId = data.templates[0].id;
+    const artwork = await sharp({
+      create: { width: 600, height: 900, channels: 4, background: "#f5ead7" },
+    })
+      .webp()
+      .toBuffer();
+    const hash = digest(artwork),
+      storage = templateStorage(config);
+    await storage.putDerived(uploadId, hash, artwork);
+    storage.close();
+    const asset = {
+      url: `/assets/admin-templates/${uploadId}/${hash}.webp`,
+      sha256: hash,
+      bytes: artwork.length,
+      mimeType: "image/webp",
+      uploadId,
+      storageScope: storage.scope,
+    };
+    const editor = createPool(config, true);
+    try {
+      const known = (
+        await editor.query(
+          "SELECT id FROM products WHERE status='active' AND legacy_design_id IS NOT NULL LIMIT 1",
+        )
+      ).rows[0];
+      const document = {
+        version: 1,
+        design: 1,
+        name: "Fixture",
+        language: "en",
+        width: 600,
+        height: 900,
+        background: "#f5ead7",
+        fonts: [],
+        pages: [],
+        layers: [
+          {
+            id: "art",
+            type: "image",
+            src: asset.url,
+            x: 0,
+            y: 0,
+            w: 600,
+            h: 900,
+          },
+          {
+            id: "wording",
+            type: "text",
+            text: "Together with our families",
+            x: 50,
+            y: 120,
+            w: 500,
+            h: 60,
+            size: 28,
+            font: "Manrope",
+            color: "#771b38",
+          },
+        ],
+      };
+      const revision = "browser-" + randomUUID();
+      await editor.query(
+        "INSERT INTO product_template_revisions(product_id,revision,document,assets,source_archive) VALUES($1,$2,$3,$4,$5)",
+        [
+          known.id,
+          revision,
+          JSON.stringify(document),
+          JSON.stringify({ [hash]: asset }),
+          JSON.stringify({ sourceSha256: digest(bytes) }),
+        ],
+      );
+      await editor.query(
+        "UPDATE products SET metadata=metadata||jsonb_build_object('templateRevision',$2::text),preview_image=$3 WHERE id=$1",
+        [known.id, revision, asset.url],
+      );
+    } finally {
+      await editor.end();
+    }
+    assert.equal(
+      (
+        await context.request.post(
+          `${config.origin}/api/admin/templates/${uploadId}/prepare/`,
+          { headers: { Origin: "https://attacker.invalid" } },
+        )
+      ).status(),
+      403,
+    );
+    await page
+      .getByRole("button", { name: "Prepare template", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Review & publish", exact: true })
+      .waitFor({ timeout: 90000 });
+    await page
+      .getByRole("button", { name: "Review & publish", exact: true })
+      .click();
+    const previewResponse = await context.request.get(
+      `${config.origin}/api/admin/templates/${uploadId}/preview/`,
+    );
+    assert.equal(previewResponse.status(), 200);
+    assert.match(
+      previewResponse.headers()["content-security-policy"],
+      /frame-ancestors 'self'/,
+    );
+    assert.equal(previewResponse.headers()["x-frame-options"], "SAMEORIGIN");
+    await page
+      .frameLocator("iframe")
+      .getByText("Together with our families")
+      .waitFor();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Publish invitation", exact: true })
+        .isDisabled(),
+      true,
+    );
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 960 });
+      await check(page, `review-${width}`);
+    }
+    await page
+      .getByLabel("I have checked the preview and it is ready for customers.")
+      .check();
+    await page
+      .getByRole("button", { name: "Publish invitation", exact: true })
+      .click();
+    await page.getByText("Published", { exact: true }).waitFor();
+    for (const width of [1440, 768, 390]) {
+      await page.setViewportSize({ width, height: 960 });
+      await check(page, `published-library-${width}`);
+    }
+    // Static copy of the verified fixture screen for the visual inspector. No session is saved.
+    const snapshot = await page.evaluate(async () => {
+      const html = document.documentElement.cloneNode(true) as HTMLElement;
+      html.querySelectorAll("script,link").forEach((node) => node.remove());
+      const style = document.createElement("style");
+      style.textContent = [...document.styleSheets]
+        .flatMap((sheet) => {
+          try {
+            return [...sheet.cssRules].map((rule) => rule.cssText);
+          } catch {
+            return [];
+          }
+        })
+        .join("\n");
+      html.querySelector("head")!.append(style);
+      for (const image of html.querySelectorAll("img")) {
+        const original = [...document.images].find(
+          (item) => item.getAttribute("src") === image.getAttribute("src"),
+        );
+        if (original) {
+          const blob = await (await fetch(original.src)).blob();
+          image.src = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+      return "<!doctype html>" + html.outerHTML;
+    });
+    let portable = snapshot;
+    for (const path of new Set(
+      [
+        ...snapshot.matchAll(
+          /url\(["']?(\/assets\/fonts\/[a-zA-Z0-9_.-]+\.woff2)/g,
+        ),
+      ].map((match) => match[1]),
+    )) {
+      const bytes = await readFile("public" + path);
+      portable = portable.replaceAll(
+        path,
+        "data:font/woff2;base64," + bytes.toString("base64"),
+      );
+    }
+    await writeFile(
+      "performance-results/admin/library-snapshot.html",
+      portable,
+    );
+    const catalogue = await (
+      await context.request.get(
+        `${config.origin}/api/catalogue/?category=wedding`,
+      )
+    ).json();
+    assert(
+      catalogue.products.some(
+        (p: { code: string; unitAmount: number }) =>
+          p.code === data.templates[0].code && p.unitAmount === 24999,
+      ),
+    );
+    assert.equal(
+      (await context.request.get(`${config.origin}${asset.url}`)).status(),
+      200,
+    );
+    const guest = await browser.newContext();
+    assert.equal(
+      (await guest.request.get(`${config.origin}${asset.url}`)).status(),
+      200,
+    );
+    assert.equal(
+      (
+        await guest.request.get(
+          `${config.origin}/api/admin/templates/${uploadId}/preview/`,
+        )
+      ).status(),
+      401,
+    );
+    await guest.close();
+    await page
+      .getByRole("link", { name: "View in catalogue", exact: true })
+      .click();
+    await page.waitForURL("**/e-invitations/?occasion=wedding");
+    await page.getByRole("tab", { name: /Wedding/ }).waitFor();
+    await page.waitForFunction(() =>
+      document
+        .querySelector('[role="tab"][aria-selected="true"]')
+        ?.textContent?.includes("Wedding"),
+    );
+    await page.goto(`${config.origin}/admin/`);
+    await page.getByText("Published", { exact: true }).waitFor();
+    const mutation = await context.request.post(
+      `${config.origin}/api/admin/templates/`,
+      { headers: { Origin: "https://attacker.invalid" }, data: {} },
+    );
+    assert.equal(mutation.status(), 403);
+    for (const width of [320, 1920]) {
+      await page.setViewportSize({ width, height: 960 });
+      await check(page, `library-${width}`);
+    }
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await page.waitForURL("**/admin/login/");
+    assert.equal(
+      (
+        await context.request.get(`${config.origin}/api/admin/templates/`)
+      ).status(),
+      401,
+    );
+    assert.deepEqual(errors, []);
+    await writeFile(
+      "performance-results/admin/browser-results.json",
+      JSON.stringify(
+        {
+          status: "PASS",
+          checks: reports,
+          errors,
+          flows: [
+            "OTP login and wrong code",
+            "guest denial",
+            "modal focus/Escape",
+            "interrupted upload retry",
+            "12-chunk PSD integrity",
+            "search/category filters",
+            "private download bytes",
+            "prepare editable preview and publish",
+            "category, price and public artwork",
+            "preview authentication and publication origin",
+            "cross-origin denial",
+            "logout revocation",
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+    console.log(
+      "Admin browser checks passed: login, upload retry, private download, responsive views and accessibility.",
+    );
+  } finally {
+    await browser?.close();
+    if (server.pid) process.kill(-server.pid, "SIGTERM");
+    await log.close();
+    const storage = templateStorage(config);
+    const uploads = await pool.query("SELECT id FROM admin_template_uploads");
+    for (const row of uploads.rows) await storage.remove(row.id);
+    storage.close();
+    await pool.end();
+  }
+});

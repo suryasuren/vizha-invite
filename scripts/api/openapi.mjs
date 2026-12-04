@@ -75,7 +75,11 @@ for (const [
       name: "part",
       in: "path",
       required: true,
-      schema: { type: "integer", minimum: 0, maximum: 9 },
+      schema: {
+        type: "integer",
+        minimum: 0,
+        maximum: path.startsWith("/admin/") ? 599 : 9,
+      },
     });
   if (["catalogue", "storefront", "orders"].includes(operationId))
     parameters.push({
@@ -93,6 +97,30 @@ for (const [
       description:
         "One active category slug; unknown valid slug returns an empty page.",
     });
+  if (operationId === "adminTemplates")
+    parameters.push(
+      {
+        name: "page",
+        in: "query",
+        schema: { type: "integer", minimum: 1, maximum: 10000, default: 1 },
+        description:
+          "20 completed PSD sources per page, plus hasMore. Duplicate parameters are rejected.",
+      },
+      {
+        name: "q",
+        in: "query",
+        schema: { type: "string", maxLength: 100 },
+        description:
+          "Case-insensitive literal substring of the template name or product code.",
+      },
+      {
+        name: "category",
+        in: "query",
+        schema: { type: "string", format: "uuid" },
+        description:
+          "Optional category ID; omit or use an empty value for all categories.",
+      },
+    );
   if (operationId === "storefront")
     parameters.push(
       {
@@ -184,18 +212,20 @@ for (const [
       };
   }
   const bodyBytes =
-    operationId === "putPhotoChunk"
-      ? 700000
-      : [
-            "replaceCart",
-            "saveCartItem",
-            "removeCartItem",
-            "createPaymentOrder",
-          ].includes(operationId)
-        ? 4194304
-        : auth === "webhook"
-          ? 1048576
-          : 16384;
+    input === "adminTemplateChunk"
+      ? 701000
+      : operationId === "putPhotoChunk"
+        ? 700000
+        : [
+              "replaceCart",
+              "saveCartItem",
+              "removeCartItem",
+              "createPaymentOrder",
+            ].includes(operationId)
+          ? 4194304
+          : auth === "webhook"
+            ? 1048576
+            : 16384;
   (paths[`/api${path}`] ||= {})[method] = {
     operationId,
     summary: operationId.replace(/([A-Z])/g, " $1"),
@@ -216,9 +246,11 @@ for (const [
       "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
     "x-idempotency-policy": replay,
     "x-body-limit-bytes": input ? bodyBytes : 0,
-    "x-timeout-policy": path.startsWith("/photo-uploads/")
-      ? "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
-      : "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+    "x-timeout-policy": path.startsWith("/admin/")
+      ? "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+      : path.startsWith("/photo-uploads/")
+        ? "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+        : "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
     "x-production-checkout": path.startsWith("/payments/")
       ? "Disabled until production payment and delivery release acceptance."
       : undefined,

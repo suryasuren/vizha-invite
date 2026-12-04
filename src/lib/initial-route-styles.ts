@@ -1,6 +1,7 @@
 const common = ["/styles.css", "/assets/storefront.css", "/assets/premium.css"];
 export function initialRouteStyles(pathname: string) {
   const section = pathname.split("/")[1];
+  if (section === "admin") return [];
   if (section === "studio")
     return [
       "/styles.css",

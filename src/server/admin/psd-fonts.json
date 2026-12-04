@@ -1,0 +1,18 @@
+{
+  "NotoSerifTamil-Regular": {
+    "name": "Noto Serif Tamil",
+    "path": "/assets/fonts/wording-serif-tamil-400-0.woff2"
+  },
+  "NotoSerifTamil-Bold": {
+    "name": "Noto Serif Tamil Bold",
+    "path": "/assets/fonts/wording-serif-tamil-700-0.woff2"
+  },
+  "NotoSansTamil-Regular": {
+    "name": "Noto Sans Tamil",
+    "path": "/assets/fonts/wording-sans-tamil-400-0.woff2"
+  },
+  "NotoSansTamil-SemiBold": {
+    "name": "Noto Sans Tamil SemiBold",
+    "path": "/assets/fonts/wording-sans-tamil-600-0.woff2"
+  }
+}

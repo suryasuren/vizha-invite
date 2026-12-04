@@ -52,13 +52,15 @@ export function SiteBody({ children }: { children: ReactNode }) {
   }, []);
   const section = usePathname().split("/")[1];
   const page =
-    section === "studio"
-      ? undefined
-      : section === "e-invitations"
-        ? "collection"
-        : section === "login" || section === "account" || section === "cart"
-          ? section
-          : "home";
+    section === "admin"
+      ? "admin"
+      : section === "studio"
+        ? undefined
+        : section === "e-invitations"
+          ? "collection"
+          : section === "login" || section === "account" || section === "cart"
+            ? section
+            : "home";
   const className =
     section === "studio"
       ? "studio-page"
