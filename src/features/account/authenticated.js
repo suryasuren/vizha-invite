@@ -15,9 +15,10 @@ const money = (amount, currency) =>
     amount / 100,
   );
 export function initializeAccountData(scope) {
-  const recent = scope.querySelector("#account-recent-orders");
   const container = scope.querySelector("#account-orders"),
     more = scope.querySelector("#account-orders-more");
+  const icon = (name) =>
+    `<svg aria-hidden="true"><use href="#account-${name}" /></svg>`;
   let page = 1,
     loading = false;
   async function load() {
@@ -32,28 +33,10 @@ export function initializeAccountData(scope) {
         { message: "Your orders could not be loaded." },
       );
       if (scope.disposed) return;
-      if (page === 1) {
-        container.replaceChildren();
-        recent.innerHTML = result.orders.length
-          ? result.orders
-              .slice(0, 2)
-              .map((order) => {
-                const date = new Date(order.createdAt).toLocaleDateString(
-                  "en-IN",
-                  {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  },
-                );
-                return `<article class="account-recent-order"><div><h3>${escape(order.items.map((item) => item.name).join(", "))}</h3><p>${escape(date)}${order.mode === "test" ? " · Test payment" : ""}</p></div><strong>${escape(money(order.amount, order.currency))}</strong><span class="account-order-status">${escape(order.status)}</span></article>`;
-              })
-              .join("")
-          : '<div class="account-recent-empty"><svg aria-hidden="true"><use href="#bag" /></svg><h3>Your first celebration awaits.</h3><p>Once you place an order, you’ll find your purchase and payment details here.</p><a href="/e-invitations/">Find an invitation <svg aria-hidden="true"><use href="#arrow" /></svg></a></div>';
-      }
+      if (page === 1) container.replaceChildren();
       if (!result.orders.length && page === 1)
         container.innerHTML =
-          '<div class="empty-panel"><h2>Your first celebration awaits.</h2><p>Your purchases and payment details will appear here.</p><a class="button button-primary" href="/e-invitations/">Explore invitations</a></div>';
+          '<div class="account-empty"><img class="account-empty-art" src="/assets/catalogue-lotus.png" alt=""><h3>Your first celebration awaits.</h3><p>When you place an order, your invitations, payment details and PDF invoice will be right here.</p><a class="button button-primary" href="/e-invitations/">Find your invitation</a></div>';
       for (const order of result.orders) {
         const card = document.createElement("article");
         card.className = "account-order-card";
@@ -61,8 +44,16 @@ export function initializeAccountData(scope) {
           year: "numeric",
           month: "short",
           day: "numeric",
+          timeZone: "Asia/Kolkata",
         });
-        card.innerHTML = `<div class="account-order-heading"><h2>${escape(order.items.map((i) => i.name).join(", "))}</h2><strong>${escape(money(order.amount, order.currency))}</strong></div><div class="account-order-meta"><span class="account-order-status">${escape(order.status)}</span><span>${escape(date)}</span>${order.mode === "test" ? "<span>Test payment</span>" : ""}</div><dl><div><dt>Order ID</dt><dd>${escape(order.orderId)}</dd></div>${order.payments.map((p) => `<div><dt>Payment ID</dt><dd>${escape(p.paymentId)}</dd></div><div><dt>Paid via</dt><dd>${escape(!p.method || p.method === "unknown" ? "Not provided" : p.method.toUpperCase())}</dd></div>${p.refundedAmount ? `<div><dt>Refunded amount</dt><dd>${escape(money(p.refundedAmount, order.currency))}</dd></div>` : ""}`).join("")}</dl>`;
+        const refundable = order.payments.reduce(
+          (sum, payment) => sum + (payment.refundedAmount || 0),
+          0,
+        );
+        const canInvoice = ["paid", "refunded"].includes(order.status);
+        const name =
+          order.items.map((item) => item.name).join(", ") || "Invitation order";
+        card.innerHTML = `<div class="account-order-top"><time datetime="${escape(order.createdAt)}">${escape(date)}</time><span class="order-status" data-status="${escape(order.status)}">${escape(order.status === "created" ? "Awaiting payment" : order.status)}</span></div><div class="account-order-body"><div class="order-art">${icon("receipt")}</div><div class="account-order-description"><h3>${escape(name)}</h3><p>${order.items.length} invitation${order.items.length === 1 ? "" : "s"}${order.mode === "test" ? " · Test order" : ""}</p><details><summary>Payment details</summary><dl><dt>Order ID</dt><dd>${escape(order.orderId)}</dd>${order.payments.map((payment) => `<dt>Payment ID</dt><dd>${escape(payment.paymentId)}</dd><dt>Payment method</dt><dd>${escape(!payment.method || payment.method === "unknown" ? "Not provided" : payment.method.toUpperCase())}</dd>`).join("")}${refundable ? `<dt>Refunded</dt><dd>${escape(money(refundable, order.currency))}</dd>` : ""}</dl></details></div><div class="order-amount"><strong>${escape(money(order.amount, order.currency))}</strong><p>Including tax</p></div></div><div class="account-order-bottom"><span>${order.mode === "test" ? "Test payment · No money charged" : "Thank you for celebrating with us."}</span>${canInvoice ? `<a class="button button-outline" href="/downloads/invoices/${encodeURIComponent(order.id)}/" download aria-label="Download PDF invoice for ${escape(name)}">${icon("download")} Invoice PDF</a>` : '<span class="invoice-unavailable">Invoice available after payment</span>'}</div>`;
         container.append(card);
       }
       more.hidden = !result.hasMore;
@@ -80,8 +71,6 @@ export function initializeAccountData(scope) {
         if (page === 1) {
           container.textContent =
             "Your purchase history is temporarily unavailable.";
-          recent.innerHTML =
-            '<p class="notice">Your orders couldn’t load. <a href="#orders">Open order history to try again.</a></p>';
         }
       }
     } finally {

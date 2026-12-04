@@ -1,0 +1,6 @@
+These Noto Sans Indic fonts are the existing public/assets/fonts/wording-sans
+400-0 WOFF2 assets converted to uncompressed TrueType using FontTools 4.69.1.
+TrueType avoids fontkit's composite glyph subsetting failure with these WOFF2
+files. The font outlines and names are unchanged. Original SIL Open Font
+Licenses are included alongside each font. These files are embedded in PDFs
+and explicitly included in Next.js server output tracing.

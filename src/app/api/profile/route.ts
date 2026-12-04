@@ -11,7 +11,11 @@ export const POST = observed("profile.write", async (request: Request) => {
     requireOrigin(request, config);
     await limitOperation(pool, config, "profile:write", user.id);
     return contractJSON("profile", {
-      profile: await saveProfile(pool, user.id, await readJSON(request)),
+      profile: await saveProfile(
+        pool,
+        user.id,
+        await readJSON(request, 370000),
+      ),
     });
   } catch (error) {
     return apiError(error);

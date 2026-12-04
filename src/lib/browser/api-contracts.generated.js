@@ -184,7 +184,10 @@ const validators = {
     typeof value["profile"]["name"] === "string" &&
     typeof value["profile"]["mobile"] === "string" &&
     typeof value["profile"]["state"] === "string" &&
-    typeof value["profile"]["whatsappMobile"] === "string",
+    typeof value["profile"]["whatsappMobile"] === "string" &&
+    (!Object.hasOwn(value["profile"], "photo") ||
+      typeof value["profile"]["photo"] === "string" ||
+      value["profile"]["photo"] === null),
   cart: (value) =>
     value !== null &&
     typeof value === "object" &&

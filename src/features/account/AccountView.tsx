@@ -1,13 +1,68 @@
-import { LoadingSkeleton } from "@/components/LoadingSkeleton";
-import { LiveLink } from "@/components/LiveLink";
 import Link from "next/link";
+import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { checkoutStates } from "@/features/cart/checkout-options.js";
+
+const symbols: Record<string, React.ReactNode> = {
+  arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
+  heart: (
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+    </>
+  ),
+  bag: (
+    <>
+      <path d="M5 7h14l2 14H3ZM8 8V6a4 4 0 0 1 8 0v2" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+      <path d="M9 7h6M9 11h6M9 15h3" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M8 6l2-3h4l2 3h4v14H4V6Z" />
+      <circle cx="12" cy="12" r="4" />
+    </>
+  ),
+  close: <path d="m6 6 12 12M6 18 18 6" />,
+  check: <path d="m5 12 4 4L19 6" />,
+  lock: (
+    <>
+      <rect x="5" y="10" width="14" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4" />
+    </>
+  ),
+};
+function Icon({ name }: { name: string }) {
+  return (
+    <svg aria-hidden="true">
+      <use href={`#account-${name}`} />
+    </svg>
+  );
+}
 
 export function AccountView({
   user,
   profile,
   environment,
 }: {
-  user: { name: string; email: string };
+  user: { name: string; email: string; image?: string | null };
   profile: {
     name: string;
     mobile: string;
@@ -16,63 +71,29 @@ export function AccountView({
   };
   environment: string;
 }) {
+  const initials = profile.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0])
+    .join("")
+    .toUpperCase();
+  const photo = user.image?.startsWith("data:image/jpeg;base64,")
+    ? user.image
+    : "";
   return (
     <div className="account-page">
       <a className="skip-link" href="#page-title">
         Skip to account content
       </a>
-      <svg
-        className="symbols"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <symbol id="lotus" viewBox="0 0 64 48">
-          <path
-            d={
-              "M32 39C15 28 20 11 32 3c12 8 17 25 0 36ZM32 39C12 41 3 27 5 14c16 1 24 9 27 25Zm0 0c20 2 29-12 27-25-16 1-24 9-27 25ZM11 42h42"
-            }
-          ></path>
-        </symbol>
-
-        <symbol id="arrow" viewBox="0 0 24 24">
-          <path d="M4 12h16m-6-6 6 6-6 6"></path>
-        </symbol>
-
-        <symbol id="heart" viewBox="0 0 24 24">
-          <path
-            d={
-              "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
-            }
-          ></path>
-        </symbol>
-
-        <symbol id="home" viewBox="0 0 24 24">
-          <path d="m3 10 9-7 9 7v10H3Zm6 10v-7h6v7"></path>
-        </symbol>
-
-        <symbol id="invite" viewBox="0 0 24 24">
-          <rect x="5" y="3" width={14} height={18} rx="2"></rect>
-          <path d="M9 8h6M9 12h6M9 16h3"></path>
-        </symbol>
-
-        <symbol id="bag" viewBox="0 0 24 24">
-          <path d="M5 7h14l2 14H3ZM8 8V6a4 4 0 0 1 8 0v2"></path>
-        </symbol>
-
-        <symbol id="user" viewBox="0 0 24 24">
-          <circle cx="12" cy="7" r="4"></circle>
-          <path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
-        </symbol>
-
-        <symbol id="close" viewBox="0 0 24 24">
-          <path d="m6 6 12 12M6 18 18 6"></path>
-        </symbol>
-
-        <symbol id="globe" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="9"></circle>
-          <ellipse cx="12" cy="12" rx="4" ry="9"></ellipse>
-          <path d="M3 12h18"></path>
-        </symbol>
+      <svg className="symbols" aria-hidden="true">
+        <defs>
+          {Object.entries(symbols).map(([name, paths]) => (
+            <symbol key={name} id={`account-${name}`} viewBox="0 0 24 24">
+              {paths}
+            </symbol>
+          ))}
+        </defs>
       </svg>
       <header className="account-header">
         <Link
@@ -92,241 +113,238 @@ export function AccountView({
         </Link>
         <nav className="account-header-links" aria-label="Main navigation">
           <Link href="/e-invitations/">Explore invitations</Link>
-          <Link href="/cart/">
-            Your cart{" "}
-            <svg aria-hidden="true">
-              <use href="#bag" />
-            </svg>
+          <Link href="/cart/" aria-label="Your shopping bag">
+            <Icon name="bag" />
+            <span>Your bag</span>
           </Link>
         </nav>
-        <button className="account-signout" type="button" data-account-logout>
-          Sign out
-        </button>
+        <span className="account-header-current">
+          <Icon name="user" /> My account
+        </span>
       </header>
+      <div className="account-hero">
+        <div className="account-hero-inner">
+          <p className="account-breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span> My account
+          </p>
+          <h1>Your celebration space.</h1>
+          <p>
+            A little home for your details, invitations and happy occasions.
+          </p>
+          <img
+            src="/assets/catalogue-lotus.png"
+            alt=""
+            width={320}
+            height={213}
+          />
+        </div>
+      </div>
       <div className="account-layout">
-        <main id="main" className="account-main">
-          <header className="page-heading">
-            <div>
-              <h1 id="page-title" tabIndex={-1}>
-                My account
-              </h1>
-              <p id="page-eyebrow">
-                Your invitations, orders and personal details, together.
-              </p>
+        <aside className="account-sidebar" aria-label="Account navigation">
+          <div className="account-identity">
+            <div className="account-avatar" data-avatar>
+              <span data-avatar-initials>{initials}</span>
+              <img
+                data-avatar-image
+                src={photo || undefined}
+                alt="Your profile"
+                hidden={!photo}
+                width={80}
+                height={80}
+              />
             </div>
-            <Link className="account-browse" href="/e-invitations/">
-              Explore invitations{" "}
-              <svg aria-hidden="true">
-                <use href="#arrow" />
-              </svg>
-            </Link>
-          </header>
-
+            <h2 data-profile-name>{profile.name}</h2>
+            <p className="account-identity-email">{user.email}</p>
+            <span className="account-verified">
+              <Icon name="check" /> Email verified
+            </span>
+          </div>
           <nav className="account-tabs" aria-label="Your account">
-            <a href="#overview" data-view="overview" aria-current="page">
-              Overview
+            <a href="#profile" data-view="profile" aria-current="page">
+              <Icon name="user" />
+              <span>Profile</span>
+              <Icon name="arrow" />
+            </a>
+            <a href="#orders" data-view="orders">
+              <Icon name="receipt" />
+              <span>Order history</span>
+              <Icon name="arrow" />
             </a>
             <a href="#saved" data-view="saved">
-              Saved designs{" "}
-              <span className="saved-badge" data-saved-count="">
+              <Icon name="heart" />
+              <span>Saved designs</span>
+              <span className="saved-badge" data-saved-count>
                 0
               </span>
             </a>
-            <a href="#invitations" data-view="invitations">
-              My invitations
-            </a>
-            <a href="#orders" data-view="orders">
-              Order history
-            </a>
-            <a href="#settings" data-view="settings">
-              Profile &amp; preferences
-            </a>
           </nav>
-
-          <section
-            id="panel-overview"
-            data-panel="overview"
-            aria-label="Account overview"
-          >
-            <div className="welcome-card">
-              <div>
-                <p className="welcome-name">Welcome back, {profile.name}.</p>
-                <h2>
-                  Your celebrations,
-                  <br />
-                  all in one place.
-                </h2>
-                <p>Pick up where you left off. Make something worth sharing.</p>
-                <Link className="button button-primary" href="/cart/">
-                  View your cart{" "}
-                  <svg aria-hidden="true">
-                    <use href="#arrow" />
-                  </svg>
-                </Link>
-              </div>
-              <img
-                src="/assets/catalogue-lotus.png"
-                alt=""
-                width={480}
-                height={320}
-              />
-            </div>
-
-            <div className="account-overview-grid">
-              <section
-                className="account-section"
-                aria-labelledby="recent-orders-title"
-              >
-                <div className="section-heading">
-                  <div>
-                    <h2 id="recent-orders-title">Recent orders</h2>
-                    <p>Your purchases and payment details.</p>
-                  </div>
-                  <a href="#orders">
-                    View all{" "}
-                    <svg aria-hidden="true">
-                      <use href="#arrow" />
-                    </svg>
-                  </a>
-                </div>
-                <div id="account-recent-orders" aria-live="polite">
-                  <LoadingSkeleton label="Loading your orders…" />
-                </div>
-              </section>
-              <section
-                className="account-profile-summary"
-                aria-labelledby="profile-summary-title"
-              >
-                <div className="section-heading">
-                  <h2 id="profile-summary-title">Your details</h2>
-                  <a href="#settings">
-                    View profile{" "}
-                    <svg aria-hidden="true">
-                      <use href="#arrow" />
-                    </svg>
-                  </a>
-                </div>
-                <dl>
-                  <div>
-                    <dt>Name</dt>
-                    <dd>{profile.name}</dd>
-                  </div>
-                  <div>
-                    <dt>Email address</dt>
-                    <dd>{user.email}</dd>
-                  </div>
-                  <div>
-                    <dt>Location</dt>
-                    <dd>{profile.state}, India</dd>
-                  </div>
-                </dl>
-                <p className="account-security-note">
-                  <svg aria-hidden="true">
-                    <use href="#user" />
-                  </svg>
-                  Signed in securely with email.
-                </p>
-              </section>
-            </div>
-
-            <div className="section-heading">
-              <div>
-                <h2>Saved for your celebration.</h2>
-                <p>Your favourite designs, saved in this browser.</p>
-              </div>
-              <a href="#saved">
-                View all{" "}
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </a>
-            </div>
-            <div id="recent-designs" className="saved-grid" aria-live="polite">
-              <LoadingSkeleton label="Loading your saved designs…" />
-            </div>
-          </section>
-
-          <section
-            id="panel-saved"
-            data-panel="saved"
-            aria-label="Saved invitation designs"
-            hidden={true}
-          >
-            <p className="section-intro">
-              {
-                "The designs you love, ready for a second look. These are saved in this browser, not synced to an account."
-              }
-            </p>
-            <div className="saved-toolbar">
-              <span id="saved-summary">Your shortlist</span>
-              <Link href="/e-invitations/">
-                Add more designs{" "}
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </Link>
-            </div>
-            <div
-              id="saved-designs"
-              className="saved-grid"
-              aria-live="polite"
-            ></div>
-          </section>
-
-          <section
-            id="panel-invitations"
-            data-panel="invitations"
-            aria-label="Your invitations"
-            hidden={true}
-          >
-            <p className="section-intro">
-              A dedicated place for your celebration’s invitations.
-            </p>
-            <div className="empty-panel">
-              <span className="empty-icon">
-                <svg aria-hidden="true">
-                  <use href="#invite"></use>
-                </svg>
-              </span>
-              <span className="eyebrow">Your invitation collection</span>
-              <h2>
-                Your next chapter
-                <br />
-                starts with an invitation.
+          <div className="account-sidebar-bottom">
+            <Link href="/help/">A little help?</Link>
+            <button type="button" data-account-logout>
+              <Icon name="logout" /> Sign out
+            </button>
+          </div>
+        </aside>
+        <main id="main" className="account-main">
+          <header className="page-heading">
+            <div>
+              <h2 id="page-title" tabIndex={-1}>
+                Your profile
               </h2>
-              <p>
-                {
-                  "Published invitations will appear here when delivery is available. Your saved cart and purchase history are available in their respective sections."
-                }
-              </p>
-              <Link className="button button-primary" href="/e-invitations/">
-                Find an invitation{" "}
-                <svg aria-hidden="true">
-                  <use href="#arrow"></use>
-                </svg>
-              </Link>
-              <a className="plain-link" href="#saved">
-                Look at saved designs
-              </a>
+              <p id="page-eyebrow">The details that make this space yours.</p>
             </div>
-            <div className="help-note">
-              <strong>Already found something you love?</strong>
-              <p>
-                {
-                  "Your personalised designs stay in your cart until you’re ready. Completed purchases are recorded in your order history."
-                }
-              </p>
-            </div>
-          </section>
-
+            <span className="account-private">
+              <Icon name="lock" /> Just for you
+            </span>
+          </header>
           <section
-            id="panel-orders"
+            data-panel="profile"
+            id="panel-profile"
+            aria-labelledby="page-title"
+          >
+            <form id="account-profile-form" className="profile-card">
+              <div className="profile-photo-row">
+                <div
+                  className="account-avatar account-avatar-large"
+                  data-avatar
+                >
+                  <span data-avatar-initials>{initials}</span>
+                  <img
+                    data-avatar-image
+                    src={photo || undefined}
+                    alt="Your profile"
+                    hidden={!photo}
+                    width={88}
+                    height={88}
+                  />
+                </div>
+                <div className="profile-photo-copy">
+                  <h3>A familiar face</h3>
+                  <p>Add a photo to make your profile feel like you.</p>
+                  <div className="profile-photo-actions">
+                    <button
+                      className="photo-button"
+                      type="button"
+                      id="profile-photo-choose"
+                    >
+                      <Icon name="camera" /> Change photo
+                    </button>
+                    <button
+                      type="button"
+                      className="text-button"
+                      id="profile-photo-remove"
+                      hidden={!photo}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <p className="field-hint">JPG, PNG or WebP · up to 5 MB</p>
+                </div>
+                <input
+                  id="profile-photo"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  aria-label="Choose profile photo"
+                />
+              </div>
+              <div className="profile-fields">
+                <label>
+                  Full name
+                  <input
+                    name="name"
+                    id="profile-name"
+                    autoComplete="name"
+                    defaultValue={profile.name}
+                    required
+                    minLength={2}
+                    maxLength={100}
+                  />
+                </label>
+                <label>
+                  Email address
+                  <span className="profile-email-field">
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={user.email}
+                      readOnly
+                      aria-describedby="profile-email-help"
+                    />
+                    <Icon name="lock" />
+                  </span>
+                  <span className="field-hint" id="profile-email-help">
+                    Your verified sign-in email.
+                  </span>
+                </label>
+                <label>
+                  Mobile number
+                  <input
+                    name="mobile"
+                    id="profile-mobile"
+                    type="tel"
+                    autoComplete="tel"
+                    defaultValue={profile.mobile}
+                    required
+                    maxLength={20}
+                  />
+                </label>
+                <label>
+                  WhatsApp number
+                  <input
+                    name="whatsappMobile"
+                    id="profile-whatsapp"
+                    type="tel"
+                    defaultValue={profile.whatsapp_mobile}
+                    required
+                    maxLength={20}
+                  />
+                </label>
+                <label className="profile-state">
+                  State / union territory
+                  <select
+                    name="state"
+                    id="profile-state"
+                    autoComplete="address-level1"
+                    defaultValue={profile.state}
+                    required
+                  >
+                    {checkoutStates.map((state) => (
+                      <option key={state} value={state}>
+                        {state}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="profile-save-row">
+                <p id="profile-status" role="status" aria-live="polite">
+                  Your details are kept with your account.
+                </p>
+                <button
+                  type="submit"
+                  className="button button-primary"
+                  id="profile-save"
+                >
+                  Save changes <Icon name="check" />
+                </button>
+              </div>
+            </form>
+            <p className="account-footnote">
+              <Icon name="lock" /> Signed in securely with email. No password to
+              remember.
+            </p>
+          </section>
+          <section
             data-panel="orders"
-            aria-label="Orders and design proofs"
-            hidden={true}
+            id="panel-orders"
+            aria-labelledby="page-title"
+            hidden
           >
             <div id="account-orders" aria-live="polite">
-              <LoadingSkeleton label="Loading your purchase history…" />
+              <LoadingSkeleton label="Loading your orders…" />
             </div>
             <button
               type="button"
@@ -336,131 +354,47 @@ export function AccountView({
             >
               Load more orders
             </button>
-            <div className="help-note">
-              <strong>About your purchases</strong>
-              <p>
-                {environment === "staging"
-                  ? "Test payments are recorded here for checking the checkout experience. They do not charge real money or start delivery."
-                  : "Keep your order ID handy when contacting us about a purchase."}
-              </p>
-            </div>
+            <p className="account-footnote">
+              <Icon name="lock" />
+              {environment === "staging"
+                ? "Test orders are marked clearly. No real money is charged."
+                : "Your payment details and invoices, securely kept together."}
+            </p>
           </section>
-
           <section
-            id="panel-settings"
-            data-panel="settings"
-            aria-label="Account and browser preferences"
-            hidden={true}
+            data-panel="saved"
+            id="panel-saved"
+            aria-labelledby="page-title"
+            hidden
           >
-            <div className="settings-card">
-              <div className="settings-heading">
-                <span className="settings-icon">
-                  <svg aria-hidden="true">
-                    <use href="#user"></use>
-                  </svg>
-                </span>
-                <div>
-                  <h2>Your account</h2>
-                  <p>Your verified email identifies your account.</p>
-                </div>
-              </div>
-              <dl className="account-details">
-                <div>
-                  <dt>Sign-in status</dt>
-                  <dd>Signed in</dd>
-                </div>
-                <div>
-                  <dt>Email address</dt>
-                  <dd>{user.email}</dd>
-                </div>
-                <div>
-                  <dt>Full name</dt>
-                  <dd>{profile.name}</dd>
-                </div>
-                <div>
-                  <dt>Mobile</dt>
-                  <dd>{profile.mobile}</dd>
-                </div>
-                <div>
-                  <dt>State</dt>
-                  <dd>{profile.state}</dd>
-                </div>
-                <div>
-                  <dt>WhatsApp</dt>
-                  <dd>{profile.whatsapp_mobile}</dd>
-                </div>
-              </dl>
-              <p className="account-security-note">
-                Your email is verified. No password to remember.
-              </p>
+            <div className="saved-toolbar">
+              <span id="saved-summary">Your shortlist</span>
+              <Link href="/e-invitations/">
+                Find another favourite <Icon name="arrow" />
+              </Link>
             </div>
-            <div className="settings-card">
-              <div className="settings-heading">
-                <span className="settings-icon">
-                  <svg aria-hidden="true">
-                    <use href="#globe"></use>
-                  </svg>
-                </span>
-                <div>
-                  <h2>Browse in your language</h2>
-                  <p>
-                    {
-                      "A preference for this browser. You can change it anytime."
-                    }
-                  </p>
-                </div>
-              </div>
-              <form id="preference-form">
-                <label htmlFor="preferred-language">
-                  Preferred invitation language
-                </label>
-                <select id="preferred-language" name="language">
-                  <option value="all">All languages</option>
-                  <option value="ta">Tamil</option>
-                  <option value="te">Telugu</option>
-                  <option value="kn">Kannada</option>
-                  <option value="ml">Malayalam</option>
-                  <option value="hi">Hindi</option>
-                  <option value="en">English</option>
-                </select>
-                <div className="preference-actions">
-                  <button type="submit" className="button button-primary">
-                    Save preference
-                  </button>
-                  <LiveLink id="browse-preference" href="/e-invitations/">
-                    Browse matching designs{" "}
-                    <svg aria-hidden="true">
-                      <use href="#arrow"></use>
-                    </svg>
-                  </LiveLink>
-                </div>
-                <p id="preference-status" role="status"></p>
-              </form>
+            <div id="saved-designs" className="saved-grid" aria-live="polite">
+              <LoadingSkeleton label="Loading your saved designs…" />
             </div>
-            <div className="help-note">
-              <strong>Your shortlist stays on this device.</strong>
-              <p>
-                {
-                  "Saved designs, language preferences and optional state suggestions use this browser’s storage. Your verified email, profile, saved cart and purchase history are stored on our server. Clearing browser data does not delete your account or orders. We do not store a sign-in password or card credentials."
-                }
-              </p>
-            </div>
+            <p className="account-footnote">
+              <Icon name="heart" /> Your shortlist is saved in this browser.
+            </p>
           </section>
-
-          <footer className="account-footer">
-            <span>Rooted in tradition. Made personal.</span>
-            <Link href="/help/">Help centre</Link>
-            <Link href="/">
-              Back to Vizha Invites{" "}
-              <svg aria-hidden="true">
-                <use href="#arrow"></use>
-              </svg>
-            </Link>
-          </footer>
         </main>
       </div>
-      <div className="undo-toast" id="undo-toast" hidden={true}>
-        <span id="undo-message" role="status"></span>
+      <footer className="account-footer">
+        <Link className="account-brand" href="/">
+          Vizha <strong>Invites</strong>
+        </Link>
+        <p>Made for your beautiful beginnings.</p>
+        <nav aria-label="Account footer">
+          <Link href="/help/">Help</Link>
+          <Link href="/privacy/">Privacy</Link>
+          <Link href="/terms/">Terms</Link>
+        </nav>
+      </footer>
+      <div className="undo-toast" id="undo-toast" hidden>
+        <span id="undo-message" role="status" />
         <button id="undo-remove" type="button">
           Undo
         </button>
@@ -469,9 +403,7 @@ export function AccountView({
           type="button"
           aria-label="Dismiss notification"
         >
-          <svg aria-hidden="true">
-            <use href="#close"></use>
-          </svg>
+          <Icon name="close" />
         </button>
       </div>
     </div>

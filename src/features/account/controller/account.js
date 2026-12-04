@@ -6,7 +6,8 @@ import {
 import { notify } from "@/lib/notifications";
 export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
-  const icon = (name) => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+  const icon = (name) =>
+    `<svg aria-hidden="true"><use href="#account-${name}"/></svg>`;
   const escapeHTML = (value) =>
     String(value).replace(
       /[&<>"']/g,
@@ -20,28 +21,12 @@ export default function initialize(scope) {
         })[c],
     );
   const savedKey = "vow-and-bloom-saved-v1";
-  const preferenceKey = "vow-and-bloom-language-v1";
-  const languages = ["all", "ta", "te", "kn", "ml", "hi", "en"];
   const views = {
-    overview: [
-      "Your invitations, orders and personal details, together.",
-      "My account",
-    ],
-    saved: [
-      "Keep your favourite designs close, ready for your next celebration.",
-      "Saved designs",
-    ],
-    invitations: [
-      "A home for the invitations you make your own.",
-      "My invitations",
-    ],
+    profile: ["The details that make this space yours.", "Your profile"],
+    saved: ["A few favourites. One perfect invitation.", "Saved designs"],
     orders: [
-      "Your purchases and payment details, all in one place.",
+      "Your celebrations, with every detail accounted for.",
       "Order history",
-    ],
-    settings: [
-      "Your contact details and the little things that make it personal.",
-      "Profile & preferences",
     ],
   };
   let saved = readSaved();
@@ -49,6 +34,7 @@ export default function initialize(scope) {
   let loaded = false;
   let loading = false;
   let removedId = null;
+  let undoTimer;
   let currentView;
   function readSaved() {
     try {
@@ -76,10 +62,18 @@ export default function initialize(scope) {
     $("#undo-message").textContent = message;
     $("#undo-remove").hidden = !undo;
     $("#undo-toast").hidden = false;
+    scope.clearTimeout(undoTimer);
+    undoTimer = scope.setTimeout(() => {
+      $("#undo-toast").hidden = true;
+    }, 8000);
   }
   function route(focus = false) {
     const key = location.hash.slice(1);
-    const view = Object.hasOwn(views, key) ? key : "overview";
+    const view = Object.hasOwn(views, key)
+      ? key
+      : key === "invitations"
+        ? "orders"
+        : "profile";
     scope.querySelectorAll("[data-view]").forEach((link) => {
       if (link.dataset.view === view) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -103,7 +97,7 @@ export default function initialize(scope) {
     $("#page-title").textContent = views[view][1];
     document.title = `${views[view][1].replace(/\.$/, "")} — Vizha Invites`;
     if (currentView && currentView !== view)
-      scope.motion.enter($(".account-main"));
+      scope.motion.enter($(`[data-panel="${view}"]`));
     currentView = view;
     if (focus) {
       $("#page-title").focus({
@@ -112,12 +106,12 @@ export default function initialize(scope) {
     }
   }
   function emptyShortlist() {
-    return `<div class="shortlist-empty">${icon("heart")}<div><h3>Keep the ones that catch your heart.</h3><p>Tap the heart on an invitation to save it here. Come back and choose together.</p><a href="/#collection">Find your favourites ${icon("arrow")}</a></div></div>`;
+    return `<div class="shortlist-empty"><img class="account-empty-art" src="/assets/catalogue-lotus.png" alt=""><h3>Keep a little inspiration.</h3><p>Save the invitations you love with a tap of the heart. They’ll be waiting here when you’re ready.</p><a class="button button-primary" href="/e-invitations/">Explore invitations ${icon("arrow")}</a></div>`;
   }
   function card(p) {
     const name = escapeHTML(p.name);
     const link = `/?design=${p.id}#collection`;
-    return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img src="${escapeHTML(assetURL(p.image))}" alt="${name}" width="600" height="900" loading="lazy"></a><small>${escapeHTML(p.languageLabel)} · E-invitation card</small><h3><a href="${link}">${name}</a></h3><div class="saved-actions"><a href="${link}" aria-label="View ${name}">View design ${icon("arrow")}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon("heart")}</button></div></article>`;
+    return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img src="${escapeHTML(assetURL(p.image))}" alt="${name}" width="600" height="900" loading="lazy"></a><h3><a href="${link}">${name}</a></h3><small>${escapeHTML(p.languageLabel)} · ${escapeHTML(new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p.price))}</small><div class="saved-actions"><a href="${link}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon("heart")}</button></div></article>`;
   }
   function render() {
     scope
@@ -134,16 +128,12 @@ export default function initialize(scope) {
     $("#saved-designs").innerHTML = saved.size
       ? missingNotice + selected.map(card).join("")
       : emptyShortlist();
-    $("#recent-designs").innerHTML = saved.size
-      ? missingNotice + selected.slice(0, 3).map(card).join("")
-      : emptyShortlist();
   }
   async function loadCatalogue() {
     if (loading) return;
     loading = true;
-    for (const container of ["#saved-designs", "#recent-designs"])
-      $(container).innerHTML =
-        skeletonMarkup;
+    for (const container of ["#saved-designs"])
+      $(container).innerHTML = skeletonMarkup;
     try {
       const data = await fetchCatalogue(scope);
       if (!Array.isArray(data.products)) throw new Error("Invalid catalogue");
@@ -160,7 +150,7 @@ export default function initialize(scope) {
       if (!scope.disposed)
         notify("We couldn’t load the designs. Please try again.");
       loaded = false;
-      for (const container of ["#saved-designs", "#recent-designs"])
+      for (const container of ["#saved-designs"])
         $(container).innerHTML =
           '<div class="notice">We couldn’t load the designs. Your saved list is still here.<button type="button" class="button button-outline" data-retry>Try again</button></div>';
     } finally {
@@ -172,7 +162,7 @@ export default function initialize(scope) {
     const button = event.target.closest("[data-remove]");
     if (!button) return;
     const id = Number(button.dataset.remove);
-    const next = new Set(saved);
+    const next = new Set(readSaved());
     next.delete(id);
     if (!saveSet(next)) return;
     removedId = id;
@@ -210,33 +200,6 @@ export default function initialize(scope) {
       preventScroll: true,
     });
   });
-  const preference = $("#preferred-language");
-  try {
-    const stored = localStorage.getItem(preferenceKey);
-    if (languages.includes(stored)) preference.value = stored;
-  } catch {}
-  function updatePreferenceLink() {
-    $("#browse-preference").href =
-      preference.value === "all"
-        ? "/#collection"
-        : `/?language=${encodeURIComponent(preference.value)}#collection`;
-  }
-  scope.listen(preference, "change", () => {
-    updatePreferenceLink();
-    $("#preference-status").textContent = "";
-  });
-  scope.listen($("#preference-form"), "submit", (event) => {
-    event.preventDefault();
-    try {
-      localStorage.setItem(preferenceKey, preference.value);
-      $("#preference-status").textContent =
-        "Preference saved in this browser. Use “Browse matching designs” to explore.";
-    } catch {
-      $("#preference-status").textContent =
-        "Your browser couldn’t save this preference. You can still browse matching designs.";
-      notify($("#preference-status").textContent);
-    }
-  });
   scope.listen(window, "hashchange", () => route(true));
   scope.listen(window, "storage", (event) => {
     if (event.key === savedKey || event.key === null) {
@@ -268,6 +231,5 @@ export default function initialize(scope) {
   );
   route();
   render();
-  updatePreferenceLink();
   loadCatalogue();
 }

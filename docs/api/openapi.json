@@ -3347,6 +3347,18 @@
           },
           "whatsappMobile": {
             "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 350000,
+                "pattern": "^data:image\\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4080,6 +4092,12 @@
               },
               "whatsappMobile": {
                 "type": "string"
+              },
+              "photo": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [

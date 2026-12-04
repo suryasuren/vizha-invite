@@ -20,6 +20,12 @@ export const profileInputSchema = z
     mobile: phone,
     state: z.enum(checkoutStates),
     whatsappMobile: phone,
+    photo: z
+      .string()
+      .max(350000)
+      .regex(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
+      .nullable()
+      .optional(),
   })
   .strict();
 
@@ -143,6 +149,7 @@ const profile = object({
   mobile: text,
   state: text,
   whatsappMobile: text,
+  photo: text.nullable().optional(),
 });
 const paymentState = {
   status: z.enum(["created", "pending", "paid", "failed", "refunded"]),

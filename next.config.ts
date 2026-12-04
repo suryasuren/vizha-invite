@@ -45,6 +45,10 @@ const config: NextConfig = {
       : ".next",
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/downloads/invoices/*": ["./src/server/commerce/invoice-fonts/**/*"],
+  },
   // Keep the Netlify server function under its 250 MB limit: these folders are
   // never read at runtime (public/ is served by the CDN, not the function).
   outputFileTracingExcludes: {

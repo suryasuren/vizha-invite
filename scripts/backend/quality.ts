@@ -28,6 +28,7 @@ const suites: Record<string, string[]> = {
   ],
   audit: ["tests/performance/audit.mjs"],
   navigation: ["tests/migration/navigation.mjs"],
+  account: ["tests/migration/account.mjs"],
   "studio-startup": [
     "tests/migration/studio-startup.mjs",
     "tests/migration/studio-render-parity.mjs",
