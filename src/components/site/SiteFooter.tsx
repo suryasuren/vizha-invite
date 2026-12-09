@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { support } from "@/lib/support";
 import { FooterSocials } from "./FooterSocials";
 import "./footer.css";
 
@@ -7,8 +8,6 @@ const business = {
   legalName: "",
   gstin: "",
   address: "",
-  email: "",
-  phone: "",
 };
 
 export function SiteFooter() {
@@ -136,18 +135,12 @@ export function SiteFooter() {
                 {business.gstin && <span>GSTIN {business.gstin}</span>}
               </p>
               {business.address && <address>{business.address}</address>}
-              {(business.email || business.phone) && (
-                <div className="vz-footer-contact-links">
-                  {business.email && (
-                    <a href={`mailto:${business.email}`}>{business.email}</a>
-                  )}
-                  {business.phone && (
-                    <a href={`tel:${business.phone.replace(/[^+\d]/g, "")}`}>
-                      {business.phone}
-                    </a>
-                  )}
-                </div>
-              )}
+              <div className="vz-footer-contact-links">
+                <a href={`mailto:${support.email}`}>{support.email}</a>
+                <a href={support.whatsappUrl}>
+                  WhatsApp {support.whatsappLabel}
+                </a>
+              </div>
               <p className="vz-footer-copyright">
                 © 2026 Vizha Invites. Thoughtfully made, beautifully invited.
               </p>

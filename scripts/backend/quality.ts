@@ -47,6 +47,8 @@ const suites: Record<string, string[]> = {
   regression: ["tests/performance/regression.mjs"],
   responsive: ["tests/performance/responsive.mjs"],
   loading: ["tests/performance/loading.mjs"],
+  "loading-states": ["tests/migration/loading-states.mjs"],
+  "deferred-artwork": ["tests/migration/deferred-artwork.mjs"],
   lighthouse: [
     "tests/performance/lighthouse.mjs",
     "tests/performance/budgets.mjs",
@@ -61,6 +63,7 @@ const availableSuites = {
 };
 const capacityDurations: Record<string, number> = {
   smoke: 60,
+  target: 60,
   sustained: 1800,
   spike: 540,
   soak: 28800,

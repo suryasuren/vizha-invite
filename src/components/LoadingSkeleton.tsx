@@ -1,10 +1,19 @@
+import { skeletonMarkup } from "@/lib/loading-skeleton";
+
 export function LoadingSkeleton({
   label = "Loading…",
-  kind = "list",
+  kind,
 }: {
   label?: string;
-  kind?: "list" | "card" | "cart" | "page" | "fields";
+  kind: "card" | "fields" | "orders" | "saved";
 }) {
+  if (kind === "orders" || kind === "saved")
+    return (
+      <div
+        className="vz-skeleton-contents"
+        dangerouslySetInnerHTML={{ __html: skeletonMarkup(kind) }}
+      />
+    );
   if (kind === "fields")
     // Label + input bars, shaped like a form that is still loading.
     return (
@@ -36,13 +45,6 @@ export function LoadingSkeleton({
         <i />
         <i />
       </div>
-      {kind === "cart" && (
-        <div className="vz-skeleton-summary" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-      )}
     </div>
   );
 }

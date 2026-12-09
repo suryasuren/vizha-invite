@@ -1,7 +1,5 @@
-import { buildStyleBundles } from "./scripts/assets/style-bundles.mjs";
-buildStyleBundles();
-
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_SERVER } from "next/constants";
 import { contentSecurityPolicy } from "./src/server/content-security.js";
 
 const storageProject =
@@ -171,4 +169,13 @@ const config: NextConfig = {
     ];
   },
 };
-export default config;
+export default async function nextConfig(phase: string) {
+  // Production serves the already-generated artifact. Keep the compiler and
+  // source-file writes out of server startup and read-only deployment runtimes.
+  if (phase !== PHASE_PRODUCTION_SERVER) {
+    const { buildStyleBundles } =
+      await import("./scripts/assets/style-bundles.mjs");
+    await buildStyleBundles();
+  }
+  return config;
+}

@@ -344,7 +344,7 @@ export function AccountView({
             hidden
           >
             <div id="account-orders" aria-live="polite">
-              <LoadingSkeleton label="Loading your orders…" />
+              <LoadingSkeleton kind="orders" />
             </div>
             <button
               type="button"
@@ -374,7 +374,7 @@ export function AccountView({
               </Link>
             </div>
             <div id="saved-designs" className="saved-grid" aria-live="polite">
-              <LoadingSkeleton label="Loading your saved designs…" />
+              <LoadingSkeleton kind="saved" />
             </div>
             <p className="account-footnote">
               <Icon name="heart" /> Your shortlist is saved in this browser.

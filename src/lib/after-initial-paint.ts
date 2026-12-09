@@ -11,7 +11,7 @@ const nextTask = () =>
     requestAnimationFrame(() => setTimeout(resolve, 0)),
   );
 
-function painted(image: HTMLImageElement): Promise<void> {
+function painted(image: HTMLImageElement, signal: AbortSignal): Promise<void> {
   return new Promise<void>((resolve) => {
     let done = false;
     let observer: PerformanceObserver | undefined;
@@ -19,8 +19,16 @@ function painted(image: HTMLImageElement): Promise<void> {
       if (done) return;
       done = true;
       observer?.disconnect();
+      image.removeEventListener("load", fallback);
+      image.removeEventListener("error", finish);
+      signal.removeEventListener("abort", finish);
       resolve();
     };
+    if (signal.aborted) {
+      finish();
+      return;
+    }
+    signal.addEventListener("abort", finish, { once: true });
     // The browser reports a largest-contentful-paint entry after the frame that
     // displays the image, which is exactly the moment the main content is shown.
     try {
@@ -37,16 +45,18 @@ function painted(image: HTMLImageElement): Promise<void> {
       observer = undefined;
     }
     // A smaller image is never an LCP entry; fall back to decode + painted frames.
-    const fallback = () =>
-      image
+    function fallback() {
+      if (done) return;
+      void image
         .decode()
         .catch(() => undefined)
         .then(nextTask)
         .then(nextTask)
         .then(finish);
+    }
     if (image.complete) void fallback();
     else {
-      image.addEventListener("load", () => void fallback(), { once: true });
+      image.addEventListener("load", fallback, { once: true });
       image.addEventListener("error", finish, { once: true });
     }
   });
@@ -55,17 +65,23 @@ function painted(image: HTMLImageElement): Promise<void> {
 export function afterInitialPaint(capMs = 2000): Promise<void> {
   if (settled || typeof document === "undefined") return Promise.resolve();
   pending ||= new Promise<void>((resolve) => {
+    const controller = new AbortController();
     const finish = () => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      // A stalled/non-LCP image must not retain observers and event listeners
+      // after the interactivity deadline has released the page controllers.
+      controller.abort();
       setTimeout(resolve, 0);
     };
     const timer = setTimeout(finish, capMs);
     const images = Array.from(
       document.querySelectorAll<HTMLImageElement>('img[fetchpriority="high"]'),
     );
-    void Promise.all(images.map(painted)).then(finish);
+    void Promise.all(
+      images.map((image) => painted(image, controller.signal)),
+    ).then(finish);
   });
   return pending;
 }

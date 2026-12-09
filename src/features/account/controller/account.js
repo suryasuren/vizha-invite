@@ -1,9 +1,15 @@
 import { skeletonMarkup } from "../../../lib/loading-skeleton.js";
+import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import {
   loadCatalogue as fetchCatalogue,
   assetURL,
 } from "../../storefront/catalogue-client";
 import { notify } from "@/lib/notifications";
+const price = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 2,
+});
 export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
   const icon = (name) =>
@@ -106,12 +112,18 @@ export default function initialize(scope) {
     }
   }
   function emptyShortlist() {
-    return `<div class="shortlist-empty"><img class="account-empty-art" src="/assets/catalogue-lotus.png" alt=""><h3>Keep a little inspiration.</h3><p>Save the invitations you love with a tap of the heart. They’ll be waiting here when you’re ready.</p><a class="button button-primary" href="/e-invitations/">Explore invitations ${icon("arrow")}</a></div>`;
+    return `<div class="shortlist-empty"><img class="account-empty-art" ${responsiveImageAttributes("/assets/catalogue-lotus.png", 1536, 1024, "150px")} width="150" height="105" loading="lazy" decoding="async" alt=""><h3>Keep a little inspiration.</h3><p>Save the invitations you love with a tap of the heart. They’ll be waiting here when you’re ready.</p><a class="button button-primary" href="/e-invitations/">Explore invitations ${icon("arrow")}</a></div>`;
   }
   function card(p) {
     const name = escapeHTML(p.name);
     const link = `/?design=${p.id}#collection`;
-    return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img src="${escapeHTML(assetURL(p.image))}" alt="${name}" width="600" height="900" loading="lazy"></a><h3><a href="${link}">${name}</a></h3><small>${escapeHTML(p.languageLabel)} · ${escapeHTML(new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p.price))}</small><div class="saved-actions"><a href="${link}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon("heart")}</button></div></article>`;
+    const image = responsiveImageAttributes(
+      assetURL(p.image),
+      600,
+      900,
+      "(max-width: 700px) 40vw, (max-width: 1000px) 30vw, 260px",
+    );
+    return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img ${image} alt="${name}" width="600" height="900" loading="lazy" decoding="async"></a><h3><a href="${link}">${name}</a></h3><small>${escapeHTML(p.languageLabel)} · ${escapeHTML(price.format(p.price).replace(/\.00$/, ""))}</small><div class="saved-actions"><a href="${link}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon("heart")}</button></div></article>`;
   }
   function render() {
     scope
@@ -133,9 +145,12 @@ export default function initialize(scope) {
     if (loading) return;
     loading = true;
     for (const container of ["#saved-designs"])
-      $(container).innerHTML = skeletonMarkup;
+      $(container).innerHTML = saved.size
+        ? skeletonMarkup("saved", Math.min(6, saved.size))
+        : emptyShortlist();
     try {
       const data = await fetchCatalogue(scope);
+      if (scope.disposed) return;
       if (!Array.isArray(data.products)) throw new Error("Invalid catalogue");
       products = data.products.filter(
         (p) =>
@@ -147,8 +162,8 @@ export default function initialize(scope) {
       loaded = true;
       render();
     } catch {
-      if (!scope.disposed)
-        notify("We couldn’t load the designs. Please try again.");
+      if (scope.disposed) return;
+      notify("We couldn’t load the designs. Please try again.");
       loaded = false;
       for (const container of ["#saved-designs"])
         $(container).innerHTML =

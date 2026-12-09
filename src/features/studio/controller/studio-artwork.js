@@ -110,6 +110,11 @@ export default function initialize(scope, services) {
       return `<div class="artwork-tile"><button type="button" class="artwork-add" data-tool="asset" data-asset="${esc(m.id)}" aria-label="Add ${esc(m.name)}" title="${esc(m.name)}"><img src="${esc(m.thumbnail || m.src)}" alt="" loading="lazy" decoding="async"><span>${esc(m.name)}</span></button><button type="button" class="artwork-favourite" data-tool="favourite" data-asset="${esc(m.id)}" aria-label="${favourites.includes(m.id) ? "Remove" : "Add"} ${esc(m.name)} ${favourites.includes(m.id) ? "from" : "to"} favourites" aria-pressed="${favourites.includes(m.id)}">${favourites.includes(m.id) ? "★" : "☆"}</button></div>`;
     }
     function render() {
+      if (loading && !assets.length) {
+        $("#asset-library").innerHTML = "";
+        $("#asset-more").hidden = true;
+        return;
+      }
       const items = matching(),
         category = $("#asset-category").value,
         grouped = category === "all" && !$("#asset-search").value.trim();
@@ -204,15 +209,17 @@ export default function initialize(scope, services) {
         const image = new Image();
         image.src = m.src;
         await image.decode();
+        if (scope.disposed) return;
         if (api.add(m) !== null)
           api.message(`${m.name} added. Drag it into place.`);
       } catch {
-        api.message(
-          "This illustration could not load. Please try again.",
-          "error",
-        );
+        if (!scope.disposed)
+          api.message(
+            "This illustration could not load. Please try again.",
+            "error",
+          );
       } finally {
-        b.disabled = false;
+        if (!scope.disposed) b.disabled = false;
       }
     });
     scope.listen(
@@ -233,11 +240,12 @@ export default function initialize(scope, services) {
       load.pending = true;
       loading = true;
       $("#asset-load-status").hidden = false;
-      $("#asset-load-status").innerHTML = skeletonMarkup;
+      $("#asset-load-status").innerHTML = skeletonMarkup("artwork");
       try {
         const data = await services.VizhaNetwork.json(
           "/assets/artwork/catalogue.json",
         );
+        if (scope.disposed) return;
         if (!Array.isArray(data.assets)) throw Error();
         const ids = new Set();
         assets = data.assets.filter((m) => {
@@ -267,11 +275,11 @@ export default function initialize(scope, services) {
         });
         $("#asset-load-status").hidden = true;
       } catch {
-        if (!scope.disposed)
-          api.message(
-            "The illustration library could not load. Please try again.",
-            "error",
-          );
+        if (scope.disposed) return;
+        api.message(
+          "The illustration library could not load. Please try again.",
+          "error",
+        );
         $("#asset-load-status").innerHTML =
           'The illustration library could not load. <button type="button" id="asset-retry">Try again</button>';
         $("#asset-retry").onclick = load;

@@ -100,9 +100,8 @@ body.cart-details-open {
   cursor: progress;
 }
 
-
 @media (prefers-reduced-motion: reduce) {
-  }
+}
 
 .cart-details-dialog-body::-webkit-scrollbar {
   display: none;

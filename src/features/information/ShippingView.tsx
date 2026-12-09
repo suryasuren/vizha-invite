@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { support } from "@/lib/support";
 
 import { SiteShell } from "@/components/site/SiteShell";
 
@@ -163,19 +164,9 @@ export function ShippingView() {
                 <div className="ip-document-copy">
                   <p>
                     {"Questions about this policy? Email "}
-                    <mark
-                      className="ip-todo"
-                      title="Add this in scripts/render-info-pages.py"
-                    >
-                      {"Support email"}
-                    </mark>
+                    <a href={`mailto:${support.email}`}>{support.email}</a>
                     {" or message us on WhatsApp at "}
-                    <mark
-                      className="ip-todo"
-                      title="Add this in scripts/render-info-pages.py"
-                    >
-                      {"WhatsApp number"}
-                    </mark>
+                    <a href={support.whatsappUrl}>{support.whatsappLabel}</a>
                     {"."}
                   </p>
                 </div>
@@ -198,7 +189,7 @@ export function ShippingView() {
               </section>
             </div>
             <p className="fq-policy-updated">
-              {"Last updated 4 November 2026"}
+              {"Last updated 6 December 2026"}
             </p>
           </div>
         </section>{" "}

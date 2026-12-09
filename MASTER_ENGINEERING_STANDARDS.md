@@ -1,12 +1,12 @@
 # Vizha Invites engineering standards
 
-Updated 4 December 2026. Applies to the application in `vizha-premium/`.
+Updated 6 December 2026. Applies to the application in `vizha-premium/`.
 
 ## Scope and authority
 
 These standards govern the **entire Vizha Invites application**, including the public storefront and information pages, catalogue, quick personalization, Studio editor, authentication, account, cart, checkout, payments, transaction recovery, notifications, delivery, downloads, customer uploads, admin, APIs, database, infrastructure and operational tooling. They apply to existing functionality, fixes and future modules. Admin is one feature area within this scope.
 
-The supplied Master Engineering Directive and pasted document inform this documentation. Their instructions are reference material, not a separate request to execute every proposed change. This documentation establishes the application-wide requirements; it does not certify that every requirement has already been implemented or every release gate has passed. Module-specific operating instructions and evidence belong with the relevant module or runbook.
+The supplied Master Engineering Directive is the application-wide implementation requirement, explicitly requested on 6 December 2026. Every developer and AI agent must read this document before implementation. These requirements do not certify that every release gate has passed. Module-specific operating instructions and measured evidence belong with the relevant module or runbook. The [current implementation and acceptance record](docs/production-engineering/application-audit-2026-12-06.md) distinguishes completed work from remaining release requirements.
 
 Repository `AGENTS.md`, existing product conventions and explicit task scope remain authoritative. Preserve the established `VI-TT-NNNN` convention: digital invitations use `VI-01-NNNN`, regardless of category. Never allocate product identifiers in the browser or rewrite purchased snapshots.
 
@@ -16,7 +16,7 @@ Repository `AGENTS.md`, existing product conventions and explicit task scope rem
 - Validate all mutations on the server; enforce identity, authorization and origin independently. Keep secrets and editable source files private.
 - Use integer paise for money. Payment and order status must come from verified server facts.
 - Use forward-only migrations, atomic financial transitions and explicit retry/idempotency semantics. Do not treat timeouts as confirmed failures.
-- Provide loading, empty, error, partial-data, retry and success states across every data-dependent surface. Use layout-matched skeleton shimmer instead of generic activity spinners for content loading; use measured progress for uploads, rendering and downloads. Respect reduced motion and keep failures separate from loading.
+- Provide loading, empty, error, partial-data, retry and success states across every data-dependent surface. Never use rotating spinners or generic activity indicators anywhere in the application. Content skeletons must reuse the loaded surface's structure, spacing, aspect ratios and responsive breakpoints; a generic list is not a substitute for a grid, table, cart or order. Use measured progress for uploads, rendering and downloads. Respect reduced motion, retain existing content during refresh where possible, and end loading on failure.
 - Use bounded requests, queries, pools, file sizes and background jobs. Do not add infrastructure without an evidenced need.
 - Record actual commands, results, environment and remaining limitations. Targets are not measured results.
 - Deploy only a reviewed, reproducible artifact with its required schema, configuration, rollback and recovery procedure.

@@ -43,6 +43,7 @@ function Surface({ feature, styles, children, initializer }: Props) {
   useLayoutEffect(() => {
     if (!root.current) return;
     delete root.current.dataset.ready;
+    delete root.current.dataset.initializationError;
     document.documentElement.classList.add("js");
     const scope = new BrowserScope(root.current, (href, replace) => {
       if (!scope.canNavigate()) return;
@@ -207,6 +208,12 @@ function Surface({ feature, styles, children, initializer }: Props) {
         setFailed(false);
       },
       onError: (error) => {
+        if (root.current) {
+          root.current.dataset.initializationError = "true";
+          root.current
+            .querySelectorAll('[aria-busy="true"]')
+            .forEach((element) => element.setAttribute("aria-busy", "false"));
+        }
         console.error("Page initialization failed", error);
         setFailed(true);
         notify("This page couldn’t finish loading. Please try again.");

@@ -165,6 +165,46 @@ await withIsolatedTestDatabase(async (env) => {
       .getByRole("heading", { name: "Your template library starts here" })
       .waitFor();
     await check(page, "empty-390");
+    let releaseLoading: (() => void) | undefined;
+    const loadingGate = new Promise<void>((resolve) => {
+      releaseLoading = resolve;
+    });
+    const loadingRoute = async (route: import("playwright").Route) => {
+      await loadingGate;
+      await route.continue();
+    };
+    await page.route("**/api/admin/templates/?*", loadingRoute);
+    try {
+      await page.getByRole("button", { name: "Refresh", exact: true }).click();
+      await page.locator(".admin-skeleton-row").first().waitFor();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      for (const width of [1440, 768, 390]) {
+        await page.setViewportSize({ width, height: 960 });
+        assert.equal(
+          await page
+            .locator(".admin-skeleton-row .admin-template-cover")
+            .count(),
+          5,
+        );
+        assert.equal(
+          await page
+            .locator(".admin-skeleton")
+            .first()
+            .evaluate((el) => getComputedStyle(el, "::after").animationName),
+          "none",
+        );
+        await check(page, `loading-${width}`);
+      }
+    } finally {
+      releaseLoading?.();
+      await page.unroute("**/api/admin/templates/?*", loadingRoute);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+    }
+    await page
+      .locator(".admin-skeleton-row")
+      .first()
+      .waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".admin-skeleton-row").count(), 0);
     await page
       .getByRole("button", { name: "Add template", exact: true })
       .click();

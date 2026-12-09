@@ -47,3 +47,19 @@ Server schemas and operation definitions generate OpenAPI and browser validation
 ## ADR 011 — Environment isolation and evidence-based release
 
 Staging and Production use separate identities, credentials, data and storage. Migrations verify the target and checksums; destructive tests use uniquely owned disposable local databases. Reproducible builds, scoped CI gates, coordinated backup/restore and retained artifacts support release safety. Configuration/workflow files are not evidence that an environment or operational control is active.
+
+## ADR 012 — Reuse loaded geometry during asynchronous work
+
+Recorded 6 December 2026. Loading-only content reuses the existing feature card/grid/table classes and shared reduced-motion shimmer. The cart retains one actual layout, with inert controls until data resolves. Navigation retains the outgoing screen and gives feedback on the actual selected link. This avoids duplicate layouts, covered navigation and responsive drift. Unknown result counts and variable invitation content cannot be predicted exactly; measure transitions and keep empty/error states independent. Media placeholders have finite lifetime and dispose with their owning surface.
+
+## ADR 013 — Manual review before financial reversals
+
+Confirmed by the owner on 6 December 2026. Every refund/cancellation requires manual review through the existing support contact path. No request or review decision is proof of a provider refund. The application currently verifies provider outcomes but has no automatic refund/cancellation initiation endpoint. Retain that boundary. A durable reviewer/decision/provider-reference audit trail and operational acceptance are required before enabling live reversal processing; do not introduce automatic money movement or invent eligibility/partial-refund rules.
+
+## ADR 014 — Reduce repeated work without stale authorization
+
+Recorded 6 December 2026 after the second implementation review. Coalesce only in-flight database identity checks for the same pool and expected identity, discarding both success and failure on completion. Keep all session, profile, ownership and rate-limit checks authoritative per request. This reduces concurrent pool work without introducing a timed cache or another service. Saved cart documents remain the preview authority; catalogue metadata still supplies current availability and amounts, while full catalogue documents are included only for unresolved legacy previews.
+
+## ADR 015 — Optimize existing delivery and release startup resources
+
+Recorded 6 December 2026. Use the already-installed Next CSS minifier for custom route bundles, retaining source order, content addressing and visual parity checks. No replacement design system, font or image artwork is introduced. Remove resource hints only when measurements justify it; the font-preload removal experiment was reverted after showing no meaningful LCP improvement. Initial-paint timeout cleanup cancels its observers/listeners rather than merely resolving the caller.

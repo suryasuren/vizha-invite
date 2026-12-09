@@ -71,10 +71,14 @@ export async function getCart(pool: Pool, userId: string) {
   );
   const cart = rows[0] || { revision: 0, items: [] };
   cart.items = await freezeBasicDocuments(pool, cart.items, true);
+  if (!cart.items.length) return { ...cart, userId, products: [] };
   const catalogue = await storefrontCatalogue(
     pool,
     1,
     cart.items.map((item: { design: number }) => item.design),
+    // Saved documents own the preview. Only old, unresolved items need the
+    // catalogue template; avoid sending a second full document on every read.
+    cart.items.some((item: { document?: unknown }) => !item.document),
   );
   return { ...cart, userId, products: catalogue.products };
 }

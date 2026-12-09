@@ -29,6 +29,8 @@ Use meaningful status codes: validation errors, unauthenticated/forbidden access
 
 Bound input bytes, decoded uploads, query pages, connections, outbound calls, retries and queue batches. Select only needed fields; prevent N+1 access patterns. Reuse pools per process and always release transactions/connections. Avoid slow provider calls inside locked financial transactions.
 
+Database identity verification coalesces overlapping checks only when the pool and expected role/environment/instance all match. Successful and failed results are discarded immediately after completion; later requests verify again. This does not cache authentication, profiles, authorization or financial facts. Cart responses omit duplicate catalogue template documents when every saved item already owns its document; legacy items without a resolved document retain their existing preview fallback. Empty carts skip the catalogue query entirely.
+
 For asynchronous work, persist job identity before acknowledging acceptance. Claim with an expiring lease and token, enforce finite attempts/backoff, reject stale completions and expose dead/uncertain states for recovery. Timeouts after a side effect do not justify automatic resend or recharge. See delivery and webhook implementation for the existing leased-job patterns.
 
 Emit correlation IDs, stable operation names, status/outcome and elapsed time. Exclude OTPs, tokens, customer documents, raw mail bodies and credentials. Track dependency failures and queue age as well as HTTP failures. Keep Staging and Production credentials, storage and identities separate.

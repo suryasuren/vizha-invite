@@ -137,7 +137,13 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             ),
           });
         }
-        console.log(results.at(-1).status, name, reducedMotion, title);
+        console.log(
+          results.at(-1).status,
+          name,
+          reducedMotion,
+          title,
+          results.at(-1).error || "",
+        );
       };
 
       await check(
@@ -375,28 +381,31 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       await check(
         "account tabs preserve history and focus without forced scroll resets",
         async () => {
-          await authenticateTestContext(context, base);
-          await visit("/account/");
-          await page.locator('[data-view="settings"]').click();
-          await page
-            .locator('[data-panel="settings"]')
-            .waitFor({ state: "visible" });
-          expectMotion(
-            await page.evaluate(
-              () =>
-                window.motionStarts.filter((s) => s.duration === 180).length,
-            ),
-          );
-          assert(
+          try {
+            await authenticateTestContext(context, base);
+            await visit("/account/");
+            await page.locator('[data-view="saved"]').click();
             await page
-              .locator("#page-title")
-              .evaluate((el) => el === document.activeElement),
-          );
-          await page.goBack();
-          await page
-            .locator('[data-panel="overview"]')
-            .waitFor({ state: "visible" });
-          await context.clearCookies();
+              .locator('[data-panel="saved"]')
+              .waitFor({ state: "visible" });
+            expectMotion(
+              await page.evaluate(
+                () =>
+                  window.motionStarts.filter((s) => s.duration === 180).length,
+              ),
+            );
+            assert(
+              await page
+                .locator("#page-title")
+                .evaluate((el) => el === document.activeElement),
+            );
+            await page.goBack();
+            await page
+              .locator('[data-panel="profile"]')
+              .waitFor({ state: "visible" });
+          } finally {
+            await context.clearCookies();
+          }
         },
       );
 

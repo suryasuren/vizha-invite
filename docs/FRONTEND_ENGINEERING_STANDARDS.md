@@ -14,6 +14,8 @@ Preserve the approved UI, content hierarchy, brand, dimensions and interaction c
 
 Every data-dependent view must distinguish loading, empty, partial, error and success. Content loading uses layout-matched skeleton shimmer instead of generic activity indicators. Reserve image space and stable text geometry, respect reduced motion, and stop placeholders on failure. For uploads/exports, show real progress or accurate pending text. Never simulate successful actions or invent catalogue/account data as a runtime fallback.
 
+Account order/saved-design and Studio artwork placeholders share trusted markup in `src/lib/loading-skeleton.js` and reuse their loaded card/grid classes. Cart loading uses the real cart layout and summary with inert controls until authoritative data resolves; it does not mount a separate three-column approximation. Admin placeholders reuse the template identity/cover and responsive table cells. Navigation retains the outgoing page, marks the selected link busy and shimmers inside that link; it never covers navigation with a generic page overlay. Page startup failure removes loading-only surfaces and exposes the existing retry action. Deferred-image shimmer ends on load, error, removal, disposal or the 15-second deadline; its animation must not transform the image itself.
+
 ## Requests and interaction
 
 Use shared `requestJSON` and generated contracts. Bound response sizes/deadlines, cancel stale searches or unmounted work, and do not replay mutations automatically. Reuse operation identity only where the backend defines retry-safe semantics. Preserve input and provide recovery after network failure or version conflict. Disable duplicate in-flight submissions and acknowledge success only after server confirmation.

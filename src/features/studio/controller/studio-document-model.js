@@ -231,7 +231,12 @@ export function createDocumentModel() {
             (f) =>
               f &&
               /^[a-zA-Z0-9 -]{1,60}$/.test(f.name) &&
-              (/^data:(font\/(woff2?|ttf)|application\/(font-woff|octet-stream|x-font-ttf));base64,[A-Za-z0-9+/=]+$/.test(f.src) || /^\/assets\/(catalogue\/[a-f0-9]{64}|template-fonts\/\d+\/[a-zA-Z0-9_-]{1,100}\/[a-f0-9]{64})\.woff2$/.test(f.src)) &&
+              (/^data:(font\/(woff2?|ttf)|application\/(font-woff|octet-stream|x-font-ttf));base64,[A-Za-z0-9+/=]+$/.test(
+                f.src,
+              ) ||
+                /^\/assets\/(catalogue\/[a-f0-9]{64}|template-fonts\/\d+\/[a-zA-Z0-9_-]{1,100}\/[a-f0-9]{64})\.woff2$/.test(
+                  f.src,
+                )) &&
               f.src.length < 2800000,
           )
           .slice(0, 8)

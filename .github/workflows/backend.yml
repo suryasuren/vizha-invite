@@ -37,6 +37,8 @@ jobs:
         run: npm run test:backend:browser
         env:
           VIZHA_BROWSER_PRODUCTION: "true"
+      - name: Verify admin sign-in, private upload and reviewed publication
+        run: npm run test:admin:browser
       - name: Verify HTTP and API contracts against an isolated production build
         run: npm run test:quality -- http api-contracts catalogue-templates http-recovery http-deadlines download-network delivery-download photo-uploads security load
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -45,6 +47,7 @@ jobs:
           name: backend-browser-evidence
           path: |
             performance-results/backend/
+            performance-results/admin/
             performance-results/http.json
             performance-results/api-contracts.json
             performance-results/catalogue-templates.json

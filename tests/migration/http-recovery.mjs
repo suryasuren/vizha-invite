@@ -40,10 +40,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         });
       else await route.continue();
     });
-    await page.goto(`${origin}/account/`);
+    await page.goto(`${origin}/account/#orders`);
     await page.locator("[data-ready=true]").waitFor();
     await page
-      .locator("#account-orders .empty-panel")
+      .locator("#account-orders")
+      .getByRole("heading", { name: "Your first celebration awaits." })
       .waitFor({ state: "attached" });
     assert.equal(requests.length, 2);
     const retryMs = requests[1] - requests[0];
@@ -66,7 +67,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       await page.reload();
       await page.locator("[data-ready=true]").waitFor();
       await page
-        .locator("#account-orders .empty-panel")
+        .locator("#account-orders")
+        .getByRole("heading", { name: "Your first celebration awaits." })
         .waitFor({ state: "attached" });
       assert.equal(requests.length, 2);
       const datedRetryMs = requests[1] - requests[0];

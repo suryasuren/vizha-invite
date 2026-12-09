@@ -1,4 +1,5 @@
 import { requestJSON } from "../../lib/browser/http.js";
+import { responsiveImageAttributes } from "../../lib/responsive-image.js";
 import { notify } from "@/lib/notifications";
 import { clearAccountCart } from "../personalization/account-cart";
 import { publishSessionChange } from "@/lib/browser/session-sync";
@@ -35,8 +36,7 @@ export function initializeAccountData(scope) {
       if (scope.disposed) return;
       if (page === 1) container.replaceChildren();
       if (!result.orders.length && page === 1)
-        container.innerHTML =
-          '<div class="account-empty"><img class="account-empty-art" src="/assets/catalogue-lotus.png" alt=""><h3>Your first celebration awaits.</h3><p>When you place an order, your invitations, payment details and PDF invoice will be right here.</p><a class="button button-primary" href="/e-invitations/">Find your invitation</a></div>';
+        container.innerHTML = `<div class="account-empty"><img class="account-empty-art" ${responsiveImageAttributes("/assets/catalogue-lotus.png", 1536, 1024, "150px")} width="150" height="105" loading="lazy" decoding="async" alt=""><h3>Your first celebration awaits.</h3><p>When you place an order, your invitations, payment details and PDF invoice will be right here.</p><a class="button button-primary" href="/e-invitations/">Find your invitation</a></div>`;
       for (const order of result.orders) {
         const card = document.createElement("article");
         card.className = "account-order-card";

@@ -8,6 +8,10 @@ The inspected payment configuration accepts Razorpay **test mode only**. Verifie
 
 ## Monetary and purchase invariants
 
+Public support contacts are owned by `src/lib/support.ts`: the owner supplied the current email and WhatsApp number on 6 December 2026. Policy pages and the footer reuse that source. Contact links open the customer's mail or WhatsApp application; they do not create an internal request record or imply a completed review.
+
+The owner confirmed on 6 December 2026 that **every refund and cancellation requires manual review**. Use the existing customer-support contact path. A request, support acknowledgment or review approval must never itself mark an order cancelled or a refund completed. Record the reviewer, decision, order/payment identity and provider reference before an operator initiates an approved operation. Authoritative provider verification still controls recorded financial outcomes. No automatic refund/cancellation initiation endpoint is currently implemented; live processing and a durable review ledger remain release requirements before enabling those operations. Test payments move no real money.
+
 Use integer paise and explicit INR currency. Parse decimal input without floating-point rounding surprises. Server-side availability, variant, quantity, discount and tax rules determine the authoritative quote. Treat client totals as previews; changes require a clear review/recovery path. Business/tax configuration must be confirmed by the responsible owner; a value in code is not evidence of legal correctness.
 
 Persist immutable order-item snapshots, template revision/content, amounts and transaction references. Catalogue edits must not rewrite historical purchases. Reconcile subtotal, discounts, tax, shipping where applicable, refund allocations and final payable totals. Do not invent shipping cost or accept unsupported fulfilment formats.

@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Application engineering standards
+
+Before implementation, read `MASTER_ENGINEERING_STANDARDS.md` and the linked standards relevant to the affected workflow. Preserve existing user changes and distinguish local validation from hosted release acceptance. The current audit and open release requirements are linked from `docs/EXISTING_PRODUCT_ANALYSIS.md`.
+
 ## Product naming convention
 
 User-defined format: `VI-TT-NNNN`, for example `VI-01-0001`.

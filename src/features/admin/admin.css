@@ -531,15 +531,6 @@ body[data-page="admin"] {
   background: #e8e2e5;
   display: block;
   border-radius: 3px;
-  animation: admin-shimmer 1.4s ease-in-out infinite alternate;
-}
-.admin-skeleton-row td {
-  height: 87px;
-}
-@keyframes admin-shimmer {
-  to {
-    opacity: 0.35;
-  }
 }
 .admin-dialog {
   width: 560px;
@@ -899,15 +890,6 @@ body[data-page="admin"] {
   .admin-empty p {
     font-size: 13px;
   }
-  .admin-skeleton-row {
-    min-height: 165px;
-  }
-  .admin-skeleton-row td {
-    height: 20px;
-  }
-  .admin-skeleton-row td:first-child {
-    width: 160px;
-  }
   .admin-dialog {
     max-height: calc(100svh - 24px);
     max-width: calc(100vw - 24px);
@@ -933,11 +915,6 @@ body[data-page="admin"] {
   }
   .admin-file-zone {
     padding: 22px 12px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .admin-skeleton {
-    animation: none;
   }
 }
 

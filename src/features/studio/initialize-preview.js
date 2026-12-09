@@ -11,24 +11,44 @@ function loadController() {
   return controller;
 }
 
-function artworkPainted(wrap, scope, capMs = 1200) {
+export function artworkPainted(wrap, scope, capMs = 1200) {
   const images = [...wrap.querySelectorAll("img")].filter(
     (image) => !image.complete,
   );
-  if (!images.length) return Promise.resolve();
+  if (!images.length || scope.disposed) return Promise.resolve();
   return new Promise((resolve) => {
     let done = false;
+    let frame;
+    let paintTimer;
+    const listeners = [];
     const finish = () => {
       if (done) return;
       done = true;
       clearTimeout(timer);
-      requestAnimationFrame(() => setTimeout(resolve, 0));
+      clearTimeout(paintTimer);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      for (const [image, settle] of listeners) {
+        image.removeEventListener("load", settle);
+        image.removeEventListener("error", settle);
+      }
+      resolve();
     };
     const timer = setTimeout(finish, capMs);
     scope.onDispose(finish);
     let remaining = images.length;
     for (const image of images) {
-      const settle = () => --remaining || finish();
+      let settled = false;
+      const settle = () => {
+        if (settled || done) return;
+        settled = true;
+        if (--remaining) return;
+        // Give loaded artwork a paint opportunity, but keep the original
+        // deadline active: background tabs can suspend animation frames.
+        frame = requestAnimationFrame(() => {
+          paintTimer = setTimeout(finish, 0);
+        });
+      };
+      listeners.push([image, settle]);
       image.addEventListener("load", settle, { once: true });
       image.addEventListener("error", settle, { once: true });
     }
@@ -96,6 +116,10 @@ export async function initialize(scope) {
           ),
         );
         const tree = document.createElement("template");
+        // Both draft and catalogue documents pass model.validate above; markup
+        // escapes attribute/text values and emits only allowlisted geometry.
+        // Covered by Studio domain and hostile-input browser regressions.
+        // nosemgrep: url-data-in-html
         tree.innerHTML = model.markup(artwork, true, { displayScale: zoom });
         const card = tree.content.firstElementChild;
         card.style.width = `${doc.width}px`;

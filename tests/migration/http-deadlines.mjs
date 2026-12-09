@@ -52,7 +52,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       assert(await page.locator("#account-orders-more").isEnabled());
       proxy.setMode("pass");
       await page.locator("#account-orders-more").click();
-      await page.locator("#account-orders .empty-panel").waitFor();
+      await page
+        .locator("#account-orders")
+        .getByRole("heading", { name: "Your first celebration awaits." })
+        .waitFor();
       results.push({
         browser: name,
         scenario: `stalled ${mode} reaches its deadline and explicit retry recovers`,

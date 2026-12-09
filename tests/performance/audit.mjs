@@ -1,4 +1,4 @@
-import {authenticateTestContext,seedTestCart} from "../helpers/test-auth.ts";
+import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { verifyStudioTargetAlternatives } from "../helpers/studio-accessibility.mjs";
@@ -55,7 +55,10 @@ try {
         isMobile: viewport.width < 500,
         hasTouch: viewport.width < 500,
       });
-      if(route === "/account/" || route === "/cart/"){await authenticateTestContext(context,base);if(route === "/cart/")await seedTestCart(context,base);}
+      if (route === "/account/" || route === "/cart/") {
+        await authenticateTestContext(context, base);
+        if (route === "/cart/") await seedTestCart(context, base);
+      }
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
       const errors = [],
@@ -272,7 +275,10 @@ try {
           }
         } else if (route === "/account/") {
           assert.equal(new URL(page.url()).pathname, "/account/");
-          row.checks.push({name:"Authenticated account rendered",status:"PASS"});
+          row.checks.push({
+            name: "Authenticated account rendered",
+            status: "PASS",
+          });
         } else if (route === "/login/") {
           await page.locator("#email").fill("invalid-email");
           await measure("invalid email feedback", () =>

@@ -33,6 +33,8 @@ Record existing unrelated failures distinctly from regressions; do not silently 
 
 The exact supported suite names and invocation options live in `package.json` and `scripts/backend/quality.ts`. Inspect those before scheduling a test. Backup, restore, provider-send and deployment commands have side effects and require the intended environment and task authorization.
 
+`npm run test:quality -- loading-states` verifies delayed cart/account requests, loading-to-content geometry, responsive saved images, failed-order recovery, static reduced-motion treatment and retained navigation in Chrome, Firefox and WebKit. It runs in the default frontend CI suite. Admin loading states are included in `npm run test:admin:browser`. The deferred-image unit cases cover success/error, deadlines, cached media, DOM removal and route disposal. These supplement the existing complete journey tests; they do not certify physical-device behavior or unknown-result heights.
+
 ## Browser, accessibility and visual evidence
 
 Verify supported Chrome/Chromium, Firefox and WebKit/Safari behavior across the responsive matrix. Include keyboard-only navigation, focus restoration, touch, zoom/reflow, assistive-technology checks where supported, reduced motion and slow/failed network paths. Automatic axe/Lighthouse checks supplement manual acceptance and do not prove complete WCAG 2.2 AA conformance.

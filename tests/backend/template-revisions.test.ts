@@ -7,6 +7,7 @@ import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
 import { freezeBasicDocuments } from "../../src/server/commerce/template-snapshots";
 import { storefrontCatalogue } from "../../src/server/commerce/catalogue";
+import { getCart } from "../../src/server/commerce/cart";
 
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||
@@ -20,7 +21,8 @@ test("template replacement preserves saved wording and old layouts without expos
     pool = createPool(config),
     editor = createPool(config, true);
   const design = randomInt(100000, 1000000000),
-    suffix = randomUUID();
+    suffix = randomUUID(),
+    user = randomUUID();
   let id: string | undefined;
   try {
     id = (
@@ -99,6 +101,53 @@ test("template replacement preserves saved wording and old layouts without expos
     assert(
       JSON.stringify(summary).length < JSON.stringify(catalogue).length / 2,
     );
+    await editor.query(
+      "INSERT INTO users(id,name,email,\"emailVerified\") VALUES($1,'Cart fixture',$2,true)",
+      [user, `${user}@example.com`],
+    );
+    const cartId = (
+      await editor.query("INSERT INTO carts(user_id) VALUES($1) RETURNING id", [
+        user,
+      ])
+    ).rows[0].id;
+    await editor.query(
+      "INSERT INTO cart_items(cart_id,item_id,product_id,snapshot) VALUES($1,'saved',$2,$3)",
+      [cartId, design, old],
+    );
+    const savedCart = await getCart(pool, user);
+    assert.deepEqual(
+      savedCart.items[0],
+      old,
+      "Saved wording and original layout remain authoritative",
+    );
+    assert.equal(
+      savedCart.products[0].templateDocument,
+      null,
+      "Do not duplicate a full catalogue template beside the saved document",
+    );
+    assert.equal(savedCart.products[0].unitAmount, 24900);
+    assert.equal(savedCart.products[0].available, true);
+    const previousBody = { ...savedCart, products: catalogue.products };
+    assert(
+      Buffer.byteLength(JSON.stringify(savedCart)) <
+        Buffer.byteLength(JSON.stringify(previousBody)) * 0.7,
+    );
+    // Older non-document templates still use the existing catalogue fallback.
+    const unresolved = {
+      design,
+      origin: "basic",
+      basic: { people: ["Saved name"] },
+    };
+    await editor.query("UPDATE cart_items SET snapshot=$2 WHERE cart_id=$1", [
+      cartId,
+      unresolved,
+    ]);
+    const oldCart = await getCart(pool, user);
+    assert.deepEqual(oldCart.items[0], unresolved);
+    assert.deepEqual(
+      oldCart.products[0].templateDocument,
+      catalogue.products[0].templateDocument,
+    );
     await assert.rejects(
       pool.query(
         "UPDATE product_template_revisions SET document=$1 WHERE product_id=$2",
@@ -107,6 +156,7 @@ test("template replacement preserves saved wording and old layouts without expos
       /permission denied/,
     );
   } finally {
+    await editor.query("DELETE FROM users WHERE id=$1", [user]);
     if (id) {
       await editor.query(
         "DELETE FROM product_template_revisions WHERE product_id=$1",

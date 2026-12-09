@@ -186,7 +186,10 @@ export function HomeView({ products }: { products: Invitation[] }) {
                 </svg>
               </Link>
             </div>{" "}
-            <ul className="vz-occasion-grid vz-occ-banners">
+            <ul
+              className="vz-occasion-grid vz-occ-banners"
+              data-deferred-background
+            >
               <li>
                 <Link
                   className="vz-occasion"

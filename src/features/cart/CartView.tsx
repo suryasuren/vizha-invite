@@ -1,4 +1,3 @@
-import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import Link from "next/link";
 import { OrderSummary } from "./OrderSummary";
 import { DeliveryDetails } from "./CheckoutExtras";
@@ -33,13 +32,22 @@ export function CartView({ signedOut = false }: { signedOut?: boolean }) {
               </a>
             </section>
           ) : (
-            <LoadingSkeleton kind="cart" label="Loading your invitations…" />
+            <p className="vz-sr-only" role="status">
+              Loading your invitations…
+            </p>
           )}
           <noscript>
             Enable JavaScript to view invitations saved to your account.
           </noscript>
         </div>
-        <div className="cart-layout" id="cart-layout" hidden>
+        <div
+          className="cart-layout"
+          id="cart-layout"
+          hidden={signedOut}
+          inert={!signedOut}
+          aria-busy={!signedOut}
+          data-cart-loading={signedOut ? undefined : ""}
+        >
           <div className="cart-main-column">
             <section
               aria-labelledby="cart-items-title"
@@ -49,7 +57,57 @@ export function CartView({ signedOut = false }: { signedOut?: boolean }) {
                 <h2 id="cart-items-title">Your invitations</h2>
                 <span id="cart-item-count" />
               </div>
-              <ul className="cart-items" id="cart-items" />
+              <ul className="cart-items" id="cart-items">
+                {!signedOut && (
+                  <li className="cart-item" aria-hidden="true">
+                    <div className="cart-art">
+                      <div
+                        className="cart-artwork vz-skeleton-block"
+                        style={{ aspectRatio: "2 / 3" }}
+                      />
+                    </div>
+                    <div className="cart-item-copy">
+                      <h3>
+                        <span className="vz-skeleton-block">&nbsp;</span>
+                      </h3>
+                      <p>
+                        <span
+                          className="vz-skeleton-block"
+                          style={{ width: "70%" }}
+                        >
+                          &nbsp;
+                        </span>
+                      </p>
+                      <p>
+                        <span
+                          className="vz-skeleton-block"
+                          style={{ width: "85%" }}
+                        >
+                          &nbsp;
+                        </span>
+                      </p>
+                      <strong>
+                        <span
+                          className="vz-skeleton-block"
+                          style={{ width: "80px" }}
+                        >
+                          &nbsp;
+                        </span>
+                      </strong>
+                    </div>
+                    <div className="cart-item-actions">
+                      <span
+                        className="vz-skeleton-block"
+                        style={{ width: 44, height: 44 }}
+                      />
+                      <span
+                        className="vz-skeleton-block"
+                        style={{ width: 44, height: 44 }}
+                      />
+                    </div>
+                  </li>
+                )}
+              </ul>
             </section>
             <div className="cart-checkout-details">
               <section

@@ -773,3 +773,7 @@ body[data-page] .vz-actions .cart-count {
 }
 body[data-page] .vz-menu [data-cart-link] .cart-count {margin-left:auto}
 body[data-page] .vz-menu [data-cart-link] > svg {margin-left:8px}
+
+/* Preserve the full artwork without making below-fold decoration compete with
+   the hero. Without JavaScript the original background remains available. */
+.js .vz-occ-banners[data-deferred-background] .vz-occasion-art {background-image:none}

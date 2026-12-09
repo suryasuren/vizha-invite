@@ -186,6 +186,13 @@ export async function initialize(scope) {
         ? `<section class="cart-empty"><h2>Sign in to see your cart</h2><p>Your invitations are saved to your account.</p><a class="button button-primary" href="/login/?next=/cart/">Continue to sign in</a></section>`
         : `<section class="cart-empty"><h2>Your cart couldn’t load</h2><p>${esc(error.message)}</p><button type="button" class="button button-outline" data-cart-retry>Try again</button></section>`;
       return false;
+    } finally {
+      if (!scope.disposed && version === renderVersion) {
+        const layout = $("#cart-layout");
+        layout.removeAttribute("data-cart-loading");
+        layout.inert = false;
+        layout.setAttribute("aria-busy", "false");
+      }
     }
   }
 

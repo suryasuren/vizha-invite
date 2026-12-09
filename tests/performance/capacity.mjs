@@ -18,6 +18,9 @@ assert.equal(new URL(origin).protocol, "http:");
 testDatabaseName();
 const profiles = {
   smoke: [{ name: "smoke", users: 5, seconds: 60 }],
+  // A bounded test of the directive's target concurrency, not a substitute for
+  // the sustained/spike/soak profiles or distributed hosted acceptance.
+  target: [{ name: "target", users: 1000, seconds: 60 }],
   sustained: [{ name: "sustained", users: 100, seconds: 1800 }],
   spike: [
     { name: "baseline", users: 100, seconds: 120 },
@@ -38,7 +41,12 @@ const report = {
   profile,
   scope:
     "Synthetic local application capacity only; not hosted capacity, availability, login throughput or provider acceptance. Shared-IP catalogue throttling remains enforced.",
-  targets: { readP95Ms: 300, writeP95Ms: 500, maximum5xxRate: 0.001 },
+  targets: {
+    readP95Ms: 300,
+    writeP95Ms: 500,
+    p99Ms: 1000,
+    maximum5xxRate: 0.001,
+  },
   phases: [],
 };
 const output = `performance-results/capacity-${profile}.json`;
@@ -132,8 +140,12 @@ try {
       throttled: 0,
       transportErrors: 0,
       elapsedSeconds: 0,
+      readP50Ms: null,
       readP95Ms: null,
+      readP99Ms: null,
+      writeP50Ms: null,
       writeP95Ms: null,
+      writeP99Ms: null,
       statuses: {},
       failures: [],
       slowSamples: [],
@@ -145,8 +157,12 @@ try {
     let saving = Promise.resolve();
     function snapshot() {
       result.elapsedSeconds = Math.round((performance.now() - started) / 1000);
+      result.readP50Ms = percentile(reads, 0.5);
       result.readP95Ms = percentile(reads, 0.95);
+      result.readP99Ms = percentile(reads, 0.99);
+      result.writeP50Ms = percentile(writes, 0.5);
       result.writeP95Ms = percentile(writes, 0.95);
+      result.writeP99Ms = percentile(writes, 0.99);
       saving = saving.then(async () => {
         result.resources.push(await sampleResources());
         await save();
@@ -286,8 +302,12 @@ try {
       result.unexpected === 0 &&
       result.readP95Ms !== null &&
       result.writeP95Ms !== null &&
+      result.readP99Ms !== null &&
+      result.writeP99Ms !== null &&
       result.readP95Ms <= 300 &&
       result.writeP95Ms <= 500 &&
+      result.readP99Ms <= 1000 &&
+      result.writeP99Ms <= 1000 &&
       result.serverErrors / result.requests <= 0.001 &&
       result.resources.every(
         (sample) =>

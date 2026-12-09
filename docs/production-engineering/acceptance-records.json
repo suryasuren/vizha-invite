@@ -236,7 +236,7 @@
     {
       "id": 391,
       "topic": "Centralized Error Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Stable, immutable public error-code registry and runtime code/HTTP-status enforcement across handled first-party API responses. Framework method responses and disabled development endpoints remain documented exceptions.",
       "criteria": [
         "All 22 public codes and their 31 allowed status pairs are centralized and immutable.",
@@ -694,6 +694,12 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
@@ -707,7 +713,7 @@
         "Invalid OpenAPI versions, invalid schema types and invalid URI formats are rejected by three negative probes.",
         "Clean Node 22/Python 3.12 CI passes generation, all 210 unit tests and offline validation."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "verifiedCommit": "dd40f95fe0dcca4109f419ce85489eace67571b5",
       "verifiedAt": "2026-11-19T22:28:25.454975+00:00",
       "evidence": [
@@ -988,12 +994,18 @@
         ],
         "scope": "Clean Node 22 backend, security and OpenAPI CI pass for this exact source. Backend CI includes the production build, desktop/mobile commerce journeys, nine HTTP/browser/security/load suites, 234 unit tests and 83 PostgreSQL tests. Existing item-specific hosted evidence is retained for unchanged controls; the on-demand catalogue and invalid-design changes have separate current protected-preview evidence. This does not claim a passing mobile Lighthouse gate or primary-deployment promotion.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 277,
       "topic": "Exponential Backoff",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Exponential scheduling for bounded first-party browser JSON read retries. Provider recovery, hosted timing and operational incident response remain separate controls.",
       "criteria": [
         "Retry windows grow through 250/500/1000ms to a 2000ms cap; GET retry count stays bounded to two.",
@@ -1357,12 +1369,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 278,
       "topic": "Jitter",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Full-jitter scheduling for bounded first-party browser JSON read retries, without reducing the server minimum.",
       "criteria": [
         "One hundred deterministic samples span each exponential retry window, including the capped window, without collapsing to a common delay.",
@@ -1726,6 +1744,12 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
@@ -1738,7 +1762,7 @@
         "Output schemas reject unexpected private fields, invalid types and oversized public lists while preserving supported v1 shapes.",
         "Clean Node 22 Linux CI passes 210 unit tests, 78 PostgreSQL tests, mobile/desktop authenticated journeys and all eight production HTTP contract scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -2443,6 +2467,12 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
@@ -2455,7 +2485,7 @@
         "Invalid output fails safely with a registered code instead of exposing server/provider fields.",
         "Clean Node 22 Linux CI passes schema tests, authenticated journeys and all eight HTTP contract scenarios; frontend payment/cart/session-sync suites also pass."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -3160,6 +3190,12 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
@@ -3172,7 +3208,7 @@
         "Error responses preserve private caching, support references and applicable Retry-After headers.",
         "Clean Node 22 Linux CI passes error/status-pair unit tests, all eight HTTP contract scenarios and all five dynamic HTTP security scenarios."
       ],
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "sharedReleaseRequirementsRemainUnder": [
         386,
         403,
@@ -3877,12 +3913,18 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 267,
       "topic": "Axios or Centralized HTTP Client",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Central first-party browser JSON transport shared by login, account, catalogue, saved-cart and checkout consumers. Static-asset fetching and provider SDKs have separate transports; deployed provider recovery remains an operational control.",
       "criteria": [
         "All first-party JSON consumer modules use the shared requestJSON policy without changing v1 endpoints or response shapes.",
@@ -4241,12 +4283,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 272,
       "topic": "Request Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared request-side policy for first-party browser JSON operations, applied before each attempt. This does not claim hosted cookie, proxy or provider configuration acceptance.",
       "criteria": [
         "Only first-party /api/ paths are accepted, with same-origin credentials, no-store caching and redirect rejection.",
@@ -4605,12 +4653,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 273,
       "topic": "Response Interceptors",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Shared response-side parsing and error policy for first-party browser JSON operations. Deployed edge-generated responses and provider contracts remain operational gates.",
       "criteria": [
         "JSON media type, byte count, UTF-8 decoding and object envelope are checked before returning data.",
@@ -4969,12 +5023,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 274,
       "topic": "Request Timeouts",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Deadline enforcement for shared first-party browser JSON requests while the page executes. Server/provider infrastructure deadlines and field latency remain separate controls.",
       "criteria": [
         "One 15-second default budget covers response headers, body reads and retry backoff; explicit policy is bounded to 30 seconds.",
@@ -5312,12 +5372,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 275,
       "topic": "AbortController",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Caller and page-lifecycle cancellation for shared first-party browser JSON requests, including native fetch retention and bounded body reads.",
       "criteria": [
         "Caller, route-scope and deadline signals combine; native fetch retains the composed signal until headers settle.",
@@ -5655,12 +5721,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 276,
       "topic": "Retry Policies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded automatic retries for first-party browser JSON reads. Provider mutation reconciliation and hosted uncertainty drills remain separate operational controls.",
       "criteria": [
         "Only GET network TypeErrors or 429/502/503/504 responses retry; retries are bounded to at most two.",
@@ -5998,12 +6070,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 279,
       "topic": "Retry-After Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Validated Retry-After handling for first-party browser JSON responses: bounded integer seconds and HTTP dates, with server-clock compensation. Hosted edge preservation and distributed rate enforcement remain separate controls.",
       "criteria": [
         "Integer seconds and IMF-fixdate, RFC 850 and asctime dates parse in UTC; invalid calendar dates and malformed numeric forms are rejected.",
@@ -6341,12 +6419,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 764,
       "topic": "Software Composition Analysis (SCA)",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repository dependency inventory, automated full dependency advisory auditing and documented review responsibility. This does not certify absence of unknown vulnerabilities or enforce private-repository merge restrictions.",
       "criteria": [
         "Clean Node 22 Linux CI installs the committed lockfile with npm ci and retains a CycloneDX inventory covering 725 dependency components.",
@@ -6555,12 +6639,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 380,
       "topic": "HTTP Methods and Semantics",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "HTTP method semantics of the supported first-party application routes through the protected staging deployment. Normal rate counters may update on reads. Real payment-provider execution, ingress deadlines, cookie attributes and release operations remain separate acceptance controls.",
       "criteria": [
         "GET/HEAD business reads, POST reconciliation/authentication/profile, and PUT/DELETE cart mutations match the documented route inventory; conditional cart writes retain conflict detection.",
@@ -7474,12 +7564,18 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 748,
       "topic": "Unit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
         "The actual package discovery command runs all 246 unit tests with zero failures, skips or TODOs on clean Ubuntu/Node 22 CI. Earlier Batch 1 counts remain historical evidence.",
@@ -9145,12 +9241,18 @@
           "src/features/studio/controller/studio-document.js": "8be1cf4f398283e675316fba3aef08a48cebb05ec611c78f8fe989d45ccdaa59"
         },
         "scope": "All 246 discovered unit tests passed locally and in both Node 22 CI jobs. The unit dependency inventory now includes the extracted document model and draft storage."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 393,
       "topic": "Pagination Strategies",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -9508,12 +9610,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 394,
       "topic": "Offset Pagination",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded offset pagination for the current public/storefront catalogue and owner-scoped order history, verified against 1,000 hosted synthetic products and 1,000 orders. Stable-data ordering is guaranteed; cross-request snapshot isolation and load capacity are not claimed.",
       "criteria": [
         "Fixed 50-product and 20-order pages apply deterministic ordering and one-row lookahead; empty tails and owner/category scoping are correct.",
@@ -9871,12 +9979,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 382,
       "topic": "API Versioning",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current compatibility-version-1 API policy and deployment routing for the tested additive release. Verified in an isolated primary-context staging site; future breaking API/schema changes still require their own acceptance.",
       "criteria": [
         "The documented v1 API preserves existing endpoints, methods, field types and error contracts; breaking changes require an explicitly versioned endpoint and migration period.",
@@ -10371,12 +10485,18 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 406,
       "topic": "Backward Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 browser/API and shared-database compatibility across two different application revisions, with uncached old/new-tab and native rollback acceptance. This does not certify arbitrary future migrations or external provider contracts.",
       "criteria": [
         "Existing session/cart/profile/logout contracts remain usable across the tested 54f4e05 to c9cc5ca application rollout.",
@@ -10871,12 +10991,18 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 413,
       "topic": "Session-Based Authentication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed first-party sessions and actual cookie behavior at the configured HTTPS origin. Provider email delivery, expiry/renewal monitoring, broad authentication testing and final product-domain rollout remain separate controls.",
       "criteria": [
         "Sessions are database-backed, bypass cookie cache for authorization and never return their session token in JSON.",
@@ -11513,12 +11639,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 422,
       "topic": "Session Revocation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Database-backed revocation across retained deployment versions, including simultaneous renewal requests and native artifact restoration. Broad provider authentication, operational expiry monitoring and final-domain rollout remain separate controls.",
       "criteria": [
         "Logout deletes the server session; subsequent protected requests reject a replayed cookie and the session endpoint returns the guest contract.",
@@ -11886,12 +12018,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 423,
       "topic": "Secure Logout",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Origin-protected logout, HTTPS cookie deletion and private browser-state removal at the configured staging origin. Final product-domain activation remains a separate release control.",
       "criteria": [
         "A cross-origin sign-out request is rejected and does not revoke the legitimate session.",
@@ -12259,12 +12397,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 412,
       "topic": "Authorization Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Server-enforced authenticated identity, onboarding and owner isolation for the current customer-facing private API. This does not certify future administrative roles, production provider activation or overall release readiness.",
       "criteria": [
         "Every current private route rejects guests and requires a completed profile where specified; caller-provided data does not select the authenticated owner.",
@@ -12616,12 +12760,18 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 386,
       "topic": "API Contract Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Executable v1 contracts for all current first-party API operations, including asynchronous durable webhook acknowledgement. Real provider refund behavior and overall release acceptance remain separate.",
       "criteria": [
         "All 18 supported operations have shared runtime DTOs and an OpenAPI specification that agrees with their methods, authentication and response policies.",
@@ -13069,12 +13219,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 750,
       "topic": "API Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repeatable tests of current HTTP API behavior on an isolated production build and the deployed staging origin. This does not close unresolved provider integration or release-performance requirements.",
       "criteria": [
         "The critical sign-in/session/profile/cart/checkout/order/webhook API workflows have explicit success and failure assertions; missing infrastructure or invalid results cannot silently pass.",
@@ -13536,12 +13692,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 751,
       "topic": "Contract Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Automated request/response and deployed v1 compatibility checks. External provider service availability, future breaking schemas and product release approval remain separate.",
       "criteria": [
         "Strict shared schemas validate request and response envelopes, private-field rejection and error/status pairs; runtime output validation fails closed.",
@@ -13993,12 +14155,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 376,
       "topic": "REST API Design",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Inventory all supported routes with authentication, schema, limits, cache and retry policy; preserve resource ownership.",
@@ -14483,12 +14651,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 381,
       "topic": "HTTP Status Codes",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Use stable success and failure statuses, including 400/401/403/404/409/413/415/429/502/503; preserve existing session behavior.",
@@ -14970,12 +15144,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 384,
       "topic": "Request Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Reject malformed, oversized, corrupt, stale, duplicate and foreign requests before state mutation or provider work.",
@@ -15460,12 +15640,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 385,
       "topic": "Response Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 application API implementation and isolated HTTPS staging acceptance, with Razorpay test-mode boundaries. Includes only the recorded criteria below; platform DDoS behavior, continuous alerting, sustained capacity and live-payment release are not certified.",
       "criteria": [
         "Validate application response DTOs and bounded provider responses before exposing success; reject secret fields and invalid types.",
@@ -15950,12 +16136,18 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The only changed recorded file adds a studio suite to the quality runner. Existing API and transport suites remain intact. All ten backend suites, 246 unit tests, 83 database tests and production desktop/mobile journeys passed. Prior hosted evidence is retained."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 397,
       "topic": "Filtering and Sorting",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Filter active categories and products before paging; use deterministic safe sort; preserve existing client-side catalogue sorting.",
@@ -16132,12 +16324,18 @@
         "priorAcceptanceCommit": "3ae99fc",
         "evidence": "docs/production-engineering/evidence/batch-1.json",
         "scope": "Current clean backend and unit/editor CI, 22 passing local functional/browser suites and relevant fresh hosted checks. Presentation-only runtime changes preserve layout and original export sources; modified shared test harnesses add coverage and failure diagnostics. Mobile Lighthouse and overall release remain open under 65/749."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 400,
       "topic": "API Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Repeated and concurrent commerce requests cannot create duplicate charges or purchase effects; failures remain recoverable.",
@@ -16314,12 +16512,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 401,
       "topic": "Idempotency Keys",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Bind a durable idempotency key to account and authoritative immutable purchase content; recover by receipt.",
@@ -16496,12 +16700,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 402,
       "topic": "Request Deduplication",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Deduplicate checkout and callbacks across retries; do not silently reuse keys for different owners or content.",
@@ -16678,12 +16888,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 403,
       "topic": "Request Correlation IDs",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Generate distinct trusted IDs; correlate concurrent logs and response errors; never log private request content.",
@@ -16861,12 +17077,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 407,
       "topic": "Webhook Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Authenticate callbacks before parsing, reconcile authoritative state, commit durable effects before event acknowledgement.",
@@ -17043,12 +17265,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 408,
       "topic": "Webhook Signature Verification",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Verify exact raw bytes with timing-safe HMAC, reject malformed/tampered signatures, support controlled secret rotation.",
@@ -17225,12 +17453,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 410,
       "topic": "Webhook Idempotency",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Concurrent/retried events produce one durable business result; failures before completion must remain retryable.",
@@ -17407,12 +17641,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 411,
       "topic": "Authentication Architecture",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Expose only approved passwordless auth flow; protect origin, OTP attempts, provider failures and verified identity.",
@@ -17590,12 +17830,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 421,
       "topic": "Access Token Expiration",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with isolated hosted staging acceptance. Razorpay is test-only. This is not live-payment authorization, whole-product readiness or a claim of unperformed provider refund/redelivery acceptance.",
       "criteria": [
         "Enforce the actual credential lifetime: seven-day database sessions and five-minute OTPs; expired credentials cannot access private routes.",
@@ -17773,12 +18019,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 409,
       "topic": "Webhook Replay Protection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation with genuine isolated hosted Razorpay Test Mode acceptance. One approved INR 1 partial refund. No live payment, full-refund transport claim, full 24-hour endurance claim or whole-product release approval.",
       "criteria": [
         "Replayed authenticated events must not regress paid/refund state or repeat purchase effects; preserve legitimate delayed retries.",
@@ -17964,12 +18216,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 284,
       "topic": "API Version Compatibility",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Version-1 JSON API compatibility across all 26 application operations, with legacy clients that omit the version header and explicit version-1 clients. Unknown versions fail before business mutation.",
       "criteria": [
         "All 26 operations reject unsupported version headers with 400/UNSUPPORTED_API_VERSION.",
@@ -18022,12 +18280,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 285,
       "topic": "Content Negotiation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "JSON response negotiation for all 26 application operations, including explicit exclusions and media-range specificity. Unsupported representations return the standard 406 response.",
       "criteria": [
         "All 26 operations return 406/NOT_ACCEPTABLE when JSON is explicitly excluded.",
@@ -18080,12 +18344,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 286,
       "topic": "File Upload Progress",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Acknowledged-byte progress for private customer photos and operator design-source transfers. Guest photo imports remain local. A transfer reports 100% only after full checksum verification.",
       "criteria": [
         "Three actual browser engines display intermediate acknowledged progress and verified 100% through hosted R2.",
@@ -18189,12 +18459,18 @@
           "src/features/studio/controller/studio-advanced.js": "94b1cab7745600c45258d39dfd1a5906d30a450ef51e495c37d6ea301f48ab4c"
         },
         "scope": "The changed editor module adds two disposal checks after async startup. Three production browsers passed upload recovery, duplicate prevention, restore and removal. The previously verified hosted R2 transport, operator multipart and cleanup implementations retain matching digests."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 287,
       "topic": "Chunked Uploads",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Bounded immutable chunks for signed-in customer originals (5 MiB, 512 KiB chunks, 12 photos/account) and operator sources (8 MiB multipart parts, 2 GiB safety ceiling). The ceiling is not a throughput guarantee.",
       "criteria": [
         "Owner, origin, quota, part-size, checksum and immutable-part enforcement pass local database and hosted ownership checks.",
@@ -18299,12 +18575,18 @@
           "src/features/studio/controller/studio-advanced.js": "94b1cab7745600c45258d39dfd1a5906d30a450ef51e495c37d6ea301f48ab4c"
         },
         "scope": "The changed editor module adds two disposal checks after async startup. Three production browsers passed upload recovery, duplicate prevention, restore and removal. The previously verified hosted R2 transport, operator multipart and cleanup implementations retain matching digests."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 288,
       "topic": "Resumable Uploads",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Resumption of both approved workflows after interrupted or lost acknowledgements, with file identity verification, conflict rejection, cleanup and no duplicate gallery/canvas/business effects.",
       "criteria": [
         "Lost acknowledged customer chunk resumes in Chromium, Firefox and WebKit without resending the saved chunk.",
@@ -18409,12 +18691,18 @@
           "src/features/studio/controller/studio-advanced.js": "94b1cab7745600c45258d39dfd1a5906d30a450ef51e495c37d6ea301f48ab4c"
         },
         "scope": "The changed editor module adds two disposal checks after async startup. Three production browsers passed upload recovery, duplicate prevention, restore and removal. The previously verified hosted R2 transport, operator multipart and cleanup implementations retain matching digests."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 753,
       "topic": "Database Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Real PostgreSQL integration tests exercise schema, privileges, constraints, ownership and pagination, failing on unavailable or mismatched infrastructure.",
@@ -18511,12 +18799,18 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 754,
       "topic": "Transaction Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Local real-PostgreSQL transaction and provider-ambiguity tests pass in clean CI.",
@@ -18600,12 +18894,18 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 755,
       "topic": "Concurrency Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Concurrent cart, capture, outbox claim and cleanup tests pass on real PostgreSQL in clean CI.",
@@ -18688,12 +18988,18 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 756,
       "topic": "Race Condition Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Real-PostgreSQL tests cover stale cart versions, worker leases, refund/send races and cleanup/renewal interactions.",
@@ -18778,12 +19084,18 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 757,
       "topic": "Idempotency Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Clean CI verifies SQL uniqueness, payment/event replay, no automatic unsafe-write retry and repeatable delete/logout HTTP behavior.",
@@ -18879,12 +19191,18 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 758,
       "topic": "Authorization Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "The complete hosted two-user matrix passes 655 assertions for anonymous/profile/owner/other-user requests, response contracts and private caching.",
@@ -18992,12 +19310,18 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 759,
       "topic": "Authentication Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Current clean CI verifies OTP expiry, single-use and attempt limits, expired sessions, logout and browser session synchronization.",
@@ -19085,12 +19409,18 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 760,
       "topic": "Rate-Limit Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Current v1 item-specific implementation, verified with clean CI and isolated hosted staging. Full-product performance, primary artifact promotion and release approval remain separate open controls.",
       "criteria": [
         "Clean CI verifies atomic database quotas, authenticated operation limits and correct HTTP 429/Retry-After handling.",
@@ -19175,6 +19505,12 @@
           ".github/workflows/backend.yml": "fbd37dce93877a84b8c45243cfae80d7bb883fb863880dd5f3ac3b96b9534637"
         },
         "scope": "Only runner PostgreSQL discovery changed. Application and existing test sources are unchanged. Fresh backend tests and cleanup pass; frontend unit/database/setup steps pass. Full frontend performance/release acceptance remains open."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
@@ -19245,7 +19581,7 @@
     {
       "id": 765,
       "topic": "Fuzz Testing",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Repeatable bounded fuzzing of payment/signature/parser inputs and stateful cart transitions for the implemented workflows; reproducible seeds are retained.",
       "criteria": [
         "The deterministic hostile-input corpus exercises 2000 mutated signatures and 2000 malformed payment values, plus remote renderer metadata/URL attacks.",
@@ -19295,12 +19631,18 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 42,
       "topic": "SQL Injection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Parameterized database access for implemented application routes",
       "criteria": [
         "Request values use PostgreSQL parameters; optional locking clauses are fixed literals. Recovery tooling interpolates only database-owned table names after a strict identifier assertion.",
@@ -19378,12 +19720,18 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 43,
       "topic": "XSS",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Stored, reflected and DOM input controls in the implemented storefront/editor/account paths",
       "criteria": [
         "Account markup is rejected before persistence; catalogue and search rendering escape attributes/text, and malformed persisted photo metadata is discarded.",
@@ -19463,6 +19811,12 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
@@ -19547,7 +19901,7 @@
     {
       "id": 53,
       "topic": "DDoS Protection",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Managed application-edge DDoS mitigation and bounded ingress",
       "criteria": [
         "Netlify documents automatic DDoS detection, rate limiting and blocking for sites on its platform; this is the application edge, not an inference from Cloudflare asset DNS.",
@@ -19626,12 +19980,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 266,
       "topic": "Fetch API",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Fetch transport for implemented JSON, asset and private-photo workflows",
       "criteria": [
         "First-party requests constrain origin/path, omit caching, retain same-origin credentials and reject redirects; response bodies and total deadlines remain bounded.",
@@ -19695,12 +20055,18 @@
         778,
         779,
         780
-      ]
+      ],
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
+      }
     },
     {
       "id": 268,
       "topic": "REST API Integration",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "REST integration for the implemented application operations",
       "criteria": [
         "The generated contract inventory covers all 26 operations and is enforced at the browser/server boundary; authenticated account, cart, checkout and photo journeys pass clean CI.",
@@ -19781,12 +20147,18 @@
         ],
         "scope": "Exact 8adba84 source passes clean Node 22 backend CI, including 235 unit tests, 83 PostgreSQL tests, process-crash isolation rehearsal, desktop/mobile production journeys and nine required HTTP/browser/security/load suites. Security, OpenAPI and evidence checks pass. Runtime is unchanged from the hosted 40a0678 preview; historical item-specific hosted evidence is retained. Mobile Lighthouse and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 271,
       "topic": "API Contract Validation",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Runtime validation of the implemented API contracts",
       "criteria": [
         "Browser validators are generated from the same operation schemas as server output; OpenAPI generation/drift and all 26 operation mappings pass clean CI.",
@@ -19855,12 +20227,18 @@
         778,
         779,
         780
-      ]
+      ],
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
+      }
     },
     {
       "id": 280,
       "topic": "API Rate-Limit Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Rate-limit handling at browser, application and provider boundaries",
       "criteria": [
         "Safe reads honor delta/date Retry-After using the response clock, add bounded jitter, and cancel on navigation or deadline.",
@@ -19927,12 +20305,18 @@
         778,
         779,
         780
-      ]
+      ],
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
+      }
     },
     {
       "id": 281,
       "topic": "HTTP Status Handling",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "HTTP status handling for implemented application requests",
       "criteria": [
         "Success responses are contract-validated; application authentication, authorization, validation, conflict, rate-limit and unavailable outcomes retain stable statuses and safe messages.",
@@ -20000,12 +20384,18 @@
         778,
         779,
         780
-      ]
+      ],
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
+      }
     },
     {
       "id": 282,
       "topic": "Network Error Classification",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Network-error classification for browser and provider calls",
       "criteria": [
         "Transport failure, timeout, cancellation, invalid response/schema/version and HTTP business errors remain distinguishable and do not expose raw diagnostics.",
@@ -20072,7 +20462,13 @@
         778,
         779,
         780
-      ]
+      ],
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
+      }
     },
     {
       "id": 283,
@@ -20158,7 +20554,7 @@
     {
       "id": 295,
       "topic": "Backpressure on the Client",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Backpressure for implemented browser requests and asset transfers",
       "criteria": [
         "Asset requests use a page-owned FIFO with four active requests and 128 waiting entries; overflow fails safely and cancelled waiters never start.",
@@ -20226,12 +20622,18 @@
         778,
         779,
         780
-      ]
+      ],
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
+      }
     },
     {
       "id": 296,
       "topic": "Content Security Policy",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Enforced content security policy for the current Next application",
       "criteria": [
         "Per-request nonces protect executable scripts, unapproved inline script/event execution is blocked, and object/frame/form/base restrictions are explicit.",
@@ -20304,12 +20706,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 45,
       "topic": "SSRF",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "SSRF controls for implemented provider, artwork, renderer and image-CDN boundaries",
       "criteria": [
         "Outbound service authorities are fixed or validated against operator configuration; public catalogue assets require exact project/bucket/hash paths, bounded bytes and MIME, checksum verification and redirect rejection. Trusted Netlify SDK signed-transfer routing is explicitly distinguished from arbitrary incoming URLs.",
@@ -20374,12 +20782,18 @@
         ],
         "scope": "Exact 35e3776 application source passes clean Node 22 backend CI, including 246 unit tests, 83 PostgreSQL tests, desktop/mobile production journeys, all ten HTTP/browser/security/load suites and generated-database cleanup. Security/SCA and OpenAPI pass. The same source is deployed to the protected staging alias; actual stylesheet hashes, health, catalogue, editor and preview checks pass. Existing control-specific provider acceptance is retained where behavior is unchanged. Frontend mobile Lighthouse, full soak and primary release acceptance remain open.",
         "evidence": "docs/production-engineering/evidence/six-batches.json"
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     },
     {
       "id": 51,
       "topic": "Encryption in Transit",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Encryption in transit for the implemented staging application, database, storage, provider and worker integrations",
       "criteria": [
         "Hosted application/API and private-photo transfers use HTTPS; fixed outbound service endpoints retain trusted-certificate verification. Inventory covers payments, three email clients, R2, catalogue aliases, website artwork, renderer and Netlify SDK persistence.",
@@ -20431,12 +20845,18 @@
           "conclusion": "Verified encrypted database hops and private storage transfers"
         }
       ],
-      "limitations": "Primary promotion and future release-domain routing remain open. This does not certify all provider-internal links, arbitrary-attack resistance or whole-product release. Certificate-monitor scheduled activation and large private-download delivery remain separate controls."
+      "limitations": "Primary promotion and future release-domain routing remain open. This does not certify all provider-internal links, arbitrary-attack resistance or whole-product release. Certificate-monitor scheduled activation and large private-download delivery remain separate controls.",
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
+      }
     },
     {
       "id": 775,
       "topic": "Test Data Management",
-      "state": "PRODUCTION IMPLEMENTATION COMPLETE",
+      "state": "REVALIDATION PENDING",
       "scope": "Synthetic data lifecycle for local and CI database-backed tests; hosted customer data and operational backup retention remain separate controls.",
       "criteria": [
         "Each database-backed test invocation creates a uniquely named, freshly migrated local PostgreSQL database and generated non-deliverable accounts; hosted targets and unsafe role/environment identities are rejected.",
@@ -20513,6 +20933,12 @@
           "scripts/backend/quality.ts": "6d1b248dbf4ff72121b2af46bc0a781235268dc2e68bd3bb7e978b2e76c026c5"
         },
         "scope": "The runner adds a studio suite. Database, browser and production-suite cleanup passed, including the separate five-database isolation rehearsal and forced-exit recovery."
+      },
+      "december2026Revalidation": {
+        "checkedAt": "2026-12-04",
+        "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
+        "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
+        "reference": "application-audit-2026-12-04.md"
       }
     }
   ]

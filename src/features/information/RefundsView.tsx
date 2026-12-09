@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { support } from "@/lib/support";
 
 import { SiteShell } from "@/components/site/SiteShell";
 
@@ -93,7 +94,7 @@ export function RefundsView() {
                     <div className="ip-document-copy">
                       <p>
                         {
-                          "Nothing is charged until you pay, so you can change your mind freely while previewing. For printed cards, you can cancel any time before approving your proof for a full refund. Just message us with your order number."
+                          "Nothing is charged until you pay, so you can change your mind freely while previewing. After placing an order, message us with your order number to request a cancellation or refund. Every request requires manual review before any cancellation or refund is processed."
                         }
                       </p>
                     </div>
@@ -192,19 +193,11 @@ export function RefundsView() {
                     <div className="ip-document-copy">
                       <p>
                         {"Email "}
-                        <mark
-                          className="ip-todo"
-                          title="Add this in scripts/render-info-pages.py"
-                        >
-                          {"Support email"}
-                        </mark>
+                        <a href={`mailto:${support.email}`}>{support.email}</a>
                         {" or message us on WhatsApp at "}
-                        <mark
-                          className="ip-todo"
-                          title="Add this in scripts/render-info-pages.py"
-                        >
-                          {"WhatsApp number"}
-                        </mark>
+                        <a href={support.whatsappUrl}>
+                          {support.whatsappLabel}
+                        </a>
                         {
                           " with your order number. For defects, include clear photos. We will guide you through the next steps."
                         }
@@ -250,19 +243,11 @@ export function RefundsView() {
                     <div className="ip-document-copy">
                       <p>
                         {"Questions about this policy? Email "}
-                        <mark
-                          className="ip-todo"
-                          title="Add this in scripts/render-info-pages.py"
-                        >
-                          {"Support email"}
-                        </mark>
+                        <a href={`mailto:${support.email}`}>{support.email}</a>
                         {" or message us on WhatsApp at "}
-                        <mark
-                          className="ip-todo"
-                          title="Add this in scripts/render-info-pages.py"
-                        >
-                          {"WhatsApp number"}
-                        </mark>
+                        <a href={support.whatsappUrl}>
+                          {support.whatsappLabel}
+                        </a>
                         {"."}
                       </p>
                     </div>
@@ -287,7 +272,7 @@ export function RefundsView() {
               </section>
             </div>
             <p className="fq-policy-updated">
-              {"Last updated 4 November 2026"}
+              {"Last updated 6 December 2026"}
             </p>
           </div>
         </section>{" "}

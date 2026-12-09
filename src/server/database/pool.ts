@@ -52,18 +52,37 @@ export const databaseIdentityValues = (config: BackendConfig) => [
   config.databaseId,
 ];
 
+// Coalesce only checks that are currently executing against the same pool and
+// expected identity. Never cache a completed result: later requests must detect
+// identity changes or outages, and sessions/authorization are always read afresh.
+const identityChecks = new WeakMap<Pool, Map<string, Promise<void>>>();
+
 export async function assertDatabaseIdentity(
   pool: Pool,
   config: BackendConfig,
 ) {
-  const result = await pool.query(
-    databaseIdentitySQL,
-    databaseIdentityValues(config),
-  );
-  if (result.rowCount !== 1)
-    throw new BackendError(
-      "Database environment identity mismatch or unsafe application role.",
-    );
+  const values = databaseIdentityValues(config);
+  const key = JSON.stringify(values);
+  let checks = identityChecks.get(pool);
+  if (!checks) {
+    checks = new Map();
+    identityChecks.set(pool, checks);
+  }
+  const pending = checks.get(key);
+  if (pending) return pending;
+  const check = pool.query(databaseIdentitySQL, values).then((result) => {
+    if (result.rowCount !== 1)
+      throw new BackendError(
+        "Database environment identity mismatch or unsafe application role.",
+      );
+  });
+  checks.set(key, check);
+  try {
+    await check;
+  } finally {
+    checks.delete(key);
+    if (!checks.size) identityChecks.delete(pool);
+  }
 }
 export async function transaction<T>(
   pool: Pool,

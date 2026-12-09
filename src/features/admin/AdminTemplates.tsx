@@ -350,6 +350,9 @@ export function AdminTemplates({ email }: { email: string }) {
               </button>
             </div>
           ))}
+          <span className="admin-sr-only" role="status">
+            {loading ? "Loading templates…" : ""}
+          </span>
           <div className="admin-table-wrap" aria-busy={loading}>
             <table className="admin-table">
               <caption className="admin-sr-only">
@@ -377,11 +380,60 @@ export function AdminTemplates({ email }: { email: string }) {
                         className="admin-skeleton-row"
                         aria-hidden="true"
                       >
-                        {Array.from({ length: 6 }, (_, j) => (
-                          <td key={j}>
-                            <span className="admin-skeleton" />
-                          </td>
-                        ))}
+                        <td className="admin-template-name">
+                          <div className="admin-template-identity">
+                            <div className="admin-template-cover">
+                              <span
+                                className="admin-skeleton vz-skeleton-block"
+                                style={{ width: "100%", height: "100%" }}
+                              />
+                            </div>
+                            <div
+                              className="admin-template-details"
+                              style={{ flex: 1 }}
+                            >
+                              <strong>
+                                <span className="vz-skeleton-block">
+                                  &nbsp;
+                                </span>
+                              </strong>
+                              <span className="admin-template-code">
+                                <span
+                                  className="vz-skeleton-block"
+                                  style={{ width: "65%" }}
+                                >
+                                  &nbsp;
+                                </span>
+                              </span>
+                              <span className="admin-template-file">
+                                <span
+                                  className="vz-skeleton-block"
+                                  style={{ width: "85%" }}
+                                >
+                                  &nbsp;
+                                </span>
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td data-label="Category">
+                          <span className="admin-skeleton vz-skeleton-block" />
+                        </td>
+                        <td data-label="Status">
+                          <span className="admin-skeleton vz-skeleton-block" />
+                        </td>
+                        <td className="admin-amount" data-label="Price">
+                          <span className="admin-skeleton vz-skeleton-block" />
+                        </td>
+                        <td data-label="Added">
+                          <span className="admin-skeleton vz-skeleton-block" />
+                        </td>
+                        <td className="admin-row-action">
+                          <span
+                            className="admin-skeleton vz-skeleton-block"
+                            style={{ width: "110px", height: "44px" }}
+                          />
+                        </td>
                       </tr>
                     ))
                   : data?.templates.map((t) => (

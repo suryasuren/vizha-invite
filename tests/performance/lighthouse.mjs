@@ -12,6 +12,7 @@ const dir = `performance-results/${phase}/lighthouse`;
 const metadataBase = process.env.VIZHA_QUALITY_HTTP_ORIGIN || base;
 await mkdir(dir, { recursive: true });
 const summary = [];
+const sampleId = new Date().toISOString().replaceAll(":", "-");
 const staging = process.env.APP_ENV === "staging";
 const robots = staging
   ? await fetch(new URL("/robots.txt", metadataBase)).then((r) => r.text())
@@ -126,6 +127,12 @@ for (const formFactor of profiles)
         runtimeError: lhr.runtimeError,
       });
       await writeFile(`${dir}/summary.json`, JSON.stringify(summary, null, 2));
+      // Keep each complete or interrupted sample when the same isolated build
+      // is measured repeatedly; the stable summary still feeds the CI gate.
+      await writeFile(
+        `${dir}/sample-${sampleId}.json`,
+        JSON.stringify(summary, null, 2),
+      );
       console.log(phase, formFactor, route, summary.at(-1).score);
     } finally {
       await chrome.kill();
