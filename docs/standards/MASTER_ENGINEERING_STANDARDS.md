@@ -1,6 +1,6 @@
 # Vizha Invites engineering standards
 
-Updated 6 December 2026. Applies to the application in `vizha-premium/`.
+Updated 6 December 2026. Applies to this repository.
 
 ## Scope and authority
 
@@ -51,6 +51,6 @@ Maintain a debt register in the existing production-engineering tracker: affecte
 
 ## Structure
 
-The existing Next.js application already separates `src/features`, `src/server` and route entry points. The top-level `admin/` directory contains the admin operating guide. Runtime code stays in its established directories: frontend code in `src/app`, `src/features`, `src/components` and `src/lib`; backend code in `src/server`, `src/app/api` and `scripts`. There are no duplicate applications or separately deployed services. See the architecture map before adding code.
+The existing Next.js application already separates `src/features`, `src/server` and route entry points. The admin operating guide is [docs/admin.md](../admin.md). Runtime code stays in its established directories: frontend code in `src/app`, `src/features`, `src/components` and `src/lib`; backend code in `src/server`, `src/app/api` and `scripts`. There are no duplicate applications or separately deployed services. See the architecture map before adding code.
 
 Existing detailed references remain in `docs/frontend.md`, `docs/backend/`, `docs/api/` and `docs/production-engineering/`. Do not replace historical evidence with new unverified claims.
