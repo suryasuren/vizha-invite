@@ -6,7 +6,7 @@ Applies to all APIs, commerce/authentication services, provider integrations, wo
 
 Route handlers own transport concerns: identity, authorization, origin checks, rate policy, bounded input and safe responses. Services own domain validation and transactions; storage/provider adapters own bounded external I/O. Reuse the existing runtime, pool, error, observability and contract infrastructure rather than introducing redundant service layers.
 
-Shared schemas and operation definitions generate [OpenAPI](api/openapi.json) and browser validators. Update source definitions first and regenerate artifacts together. Specify required inputs, ownership, pagination, error codes, retry semantics, body limits and deadlines for each operation. Clients must handle non-JSON platform failures as well as typed application errors.
+Shared schemas and operation definitions generate [OpenAPI](../api/openapi.json) and browser validators. Update source definitions first and regenerate artifacts together. Specify required inputs, ownership, pagination, error codes, retry semantics, body limits and deadlines for each operation. Clients must handle non-JSON platform failures as well as typed application errors.
 
 ## Authorization by operation
 
@@ -35,4 +35,4 @@ For asynchronous work, persist job identity before acknowledging acceptance. Cla
 
 Emit correlation IDs, stable operation names, status/outcome and elapsed time. Exclude OTPs, tokens, customer documents, raw mail bodies and credentials. Track dependency failures and queue age as well as HTTP failures. Keep Staging and Production credentials, storage and identities separate.
 
-Admin endpoint details and local settings are in the [admin guide](admin.md); they are one application of these global rules.
+Admin endpoint details and local settings are in the [admin guide](../admin.md); they are one application of these global rules.

@@ -1,6 +1,6 @@
 # Frontend engineering standards
 
-Applies to every public, authenticated and administrative screen, shared component, controller and browser service. Use the existing [frontend architecture](frontend.md), [system design](standards/FRONTEND-SYSTEM-DESIGN.md) and [public website standards](standards/PUBLIC-WEBSITE-STANDARDS.md) alongside this document.
+Applies to every public, authenticated and administrative screen, shared component, controller and browser service. Use the existing [frontend architecture](../frontend.md), [system design](FRONTEND-SYSTEM-DESIGN.md) and [public website standards](PUBLIC-WEBSITE-STANDARDS.md) alongside this document.
 
 ## Architecture and state ownership
 

@@ -48,6 +48,6 @@ Hosted storage credentials, bucket privacy and actual mail delivery remain deplo
 3. Keep the existing authentication origin, sender, secret and database configuration. Staging OTP delivery also requires the configured email recipient allowlist. No admin password is required.
 4. For hosted PSD storage, configure the environment-prefixed `ADMIN_STORAGE_BUCKET`, `ADMIN_STORAGE_ENDPOINT`, `ADMIN_STORAGE_REGION`, `ADMIN_STORAGE_ACCESS_KEY_ID` and `ADMIN_STORAGE_SECRET_ACCESS_KEY`. The endpoint must use HTTPS. The bucket must be private and the credentials scoped to it. Production must use separate resources.
 5. Loopback Staging without a bucket uses `.local/private-template-files`. Back it up with database metadata. This fallback is disabled on hosted and non-loopback environments. Do not switch storage for existing records without a verified migration.
-6. Run the checks in [application QA standards](TESTING_AND_QA_STANDARDS.md), build with `npm run build`, and deploy only when requested. Verify login, access denial, upload, list and download against the deployed artifact.
+6. Run the checks in [application QA standards](standards/TESTING_AND_QA_STANDARDS.md), build with `npm run build`, and deploy only when requested. Verify login, access denial, upload, list and download against the deployed artifact.
 
 Open `/admin/login/` for sign-in and `/admin/` for the template library. To change to the official email, replace the old address in the correct server allowlist and restart. Ensure the new address can receive OTP mail before removing the old one.

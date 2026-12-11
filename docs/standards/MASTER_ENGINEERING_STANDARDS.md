@@ -34,20 +34,20 @@ Maintain a debt register in the existing production-engineering tracker: affecte
 
 ## Documentation map
 
-| Document                                                             | Responsibility                             |
-| -------------------------------------------------------------------- | ------------------------------------------ |
-| [Product architecture](../PRODUCT_ARCHITECTURE.md)                   | Runtime boundaries and data flow           |
-| [Existing product analysis](../EXISTING_PRODUCT_ANALYSIS.md)         | Inspected implementation and gaps          |
-| [Frontend standards](../FRONTEND_ENGINEERING_STANDARDS.md)           | UI state, requests and component ownership |
-| [Backend standards](../BACKEND_ENGINEERING_STANDARDS.md)             | Authorization, validation and services     |
-| [Database standards](../DATABASE_ENGINEERING_STANDARDS.md)           | Schema, privileges and migrations          |
-| [Payments and transactions](../PAYMENT_AND_TRANSACTION_STANDARDS.md) | Financial invariants and recovery          |
-| [Performance](../PERFORMANCE_AND_OPTIMIZATION.md)                    | Budgets and measurement                    |
-| [Responsive design](../RESPONSIVE_DESIGN_STANDARDS.md)               | Layout and input coverage                  |
-| [Security and reliability](../SECURITY_AND_RELIABILITY.md)           | Trust boundaries and operational failure   |
-| [Testing and QA](../TESTING_AND_QA_STANDARDS.md)                     | Verification commands and release evidence |
-| [Production deployment](../PRODUCTION_DEPLOYMENT.md)                 | Configuration, rollout and rollback        |
-| [Architecture decisions](../ARCHITECTURE_DECISIONS.md)               | Decisions and tradeoffs                    |
+| Document                                                          | Responsibility                             |
+| ----------------------------------------------------------------- | ------------------------------------------ |
+| [Product architecture](../PRODUCT_ARCHITECTURE.md)                | Runtime boundaries and data flow           |
+| [Existing product analysis](../EXISTING_PRODUCT_ANALYSIS.md)      | Inspected implementation and gaps          |
+| [Frontend standards](FRONTEND_ENGINEERING_STANDARDS.md)           | UI state, requests and component ownership |
+| [Backend standards](BACKEND_ENGINEERING_STANDARDS.md)             | Authorization, validation and services     |
+| [Database standards](DATABASE_ENGINEERING_STANDARDS.md)           | Schema, privileges and migrations          |
+| [Payments and transactions](PAYMENT_AND_TRANSACTION_STANDARDS.md) | Financial invariants and recovery          |
+| [Performance](PERFORMANCE_AND_OPTIMIZATION.md)                    | Budgets and measurement                    |
+| [Responsive design](RESPONSIVE_DESIGN_STANDARDS.md)               | Layout and input coverage                  |
+| [Security and reliability](SECURITY_AND_RELIABILITY.md)           | Trust boundaries and operational failure   |
+| [Testing and QA](TESTING_AND_QA_STANDARDS.md)                     | Verification commands and release evidence |
+| [Production deployment](../PRODUCTION_DEPLOYMENT.md)              | Configuration, rollout and rollback        |
+| [Architecture decisions](../ARCHITECTURE_DECISIONS.md)            | Decisions and tradeoffs                    |
 
 ## Structure
 
