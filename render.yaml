@@ -48,6 +48,12 @@ services:
         value: Vizha Invites <onboarding@resend.dev>
       - key: STAGING_SUPABASE_PROJECT_REF
         value: iazmkcioiqbksdnuwukq
+      - key: STAGING_ADMIN_STORAGE_BUCKET
+        value: vizha-sources-staging
+      - key: STAGING_ADMIN_STORAGE_ENDPOINT
+        value: https://53adb7a91d7eea63eade9d192c0d908c.r2.cloudflarestorage.com
+      - key: STAGING_ADMIN_STORAGE_REGION
+        value: auto
       # Secrets: entered in the Render dashboard, never committed.
       - key: STAGING_DATABASE_URL
         sync: false
@@ -72,6 +78,10 @@ services:
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
       - key: PAYMENT_DATA_KEY
+        sync: false
+      - key: STAGING_ADMIN_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STAGING_ADMIN_STORAGE_SECRET_ACCESS_KEY
         sync: false
 
   - type: web
@@ -110,6 +120,12 @@ services:
         value: postgres
       - key: EMAIL_DELIVERY_MODE
         value: live
+      - key: PRODUCTION_ADMIN_STORAGE_BUCKET
+        value: vizha-sources-production
+      - key: PRODUCTION_ADMIN_STORAGE_ENDPOINT
+        value: https://53adb7a91d7eea63eade9d192c0d908c.r2.cloudflarestorage.com
+      - key: PRODUCTION_ADMIN_STORAGE_REGION
+        value: auto
       # Secrets: entered in the Render dashboard, never committed.
       - key: PRODUCTION_SUPABASE_PROJECT_REF
         sync: false
@@ -128,4 +144,8 @@ services:
       - key: PRODUCTION_EMAIL_FROM
         sync: false
       - key: PRODUCTION_ADMIN_EMAILS
+        sync: false
+      - key: PRODUCTION_ADMIN_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: PRODUCTION_ADMIN_STORAGE_SECRET_ACCESS_KEY
         sync: false
