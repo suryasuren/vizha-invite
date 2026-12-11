@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import nextEnv from "@next/env";
-import { getStore } from "@netlify/blobs";
+import { blobBackend, getStore } from "../../src/server/storage/blobs.js";
 import { backendConfig } from "../../src/server/environment";
 import {
   createPool,
@@ -18,11 +18,16 @@ const { fingerprint, userId } = recoveryArguments(process.argv.slice(2));
 nextEnv.loadEnvConfig(process.cwd(), true);
 const environment = backendConfig();
 const payments = paymentConfig();
-if (environment.environment !== "staging" || payments.storage !== "netlify")
+if (environment.environment !== "staging" || payments.storage === "local")
   throw Error("This recovery command is restricted to hosted test payments.");
 const siteID = process.env.NETLIFY_SITE_ID;
 const token = process.env.NETLIFY_AUTH_TOKEN;
-if (!siteID || !/^[a-f0-9-]{36}$/.test(siteID) || !token)
+// Netlify Blobs needs explicit site credentials outside the host; the
+// PostgreSQL object store uses the environment's database configuration.
+if (
+  blobBackend() === "netlify" &&
+  (!siteID || !/^[a-f0-9-]{36}$/.test(siteID) || !token)
+)
   throw Error(
     "Supply the authorized site and token privately through the environment.",
   );

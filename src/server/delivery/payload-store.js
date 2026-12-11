@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile, link, unlink } from "node:fs/promises";
 import { join } from "node:path";
-import { getStore } from "@netlify/blobs";
+import { blobBackend, getStore } from "../storage/blobs.js";
 import { attachmentBudget, mailbox } from "./config.js";
 
 const payloadLimit = attachmentBudget + 2 * 1024 * 1024;
@@ -64,7 +64,7 @@ export function deliveryPayloadStore(
     dataKey,
     keyId = "initial",
     previousKeys = {},
-    storage = "netlify",
+    storage = blobBackend(),
     siteID,
     token,
   },
@@ -74,7 +74,7 @@ export function deliveryPayloadStore(
     !["staging", "production"].includes(environment) ||
     typeof dataKey !== "string" ||
     !/^[0-9a-f]{64}$/i.test(dataKey) ||
-    !["netlify", "local"].includes(storage) ||
+    !["netlify", "postgres", "local"].includes(storage) ||
     ((siteID !== undefined || token !== undefined) &&
       (typeof siteID !== "string" ||
         !identifier.test(siteID) ||
@@ -99,7 +99,7 @@ export function deliveryPayloadStore(
     throw Error("Private delivery storage is not configured.");
   const namespace = `invitation-payloads-${environment}-v1`;
   const remote =
-    storage === "netlify"
+    storage !== "local"
       ? getStore({
           name: namespace,
           consistency: "strong",

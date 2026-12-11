@@ -11,5 +11,6 @@
   "010_customer_photo_uploads.sql": "558791d28dad60f527b709ec22bc4f8cf0b44891dacebb2ef8bbfdaaeace0a60",
   "011_admin_templates.sql": "6d5a754b41db0083f2733ff3343b234cf06189ec7265d9ec0cb3b94b4538d768",
   "012_admin_template_300mib.sql": "df04575e4bf3525bcf6020a03b64938e5af9aa33a8280f28cd27324cd7519700",
-  "013_admin_template_publication.sql": "e42c830f91b62140f62293ca0c2956d4cfa433a04b9e335d3f75be6006759ff5"
+  "013_admin_template_publication.sql": "e42c830f91b62140f62293ca0c2956d4cfa433a04b9e335d3f75be6006759ff5",
+  "014_object_store.sql": "074e072c5aacab4ae8c43b3dce24a2049c3d5b82aa10989a3f7b5ecfcb0009b1"
 }

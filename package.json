@@ -10,6 +10,7 @@
     "email:test": "node scripts/send-test-invitation.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 5173",
     "start": "next start --hostname 127.0.0.1 --port 5173",
+    "start:render": "next start --hostname 0.0.0.0 --port ${PORT:-10000}",
     "build": "npm run backend:schema:check && npm run api:spec:check && next build",
     "test": "npm run test:unit && npm run test:studio",
     "test:studio": "npm run test:studio:data && npm run test:quality -- navigation personalization cart cart-navigation notifications",

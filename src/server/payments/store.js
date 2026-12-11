@@ -6,7 +6,7 @@ import {
 } from "node:crypto";
 import { mkdir, readFile, writeFile, link, unlink } from "node:fs/promises";
 import { resolve, join } from "node:path";
-import { getStore } from "@netlify/blobs";
+import { getStore } from "../storage/blobs.js";
 
 // Immutable encrypted records: atomic insert prevents competing requests from
 // creating duplicate orders. No process-memory or ephemeral serverless storage.
@@ -26,7 +26,7 @@ export function paymentStore(
     .update(config.keyId)
     .digest("hex")
     .slice(0, 16);
-  const hosted = config.storage === "netlify";
+  const hosted = config.storage !== "local";
   async function remoteOperation(action) {
     const controller = new AbortController();
     const cancellation = signal

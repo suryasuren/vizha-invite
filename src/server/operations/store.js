@@ -1,4 +1,4 @@
-import { getStore } from "@netlify/blobs";
+import { getStore } from "../storage/blobs.js";
 
 /** @param {{request?: typeof fetch, factory?: typeof getStore, signal?: AbortSignal}} [options] */
 export function operationsStore({

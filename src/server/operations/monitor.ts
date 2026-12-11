@@ -3,7 +3,9 @@ import { authenticationLifetimeStatus } from "../maintenance/authentication";
 import { webhookInboxStatus } from "../payments/inbox";
 import { transaction } from "../database/pool";
 import { cleanupOperationLogs, recentOperationFaults } from "./logs.js";
-import type { Store } from "@netlify/blobs";
+import type { operationsStore } from "./store.js";
+
+type Store = ReturnType<typeof operationsStore>;
 import { photoCredentialStatus } from "../uploads/credentials.js";
 import { deliveryArchiveCredentialStatus } from "../delivery/archive-config.js";
 

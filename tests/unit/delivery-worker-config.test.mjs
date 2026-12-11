@@ -28,7 +28,13 @@ test("worker configuration keeps staging test-only and separates production sett
   });
   assert.equal(staging.sender.EMAIL_DELIVERY_MODE, "test");
   assert.equal(staging.sender.RESEND_TEST_EMAIL, backend.emailAllowlist[0]);
-  assert.equal(staging.payloads.storage, "netlify");
+  // Durable storage follows the host: Netlify Blobs on Netlify, PostgreSQL elsewhere.
+  assert.equal(staging.payloads.storage, "postgres");
+  assert.equal(
+    deliveryWorkerConfig(backend, { ...fixture(), NETLIFY: "true" }).payloads
+      .storage,
+    "netlify",
+  );
   assert.equal(staging.siteURL, backend.origin);
   const production = deliveryWorkerConfig(
     {

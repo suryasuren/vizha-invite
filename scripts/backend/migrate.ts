@@ -112,6 +112,7 @@ try {
     "payment_webhook_inbox",
     "customer_photo_uploads",
     "admin_template_uploads",
+    "object_store",
   ];
   // Schema privileges are established by the administrator during bootstrap.
   // A hosted migration role owns our tables, not Supabase's public schema.

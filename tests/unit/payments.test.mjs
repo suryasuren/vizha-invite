@@ -129,7 +129,13 @@ test("configuration rejects missing setup and all live keys", () => {
     RAZORPAY_KEY_SECRET: config.secret,
     PAYMENT_DATA_KEY: config.dataKey,
   };
-  assert.equal(paymentConfig(env).storage, "netlify");
+  // Hosted storage follows the host unless PAYMENT_STORE selects it explicitly.
+  assert.equal(paymentConfig(env).storage, "postgres");
+  assert.equal(paymentConfig({ ...env, NETLIFY: "true" }).storage, "netlify");
+  assert.equal(
+    paymentConfig({ ...env, PAYMENT_STORE: "postgres" }).storage,
+    "postgres",
+  );
   for (const change of [
     { RAZORPAY_MODE: "live" },
     { RAZORPAY_KEY_ID: "rzp_live_fixture" },

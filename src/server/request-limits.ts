@@ -21,11 +21,17 @@ export function trustedClientAddress(
   request: Request,
   local: boolean,
   netlify = process.env.NETLIFY === "true",
+  trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase(),
 ) {
   if (local) return "127.0.0.1";
-  const address = netlify
-    ? request.headers.get("x-nf-client-connection-ip")?.trim()
-    : null;
+  // Another host's proxy header is trusted only when explicitly configured after
+  // verifying that the host overwrites it (never a client-appendable list).
+  const header = netlify
+    ? "x-nf-client-connection-ip"
+    : trustedHeader && /^[a-z0-9-]{1,64}$/.test(trustedHeader)
+      ? trustedHeader
+      : null;
+  const address = header ? request.headers.get(header)?.trim() : null;
   // Other forwarded headers are client-controlled. Unknown peers share a bounded bucket.
   return address && isIP(address) ? address.toLowerCase() : "unknown";
 }

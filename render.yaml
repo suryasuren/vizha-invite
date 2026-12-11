@@ -1,0 +1,131 @@
+# Render Blueprint: one web service per environment, each with its own branch,
+# domain, database and secrets. Staging and Production never share resources.
+#
+#   staging branch -> vizha-staging    -> staging.vizhainvites.com -> Supabase Staging
+#   main branch    -> vizha-production -> vizhainvites.com         -> Supabase Production
+#
+# Variables marked `sync: false` are secrets: Render asks for them once, when the
+# Blueprint is first created, and never reads them from this file. Later changes
+# to secrets are made in each service's Environment page in the Render dashboard.
+# Background jobs (payment webhooks, monitoring, photo cleanup) run inside the
+# web server when VIZHA_SCHEDULER=true; see src/server/jobs/scheduler.ts.
+
+services:
+  - type: web
+    name: vizha-staging
+    runtime: node
+    region: singapore
+    plan: free # sleeps when idle; fine for testing, never for customers
+    branch: staging
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /api/health/
+    domains:
+      - staging.vizhainvites.com
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: staging
+      - key: SITE_URL
+        value: https://staging.vizhainvites.com
+      - key: STAGING_APP_ORIGIN
+        value: https://staging.vizhainvites.com
+      - key: STAGING_DATABASE_ROLE
+        value: vizha_staging_app
+      - key: VIZHA_SCHEDULER
+        value: "true"
+      - key: PAYMENT_STORE
+        value: postgres
+      - key: RAZORPAY_MODE
+        value: test
+      - key: EMAIL_DELIVERY_MODE
+        value: test
+      - key: STAGING_EMAIL_FROM
+        value: Vizha Invites <onboarding@resend.dev>
+      - key: STAGING_SUPABASE_PROJECT_REF
+        value: iazmkcioiqbksdnuwukq
+      # Secrets: entered in the Render dashboard, never committed.
+      - key: STAGING_DATABASE_URL
+        sync: false
+      - key: STAGING_DATABASE_DIRECT_URL
+        sync: false
+      - key: STAGING_DATABASE_CA
+        sync: false
+      - key: STAGING_DATABASE_ID
+        sync: false
+      - key: STAGING_AUTH_SECRET
+        sync: false
+      - key: STAGING_RESEND_API_KEY
+        sync: false
+      - key: STAGING_EMAIL_ALLOWLIST
+        sync: false
+      - key: STAGING_ADMIN_EMAILS
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: PAYMENT_DATA_KEY
+        sync: false
+
+  - type: web
+    name: vizha-production
+    runtime: node
+    region: singapore
+    # No plan set: Render's default paid instance, which stays awake.
+    # A free instance must never serve customers or payment webhooks.
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /api/health/
+    domains:
+      - vizhainvites.com
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: production
+      # The application refuses to serve Production until this is "true".
+      # Change it in the dashboard only after the launch checklist is complete.
+      - key: PRODUCTION_RELEASE
+        value: "false"
+      - key: SITE_URL
+        value: https://vizhainvites.com
+      - key: PRODUCTION_APP_ORIGIN
+        value: https://vizhainvites.com
+      - key: PRODUCTION_DATABASE_ROLE
+        value: vizha_production_app
+      - key: VIZHA_SCHEDULER
+        value: "true"
+      - key: PAYMENT_STORE
+        value: postgres
+      - key: EMAIL_DELIVERY_MODE
+        value: live
+      # Secrets: entered in the Render dashboard, never committed.
+      - key: PRODUCTION_SUPABASE_PROJECT_REF
+        sync: false
+      - key: PRODUCTION_DATABASE_URL
+        sync: false
+      - key: PRODUCTION_DATABASE_DIRECT_URL
+        sync: false
+      - key: PRODUCTION_DATABASE_CA
+        sync: false
+      - key: PRODUCTION_DATABASE_ID
+        sync: false
+      - key: PRODUCTION_AUTH_SECRET
+        sync: false
+      - key: PRODUCTION_RESEND_API_KEY
+        sync: false
+      - key: PRODUCTION_EMAIL_FROM
+        sync: false
+      - key: PRODUCTION_ADMIN_EMAILS
+        sync: false

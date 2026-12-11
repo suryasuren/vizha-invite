@@ -1,4 +1,5 @@
 import { deliverySettings, mailbox } from "./config.js";
+import { blobBackend } from "../storage/blobs.js";
 
 export function deliveryWorkerConfig(backend, env = process.env) {
   if (!["staging", "production"].includes(backend.environment))
@@ -101,7 +102,7 @@ export function deliveryWorkerConfig(backend, env = process.env) {
       previousKeys,
       siteID,
       token,
-      storage: "netlify",
+      storage: blobBackend(env),
     },
   };
 }
