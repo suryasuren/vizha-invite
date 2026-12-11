@@ -1,6 +1,6 @@
 import tls from "node:tls";
 import { mkdir, writeFile } from "node:fs/promises";
-import { hostedOrigin } from "./hosted-edge-probes.mjs";
+import { hostedOrigin } from "../probes/hosted-edge-probes.mjs";
 
 function checkPeer(host, version) {
   return new Promise((resolve) => {

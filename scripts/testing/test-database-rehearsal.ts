@@ -111,7 +111,7 @@ try {
     [
       "--import",
       "tsx",
-      "scripts/backend/test-database-rehearsal.ts",
+      "scripts/testing/test-database-rehearsal.ts",
       "--crash-fixture",
     ],
     { stdio: ["ignore", "pipe", "pipe"] },

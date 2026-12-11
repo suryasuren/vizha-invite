@@ -1,6 +1,6 @@
 # Invitation source and publication
 
-New admin uploads now have a **Prepare template → Review & publish** workflow. See [admin preparation and publication](../admin/README.md) for supported PSD features, source privacy and activation. The operator procedure below remains relevant for complex source exports and historical first-product setup.
+New admin uploads now have a **Prepare template → Review & publish** workflow. See [admin preparation and publication](admin.md) for supported PSD features, source privacy and activation. The operator procedure below remains relevant for complex source exports and historical first-product setup.
 
 The active Staging product is `VI-01-0001` (Digital E Invitation, Wedding).
 Its existing database UUID and numeric editor ID `1` are preserved. The public

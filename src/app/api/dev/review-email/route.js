@@ -66,7 +66,7 @@ export async function POST(request) {
         [
           resolve(
             /*turbopackIgnore: true*/ process.cwd(),
-            "scripts/send-cart-review-test.mjs",
+            "scripts/email/send-cart-review-test.mjs",
           ),
         ],
         {

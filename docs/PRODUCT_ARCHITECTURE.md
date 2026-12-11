@@ -6,20 +6,20 @@ Scope: the entire application. Last source review: 4 December 2026. This documen
 
 The package uses Next.js App Router, React, TypeScript and existing JavaScript controllers. Node.js serves APIs; PostgreSQL stores application records. Better Auth uses a Kysely PostgreSQL adapter; application services use bounded `pg` pools. Zod defines API contracts and a generator produces browser validators. Version pins live in `package.json` and the lockfile.
 
-| Boundary                          | Source                                                                            | Responsibility                                                             |
-| --------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Routing/document/security headers | `src/app`, `src/proxy.ts`, `next.config.ts`                                       | Page composition, metadata, CSP, redirects and server-capable hosting      |
-| Shared frontend infrastructure    | `src/components`, `src/lib`                                                       | Shell, lifecycle disposal, HTTP, notifications, loading, fonts and motion  |
-| Storefront and catalogue          | `src/features`, `src/server/commerce/catalogue.ts`                                | Product discovery, categories and approved previews                        |
-| Personalization and Studio        | `src/features/personalization`, `src/features/studio`                             | Wording, languages, editable layers/pages and validated snapshots          |
-| Identity and account              | `src/server/auth`, account/login features                                         | OTP, database sessions, profiles and authorized history                    |
-| Cart and checkout                 | `src/features/cart`, `src/server/commerce`                                        | Committed cart state, version conflicts, quotes and order snapshots        |
-| Payments and webhook processing   | `src/server/payments`, `src/server/jobs/payment-webhooks.ts`                      | Provider verification, persisted payment facts, webhook inbox and recovery |
-| Delivery and downloads            | `src/server/delivery`, `src/app/downloads`, `scripts/backend/delivery-worker.ts`  | Job claims, rendering, email, private archives and authorized access       |
-| Customer photos                   | `src/server/uploads`                                                              | Owned private files, integrity manifests and cleanup                       |
-| Admin                             | `src/features/admin`, `src/server/admin`, `src/app/admin`                         | Restricted source-template management; one module today                    |
-| Database                          | `src/server/database`                                                             | Schema, migration history, transactions, environment identity and grants   |
-| Operations                        | `src/server/operations`, `src/server/maintenance`, `scripts`, `.github/workflows` | Monitoring, cleanup, backup/restore, acceptance and release automation     |
+| Boundary                          | Source                                                                              | Responsibility                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Routing/document/security headers | `src/app`, `src/proxy.ts`, `next.config.ts`                                         | Page composition, metadata, CSP, redirects and server-capable hosting      |
+| Shared frontend infrastructure    | `src/components`, `src/lib`                                                         | Shell, lifecycle disposal, HTTP, notifications, loading, fonts and motion  |
+| Storefront and catalogue          | `src/features`, `src/server/commerce/catalogue.ts`                                  | Product discovery, categories and approved previews                        |
+| Personalization and Studio        | `src/features/personalization`, `src/features/studio`                               | Wording, languages, editable layers/pages and validated snapshots          |
+| Identity and account              | `src/server/auth`, account/login features                                           | OTP, database sessions, profiles and authorized history                    |
+| Cart and checkout                 | `src/features/cart`, `src/server/commerce`                                          | Committed cart state, version conflicts, quotes and order snapshots        |
+| Payments and webhook processing   | `src/server/payments`, `src/server/jobs/payment-webhooks.ts`                        | Provider verification, persisted payment facts, webhook inbox and recovery |
+| Delivery and downloads            | `src/server/delivery`, `src/app/downloads`, `scripts/operations/delivery-worker.ts` | Job claims, rendering, email, private archives and authorized access       |
+| Customer photos                   | `src/server/uploads`                                                                | Owned private files, integrity manifests and cleanup                       |
+| Admin                             | `src/features/admin`, `src/server/admin`, `src/app/admin`                           | Restricted source-template management; one module today                    |
+| Database                          | `src/server/database`                                                               | Schema, migration history, transactions, environment identity and grants   |
+| Operations                        | `src/server/operations`, `src/server/maintenance`, `scripts`, `.github/workflows`   | Monitoring, cleanup, backup/restore, acceptance and release automation     |
 
 ## End-to-end customer data flow
 
@@ -34,7 +34,7 @@ The package uses Next.js App Router, React, TypeScript and existing JavaScript c
 
 ## Admin and publication flow
 
-Admin uses the existing verified email session plus an explicit environment-specific email allowlist. Its APIs repeat authorization, origin and rate checks. A PSD upload stores private bytes and a database manifest; atomic completion creates a **draft** product, category association and priced variant. The admin preparation step verifies source integrity and reuses an exact approved source revision or converts supported PSD layers. After preview review, publication atomically installs an immutable template revision and activates the existing category-linked product. Unsupported conversion remains a private draft. See [publication](INVITATION-PUBLICATION.md) and [admin operation](../admin/README.md).
+Admin uses the existing verified email session plus an explicit environment-specific email allowlist. Its APIs repeat authorization, origin and rate checks. A PSD upload stores private bytes and a database manifest; atomic completion creates a **draft** product, category association and priced variant. The admin preparation step verifies source integrity and reuses an exact approved source revision or converts supported PSD layers. After preview review, publication atomically installs an immutable template revision and activates the existing category-linked product. Unsupported conversion remains a private draft. See [publication](INVITATION-PUBLICATION.md) and [admin operation](admin.md).
 
 ## State and storage authorities
 

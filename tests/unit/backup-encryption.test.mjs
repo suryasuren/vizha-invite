@@ -21,7 +21,7 @@ import {
   encryptBackupStream,
   encryptBackupProcess,
   decryptBackup,
-} from "../../scripts/backend/backup-encryption.mjs";
+} from "../../scripts/database/backup-encryption.mjs";
 const run = promisify(execFile),
   keygen = resolve(".local/tools/age/age-keygen");
 async function fixture(t) {

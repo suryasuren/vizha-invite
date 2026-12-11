@@ -1,7 +1,7 @@
 import nextEnv from "@next/env";
-import { paymentConfig } from "../src/server/payments/config.js";
-import { paymentStore } from "../src/server/payments/store.js";
-import { razorpayClient } from "../src/server/payments/razorpay.js";
+import { paymentConfig } from "../../src/server/payments/config.js";
+import { paymentStore } from "../../src/server/payments/store.js";
+import { razorpayClient } from "../../src/server/payments/razorpay.js";
 nextEnv.loadEnvConfig(process.cwd());
 try {
   const config = paymentConfig();

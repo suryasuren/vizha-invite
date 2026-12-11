@@ -2,8 +2,6 @@
 
 Scope: the entire application. Source assessment updated 4 December 2026 from the feature directories, shared frontend guide, API contracts, authentication/payment/worker configuration, migrations, scripts and workflow inventory. This is an architecture and gap inventory, not an exhaustive line-by-line audit or a claim of current hosted status.
 
-The [6 December implementation record](production-engineering/application-audit-2026-12-06.md) records the current directive, manual-review policy, loading/media corrections, fresh checks and open release requirements. The [4 December application audit](production-engineering/application-audit-2026-12-04.md) remains historical evidence and must not be substituted for the current run.
-
 ## Implementation inventory
 
 | Area                     | Observed implementation                                                                                   | Evidence / verification boundary                                                                                                        |
@@ -44,4 +42,4 @@ Track these items in the existing [implementation tracker](production-engineerin
 
 ## Evidence already recorded
 
-The admin implementation run recorded 249 unit tests, 87 backend tests, production build and selected admin browser checks. See [admin verification](../admin/README.md). Those results apply to that code/run and its tested boundaries; they do not establish full production readiness, all-browser conformance, live mail/payment acceptance or sustained capacity. This documentation revision does not rerun or extend those results.
+The admin implementation run recorded 249 unit tests, 87 backend tests, production build and selected admin browser checks. See [admin verification](admin.md). Those results apply to that code/run and its tested boundaries; they do not establish full production readiness, all-browser conformance, live mail/payment acceptance or sustained capacity. This documentation revision does not rerun or extend those results.

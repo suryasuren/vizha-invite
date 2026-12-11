@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { recoveryArguments } from "../../scripts/backend/recover-payment-args.mjs";
+import { recoveryArguments } from "../../scripts/operations/recover-payment-args.mjs";
 
 test("operator recovery accepts opaque auth IDs and rejects unsafe or ambiguous arguments", () => {
   const fingerprint = "a".repeat(64);

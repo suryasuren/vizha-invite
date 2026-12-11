@@ -5,7 +5,7 @@ Keep the immutable claim when an Orders request times out or its acknowledgement
 An authorized operator supplies the isolated staging configuration privately through the process environment. Do not put credentials in command arguments, repository files, tickets or CI logs. Use the claim fingerprint and the verified account's actual authentication ID; authentication IDs are opaque strings, not necessarily UUIDs.
 
 ```sh
-npx tsx scripts/backend/recover-payment.ts --reconcile CLAIM_FINGERPRINT VERIFIED_ACCOUNT_ID
+npx tsx scripts/operations/recover-payment.ts --reconcile CLAIM_FINGERPRINT VERIFIED_ACCOUNT_ID
 ```
 
 The command checks the staging database identity/schema and verified account, finds exactly one provider order for the receipt, validates its amount, currency and immutable identity, repairs missing local records and reconciles current payment state. Its provider client permits GET requests only. A successful response contains a hashed order reference, payment status and zero provider writes.

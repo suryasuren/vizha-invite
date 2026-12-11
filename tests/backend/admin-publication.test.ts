@@ -3,7 +3,7 @@ import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import {
   prepareTemplate,
   publishTemplate,

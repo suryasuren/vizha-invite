@@ -187,7 +187,7 @@ export async function withIsolatedTestDatabase<T>(
       process.execPath,
       [
         "node_modules/tsx/dist/cli.mjs",
-        "scripts/backend/migrate.ts",
+        "scripts/database/migrate.ts",
         "--initialize",
       ],
       { env, stdio: "pipe", timeout: 60000 },

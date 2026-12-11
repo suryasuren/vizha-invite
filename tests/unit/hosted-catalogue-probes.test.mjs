@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { probeHostedCatalogue } from "../../scripts/backend/hosted-catalogue-probes.mjs";
+import { probeHostedCatalogue } from "../../scripts/probes/hosted-catalogue-probes.mjs";
 
 const origin = "https://staging.example.test";
 function fixture(url, options) {

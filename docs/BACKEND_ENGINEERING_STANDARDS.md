@@ -35,4 +35,4 @@ For asynchronous work, persist job identity before acknowledging acceptance. Cla
 
 Emit correlation IDs, stable operation names, status/outcome and elapsed time. Exclude OTPs, tokens, customer documents, raw mail bodies and credentials. Track dependency failures and queue age as well as HTTP failures. Keep Staging and Production credentials, storage and identities separate.
 
-Admin endpoint details and local settings are in the [admin guide](../admin/README.md); they are one application of these global rules.
+Admin endpoint details and local settings are in the [admin guide](admin.md); they are one application of these global rules.

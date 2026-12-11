@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database.ts";
+import { generatedTestDatabase } from "../../scripts/testing/isolated-test-database.ts";
 import { backendConfig } from "../../src/server/environment.ts";
 import {
   createPool,

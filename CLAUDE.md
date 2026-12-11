@@ -2,8 +2,8 @@
 
 For every public-facing website implementation, you MUST read and comply with:
 
-1. `FRONTEND-SYSTEM-DESIGN.md` — Overall frontend architecture and engineering standards.
-2. `PUBLIC-WEBSITE-STANDARDS.md` — Public-facing UX, visual quality, SEO, responsiveness, accessibility, performance, privacy, and conversion standards.
+1. `docs/standards/FRONTEND-SYSTEM-DESIGN.md` — Overall frontend architecture and engineering standards.
+2. `docs/standards/PUBLIC-WEBSITE-STANDARDS.md` — Public-facing UX, visual quality, SEO, responsiveness, accessibility, performance, privacy, and conversion standards.
 
 Both documents are mandatory and complementary.
 

@@ -1,4 +1,4 @@
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -88,7 +88,7 @@ test("hostile SQL-looking values remain bound data and cannot change ownership o
 
 test("staging recovery rehearsal proves timeout, constraint and disconnected-client rollback", async () => {
   const { rehearseTransactionRecovery } =
-    await import("../../scripts/backend/transaction-rehearsal");
+    await import("../../scripts/testing/transaction-rehearsal");
   const config = backendConfig();
   const pool = createPool(config);
   try {

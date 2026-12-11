@@ -9,7 +9,7 @@ const isolation = spawnSync(
   process.execPath,
   [
     "node_modules/tsx/dist/cli.mjs",
-    "scripts/backend/test-database-rehearsal.ts",
+    "scripts/testing/test-database-rehearsal.ts",
   ],
   { env: process.env, stdio: "inherit" },
 );

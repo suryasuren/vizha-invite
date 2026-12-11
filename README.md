@@ -32,9 +32,18 @@ Staging is hosted on Render as one Node.js web service defined in `render.yaml` 
 - `src/components/` — shared navigation, site shell, dialogs, route lifecycle and monitoring.
 - `src/features/` — storefront, account, login, information pages and studio. React views own page composition; scoped controllers own interactive DOM regions.
 - `src/lib/` — shared browser services, resource cleanup and site metadata.
+- `src/server/` — server-only code: database, authentication, payments, delivery, admin, storage and background jobs.
 - `public/` — original CSS, fonts, images and versioned editor templates. Application JavaScript is bundled by Next.js.
 - `design-assets/` — not in the repository; local folder where `scripts/assets/restore.mjs` restores archived design sources from private R2. Never served as application assets.
-- `tools/build-artwork.py` — packages reviewed artwork sources into `public/assets/artwork/` (requires Python and Pillow).
+- `scripts/` — command-line tools, grouped by purpose:
+  - `database/` — migrations, schema manifest, Supabase bootstrap, local setup, backup and restore.
+  - `operations/` — readiness and configuration checks, catalogue reports, delivery worker, payment recovery.
+  - `templates/` — build, publish and verify invitation templates.
+  - `testing/` — test runners, quality suites and rehearsals.
+  - `probes/` — checks against a deployed staging site.
+  - `email/` — email preview and test sends.
+  - `api/`, `assets/`, `security/`, `production/`, `performance/`, `lib/`, `tools/` — API contracts, R2 assets, security scan, release tracker, font subsetting, shared helpers and setup tools (`tools/build-artwork.py` packages reviewed artwork; requires Python and Pillow).
+- `docs/` — product, architecture and operations guides; `docs/standards/` holds the mandatory engineering standards and `docs/admin.md` the admin guide.
 - `tests/` — document/QR validation, network tests, navigation journeys, visual comparisons, accessibility and performance checks.
 
 `public/assets/catalogue.json` has been removed. PostgreSQL supplies the storefront, editor product metadata, cart product details and authoritative checkout prices. The first product cover is hosted in Supabase Storage; reusable editor templates remain versioned application assets. New designs need both a database entry and compatible rendering templates. The fixture under `tests/fixtures/` is only for the offline email preview, never an application fallback. See [catalogue architecture](docs/backend/catalogue-plan.md). The catalogue uses `/e-invitations/`; the legacy `/e-invitations.html` address permanently redirects there with query parameters preserved. `/printing/` redirects to `/shipping/`.
@@ -68,7 +77,7 @@ See [backend setup and release requirements](docs/backend/implementation-plan.md
 
 `GET /api/storefront/catalogue/?page=1` supplies the existing renderer contract from database rows. The public `GET /api/catalogue/?category=wedding&page=1` endpoint returns paginated product information, types and categories, without financial reports or customer data. Run `npm run backend:catalogue:report -- --mode=test` for private Staging metrics (use `--mode=live` to report live orders separately; this does not enable live checkout). `--page=2` selects the next 50 products. Amounts are strings in paise; refunds are explicitly labelled proportional order allocations. `npm run backend:catalogue:backfill` fills provable legacy line finances in Staging only and reports any missing facts. A private admin template library is available at `/admin/`; no public reporting endpoint is enabled.
 
-Read [frontend architecture](docs/frontend.md) before extending a controller or editor tool. The mandatory rules remain [CLAUDE.md](CLAUDE.md), [PUBLIC-WEBSITE-STANDARDS.md](PUBLIC-WEBSITE-STANDARDS.md), and [FRONTEND-SYSTEM-DESIGN.md](FRONTEND-SYSTEM-DESIGN.md).
+Read [frontend architecture](docs/frontend.md) before extending a controller or editor tool. The mandatory rules remain [CLAUDE.md](CLAUDE.md), [PUBLIC-WEBSITE-STANDARDS.md](docs/standards/PUBLIC-WEBSITE-STANDARDS.md), and [FRONTEND-SYSTEM-DESIGN.md](docs/standards/FRONTEND-SYSTEM-DESIGN.md).
 
 ## Product artwork storage
 
@@ -118,4 +127,4 @@ See [Razorpay Test Mode setup and recovery](docs/razorpay-test-payments.md). The
 
 ## Application-wide engineering standards
 
-See [MASTER_ENGINEERING_STANDARDS.md](MASTER_ENGINEERING_STANDARDS.md) for standards covering the entire application (storefront, editor, accounts, commerce, delivery, admin, database and infrastructure), and [admin/README.md](admin/README.md) for the E Invite Templates workflow and setup.
+See [MASTER_ENGINEERING_STANDARDS.md](docs/standards/MASTER_ENGINEERING_STANDARDS.md) for standards covering the entire application (storefront, editor, accounts, commerce, delivery, admin, database and infrastructure), and [admin/README.md](docs/admin.md) for the E Invite Templates workflow and setup.

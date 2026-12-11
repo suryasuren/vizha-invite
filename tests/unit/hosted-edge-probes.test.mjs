@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { probeHostedEdge } from "../../scripts/backend/hosted-edge-probes.mjs";
+import { probeHostedEdge } from "../../scripts/probes/hosted-edge-probes.mjs";
 
 const origin = "https://staging.example.test";
 const bodies = {

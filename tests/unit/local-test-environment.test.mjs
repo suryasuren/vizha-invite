@@ -6,7 +6,7 @@ import { join } from "node:path";
 import ts from "typescript";
 
 const source = await readFile(
-  new URL("../../scripts/backend/local-test-environment.ts", import.meta.url),
+  new URL("../../scripts/testing/local-test-environment.ts", import.meta.url),
   "utf8",
 );
 const compiled = ts.transpileModule(source, {

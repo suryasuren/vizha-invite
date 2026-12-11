@@ -1,15 +1,15 @@
-import "./lib/email-env.mjs";
+import "../lib/email-env.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
-import { prepareInvitationDelivery } from "../src/server/delivery/prepare.js";
+import { prepareInvitationDelivery } from "../../src/server/delivery/prepare.js";
 import {
   importedContent,
   importedDocument,
-} from "../src/features/personalization/imported-template.js";
-import { renderDelivery } from "./lib/render-delivery.mjs";
-import { configuredSiteURL } from "../src/server/delivery/config.js";
+} from "../../src/features/personalization/imported-template.js";
+import { renderDelivery } from "../lib/render-delivery.mjs";
+import { configuredSiteURL } from "../../src/server/delivery/config.js";
 
 const catalogue = JSON.parse(
   await readFile("tests/fixtures/catalogue-preview.json", "utf8"),

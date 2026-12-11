@@ -10,7 +10,7 @@ import {
   assertDatabaseIdentity,
 } from "../../src/server/database/pool.ts";
 import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database.ts";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database.ts";
 
 const origin = process.env.AUDIT_URL;
 assert.equal(new URL(origin).hostname, "127.0.0.1");

@@ -17,7 +17,7 @@ Applies to the complete web application, database, public/private assets, webhoo
 | Schedulers/monitoring           | Webhook processing, cleanup, worker schedule, queue/availability/error alerts and operational ownership                 |
 | Backups                         | Coordinated database/object/key coverage, isolated restore evidence and measured recovery objectives                    |
 
-Use `.env.example`, `config/backend.env.example` and the source configuration validators. Never put secrets in `NEXT_PUBLIC_*`, build output, committed environment files or logs. Staging and Production must use distinct resources and keys.
+Use `.env.example` and the source configuration validators. Never put secrets in `NEXT_PUBLIC_*`, build output, committed environment files or logs. Staging and Production must use distinct resources and keys.
 
 ## Prepare and release
 
@@ -34,7 +34,7 @@ The existing Production guards require `APP_ENV=production`, appropriate `PRODUC
 
 ## Module configuration and operations
 
-Admin membership uses `STAGING_ADMIN_EMAILS` / `PRODUCTION_ADMIN_EMAILS`; an empty list denies everyone. Hosted sources use the corresponding `ADMIN_STORAGE_*` private bucket settings. Local loopback file storage is development-only. See [admin setup](../admin/README.md) for replacing the initial email and exact module settings.
+Admin membership uses `STAGING_ADMIN_EMAILS` / `PRODUCTION_ADMIN_EMAILS`; an empty list denies everyone. Hosted sources use the corresponding `ADMIN_STORAGE_*` private bucket settings. Local loopback file storage is development-only. See [admin setup](admin.md) for replacing the initial email and exact module settings.
 
 Follow the existing [backend setup](backend/implementation-plan.md), [invitation publication](INVITATION-PUBLICATION.md), [webhook operations](production-engineering/webhook-operations.md), [payment recovery](production-engineering/payment-recovery.md) and [delivery recovery](production-engineering/delivery-recovery.md). Historical statements in those records must be checked against the current environment before acting.
 

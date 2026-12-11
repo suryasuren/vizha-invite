@@ -1,4 +1,4 @@
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";

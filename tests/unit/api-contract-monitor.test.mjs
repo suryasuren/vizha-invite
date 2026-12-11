@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { inspectContractLogs } from "../../scripts/backend/api-contract-status.mjs";
+import { inspectContractLogs } from "../../scripts/testing/api-contract-status.mjs";
 
 const since = "2026-11-19T00:00:00Z";
 const until = "2026-11-19T00:05:00Z";

@@ -1,9 +1,9 @@
-import "./lib/email-env.mjs";
+import "../lib/email-env.mjs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { createResendSender } from "../src/server/delivery/resend.js";
-import { attachmentBudget } from "../src/server/delivery/config.js";
-import { sendPreviewOnce } from "./lib/send-preview-once.mjs";
+import { createResendSender } from "../../src/server/delivery/resend.js";
+import { attachmentBudget } from "../../src/server/delivery/config.js";
+import { sendPreviewOnce } from "../lib/send-preview-once.mjs";
 
 if (!process.argv.includes("--send")) {
   console.log(

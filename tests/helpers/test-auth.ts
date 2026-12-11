@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database";
+import { generatedTestDatabase } from "../../scripts/testing/isolated-test-database";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { BrowserContext } from "playwright";

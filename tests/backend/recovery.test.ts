@@ -1,4 +1,4 @@
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -14,7 +14,7 @@ import { assertDatabaseSchema } from "../../src/server/database/schema";
 import {
   encryptBackupProcess,
   decryptBackup,
-} from "../../scripts/backend/backup-encryption.mjs";
+} from "../../scripts/database/backup-encryption.mjs";
 import {
   createPool,
   assertDatabaseIdentity,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
 import { backend } from "../../src/server/runtime";

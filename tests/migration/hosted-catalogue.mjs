@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { hostedOrigin } from "../../scripts/backend/hosted-edge-probes.mjs";
-import { probeHostedCatalogue } from "../../scripts/backend/hosted-catalogue-probes.mjs";
+import { hostedOrigin } from "../../scripts/probes/hosted-edge-probes.mjs";
+import { probeHostedCatalogue } from "../../scripts/probes/hosted-catalogue-probes.mjs";
 import { responseSchemas } from "../../src/server/api/contracts.js";
 
 const origin = hostedOrigin(process.argv[2]);

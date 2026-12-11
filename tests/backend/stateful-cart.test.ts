@@ -1,9 +1,9 @@
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
-import { rehearseStatefulCart } from "../../scripts/backend/stateful-cart-rehearsal";
+import { rehearseStatefulCart } from "../../scripts/testing/stateful-cart-rehearsal";
 
 test(
   "seeded cart transitions preserve isolation, revision and failure invariants",

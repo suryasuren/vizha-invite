@@ -12,13 +12,13 @@ The first and only module is **E Invite Templates**. Select **Add template**, pr
 4. The server atomically installs an immutable revision, assigns a unique editor ID and activates the existing product. Its assigned product code, name, category and INR price are retained. Repeating a publication request is safe.
 5. **View in catalogue** opens the selected category. The template can be previewed, personalized and added to cart at its configured price.
 
-Automatic conversion currently supports single-page, 8-bit RGB PSDs, 200–2400 pixels wide and 200–3200 pixels high, at most 150 visible layers and 80 million layer pixels. It requires live horizontal point text with registered licensed fonts (`src/server/admin/psd-fonts.json`). New artboards, unsupported font/style geometry, masks, clipping, adjustments and live effects are rejected rather than flattened into falsely editable text. Exact-source reuse can preserve previously approved multipage designs. Complex new designs still need the approved export workflow in [invitation publication](../docs/INVITATION-PUBLICATION.md).
+Automatic conversion currently supports single-page, 8-bit RGB PSDs, 200–2400 pixels wide and 200–3200 pixels high, at most 150 visible layers and 80 million layer pixels. It requires live horizontal point text with registered licensed fonts (`src/server/admin/psd-fonts.json`). New artboards, unsupported font/style geometry, masks, clipping, adjustments and live effects are rejected rather than flattened into falsely editable text. Exact-source reuse can preserve previously approved multipage designs. Complex new designs still need the approved export workflow in [invitation publication](INVITATION-PUBLICATION.md).
 
 Preparation uses one database-wide conversion lock, a 60-second child-process deadline and a 768 MiB JavaScript heap limit. Admin HTTP preparation has a separate 180-second bound; other browser requests retain their 30-second limit. On an interrupted response, refresh the library and retry if it is still a draft. There is no detached worker that silently continues after a server restart.
 
 Migration `013_admin_template_publication.sql` is required. Runtime catalogue write grants stay restricted; the new fixed-search-path publication function performs the final transition. Hosted Node packaging must include the converter and its dependencies from `next.config.ts`, and the host must permit the preparation request duration. Original PSDs remain private; generated image URLs become public only after a revision records them. Retain their private storage objects for purchased documents and delivery rendering.
 
-Runtime code: `../src/features/admin`, `../src/app/admin`, `../src/app/api/admin`, `../src/server/admin`. Configuration, email changes and private hosted storage are documented in [deployment](../docs/PRODUCTION_DEPLOYMENT.md).
+Runtime code: `src/features/admin`, `src/app/admin`, `src/app/api/admin`, `src/server/admin`. Configuration, email changes and private hosted storage are documented in [deployment](PRODUCTION_DEPLOYMENT.md).
 
 ## Publication verification — 4 December 2026
 
@@ -48,6 +48,6 @@ Hosted storage credentials, bucket privacy and actual mail delivery remain deplo
 3. Keep the existing authentication origin, sender, secret and database configuration. Staging OTP delivery also requires the configured email recipient allowlist. No admin password is required.
 4. For hosted PSD storage, configure the environment-prefixed `ADMIN_STORAGE_BUCKET`, `ADMIN_STORAGE_ENDPOINT`, `ADMIN_STORAGE_REGION`, `ADMIN_STORAGE_ACCESS_KEY_ID` and `ADMIN_STORAGE_SECRET_ACCESS_KEY`. The endpoint must use HTTPS. The bucket must be private and the credentials scoped to it. Production must use separate resources.
 5. Loopback Staging without a bucket uses `.local/private-template-files`. Back it up with database metadata. This fallback is disabled on hosted and non-loopback environments. Do not switch storage for existing records without a verified migration.
-6. Run the checks in [application QA standards](../docs/TESTING_AND_QA_STANDARDS.md), build with `npm run build`, and deploy only when requested. Verify login, access denial, upload, list and download against the deployed artifact.
+6. Run the checks in [application QA standards](TESTING_AND_QA_STANDARDS.md), build with `npm run build`, and deploy only when requested. Verify login, access denial, upload, list and download against the deployed artifact.
 
 Open `/admin/login/` for sign-in and `/admin/` for the template library. To change to the official email, replace the old address in the correct server allowlist and restart. Ensure the new address can receive OTP mail before removing the old one.

@@ -53,7 +53,7 @@ const studio = {
 const result = await new Promise((resolve, reject) => {
   const worker = spawn(
     process.execPath,
-    ["scripts/send-cart-review-test.mjs", "--dry-run"],
+    ["scripts/email/send-cart-review-test.mjs", "--dry-run"],
     {
       env: {
         ...process.env,

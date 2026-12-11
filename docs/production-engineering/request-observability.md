@@ -13,7 +13,7 @@ Serialization failures, invalid response DTOs and incompatible payload/status pa
 After a deployment, export that deployment's function logs privately as JSON Lines and run:
 
 ```sh
-node scripts/backend/api-contract-status.mjs <private-log-export> <start-ISO-time> <end-ISO-time> [expected-request-ids.json]
+node scripts/testing/api-contract-status.mjs <private-log-export> <start-ISO-time> <end-ISO-time> [expected-request-ids.json]
 ```
 
 The window must be at most 24 hours; exports are limited to 16 MiB. The check accepts application JSON events and host JSON Lines log records containing an application event in `message`. It deduplicates request references, prints aggregate counts only, and exits unsuccessfully for any response-contract failure or missing/malformed evidence. For acceptance, supply a JSON array of the expected probe UUIDs: any missing reference makes the result incomplete. The reference file is limited to 512 KiB and 10,000 entries. A passing result covers only events in that export.

@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Application engineering standards
 
-Before implementation, read `MASTER_ENGINEERING_STANDARDS.md` and the linked standards relevant to the affected workflow. Preserve existing user changes and distinguish local validation from hosted release acceptance. The current audit and open release requirements are linked from `docs/EXISTING_PRODUCT_ANALYSIS.md`.
+Before implementation, read `docs/standards/MASTER_ENGINEERING_STANDARDS.md` and the linked standards relevant to the affected workflow. Preserve existing user changes and distinguish local validation from hosted release acceptance. The current audit and open release requirements are linked from `docs/EXISTING_PRODUCT_ANALYSIS.md`.
 
 ## Product naming convention
 

@@ -187,7 +187,7 @@ try {
   };
   await run(
     process.execPath,
-    ["node_modules/tsx/dist/cli.mjs", "scripts/backend/migrate.ts"],
+    ["node_modules/tsx/dist/cli.mjs", "scripts/database/migrate.ts"],
     { env, timeout: 60000, maxBuffer: 1024 * 1024 },
   );
   application = new pg.Pool({ connectionString: url.toString(), max: 1 });

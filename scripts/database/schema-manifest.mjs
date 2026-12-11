@@ -23,7 +23,7 @@ if (args.length === 1 && args[0] === "--write") {
   await writeFile(path, content);
   console.log("Updated release schema manifest. Review it with the migration.");
 } else if (args.length) {
-  throw Error("Usage: node scripts/backend/schema-manifest.mjs [--write]");
+  throw Error("Usage: node scripts/database/schema-manifest.mjs [--write]");
 } else if ((await readFile(path, "utf8")) !== content) {
   throw Error(
     "Release schema manifest is stale. Review the migration changes.",

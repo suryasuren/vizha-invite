@@ -1,7 +1,7 @@
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { seedTestCatalogue } from "../../scripts/backend/seed-test-catalogue";
+import { seedTestCatalogue } from "../../scripts/testing/seed-test-catalogue";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
 

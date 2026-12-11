@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database.ts";
+import { generatedTestDatabase } from "../../scripts/testing/isolated-test-database.ts";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";

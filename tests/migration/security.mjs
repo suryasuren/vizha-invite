@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generatedTestDatabase } from "../../scripts/backend/isolated-test-database.ts";
+import { generatedTestDatabase } from "../../scripts/testing/isolated-test-database.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { authenticateTestContext, seedTestCart } from "../helpers/test-auth.ts";

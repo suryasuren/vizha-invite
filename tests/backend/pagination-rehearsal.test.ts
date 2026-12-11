@@ -1,9 +1,9 @@
-import { testDatabaseName } from "../../scripts/backend/isolated-test-database";
+import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
-import { rehearsePagination } from "../../scripts/backend/pagination-rehearsal";
+import { rehearsePagination } from "../../scripts/testing/pagination-rehearsal";
 
 if (
   process.env.VIZHA_BACKEND_TEST !== "true" ||

@@ -1,19 +1,19 @@
-import "./lib/email-env.mjs";
-import { databaseCatalogue } from "./lib/database-catalogue.mjs";
+import "../lib/email-env.mjs";
+import { databaseCatalogue } from "../lib/database-catalogue.mjs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
-import { prepareInvitationDelivery } from "../src/server/delivery/prepare.js";
-import { createResendSender } from "../src/server/delivery/resend.js";
+import { prepareInvitationDelivery } from "../../src/server/delivery/prepare.js";
+import { createResendSender } from "../../src/server/delivery/resend.js";
 import {
   configuredSiteURL,
   deliverySettings,
-} from "../src/server/delivery/config.js";
+} from "../../src/server/delivery/config.js";
 import {
   reviewTestEnabled,
   validateReviewPayload,
-} from "../src/server/delivery/review-test.js";
-import { renderDelivery } from "./lib/render-delivery.mjs";
-import { sendPreviewOnce } from "./lib/send-preview-once.mjs";
+} from "../../src/server/delivery/review-test.js";
+import { renderDelivery } from "../lib/render-delivery.mjs";
+import { sendPreviewOnce } from "../lib/send-preview-once.mjs";
 
 if (!reviewTestEnabled())
   throw new Error("Local review email testing is disabled.");

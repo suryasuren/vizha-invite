@@ -1,5 +1,5 @@
-import "./lib/email-env.mjs";
-import { configurationReport } from "../src/server/delivery/config.js";
+import "../lib/email-env.mjs";
+import { configurationReport } from "../../src/server/delivery/config.js";
 const report = configurationReport();
 console.log("Invitation email configuration (no email sent)");
 for (const key of ["mode", "apiKey", "testRecipient", "sender", "siteURL"])

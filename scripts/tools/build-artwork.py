@@ -1,11 +1,11 @@
 """Package reviewed original illustrations; retain alpha and source PNGs.
-Run from vizha-premium: python3 tools/build-artwork.py
+Run from vizha-premium: python3 scripts/tools/build-artwork.py
 Only IDs explicitly listed in design-assets/source/artwork/reviewed.json are published.
 """
 import hashlib,json
 from pathlib import Path
 from PIL import Image
-ROOT=Path(__file__).resolve().parent.parent
+ROOT=Path(__file__).resolve().parents[2]
 SOURCE=ROOT/'design-assets/source/artwork'
 OUT=ROOT/'public/assets/artwork';(OUT/'thumbs').mkdir(exist_ok=True)
 plan=json.loads((SOURCE/'prompts.json').read_text())['assets']

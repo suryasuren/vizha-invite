@@ -119,9 +119,7 @@ response validation on isolated HTTPS staging. The 240-request ingress rule,
 account/action quotas, application/provider deadlines, idle-upload behavior,
 strict response failure and recovery, and expected log-reference collection were
 verified. Migrations through 009, the restricted staging database role, secure
-cookies and retained rollout/rollback have separate recorded evidence. See the
-[API acceptance report](../production-engineering/api-failure-acceptance.md) for
-exact deployment, scope and limitations.
+cookies and retained rollout/rollback have separate recorded evidence.
 
 The local production-server checks use isolated PostgreSQL, captured OTP delivery
 and fake payment credentials. Real provider and hosted evidence are recorded

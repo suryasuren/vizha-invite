@@ -40,6 +40,6 @@ Current module limits are configuration/contract facts, not global performance t
 
 ## Evidence and regression
 
-Use `test:performance`, `test:performance:regression`, `test:lighthouse`, `test:load` and the capacity suites defined in `scripts/backend/quality.ts` as appropriate. Retain the exact artifact/configuration, warm/cold cache conditions, device/browser, network profile, sample count and before/after results. Track regressions even when aggregate scores improve. A development screenshot or short smoke load does not prove production capacity.
+Use `test:performance`, `test:performance:regression`, `test:lighthouse`, `test:load` and the capacity suites defined in `scripts/testing/quality.ts` as appropriate. Retain the exact artifact/configuration, warm/cold cache conditions, device/browser, network profile, sample count and before/after results. Track regressions even when aggregate scores improve. A development screenshot or short smoke load does not prove production capacity.
 
 `VIZHA_CAPACITY_PROFILE=target npm run test:quality -- capacity` runs a bounded 60-second local workload with 1,000 authenticated synthetic users. The harness reports p50/p95/p99, errors, throttling, memory and database connections. Its normal rate limits remain enabled, including the shared loopback-IP limit. A failed local target run requires investigation; do not bypass those controls to obtain a passing result. The separate sustained, spike and soak profiles and representative hosted/provider workloads remain necessary for capacity acceptance.

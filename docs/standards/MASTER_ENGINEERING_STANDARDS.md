@@ -6,7 +6,7 @@ Updated 6 December 2026. Applies to the application in `vizha-premium/`.
 
 These standards govern the **entire Vizha Invites application**, including the public storefront and information pages, catalogue, quick personalization, Studio editor, authentication, account, cart, checkout, payments, transaction recovery, notifications, delivery, downloads, customer uploads, admin, APIs, database, infrastructure and operational tooling. They apply to existing functionality, fixes and future modules. Admin is one feature area within this scope.
 
-The supplied Master Engineering Directive is the application-wide implementation requirement, explicitly requested on 6 December 2026. Every developer and AI agent must read this document before implementation. These requirements do not certify that every release gate has passed. Module-specific operating instructions and measured evidence belong with the relevant module or runbook. The [current implementation and acceptance record](docs/production-engineering/application-audit-2026-12-06.md) distinguishes completed work from remaining release requirements.
+The supplied Master Engineering Directive is the application-wide implementation requirement, explicitly requested on 6 December 2026. Every developer and AI agent must read this document before implementation. These requirements do not certify that every release gate has passed. Module-specific operating instructions and measured evidence belong with the relevant module or runbook.
 
 Repository `AGENTS.md`, existing product conventions and explicit task scope remain authoritative. Preserve the established `VI-TT-NNNN` convention: digital invitations use `VI-01-NNNN`, regardless of category. Never allocate product identifiers in the browser or rewrite purchased snapshots.
 
@@ -34,20 +34,20 @@ Maintain a debt register in the existing production-engineering tracker: affecte
 
 ## Documentation map
 
-| Document                                                               | Responsibility                             |
-| ---------------------------------------------------------------------- | ------------------------------------------ |
-| [Product architecture](docs/PRODUCT_ARCHITECTURE.md)                   | Runtime boundaries and data flow           |
-| [Existing product analysis](docs/EXISTING_PRODUCT_ANALYSIS.md)         | Inspected implementation and gaps          |
-| [Frontend standards](docs/FRONTEND_ENGINEERING_STANDARDS.md)           | UI state, requests and component ownership |
-| [Backend standards](docs/BACKEND_ENGINEERING_STANDARDS.md)             | Authorization, validation and services     |
-| [Database standards](docs/DATABASE_ENGINEERING_STANDARDS.md)           | Schema, privileges and migrations          |
-| [Payments and transactions](docs/PAYMENT_AND_TRANSACTION_STANDARDS.md) | Financial invariants and recovery          |
-| [Performance](docs/PERFORMANCE_AND_OPTIMIZATION.md)                    | Budgets and measurement                    |
-| [Responsive design](docs/RESPONSIVE_DESIGN_STANDARDS.md)               | Layout and input coverage                  |
-| [Security and reliability](docs/SECURITY_AND_RELIABILITY.md)           | Trust boundaries and operational failure   |
-| [Testing and QA](docs/TESTING_AND_QA_STANDARDS.md)                     | Verification commands and release evidence |
-| [Production deployment](docs/PRODUCTION_DEPLOYMENT.md)                 | Configuration, rollout and rollback        |
-| [Architecture decisions](docs/ARCHITECTURE_DECISIONS.md)               | Decisions and tradeoffs                    |
+| Document                                                             | Responsibility                             |
+| -------------------------------------------------------------------- | ------------------------------------------ |
+| [Product architecture](../PRODUCT_ARCHITECTURE.md)                   | Runtime boundaries and data flow           |
+| [Existing product analysis](../EXISTING_PRODUCT_ANALYSIS.md)         | Inspected implementation and gaps          |
+| [Frontend standards](../FRONTEND_ENGINEERING_STANDARDS.md)           | UI state, requests and component ownership |
+| [Backend standards](../BACKEND_ENGINEERING_STANDARDS.md)             | Authorization, validation and services     |
+| [Database standards](../DATABASE_ENGINEERING_STANDARDS.md)           | Schema, privileges and migrations          |
+| [Payments and transactions](../PAYMENT_AND_TRANSACTION_STANDARDS.md) | Financial invariants and recovery          |
+| [Performance](../PERFORMANCE_AND_OPTIMIZATION.md)                    | Budgets and measurement                    |
+| [Responsive design](../RESPONSIVE_DESIGN_STANDARDS.md)               | Layout and input coverage                  |
+| [Security and reliability](../SECURITY_AND_RELIABILITY.md)           | Trust boundaries and operational failure   |
+| [Testing and QA](../TESTING_AND_QA_STANDARDS.md)                     | Verification commands and release evidence |
+| [Production deployment](../PRODUCTION_DEPLOYMENT.md)                 | Configuration, rollout and rollback        |
+| [Architecture decisions](../ARCHITECTURE_DECISIONS.md)               | Decisions and tradeoffs                    |
 
 ## Structure
 
