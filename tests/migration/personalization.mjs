@@ -170,7 +170,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           /Update cart/,
         );
         await page.locator("[data-quick-back]").click();
-        await page.locator('[data-preview-language="ta"]').click();
         assert.match(
           await page.locator("#preview-invitation").innerText(),
           /அனன்யா/,
@@ -302,10 +301,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             "ta",
           );
           await page.locator("[data-quick-back]").click();
-          assert(
-            await page.locator('[data-preview-language="ta"]').isEnabled(),
-          );
-          for (const unavailable of ["te", "kn", "ml", "hi", "en"])
+          for (const unavailable of ["ta", "te", "kn", "ml", "hi", "en"])
             assert.equal(
               await page
                 .locator(`[data-preview-language="${unavailable}"]`)

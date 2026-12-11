@@ -171,13 +171,6 @@ export default function initialize(scope, services) {
     },
     true,
   );
-  function productPrice(p) {
-    return typeof p.price === "number" &&
-      Number.isFinite(p.price) &&
-      p.price >= 0
-      ? `<span class="product-price"><small>Price</small><strong>${priceFormatter.format(p.price).replace(/\.00$/, "")}</strong></span>`
-      : '<span class="product-price price-pending"><small>Price</small><span>Coming soon</span></span>';
-  }
   function catalogueLanguage() {
     const context = locale.context();
     return services.InvitationPreview.languages.includes(context.language)
@@ -265,19 +258,47 @@ export default function initialize(scope, services) {
   let previewRequest = 0;
   function cancelPreview() {
     previewRequest++;
+    clearPreviewLoading();
     cancelTemplateLoad(scope);
   }
+  let clearPreviewLoading = () => {};
+  function previewLoading(source) {
+    clearPreviewLoading();
+    if (!source?.isConnected) return () => {};
+    const timer = setTimeout(() => {
+      source.setAttribute("data-preview-loading", "");
+      source.setAttribute("aria-busy", "true");
+    }, 120);
+    const clear = () => {
+      clearTimeout(timer);
+      source.removeAttribute("data-preview-loading");
+      source.removeAttribute("aria-busy");
+      if (clearPreviewLoading === clear) clearPreviewLoading = () => {};
+    };
+    clearPreviewLoading = clear;
+    return clear;
+  }
   scope.listen(dialog, "close", cancelPreview);
-  async function showPreview(p, message, requestedLanguage, focusTab = false) {
+  scope.onDispose(() => clearPreviewLoading());
+  async function showPreview(
+    p,
+    message,
+    requestedLanguage,
+    focusTab = false,
+    source,
+  ) {
     if (!p) return;
     const request = ++previewRequest;
+    const stopLoading = previewLoading(source);
     try {
       p = await ensureTemplate(scope, p);
     } catch (error) {
+      stopLoading();
       if (!scope.disposed && error.name !== "AbortError")
         showNotification(error.message, "error");
       return;
     }
+    stopLoading();
     if (scope.disposed || request !== previewRequest) return;
     const requested =
       requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
@@ -286,7 +307,16 @@ export default function initialize(scope, services) {
         ? p.languages[0]
         : requested;
     if (p.id) previewLanguages.set(p.id, language);
-    const copy = `<span class="eyebrow">THE VIZHA INVITES COLLECTION</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2>${p.id ? `<div class="preview-price">${productPrice(p)}${p.pageCount ? `<span class="preview-page-count">${p.pageCount} ${p.pageCount === 1 ? "page" : "pages"} included</span>` : ""}</div>${previewLanguageMarkup(language, p.languages?.length === 1 ? (p.pageCount > 1 ? "Tamil wording · Personalize every page." : "Tamil wording · Personalize your invitation.") : message, p)}<div class="preview-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalizing ${icon("arrow")}</button><button class="button button-outline" data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${icon("heart")} <span>${saved.has(p.id) ? "Saved to favourites" : "Save this design"}</span></button></div>` : ""}`;
+    const occasion = occasionLabels[p.categories?.[0]];
+    const languageName = locale.labels[language] || "Tamil";
+    const pageLabel = p.pageCount
+      ? `${p.pageCount} ${p.pageCount === 1 ? "page" : "pages"}`
+      : "";
+    const priceText =
+      typeof p.price === "number" && Number.isFinite(p.price) && p.price >= 0
+        ? priceFormatter.format(p.price).replace(/\.00$/, "")
+        : "";
+    const copy = `<span class="eyebrow preview-eyebrow">${occasion ? `${escapeHTML(occasion)} · ` : ""}E-invitation</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2><p class="preview-description">${escapeHTML(p.description || `A ${pageLabel ? `${p.pageCount}-page ` : ""}${languageName} ${occasion ? `${occasion.toLowerCase()} ` : ""}e-invitation you can personalize and preview before you pay.`)}</p>${p.id ? `${p.languages && p.languages.length < 2 ? "" : previewLanguageMarkup(language, message, p)}<dl class="preview-details">${occasion ? `<div><dt>Occasion</dt><dd>${escapeHTML(occasion)}</dd></div>` : ""}<div><dt>Language</dt><dd>${escapeHTML(languageName)}</dd></div>${pageLabel ? `<div><dt>Pages</dt><dd>${pageLabel}</dd></div>` : ""}<div><dt>Editing</dt><dd>Names, date, time, venue and wording</dd></div><div><dt>Preview</dt><dd>Free, before you pay</dd></div><div><dt>Delivery</dt><dd>Emailed right after payment</dd></div></dl><div class="preview-buy"><div class="preview-buy-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}"><span>Personalize</span>${priceText ? `<span class="preview-cta-price">${priceText} <small>+ GST</small></span>` : ""}${icon("arrow")}</button><button type="button" class="preview-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}" title="Save to favourites">${icon("heart")}<span class="vz-sr-only">${saved.has(p.id) ? "Saved" : "Save"}</span></button></div><p class="preview-assurance">${icon("shield")}<span>Secure Razorpay checkout</span></p></div>` : ""}`;
     if (p.id) {
       invitationDialog.show({
         product: p,
@@ -998,6 +1028,10 @@ export default function initialize(scope, services) {
         if (card)
           showPreview(
             products.find((p) => p.id === Number(card.dataset.railOpen)),
+            undefined,
+            undefined,
+            false,
+            card,
           );
       },
       true,
@@ -1066,8 +1100,8 @@ export default function initialize(scope, services) {
           : "Save";
       if (button.closest(".preview-copy"))
         button.querySelector("span").textContent = saved.has(id)
-          ? "Saved to favourites"
-          : "Save this design";
+          ? "Saved"
+          : "Save";
     });
     scope
       .querySelectorAll(".saved-count,[data-saved-count]")
@@ -1467,6 +1501,8 @@ export default function initialize(scope, services) {
         products.find((p) => p.id === Number(target.dataset.preview)),
         undefined,
         target.dataset.previewLocale,
+        false,
+        target.closest(".ec-card") || target,
       );
     }
     if (target.hasAttribute("data-scene")) {

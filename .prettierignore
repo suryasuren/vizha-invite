@@ -8,3 +8,4 @@ docs/api/openapi.json
 scripts/api/vendor
 docs/production-engineering/*.json
 docs/production-engineering/evidence
+src/lib/style-bundles.json

@@ -66,6 +66,14 @@ export function importedFields(pageIndex, product) {
     }));
 }
 
+export function importedTextLayers(product) {
+  return pages(product).flatMap((page) =>
+    page.layers
+      .filter((layer) => layer.type === "text")
+      .map((layer) => ({ id: layer.id, label: layer.label, text: layer.text })),
+  );
+}
+
 export function importedDocument(content = {}, product) {
   const doc = copy(source(product));
   for (const page of [doc, ...doc.pages]) {

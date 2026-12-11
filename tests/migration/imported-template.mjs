@@ -60,7 +60,7 @@ try {
   await page.goto(`${base}/e-invitations/?design=1&language=en`);
   await ready();
   await page.locator("[data-personalize]").first().waitFor();
-  assert.equal(await page.locator("[data-preview-language]").count(), 1);
+  assert.equal(await page.locator("[data-preview-language]").count(), 0);
   await flip(1);
   assert.match(
     await page.locator(".invitation-preview-frame").textContent(),
@@ -88,7 +88,7 @@ try {
   }
 
   await page.locator("[data-personalize]").first().click();
-  await field("p2-layer-27").fill("20.11.2026");
+  await page.locator("#quick-date-p2-layer-27").fill("2026-11-20");
   await field("p2-layer-33").fill("javascript:alert(1)");
   await page.locator("[data-quick-add]").click();
   assert.equal(
@@ -99,13 +99,19 @@ try {
   await flip(0);
   await field("p1-layer-14").fill("அருண்குமார்");
   await flip(1);
-  assert.equal(await field("p2-layer-27").inputValue(), "20.11.2026");
+  assert.equal(
+    await page.locator("#quick-date-p2-layer-27").inputValue(),
+    "2026-11-20",
+  );
   await visitCart();
   await page.reload();
   await ready();
   await page.locator("[data-cart-edit]").click();
   await flip(1);
-  assert.equal(await field("p2-layer-27").inputValue(), "20.11.2026");
+  assert.equal(
+    await page.locator("#quick-date-p2-layer-27").inputValue(),
+    "2026-11-20",
+  );
   await flip(0);
   assert.equal(await field("p1-layer-14").inputValue(), "அருண்குமார்");
   await page.locator("[data-advanced]").click();

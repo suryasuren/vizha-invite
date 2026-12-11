@@ -65,7 +65,7 @@ try {
     }),
   );
   assert.equal(await page.locator(".invitation-page-outgoing").count(), 0);
-  await page.locator("#quick-template-p2-layer-27").fill("20.11.2026");
+  await page.locator("#quick-date-p2-layer-27").fill("2026-11-20");
   for (const i of [0, 1, 0, 1])
     await page.locator(`[data-invitation-page="${i}"]`).click();
   await page.locator("#quick-template-p2-layer-27").fill("21.11.2026");

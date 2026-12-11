@@ -21,6 +21,29 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
   scope.onDispose(finishPageTransition);
   scope.listen(reducedMotion, "change", finishPageTransition);
   const pageButtons = () => $(".invitation-page-controls");
+  let artworkWait = 0;
+  function waitForArtwork(frame) {
+    const revision = ++artworkWait;
+    const pending = [...frame.querySelectorAll("img")].filter(
+      (image) => !image.complete,
+    );
+    if (!pending.length) return;
+    const busy = setTimeout(() => {
+      if (revision === artworkWait && !scope.disposed)
+        frame.setAttribute("aria-busy", "true");
+    }, 120);
+    const settled = Promise.all(
+      pending.map((image) => image.decode().catch(() => {})),
+    );
+    Promise.race([
+      settled,
+      new Promise((done) => setTimeout(done, 15000)),
+    ]).then(() => {
+      clearTimeout(busy);
+      if (revision !== artworkWait || scope.disposed) return;
+      frame.removeAttribute("aria-busy");
+    });
+  }
   function refreshArtwork(direction = 0) {
     if (!current?.renderPage) return;
     const revision = ++artworkRevision;
@@ -171,6 +194,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
         : "";
       if (changedArt) {
         frame.innerHTML = art;
+        waitForArtwork(frame);
         shell.dataset.invitation = identity;
         $("#editor-fit").textContent = "";
       }
@@ -194,6 +218,11 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       const scrollTop = focusTab ? right.scrollTop : 0;
       right.className = `invitation-dialog-panel ${editing ? "quick-details" : "preview-copy"}`;
       right.innerHTML = panel;
+      if (!editing && !$(`#preview-tab-${language}`)) {
+        frame.setAttribute("role", "region");
+        frame.removeAttribute("aria-labelledby");
+        frame.setAttribute("aria-label", "Invitation preview");
+      } else frame.removeAttribute("aria-label");
       if (renderPage) selectPage(pageIndex);
       right.scrollTop = scrollTop;
       $("[data-quick-back]").hidden = !editing;

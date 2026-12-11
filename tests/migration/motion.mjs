@@ -317,7 +317,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             for (const language of ["ta", "ta", "ta"])
               document
                 .querySelector(`[data-preview-language="${language}"]`)
-                .click();
+                ?.click();
             return {
               language:
                 document.querySelector("#content-dialog").dataset

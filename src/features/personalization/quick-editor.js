@@ -4,7 +4,14 @@ import {
   importedFields,
   importedDocument,
   importedLinkError,
+  importedTextLayers,
 } from "./imported-template.js";
+import {
+  applyTemplateDate,
+  isoDate,
+  templateDateModel,
+  templateDatePlacements,
+} from "./template-dates.js";
 import { createInvitation, textSnapshot, wording } from "./storage";
 import {
   ensureTemplate,
@@ -138,16 +145,45 @@ export function initializeQuickEditor(
       .replaceWith(next.querySelector(".invitation-wording"));
     fit(art);
   }
+  function dateLayers() {
+    return importedTextLayers(product).map((layer) => ({
+      ...layer,
+      text: content.templateValues?.[layer.id] ?? layer.text,
+    }));
+  }
+  function dateField(id, label, group, model) {
+    return `<label class="editor-field editor-date" for="quick-date-${id}"><span>${esc(label)}</span><input type="date" id="quick-date-${id}" data-date-group="${group}" value="${isoDate(model.groups[group]?.date)}"></label>`;
+  }
   function importedForm(pageIndex) {
-    $("#personalize-form").innerHTML = importedFields(pageIndex, product)
-      .map((item) =>
-        field(
+    const items = importedFields(pageIndex, product);
+    const language = dialog.dataset.invitationLanguage;
+    const model = templateDateModel(dateLayers(), language);
+    const placements = templateDatePlacements(
+      model,
+      items.map((item) => item.id),
+    );
+    $("#personalize-form").innerHTML = items
+      .map((item) => {
+        const value = content.templateValues[item.id];
+        const text = field(
           `template-${item.id}`,
           item.label,
-          content.templateValues[item.id],
+          value,
           item.link ? 1000 : 500,
-        ),
-      )
+        );
+        const place = placements.get(item.id);
+        if (!place) return text;
+        if (place.mode === "hidden") return "";
+        const name = place.group === "reception" ? "Reception date" : "Date";
+        if (place.mode === "before")
+          return dateField(item.id, name, place.group, model) + text;
+        const label = /^\s*\d{1,2}\s*$/.test(value || "")
+          ? name
+          : String(item.label || name)
+              .split(/[|·]/)[0]
+              .trim();
+        return dateField(item.id, label, place.group, model);
+      })
       .join("");
     $("#personalize-form").scrollTop = 0;
   }
@@ -240,7 +276,47 @@ export function initializeQuickEditor(
       $("#main")?.focus({ preventScroll: true });
     } else scope.navigate("/cart/", replace);
   }
+  scope.listen(dialog, "click", (event) => {
+    const picker = event.target
+      .closest(".editor-date")
+      ?.querySelector('input[type="date"]');
+    if (!picker || event.target === picker) return;
+    try {
+      picker.showPicker?.();
+    } catch {}
+  });
   scope.listen(dialog, "input", (event) => {
+    const group = event.target.dataset.dateGroup;
+    if (group && dialog.dataset.view === "personalize") {
+      try {
+        ensureSession();
+        resetCartConfirmation();
+        const changes = applyTemplateDate(
+          dateLayers(),
+          dialog.dataset.invitationLanguage,
+          group,
+          event.target.value,
+        );
+        for (const [id, text] of Object.entries(changes)) {
+          content.templateValues[id] = text;
+          const input = dialog.querySelector(
+            `[data-wording="template-${CSS.escape(id)}"]`,
+          );
+          if (input) input.value = text;
+        }
+        dialog
+          .querySelectorAll(`[data-date-group="${group}"]`)
+          .forEach((input) => {
+            if (input !== event.target) input.value = event.target.value;
+          });
+        renderWording();
+        save();
+        error("");
+      } catch (e) {
+        error(e.message);
+      }
+      return;
+    }
     const key = event.target.dataset.wording;
     if (!key || dialog.dataset.view !== "personalize") return;
     try {

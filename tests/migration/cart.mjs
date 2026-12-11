@@ -62,7 +62,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.waitForURL("**/e-invitations/");
         await ready();
         await page.locator('[data-preview="1"]').first().click();
-        await page.locator('[data-preview-language="ta"]').click();
         await page.locator("[data-personalize]").first().click();
         await page
           .locator('[data-wording="template-p1-layer-14"]')

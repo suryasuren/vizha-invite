@@ -263,9 +263,10 @@ try {
           );
           await page.evaluate(() => document.fonts.ready);
           await shot("preview");
-          await measure("preview language", () =>
-            page.locator('[data-preview-language="ta"]').click(),
-          );
+          if (await page.locator('[data-preview-language="ta"]').count())
+            await measure("preview language", () =>
+              page.locator('[data-preview-language="ta"]').click(),
+            );
           await measure("preview close", () => page.keyboard.press("Escape"));
           if (route === cataloguePath) {
             await measure("occasion tab", () =>

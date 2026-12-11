@@ -71,13 +71,62 @@ export async function readWebsiteAsset(
   }
 }
 
+const memoryLimit = 32 * 1024 * 1024;
+const memoryItemLimit = 2 * 1024 * 1024;
+const memory = new Map();
+const reading = new Map();
+let memoryBytes = 0;
+
+function rememberAsset(pathname, body) {
+  if (body.length > memoryItemLimit || memory.has(pathname)) return;
+  memory.set(pathname, body);
+  memoryBytes += body.length;
+  for (const [key, value] of memory) {
+    if (memoryBytes <= memoryLimit) break;
+    memory.delete(key);
+    memoryBytes -= value.length;
+  }
+}
+
+async function cachedWebsiteAsset(pathname, signal) {
+  const remembered = memory.get(pathname);
+  if (remembered) {
+    memory.delete(pathname);
+    memory.set(pathname, remembered);
+    return remembered;
+  }
+  let pending = reading.get(pathname);
+  if (!pending) {
+    pending = readWebsiteAsset(pathname).finally(() =>
+      reading.delete(pathname),
+    );
+    reading.set(pathname, pending);
+  }
+  const body = await Promise.race([
+    pending,
+    new Promise((_, reject) => {
+      signal?.throwIfAborted();
+      signal?.addEventListener("abort", () => reject(signal.reason), {
+        once: true,
+      });
+    }),
+  ]);
+  rememberAsset(pathname, body);
+  return body;
+}
+
+const contentAddressed = (pathname, asset) =>
+  /^\/assets\/catalogue\/[a-f0-9]{64}\.[a-z0-9]+$/.test(pathname) &&
+  pathname.slice(18, 82) === asset.sha256;
+
 export async function websiteAssetResponse(pathname, request) {
   const asset = websiteAsset(pathname);
   if (!asset) return null;
   const headers = {
     "Content-Type": asset.mimeType,
-    "Cache-Control":
-      "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
+    "Cache-Control": contentAddressed(pathname, asset)
+      ? "public, max-age=31536000, immutable"
+      : "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
     ETag: `"${asset.sha256}"`,
     "X-Content-Type-Options": "nosniff",
     "X-Asset-Storage": "r2",
@@ -85,7 +134,7 @@ export async function websiteAssetResponse(pathname, request) {
   if (request.headers.get("if-none-match") === headers.ETag)
     return new Response(null, { status: 304, headers });
   try {
-    const body = await readWebsiteAsset(pathname, { signal: request.signal });
+    const body = await cachedWebsiteAsset(pathname, request.signal);
     return new Response(body, {
       headers: { ...headers, "Content-Length": String(body.length) },
     });
