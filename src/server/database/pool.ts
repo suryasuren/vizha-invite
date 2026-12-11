@@ -53,8 +53,6 @@ export const databaseIdentityValues = (config: BackendConfig) => [
 ];
 
 const identityChecks = new WeakMap<Pool, Map<string, Promise<void>>>();
-const identityVerified = new WeakMap<Pool, Map<string, number>>();
-const identityTTL = 5 * 60 * 1000;
 
 export async function assertDatabaseIdentity(
   pool: Pool,
@@ -62,8 +60,6 @@ export async function assertDatabaseIdentity(
 ) {
   const values = databaseIdentityValues(config);
   const key = JSON.stringify(values);
-  const verifiedAt = identityVerified.get(pool)?.get(key);
-  if (verifiedAt !== undefined && Date.now() - verifiedAt < identityTTL) return;
   let checks = identityChecks.get(pool);
   if (!checks) {
     checks = new Map();
@@ -76,9 +72,6 @@ export async function assertDatabaseIdentity(
       throw new BackendError(
         "Database environment identity mismatch or unsafe application role.",
       );
-    let verified = identityVerified.get(pool);
-    if (!verified) identityVerified.set(pool, (verified = new Map()));
-    verified.set(key, Date.now());
   });
   checks.set(key, check);
   try {
