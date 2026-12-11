@@ -10,7 +10,7 @@ No independent review is enforced. Only `suryasuren` was an eligible collaborato
 
 The complete API readback matches the prepared policy. On a disposable branch with the same policy, an administrator's fast-forward push of the existing failed-frontend commit was rejected with `Required status check "frontend" is failing`. A distinct commit with a unique file tree and no check results was rejected with `6 of 6 required status checks are expected`. Both rejections left the branch unchanged. The temporary protection and branch were then removed. No deliberately failing change was merged and main's contents were not changed.
 
- These are actual push-enforcement checks, not a PR-merge rehearsal. GitHub's native required-check semantics can accept skipped or neutral conclusions, so this setting alone does not prove every test executed. The six current workflow jobs have no job-level skip conditions; their test scripts must continue to fail on blocked or incomplete coverage.
+These are actual push-enforcement checks, not a PR-merge rehearsal. GitHub's native required-check semantics can accept skipped or neutral conclusions, so this setting alone does not prove every test executed. The six current workflow jobs have no job-level skip conditions; their test scripts must continue to fail on blocked or incomplete coverage.
 
 ## Remaining acceptance
 
