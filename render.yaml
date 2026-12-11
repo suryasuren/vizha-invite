@@ -36,6 +36,10 @@ services:
         value: vizha_staging_app
       - key: VIZHA_SCHEDULER
         value: "true"
+      - key: VIZHA_OPERATIONS_ENABLED
+        value: "true"
+      - key: VIZHA_OPERATIONS_ALERTS_ENABLED
+        value: "true"
       - key: PAYMENT_STORE
         value: postgres
       - key: RAZORPAY_MODE
@@ -68,6 +72,8 @@ services:
       - key: STAGING_EMAIL_ALLOWLIST
         sync: false
       - key: STAGING_ADMIN_EMAILS
+        sync: false
+      - key: VIZHA_OPERATIONS_ALERT_EMAIL
         sync: false
       - key: RAZORPAY_KEY_ID
         sync: false
