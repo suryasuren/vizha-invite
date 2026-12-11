@@ -232,3 +232,47 @@ img[data-image-loading] {
   height: 52px;
   width: 100%;
 }
+
+.vz-route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2147483000;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  background: #681f3524;
+  animation: vz-route-progress-in 0.2s 0.1s both;
+}
+.vz-route-progress::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #681f35;
+  transform-origin: left;
+  animation: vz-route-progress 10s cubic-bezier(0.08, 0.75, 0.2, 1) 0.1s both;
+}
+a[data-route-pending] {
+  cursor: progress;
+}
+@keyframes vz-route-progress-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vz-route-progress {
+  from {
+    transform: scaleX(0.04);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vz-route-progress,
+  .vz-route-progress::before {
+    animation: none;
+  }
+  .vz-route-progress::before {
+    transform: scaleX(0.6);
+  }
+}

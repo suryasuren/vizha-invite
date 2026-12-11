@@ -93,8 +93,11 @@ export function RouteMotion() {
     return () => motion.dispose();
   }, [identity]);
   return pendingAt === identity ? (
-    <span className="vz-sr-only" role="status">
-      Loading page…
-    </span>
+    <>
+      <span className="vz-route-progress" aria-hidden="true" />
+      <span className="vz-sr-only" role="status">
+        Loading page…
+      </span>
+    </>
   ) : null;
 }
