@@ -19529,14 +19529,14 @@
       "sourceDigests": {
         "scripts/database/backup-encryption.mjs": "27b6c8e6e8cf690040d6451a7a90a9f522c32b1176b77d7f2cd9e34b076ffd8f",
         "scripts/database/staging-backup.ts": "8b2e9683d3f4bb3a3138f38749dfd789a294f7ff2c96cb8664e0f4e3250e6dc4",
-        "scripts/database/staging-restore.ts": "1bc869f7dc3b6404270031edce7264f19ac35a294b8cf0e89e5ed8d7c2377c05",
+        "scripts/database/staging-restore.ts": "987147759135c2b37d291655566c46a776b4cedff9ec27a636c473fade212386",
         "scripts/tools/install-age.mjs": "149e559f5d26778d5c8742d4e9439a35d57c5a5ac82cfc0dc5981ae49f4667d1",
-        "src/server/payments/store.js": "af03b03ba44f4c099887fa27e215e0123fa23fa924bd54bb58facfee65781148",
-        "src/server/delivery/payload-store.js": "d30e936c21520e58e64d07b868593abbc8c0bb3eea153d4bc22e0b091f07e475",
-        "src/server/uploads/storage.ts": "863c0e9520a605b94da344d3bd94b1ebbae1abe7a4cda264dc912f1cd3feee7d",
-        "tests/unit/backup-encryption.test.mjs": "176dd638c6aa5f43b2d0561a119163903d3906539d4b2b76151425aefa819522",
+        "src/server/payments/store.js": "3f05967e2cb2a9269618f522fb414f3ffd10dcc40a05fba7910cfc1dd52ded6f",
+        "src/server/delivery/payload-store.js": "e161fe07152618f468a9b24d27ff2baef5b9efad7acf83cf225678204661921b",
+        "src/server/uploads/storage.ts": "269c8395d6f1411fe2c4e0c6edb293b8ecb4ca1f9819d8edcae2de22ec485fdf",
+        "tests/unit/backup-encryption.test.mjs": "2aeadcbb24abfecb15698dca06f2cbf20c52ce5ec1bf6e475fb9342bfa3d7e6f",
         "tests/unit/delivery-payload-store.test.mjs": "b0f939241b39ee900e210a800f068e4b10dbde693db1dbcf30a3c5426a27a1db",
-        "tests/backend/recovery.test.ts": "17a2d7bd1fb4d233b90a2ec5b41f8f27709bf982bc361028fd94250ffb0817bb",
+        "tests/backend/recovery.test.ts": "27df55e98a0db8c4217cdb7a16e4aec95c6e6149da3dd701dc982e5f64f2ce85",
         "docs/production-engineering/backup-encryption.json": "d5fb0b989c8eefb98f1a7b704024905553a72fd08b9d8ede113b6f68377a3402"
       },
       "evidence": [
@@ -19833,11 +19833,11 @@
       "verifiedAt": "2026-11-19T23:17:59.807456+00:00",
       "sourceDigests": {
         "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
-        "src/server/payments/http.js": "05b82fea8dfaa6ffa4275ed584f2c91a9d1bae5166c0048332c2eaf2f5aa9d14",
-        "src/server/auth/factory.ts": "6dbc4852c274eb0b8db51dec7e813788e2785ae536a597e6a7a5f77e699d3a78",
-        "src/server/auth/handler.ts": "102349b1c3efd88e7eb97c193be76ad37d9610af88879faa84efe3871faf3e84",
-        "tests/migration/security.mjs": "f67edacc8d0747bf1f4a0ec62da8da12e358c2508a7a6d241363226e3a87a904",
-        "tests/backend/http-contracts.test.ts": "f2f04aab65fa6588058b47e8705c1164c71ff3d99f6e7455c40025323e656ff8"
+        "src/server/payments/http.js": "606cf5999f410ea2d2d26973dca4cd0244d73e5b6468b4bcd6feadbbad9ecc41",
+        "src/server/auth/factory.ts": "155a0a0a12d01e0f0cc9f8252365627ac7666bbc3492ff8369fc9efe7c618e2f",
+        "src/server/auth/handler.ts": "0fa28adcf2ac34c51b9ee11c1d4ec3053b4dc25aba5c34e06d4d849ca5a6f779",
+        "tests/migration/security.mjs": "cbdc022549ec00b4d825967d403c35677d0a1372ecbda9a75368fcd1c08a29e0",
+        "tests/backend/http-contracts.test.ts": "91badf62a9e56bf638d3f54f0168bd28b149e47b5a42d10209a00a44f98a11ae"
       },
       "evidence": [
         {
@@ -20483,12 +20483,12 @@
       "verifiedCommit": "35e3776cbab5e43e897e787316cc08ff68093d46",
       "verifiedAt": "2026-11-20T01:50:36.741700+00:00",
       "sourceDigests": {
-        "src/server/observability.js": "9baadc1e1654e2a6b175e4f52d879dda1b946e6a312daaef301751b3d8976905",
+        "src/server/observability.js": "29e5b990cd52a91732b49a8ea2a676a725300918d64043debdca19c701e7447d",
         "src/server/observability-next.js": "dfcb6fb4fc801752201b6cf6462aaebae3aafe593dba1feebfee207eb628202b",
         "src/server/http.ts": "4c095f1c71a4ddd677bd846c14b4a11e41a3d6ff29298b6e484b09787f88182f",
-        "src/server/operations/logs.js": "d17131e8035ffc9f33b2d85d361f89392efcacc88b2f02f263577d092ac1eaa7",
+        "src/server/operations/logs.js": "fb87bc13ac8f81f2b190fc3066415533a3cff006aaf4098fb57944eeb153018e",
         "tests/unit/observability.test.mjs": "34792021704343729ac04d8eff29fa58f7ed33b89b04fb4fad134846451d108d",
-        "tests/backend/http-contracts.test.ts": "f2f04aab65fa6588058b47e8705c1164c71ff3d99f6e7455c40025323e656ff8"
+        "tests/backend/http-contracts.test.ts": "91badf62a9e56bf638d3f54f0168bd28b149e47b5a42d10209a00a44f98a11ae"
       },
       "evidence": [
         {
