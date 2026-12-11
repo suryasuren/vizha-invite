@@ -84,68 +84,71 @@ services:
       - key: STAGING_ADMIN_STORAGE_SECRET_ACCESS_KEY
         sync: false
 
-  - type: web
-    name: vizha-production
-    runtime: node
-    region: singapore
-    # No plan set: Render's default paid instance, which stays awake.
-    # A free instance must never serve customers or payment webhooks.
-    branch: main
-    autoDeploy: true
-    buildCommand: npm ci && npm run build
-    startCommand: npm run start:render
-    healthCheckPath: /api/health/
-    domains:
-      - vizhainvites.com
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: NODE_ENV
-        value: production
-      - key: APP_ENV
-        value: production
-      # The application refuses to serve Production until this is "true".
-      # Change it in the dashboard only after the launch checklist is complete.
-      - key: PRODUCTION_RELEASE
-        value: "false"
-      - key: SITE_URL
-        value: https://vizhainvites.com
-      - key: PRODUCTION_APP_ORIGIN
-        value: https://vizhainvites.com
-      - key: PRODUCTION_DATABASE_ROLE
-        value: vizha_production_app
-      - key: VIZHA_SCHEDULER
-        value: "true"
-      - key: PAYMENT_STORE
-        value: postgres
-      - key: EMAIL_DELIVERY_MODE
-        value: live
-      - key: PRODUCTION_ADMIN_STORAGE_BUCKET
-        value: vizha-sources-production
-      - key: PRODUCTION_ADMIN_STORAGE_ENDPOINT
-        value: https://53adb7a91d7eea63eade9d192c0d908c.r2.cloudflarestorage.com
-      - key: PRODUCTION_ADMIN_STORAGE_REGION
-        value: auto
-      # Secrets: entered in the Render dashboard, never committed.
-      - key: PRODUCTION_SUPABASE_PROJECT_REF
-        sync: false
-      - key: PRODUCTION_DATABASE_URL
-        sync: false
-      - key: PRODUCTION_DATABASE_DIRECT_URL
-        sync: false
-      - key: PRODUCTION_DATABASE_CA
-        sync: false
-      - key: PRODUCTION_DATABASE_ID
-        sync: false
-      - key: PRODUCTION_AUTH_SECRET
-        sync: false
-      - key: PRODUCTION_RESEND_API_KEY
-        sync: false
-      - key: PRODUCTION_EMAIL_FROM
-        sync: false
-      - key: PRODUCTION_ADMIN_EMAILS
-        sync: false
-      - key: PRODUCTION_ADMIN_STORAGE_ACCESS_KEY_ID
-        sync: false
-      - key: PRODUCTION_ADMIN_STORAGE_SECRET_ACCESS_KEY
-        sync: false
+  # Production is defined below but switched off until its Supabase project,
+  # R2 buckets and verified email domain exist. Uncomment this block on the
+  # staging branch, merge to main and sync the Blueprint to create it.
+  # - type: web
+  #   name: vizha-production
+  #   runtime: node
+  #   region: singapore
+  #   # No plan set: Render's default paid instance, which stays awake.
+  #   # A free instance must never serve customers or payment webhooks.
+  #   branch: main
+  #   autoDeploy: true
+  #   buildCommand: npm ci && npm run build
+  #   startCommand: npm run start:render
+  #   healthCheckPath: /api/health/
+  #   domains:
+  #     - vizhainvites.com
+  #   envVars:
+  #     - key: NODE_VERSION
+  #       value: "22"
+  #     - key: NODE_ENV
+  #       value: production
+  #     - key: APP_ENV
+  #       value: production
+  #     # The application refuses to serve Production until this is "true".
+  #     # Change it in the dashboard only after the launch checklist is complete.
+  #     - key: PRODUCTION_RELEASE
+  #       value: "false"
+  #     - key: SITE_URL
+  #       value: https://vizhainvites.com
+  #     - key: PRODUCTION_APP_ORIGIN
+  #       value: https://vizhainvites.com
+  #     - key: PRODUCTION_DATABASE_ROLE
+  #       value: vizha_production_app
+  #     - key: VIZHA_SCHEDULER
+  #       value: "true"
+  #     - key: PAYMENT_STORE
+  #       value: postgres
+  #     - key: EMAIL_DELIVERY_MODE
+  #       value: live
+  #     - key: PRODUCTION_ADMIN_STORAGE_BUCKET
+  #       value: vizha-sources-production
+  #     - key: PRODUCTION_ADMIN_STORAGE_ENDPOINT
+  #       value: https://53adb7a91d7eea63eade9d192c0d908c.r2.cloudflarestorage.com
+  #     - key: PRODUCTION_ADMIN_STORAGE_REGION
+  #       value: auto
+  #     # Secrets: entered in the Render dashboard, never committed.
+  #     - key: PRODUCTION_SUPABASE_PROJECT_REF
+  #       sync: false
+  #     - key: PRODUCTION_DATABASE_URL
+  #       sync: false
+  #     - key: PRODUCTION_DATABASE_DIRECT_URL
+  #       sync: false
+  #     - key: PRODUCTION_DATABASE_CA
+  #       sync: false
+  #     - key: PRODUCTION_DATABASE_ID
+  #       sync: false
+  #     - key: PRODUCTION_AUTH_SECRET
+  #       sync: false
+  #     - key: PRODUCTION_RESEND_API_KEY
+  #       sync: false
+  #     - key: PRODUCTION_EMAIL_FROM
+  #       sync: false
+  #     - key: PRODUCTION_ADMIN_EMAILS
+  #       sync: false
+  #     - key: PRODUCTION_ADMIN_STORAGE_ACCESS_KEY_ID
+  #       sync: false
+  #     - key: PRODUCTION_ADMIN_STORAGE_SECRET_ACCESS_KEY
+  #       sync: false
