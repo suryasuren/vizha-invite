@@ -35,7 +35,7 @@ Commit and push `netlify.toml`, `package.json` and `package-lock.json`, then red
 - `src/features/` — storefront, account, login, information pages and studio. React views own page composition; scoped controllers own interactive DOM regions.
 - `src/lib/` — shared browser services, resource cleanup and site metadata.
 - `public/` — original CSS, fonts, images and versioned editor templates. Application JavaScript is bundled by Next.js.
-- `design-assets/` — retained source artwork, generation records and visual references; never served as application assets.
+- `design-assets/` — not in the repository; local folder where `scripts/assets/restore.mjs` restores archived design sources from private R2. Never served as application assets.
 - `tools/build-artwork.py` — packages reviewed artwork sources into `public/assets/artwork/` (requires Python and Pillow).
 - `tests/` — document/QR validation, network tests, navigation journeys, visual comparisons, accessibility and performance checks.
 
@@ -58,7 +58,7 @@ npm run test:performance:regression
 npm run test:performance
 ```
 
-Browser tests use disposable profiles and a local preview. Set `AUDIT_URL` to test another local port. Generated evidence stays in ignored `performance-results/`. See [test instructions](tests/performance/README.md) and [migration verification](docs/migration.md).
+Browser tests use disposable profiles and a local preview. Set `AUDIT_URL` to test another local port. Generated evidence stays in ignored `performance-results/`. See [test instructions](tests/performance/README.md).
 
 ## Frontend boundaries
 

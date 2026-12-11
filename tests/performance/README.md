@@ -20,4 +20,4 @@ BASELINE_PHASE=next-baseline AUDIT_PHASE=next-migrated node tests/performance/co
 
 The baseline server must serve the preserved pre-migration build. Comparisons use zero pixel tolerance and report missing images and dimension changes. Raw results and diffs are written to `performance-results/`, which is intentionally ignored by Git.
 
-WebKit automation is not a physical iPhone or Safari certification. Lab results are not production field metrics. Check [migration verification](../../docs/migration.md) for the actual results and known baseline limitations.
+WebKit automation is not a physical iPhone or Safari certification. Lab results are not production field metrics.

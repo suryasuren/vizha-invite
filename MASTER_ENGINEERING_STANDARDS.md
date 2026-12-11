@@ -51,6 +51,6 @@ Maintain a debt register in the existing production-engineering tracker: affecte
 
 ## Structure
 
-The existing Next.js application already separates `src/features`, `src/server` and route entry points. The requested top-level `frontend/`, `backend/` and `admin/` directories contain navigation and operating guides. Runtime code stays in its established directories; these guides describe the application-wide frontend/backend boundaries and the admin module. They are not duplicate applications or separately deployed services. See the architecture map before adding code.
+The existing Next.js application already separates `src/features`, `src/server` and route entry points. The top-level `admin/` directory contains the admin operating guide. Runtime code stays in its established directories: frontend code in `src/app`, `src/features`, `src/components` and `src/lib`; backend code in `src/server`, `src/app/api` and `scripts`. There are no duplicate applications or separately deployed services. See the architecture map before adding code.
 
 Existing detailed references remain in `docs/frontend.md`, `docs/backend/`, `docs/api/` and `docs/production-engineering/`. Do not replace historical evidence with new unverified claims.

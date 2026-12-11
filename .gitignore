@@ -23,3 +23,6 @@ performance-results/
 
 # Generated from editable route CSS by next.config.ts
 /public/assets/style-bundles/
+
+# Private design sources restored from R2 (scripts/assets/restore.mjs); never commit.
+design-assets/

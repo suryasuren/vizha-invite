@@ -55,4 +55,4 @@ Private responses must not enter shared public caches. Immutable public assets m
 
 ## Deployment boundaries
 
-The existing application is one modular Next.js runtime with separate worker/operator responsibilities; it is not a static-only website. Netlify integration and CI workflows exist in the repository. `frontend/`, `backend/` and `admin/` are navigation guides over established runtime paths, not independently deployable applications. See [deployment](PRODUCTION_DEPLOYMENT.md) for application-wide activation gates.
+The existing application is one modular Next.js runtime with separate worker/operator responsibilities; it is not a static-only website. Netlify integration and CI workflows exist in the repository. The top-level `admin/` directory is an operating guide for the admin module, not an independently deployable application. See [deployment](PRODUCTION_DEPLOYMENT.md) for application-wide activation gates.
