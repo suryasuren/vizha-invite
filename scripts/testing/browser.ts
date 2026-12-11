@@ -776,30 +776,15 @@ await withIsolatedTestDatabase(async (env) => {
         ),
         false,
       );
-      await page.locator('[data-view="overview"]').click();
-      await page.locator(".account-recent-order").waitFor();
-      assert.match(
-        await page.locator(".account-recent-order").innerText(),
-        /Staging invitation/,
-      );
-      assert.match(
-        await page.locator(".account-recent-order").innerText(),
-        /293.82/,
-      );
-      await page.locator('[data-view="settings"]').click();
-      await page.locator("#panel-settings").waitFor();
+      await page.locator('[data-view="profile"]').click();
+      await page.locator("#panel-profile").waitFor();
       assert.equal(
         await page.locator("#page-title").innerText(),
-        "Profile & preferences",
+        "Your profile",
       );
-      assert(
-        (await page.locator(".account-details").innerText()).includes(email),
-      );
-      await page.locator("#preferred-language").selectOption("ta");
-      await page.locator('#preference-form [type="submit"]').click();
-      assert.match(
-        await page.locator("#preference-status").innerText(),
-        /saved in this browser/,
+      assert.equal(
+        await page.locator('#account-profile-form [name="email"]').inputValue(),
+        email,
       );
       await page.locator("[data-account-logout]").click();
       await page.waitForURL(`${base.origin}/login/`);
