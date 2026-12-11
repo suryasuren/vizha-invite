@@ -155,3 +155,34 @@ export async function storefrontCatalogue(
     homeFeaturedIds: products.map((p) => p.id),
   };
 }
+
+type PublicCatalogue = Awaited<ReturnType<typeof storefrontCatalogue>>;
+const publicCatalogues = new WeakMap<
+  Pool,
+  { at: number; value?: PublicCatalogue; pending?: Promise<PublicCatalogue> }
+>();
+const publicFresh = 30 * 1000;
+const publicStale = 5 * 60 * 1000;
+
+export function publicStorefrontCatalogue(pool: Pool) {
+  let entry = publicCatalogues.get(pool);
+  if (!entry) publicCatalogues.set(pool, (entry = { at: 0 }));
+  const current = entry;
+  const age = Date.now() - current.at;
+  const refresh = () =>
+    (current.pending ??= storefrontCatalogue(pool, 1, undefined, false)
+      .then((value) => {
+        current.value = value;
+        current.at = Date.now();
+        return value;
+      })
+      .finally(() => {
+        current.pending = undefined;
+      }));
+  if (current.value && age < publicFresh) return Promise.resolve(current.value);
+  if (current.value && age < publicStale) {
+    refresh().catch(() => {});
+    return Promise.resolve(current.value);
+  }
+  return refresh();
+}

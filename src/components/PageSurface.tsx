@@ -61,6 +61,7 @@ function Surface({ feature, styles, children, initializer }: Props) {
       window.location.reload();
     });
     const warmed = new Set<string>();
+    const prefetched = new Set<string>();
     const warmDestination = (event: Event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>(
         "a[href]",
@@ -88,13 +89,23 @@ function Surface({ feature, styles, children, initializer }: Props) {
                 ].includes(section)
               ? "information"
               : null;
-      if (!destination || warmed.has(destination)) return;
+      if (!destination) return;
+      const target = url.pathname + url.search;
+      if (
+        (destination === "storefront" || destination === "information") &&
+        !prefetched.has(target)
+      ) {
+        prefetched.add(target);
+        router.prefetch(target);
+      }
+      if (warmed.has(destination)) return;
       warmed.add(destination);
-      router.prefetch(url.pathname + url.search);
+      if (!prefetched.has(target)) router.prefetch(target);
       void features[destination]().catch(() => warmed.delete(destination));
     };
     scope.listen(document, "pointerover", warmDestination, { passive: true });
     scope.listen(document, "focusin", warmDestination);
+    scope.listen(document, "touchstart", warmDestination, { passive: true });
     const navigate = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||

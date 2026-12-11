@@ -1,7 +1,7 @@
 import { preload } from "react-dom";
 import { responsiveImageProps } from "@/lib/responsive-image.js";
 import { readyBackend } from "@/server/runtime";
-import { storefrontCatalogue } from "@/server/commerce/catalogue";
+import { publicStorefrontCatalogue } from "@/server/commerce/catalogue";
 import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata, Viewport } from "next";
 import { PageSurface } from "@/components/PageSurface";
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata("/e-invitations/", {
 export const dynamic = "force-dynamic";
 export default async function Page() {
   const { pool } = await readyBackend();
-  const catalogue = await storefrontCatalogue(pool, 1, undefined, false);
+  const catalogue = await publicStorefrontCatalogue(pool);
   const first = catalogue.products[0];
   if (first) {
     const image = responsiveImageProps(
