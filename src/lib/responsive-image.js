@@ -7,7 +7,7 @@ const escapeAttribute = (value) =>
       ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" })[character],
   );
 
-export const catalogueImageOrigin = "https://assets.vizhainvites.com";
+const catalogueImageOrigin = "https://assets.vizhainvites.com";
 
 // Presentation only: saved documents and full-resolution export sources stay intact.
 export function responsiveImageProps(source, width, height, sizes) {

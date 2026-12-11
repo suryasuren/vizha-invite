@@ -13,7 +13,7 @@ type IndicatorOptions = {
  * only follows its active tab visually. Shared by every tab row so they all
  * move the same way.
  */
-export function initializeTabIndicator(
+function initializeTabIndicator(
   scope: BrowserScope,
   {
     container,

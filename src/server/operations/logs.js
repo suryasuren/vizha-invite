@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { operationsStore } from "./store.js";
 
-export const operationEventSchema = z
+const operationEventSchema = z
   .strictObject({
     event: z.literal("request.completed"),
     requestId: z.uuid(),
@@ -30,7 +30,7 @@ export const operationEventSchema = z
           : "success"),
   );
 
-export function eventMinute(timestamp) {
+function eventMinute(timestamp) {
   return new Date(timestamp)
     .toISOString()
     .slice(0, 16)

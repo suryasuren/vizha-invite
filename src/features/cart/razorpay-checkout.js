@@ -1,7 +1,7 @@
 import { requestJSON } from "../../lib/browser/http.js";
 let checkoutScript;
 
-export function loadRazorpay() {
+function loadRazorpay() {
   if (window.Razorpay) return Promise.resolve(window.Razorpay);
   if (checkoutScript) return checkoutScript;
   checkoutScript = new Promise((resolve, reject) => {

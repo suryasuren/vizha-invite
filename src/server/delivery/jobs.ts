@@ -21,7 +21,7 @@ export async function syncDeliveryJobs(client: PoolClient, orderId: string) {
   );
 }
 
-export type DeliveryLease = {
+type DeliveryLease = {
   id: string;
   token: string;
   orderId: string;

@@ -8,13 +8,13 @@ import {
 } from "../database/pool";
 import { supportedWebhook } from "./webhook.js";
 
-export type WebhookEvent = {
+type WebhookEvent = {
   eventId: string;
   type: string;
   orderId: string | null;
   requiresRecord: boolean;
 };
-export type WebhookLease = WebhookEvent & { token: string; attempts: number };
+type WebhookLease = WebhookEvent & { token: string; attempts: number };
 
 export async function enqueueWebhook(
   pool: Pool,

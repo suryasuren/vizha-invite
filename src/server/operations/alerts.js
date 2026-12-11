@@ -10,7 +10,7 @@ const checkName = z.enum([
   "inspection_available",
   "certificate_lifetimes",
 ]);
-export const observationSchema = z
+const observationSchema = z
   .strictObject({
     observedAt: z.iso.datetime(),
     status: z.enum(["PASS", "FAIL"]),

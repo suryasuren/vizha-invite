@@ -5,7 +5,7 @@ import {
 } from "../catalogue-presentation.js";
 import { BackendError } from "../environment";
 
-export type CheckoutProduct = {
+type CheckoutProduct = {
   id: number;
   catalogProductId: string;
   variantId: string;
@@ -59,7 +59,7 @@ export async function publicCatalogue(pool: Pool, page = 1, category?: string) {
   return { products: rows.slice(0, 50), page, hasMore: rows.length > 50 };
 }
 
-export type StorefrontProduct = {
+type StorefrontProduct = {
   id: number;
   catalogProductId: string;
   code: string;

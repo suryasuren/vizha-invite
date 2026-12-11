@@ -3,3 +3,8 @@ node_modules
 public
 src/features/studio/vendor
 performance-results
+# Generated, vendored (hash-pinned) and recorded files keep their exact bytes.
+docs/api/openapi.json
+scripts/api/vendor
+docs/production-engineering/*.json
+docs/production-engineering/evidence

@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { digest } from "../../src/server/admin/storage";
 import nextEnv from "@next/env";
 import { spawn } from "node:child_process";
-import { mkdir, open, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { chromium, type Page } from "playwright";

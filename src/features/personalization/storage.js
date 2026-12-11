@@ -3,7 +3,7 @@
 export const CART_PREFIX = "vizha-cart-v1:";
 const WORK_PREFIX = "vizha-personalization-v1:";
 const languages = ["ta", "te", "kn", "ml", "hi", "en"];
-export const textFields = [
+const textFields = [
   "kicker",
   "heading",
   "age",

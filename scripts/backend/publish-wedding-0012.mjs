@@ -42,7 +42,8 @@ const manifest = JSON.parse(
 if (
   manifest.sourceSha256 !== sourceHash ||
   manifest.sourceBytes !== psd.length ||
-  (manifest.parts.length < 1 || manifest.parts.length > 10)
+  manifest.parts.length < 1 ||
+  manifest.parts.length > 10
 )
   throw Error("Source archive manifest mismatch.");
 execFileSync("python3", [
@@ -250,7 +251,9 @@ try {
   )
     throw Error("Editor design ID already assigned");
   if (existing && existing.metadata?.templateRevision !== revision)
-    throw Error("VI-01-0012 is already assigned to a different source revision.");
+    throw Error(
+      "VI-01-0012 is already assigned to a different source revision.",
+    );
   const current = JSON.parse(
     await readFile(resolve(webPath, "template.json"), "utf8"),
   );

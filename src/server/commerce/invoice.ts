@@ -14,7 +14,7 @@ type InvoicePayment = {
   method: string;
   refundedAmount: number;
 };
-export type InvoiceOrder = {
+type InvoiceOrder = {
   id: string;
   orderId: string;
   mode: string;

@@ -178,7 +178,7 @@ export async function putPhotoChunk(
     return { upload: dto(photo) };
   });
 }
-export function matchesImageType(bytes: Buffer, mime: string) {
+function matchesImageType(bytes: Buffer, mime: string) {
   if (mime === "image/png")
     return bytes
       .subarray(0, 8)

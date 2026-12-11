@@ -66,7 +66,14 @@ export async function renderDelivery(
             : null);
         if (asset) {
           if (asset.bytes > 10 * 1024 * 1024) throw Error("Asset too large");
-          if(asset.body) { await route.fulfill({status:200,body:asset.body,contentType:asset.mimeType}); return; }
+          if (asset.body) {
+            await route.fulfill({
+              status: 200,
+              body: asset.body,
+              contentType: asset.mimeType,
+            });
+            return;
+          }
           const response = await fetch(asset.url, {
             signal: signal
               ? AbortSignal.any([signal, AbortSignal.timeout(20000)])

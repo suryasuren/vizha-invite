@@ -8,7 +8,7 @@ const esc = (s) =>
       ],
   );
 
-export function httpsURL(value) {
+function httpsURL(value) {
   const url = new URL(value);
   if (url.protocol !== "https:" || url.username || url.password)
     throw new Error("Delivery links must use HTTPS.");

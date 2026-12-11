@@ -1,4 +1,5 @@
 # PUBLIC WEBSITE STANDARDS (PWS)
+
 ## Production-Grade Public-Facing Website UX, SEO, Performance & Engineering Standards
 
 **Document Type:** Mandatory Public Website Engineering Standard  
@@ -145,12 +146,12 @@ Every page should communicate its purpose clearly, guide users naturally, and ma
 97. Hreflang Implementation
 98. Mobile-First Indexing Compatibility
 99. Core Web Vitals Optimization
-100. SSR/SSG for Crawlable Content Where Appropriate
-101. JavaScript SEO
-102. Dynamic Rendering Considerations
-103. Search Console Monitoring
-104. Structured Data Validation
-105. SEO Regression Testing
+100.  SSR/SSG for Crawlable Content Where Appropriate
+101.  JavaScript SEO
+102.  Dynamic Rendering Considerations
+103.  Search Console Monitoring
+104.  Structured Data Validation
+105.  SEO Regression Testing
 
 # 6. PUBLIC WEBSITE PERFORMANCE OPTIMIZATION
 

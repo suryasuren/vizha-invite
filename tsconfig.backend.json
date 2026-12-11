@@ -3,9 +3,6 @@
   "compilerOptions": {
     "incremental": false
   },
-  "include": [
-    "scripts/backend/**/*.ts",
-    "tests/**/*.ts"
-  ],
+  "include": ["scripts/backend/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules"]
 }

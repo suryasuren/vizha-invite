@@ -1,6 +1,6 @@
 // Server-only settings shared by the worker, sender and setup checks.
 export const attachmentBudget = 18 * 1024 * 1024;
-export const testSender = "Vizha Invites <onboarding@resend.dev>";
+const testSender = "Vizha Invites <onboarding@resend.dev>";
 const address = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
 
 export function mailbox(value) {

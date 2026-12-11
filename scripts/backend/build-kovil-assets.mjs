@@ -150,13 +150,11 @@ try {
       await document.fonts.ready;
       await Promise.all([...document.images].map((i) => i.decode()));
     });
-    await p
-      .locator(".studio-card")
-      .screenshot({
-        path: resolve(webPath, `../reports/web-page-${i + 1}.jpg`),
-        type: "jpeg",
-        quality: 90,
-      });
+    await p.locator(".studio-card").screenshot({
+      path: resolve(webPath, `../reports/web-page-${i + 1}.jpg`),
+      type: "jpeg",
+      quality: 90,
+    });
     const overflow = await p
       .locator(".studio-object svg text")
       .evaluateAll((ns) =>

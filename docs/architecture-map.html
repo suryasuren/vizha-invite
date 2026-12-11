@@ -1,197 +1,853 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vizha Invites architecture map</title>
-<meta name="claude:search" content="An architecture map of the Vizha Invites invitation platform: one diagram showing the code repository, the staging and production web services, and every place files and data are stored. Below it, a table lists where each kind of file lives (PSD templates, published artwork, customer photos, paid downloads, orders) and the planned home for video and web invitation templates. A system diagram, storage map or infrastructure overview.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE: clear engineering explainer, calm and exact.
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vizha Invites architecture map</title>
+    <meta
+      name="claude:search"
+      content="An architecture map of the Vizha Invites invitation platform: one diagram showing the code repository, the staging and production web services, and every place files and data are stored. Below it, a table lists where each kind of file lives (PSD templates, published artwork, customer photos, paid downloads, orders) and the planned home for video and web invitation templates. A system diagram, storage map or infrastructure overview."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE: clear engineering explainer, calm and exact.
    IDEA: a transit map — code at the depot, two lines (staging, production), stations where data rests.
    PICTURE: one wide SVG: repo -> two Render services -> a storage column, with labelled arrows.
    COLOUR and TYPE: sky field, white, ink; orange only for what is not built yet. Outfit + Inter.
    LAYOUT: sky band with finding, full-width diagram, storage table, environment table, next steps. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--sky:#4fb3e8;--skysoft:light-dark(#e6f4fc,#12304a);--line:light-dark(#c9d6e2,#28425c);--mut:light-dark(#4a5d73,#a9bccd);--orange:#ff7a1a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--sky);color:#10223a}
-h1{font:600 clamp(32px,4.6vw,52px)/1.05 Outfit,Inter,sans-serif;margin:0 0 14px;text-wrap:balance;max-width:22ch}
-h2{font:600 26px/1.15 Outfit,Inter,sans-serif;margin:0 0 8px}
-.lead{font-size:17px;max-width:68ch;margin:0}
-.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;font-size:15px}
-.facts b{font:600 22px/1 Outfit,Inter,sans-serif;display:block}
-figure{margin:0}
-.map{color:var(--ink)}
-.map svg{width:100%;height:auto;display:block}
-figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:80ch}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
-th{font-weight:600;font-size:13px;color:var(--mut)}
-td:first-child{font-weight:600}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--skysoft);white-space:nowrap}
-.tag.plan{background:var(--orange);color:#1a1006}
-.note{color:var(--mut);font-size:14px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
-ol{padding-left:20px;margin:8px 0 0}li{margin:6px 0}
-code{font-size:14px;overflow-wrap:anywhere}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mut)}.stack td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head>
-<body>
-<header class="band top"><div class="wrap">
-<h1>One app, two environments, files kept in five places</h1>
-<p class="lead">The public site, admin and backend are a single Next.js app in one repository. Render runs it twice, staging and production, and each one has its own database and buckets. Customers only ever reach files through the app or short-lived signed links.</p>
-<div class="facts"><span><b>1</b>codebase</span><span><b>2</b>environments</span><span><b>5</b>storage locations each</span><span><b>2</b>template types still to design</span></div>
-</div></header>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #0b1726);
+        --ink: light-dark(#10223a, #e8f1f8);
+        --sky: #4fb3e8;
+        --skysoft: light-dark(#e6f4fc, #12304a);
+        --line: light-dark(#c9d6e2, #28425c);
+        --mut: light-dark(#4a5d73, #a9bccd);
+        --orange: #ff7a1a;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Inter,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      .band {
+        padding: clamp(28px, 4vw, 64px) max(5vw, 16px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      .top {
+        background: var(--sky);
+        color: #10223a;
+      }
+      h1 {
+        font:
+          600 clamp(32px, 4.6vw, 52px)/1.05 Outfit,
+          Inter,
+          sans-serif;
+        margin: 0 0 14px;
+        text-wrap: balance;
+        max-width: 22ch;
+      }
+      h2 {
+        font:
+          600 26px/1.15 Outfit,
+          Inter,
+          sans-serif;
+        margin: 0 0 8px;
+      }
+      .lead {
+        font-size: 17px;
+        max-width: 68ch;
+        margin: 0;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 28px;
+        margin-top: 22px;
+        font-size: 15px;
+      }
+      .facts b {
+        font:
+          600 22px/1 Outfit,
+          Inter,
+          sans-serif;
+        display: block;
+      }
+      figure {
+        margin: 0;
+      }
+      .map {
+        color: var(--ink);
+      }
+      .map svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      figcaption {
+        color: var(--mut);
+        font-size: 14px;
+        margin-top: 10px;
+        max-width: 80ch;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--mut);
+      }
+      td:first-child {
+        font-weight: 600;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: var(--skysoft);
+        white-space: nowrap;
+      }
+      .tag.plan {
+        background: var(--orange);
+        color: #1a1006;
+      }
+      .note {
+        color: var(--mut);
+        font-size: 14px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 28px;
+      }
+      ol {
+        padding-left: 20px;
+        margin: 8px 0 0;
+      }
+      li {
+        margin: 6px 0;
+      }
+      code {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 13px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding-block: 10px;
+          border-bottom: 1px solid var(--line);
+        }
+        .stack td {
+          display: flow-root;
+          border: 0;
+          padding: 3px 0;
+          padding-inline-start: 8em;
+          text-align: start;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          float: inline-start;
+          width: 7.5em;
+          margin-inline-start: -8em;
+          white-space: normal;
+          font-weight: 600;
+          color: var(--mut);
+        }
+        .stack td:empty {
+          display: none;
+        }
+      }
+    </style>
+    <script>
+      new MutationObserver(() => {
+        for (const c of document.querySelectorAll(".stack td:not([data-l])")) {
+          let i = 0,
+            p = c;
+          while ((p = p.previousElementSibling)) i += p.colSpan;
+          c.dataset.l = c.closest("table").rows[0].cells[i]?.textContent || "";
+        }
+      }).observe(document, { childList: true, subtree: true });
+    </script>
+  </head>
+  <body>
+    <header class="band top">
+      <div class="wrap">
+        <h1>One app, two environments, files kept in five places</h1>
+        <p class="lead">
+          The public site, admin and backend are a single Next.js app in one
+          repository. Render runs it twice, staging and production, and each one
+          has its own database and buckets. Customers only ever reach files
+          through the app or short-lived signed links.
+        </p>
+        <div class="facts">
+          <span><b>1</b>codebase</span><span><b>2</b>environments</span
+          ><span><b>5</b>storage locations each</span
+          ><span><b>2</b>template types still to design</span>
+        </div>
+      </div>
+    </header>
 
-<section class="band"><div class="wrap">
-<figure class="map">
-<svg viewBox="0 0 1200 700" role="img" aria-label="Code in one GitHub repository deploys to two Render web services: the staging branch to vizha-staging and the main branch to vizha-production. Each service reads and writes five stores: Supabase PostgreSQL, a public Supabase Storage bucket, a private Supabase Storage bucket, a public Cloudflare R2 bucket for website images, and private Cloudflare R2 buckets for design sources, admin PSDs, customer photos and paid downloads. Video and web invitation templates are planned and have no storage yet.">
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-<g font-family="Inter,system-ui,sans-serif" fill="currentColor">
-<!-- repo -->
-<rect x="20" y="120" width="290" height="420" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="40" y="152" font-size="15" font-weight="600">GitHub: vizha-invite</text>
-<text x="40" y="172" font-size="12" opacity=".75">one repo, one Next.js app</text>
-<g font-size="12.5">
-<text x="40" y="208" font-weight="600">src/app</text><text x="128" y="208" opacity=".8">pages + /admin</text>
-<text x="40" y="232" font-weight="600">src/app/api</text><text x="128" y="232" opacity=".8">API routes</text>
-<text x="40" y="256" font-weight="600">src/features</text><text x="128" y="256" opacity=".8">studio, cart, UI</text>
-<text x="40" y="280" font-weight="600">src/server</text><text x="128" y="280" opacity=".8">backend logic</text>
-<text x="40" y="304" font-weight="600">migrations</text><text x="128" y="304" opacity=".8">database schema</text>
-<text x="40" y="328" font-weight="600">scripts</text><text x="128" y="328" opacity=".8">operator commands</text>
-<text x="40" y="352" font-weight="600">public</text><text x="128" y="352" opacity=".8">site CSS, icons</text>
-<text x="40" y="376" font-weight="600">render.yaml</text><text x="128" y="376" opacity=".8">both services</text>
-<text x="40" y="400" font-weight="600">admin, backend,</text>
-<text x="40" y="418" font-weight="600">frontend</text><text x="128" y="418" opacity=".8">guides only</text>
-</g>
-<line x1="40" y1="446" x2="290" y2="446" stroke="currentColor" opacity=".25"/>
-<text x="40" y="474" font-size="12.5"><tspan font-weight="600">staging</tspan> branch</text>
-<text x="40" y="510" font-size="12.5"><tspan font-weight="600">main</tspan> branch</text>
-<!-- deploy arrows -->
-<path d="M200 470 H330 V200 H372" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
-<path d="M200 506 H350 V420 H372" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
-<text x="345" y="300" font-size="11.5" transform="rotate(-90 345 300)" text-anchor="middle">push deploys</text>
-<!-- visitors -->
-<rect x="380" y="20" width="260" height="56" rx="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="510" y="44" font-size="14" font-weight="600" text-anchor="middle">Customers and admins</text>
-<text x="510" y="62" font-size="12" text-anchor="middle" opacity=".75">browsers, phones</text>
-<line x1="510" y1="76" x2="510" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
-<text x="520" y="104" font-size="11.5">HTTPS</text>
-<!-- render services -->
-<rect x="380" y="128" width="260" height="150" rx="12" fill="#4fb3e8"/>
-<g fill="#10223a"><text x="400" y="158" font-size="15" font-weight="600">vizha-staging</text>
-<text x="400" y="178" font-size="12">staging.vizhainvites.com</text>
-<text x="400" y="206" font-size="12.5">Site · Admin · API</text>
-<text x="400" y="226" font-size="12.5">Background jobs in-process</text>
-<text x="400" y="254" font-size="12">Render free · sleeps when idle</text></g>
-<rect x="380" y="348" width="260" height="150" rx="12" fill="#4fb3e8"/>
-<g fill="#10223a"><text x="400" y="378" font-size="15" font-weight="600">vizha-production</text>
-<text x="400" y="398" font-size="12">vizhainvites.com</text>
-<text x="400" y="426" font-size="12.5">Site · Admin · API</text>
-<text x="400" y="446" font-size="12.5">Background jobs in-process</text>
-<text x="400" y="474" font-size="12">Render paid · always on</text></g>
-<!-- external services -->
-<rect x="380" y="560" width="120" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="440" y="584" font-size="13" font-weight="600" text-anchor="middle">Razorpay</text><text x="440" y="602" font-size="11.5" text-anchor="middle" opacity=".75">payments</text>
-<rect x="520" y="560" width="120" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="580" y="584" font-size="13" font-weight="600" text-anchor="middle">Resend</text><text x="580" y="602" font-size="11.5" text-anchor="middle" opacity=".75">email, codes</text>
-<line x1="510" y1="498" x2="510" y2="556" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4"/>
-<text x="520" y="532" font-size="11.5">API calls</text>
-<!-- bus -->
-<path d="M640 203 H690 M640 423 H690" stroke="currentColor" stroke-width="1.5"/>
-<line x1="690" y1="70" x2="690" y2="610" stroke="currentColor" stroke-width="1.5"/>
-<text x="680" y="313" font-size="11.5" transform="rotate(-90 680 313)" text-anchor="middle">own set per environment</text>
-<g stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)">
-<line x1="690" y1="70" x2="738" y2="70"/><line x1="690" y1="176" x2="738" y2="176"/><line x1="690" y1="282" x2="738" y2="282"/><line x1="690" y1="388" x2="738" y2="388"/><line x1="690" y1="494" x2="738" y2="494"/>
-</g>
-<line x1="690" y1="610" x2="738" y2="610" stroke="#ff7a1a" stroke-width="1.5" stroke-dasharray="5 4"/>
-<!-- stores -->
-<g>
-<rect x="742" y="24" width="438" height="92" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="762" y="52" font-size="15" font-weight="600">Supabase PostgreSQL</text>
-<text x="762" y="74" font-size="12.5">Products, prices, accounts, carts, orders, sessions</text>
-<text x="762" y="94" font-size="12.5">object_store: encrypted payment + delivery records, logs</text>
-<rect x="742" y="130" width="438" height="92" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="762" y="158" font-size="15" font-weight="600">Supabase Storage · public</text>
-<text x="762" y="180" font-size="12.5">catalogue-assets-public</text>
-<text x="762" y="200" font-size="12.5">Published covers, artwork layers, fonts (hash-named)</text>
-<rect x="742" y="236" width="438" height="92" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="762" y="264" font-size="15" font-weight="600">Supabase Storage · private</text>
-<text x="762" y="286" font-size="12.5">catalogue-source-private</text>
-<text x="762" y="306" font-size="12.5">Original PSD masters of early designs (zipped)</text>
-<rect x="742" y="342" width="438" height="92" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="762" y="370" font-size="15" font-weight="600">Cloudflare R2 · public</text>
-<text x="762" y="392" font-size="12.5">vizha-assets-staging, via assets.vizhainvites.com</text>
-<text x="762" y="412" font-size="12.5">Website images (checksum-pinned), shared by both envs</text>
-<rect x="742" y="448" width="438" height="92" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
-<text x="762" y="476" font-size="15" font-weight="600">Cloudflare R2 · private</text>
-<text x="762" y="498" font-size="12.5">vizha-sources: design files + admin PSD uploads</text>
-<text x="762" y="518" font-size="12.5">customer-uploads (photos) · private-deliveries</text>
-<rect x="742" y="564" width="438" height="92" rx="12" fill="none" stroke="#ff7a1a" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="762" y="592" font-size="15" font-weight="600">Not built yet</text>
-<text x="762" y="614" font-size="12.5">Video invitation templates</text>
-<text x="762" y="634" font-size="12.5">Web invitation templates</text>
-</g>
-</g>
-</svg>
-<figcaption>Pushing to the staging branch updates vizha-staging; pushing to main updates vizha-production. Both services run the same code, and each connects only to its own database and buckets. The dashed box is the part still to be designed.</figcaption>
-</figure>
-</div></section>
+    <section class="band">
+      <div class="wrap">
+        <figure class="map">
+          <svg
+            viewBox="0 0 1200 700"
+            role="img"
+            aria-label="Code in one GitHub repository deploys to two Render web services: the staging branch to vizha-staging and the main branch to vizha-production. Each service reads and writes five stores: Supabase PostgreSQL, a public Supabase Storage bucket, a private Supabase Storage bucket, a public Cloudflare R2 bucket for website images, and private Cloudflare R2 buckets for design sources, admin PSDs, customer photos and paid downloads. Video and web invitation templates are planned and have no storage yet."
+          >
+            <defs>
+              <marker
+                id="ar"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10z" fill="currentColor" />
+              </marker>
+            </defs>
+            <g font-family="Inter,system-ui,sans-serif" fill="currentColor">
+              <!-- repo -->
+              <rect
+                x="20"
+                y="120"
+                width="290"
+                height="420"
+                rx="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <text x="40" y="152" font-size="15" font-weight="600">
+                GitHub: vizha-invite
+              </text>
+              <text x="40" y="172" font-size="12" opacity=".75">
+                one repo, one Next.js app
+              </text>
+              <g font-size="12.5">
+                <text x="40" y="208" font-weight="600">src/app</text>
+                <text x="128" y="208" opacity=".8">pages + /admin</text>
+                <text x="40" y="232" font-weight="600">src/app/api</text>
+                <text x="128" y="232" opacity=".8">API routes</text>
+                <text x="40" y="256" font-weight="600">src/features</text>
+                <text x="128" y="256" opacity=".8">studio, cart, UI</text>
+                <text x="40" y="280" font-weight="600">src/server</text>
+                <text x="128" y="280" opacity=".8">backend logic</text>
+                <text x="40" y="304" font-weight="600">migrations</text>
+                <text x="128" y="304" opacity=".8">database schema</text>
+                <text x="40" y="328" font-weight="600">scripts</text>
+                <text x="128" y="328" opacity=".8">operator commands</text>
+                <text x="40" y="352" font-weight="600">public</text>
+                <text x="128" y="352" opacity=".8">site CSS, icons</text>
+                <text x="40" y="376" font-weight="600">render.yaml</text>
+                <text x="128" y="376" opacity=".8">both services</text>
+                <text x="40" y="400" font-weight="600">admin, backend,</text>
+                <text x="40" y="418" font-weight="600">frontend</text>
+                <text x="128" y="418" opacity=".8">guides only</text>
+              </g>
+              <line
+                x1="40"
+                y1="446"
+                x2="290"
+                y2="446"
+                stroke="currentColor"
+                opacity=".25"
+              />
+              <text x="40" y="474" font-size="12.5">
+                <tspan font-weight="600">staging</tspan>
+                branch
+              </text>
+              <text x="40" y="510" font-size="12.5">
+                <tspan font-weight="600">main</tspan>
+                branch
+              </text>
+              <!-- deploy arrows -->
+              <path
+                d="M200 470 H330 V200 H372"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                marker-end="url(#ar)"
+              />
+              <path
+                d="M200 506 H350 V420 H372"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                marker-end="url(#ar)"
+              />
+              <text
+                x="345"
+                y="300"
+                font-size="11.5"
+                transform="rotate(-90 345 300)"
+                text-anchor="middle"
+              >
+                push deploys
+              </text>
+              <!-- visitors -->
+              <rect
+                x="380"
+                y="20"
+                width="260"
+                height="56"
+                rx="28"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <text
+                x="510"
+                y="44"
+                font-size="14"
+                font-weight="600"
+                text-anchor="middle"
+              >
+                Customers and admins
+              </text>
+              <text
+                x="510"
+                y="62"
+                font-size="12"
+                text-anchor="middle"
+                opacity=".75"
+              >
+                browsers, phones
+              </text>
+              <line
+                x1="510"
+                y1="76"
+                x2="510"
+                y2="124"
+                stroke="currentColor"
+                stroke-width="1.5"
+                marker-end="url(#ar)"
+              />
+              <text x="520" y="104" font-size="11.5">HTTPS</text>
+              <!-- render services -->
+              <rect
+                x="380"
+                y="128"
+                width="260"
+                height="150"
+                rx="12"
+                fill="#4fb3e8"
+              />
+              <g fill="#10223a">
+                <text x="400" y="158" font-size="15" font-weight="600">
+                  vizha-staging
+                </text>
+                <text x="400" y="178" font-size="12">
+                  staging.vizhainvites.com
+                </text>
+                <text x="400" y="206" font-size="12.5">Site · Admin · API</text>
+                <text x="400" y="226" font-size="12.5">
+                  Background jobs in-process
+                </text>
+                <text x="400" y="254" font-size="12">
+                  Render free · sleeps when idle
+                </text>
+              </g>
+              <rect
+                x="380"
+                y="348"
+                width="260"
+                height="150"
+                rx="12"
+                fill="#4fb3e8"
+              />
+              <g fill="#10223a">
+                <text x="400" y="378" font-size="15" font-weight="600">
+                  vizha-production
+                </text>
+                <text x="400" y="398" font-size="12">vizhainvites.com</text>
+                <text x="400" y="426" font-size="12.5">Site · Admin · API</text>
+                <text x="400" y="446" font-size="12.5">
+                  Background jobs in-process
+                </text>
+                <text x="400" y="474" font-size="12">
+                  Render paid · always on
+                </text>
+              </g>
+              <!-- external services -->
+              <rect
+                x="380"
+                y="560"
+                width="120"
+                height="56"
+                rx="10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <text
+                x="440"
+                y="584"
+                font-size="13"
+                font-weight="600"
+                text-anchor="middle"
+              >
+                Razorpay
+              </text>
+              <text
+                x="440"
+                y="602"
+                font-size="11.5"
+                text-anchor="middle"
+                opacity=".75"
+              >
+                payments
+              </text>
+              <rect
+                x="520"
+                y="560"
+                width="120"
+                height="56"
+                rx="10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <text
+                x="580"
+                y="584"
+                font-size="13"
+                font-weight="600"
+                text-anchor="middle"
+              >
+                Resend
+              </text>
+              <text
+                x="580"
+                y="602"
+                font-size="11.5"
+                text-anchor="middle"
+                opacity=".75"
+              >
+                email, codes
+              </text>
+              <line
+                x1="510"
+                y1="498"
+                x2="510"
+                y2="556"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-dasharray="3 4"
+              />
+              <text x="520" y="532" font-size="11.5">API calls</text>
+              <!-- bus -->
+              <path
+                d="M640 203 H690 M640 423 H690"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <line
+                x1="690"
+                y1="70"
+                x2="690"
+                y2="610"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <text
+                x="680"
+                y="313"
+                font-size="11.5"
+                transform="rotate(-90 680 313)"
+                text-anchor="middle"
+              >
+                own set per environment
+              </text>
+              <g stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)">
+                <line x1="690" y1="70" x2="738" y2="70" />
+                <line x1="690" y1="176" x2="738" y2="176" />
+                <line x1="690" y1="282" x2="738" y2="282" />
+                <line x1="690" y1="388" x2="738" y2="388" />
+                <line x1="690" y1="494" x2="738" y2="494" />
+              </g>
+              <line
+                x1="690"
+                y1="610"
+                x2="738"
+                y2="610"
+                stroke="#ff7a1a"
+                stroke-width="1.5"
+                stroke-dasharray="5 4"
+              />
+              <!-- stores -->
+              <g>
+                <rect
+                  x="742"
+                  y="24"
+                  width="438"
+                  height="92"
+                  rx="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <text x="762" y="52" font-size="15" font-weight="600">
+                  Supabase PostgreSQL
+                </text>
+                <text x="762" y="74" font-size="12.5">
+                  Products, prices, accounts, carts, orders, sessions
+                </text>
+                <text x="762" y="94" font-size="12.5">
+                  object_store: encrypted payment + delivery records, logs
+                </text>
+                <rect
+                  x="742"
+                  y="130"
+                  width="438"
+                  height="92"
+                  rx="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <text x="762" y="158" font-size="15" font-weight="600">
+                  Supabase Storage · public
+                </text>
+                <text x="762" y="180" font-size="12.5">
+                  catalogue-assets-public
+                </text>
+                <text x="762" y="200" font-size="12.5">
+                  Published covers, artwork layers, fonts (hash-named)
+                </text>
+                <rect
+                  x="742"
+                  y="236"
+                  width="438"
+                  height="92"
+                  rx="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <text x="762" y="264" font-size="15" font-weight="600">
+                  Supabase Storage · private
+                </text>
+                <text x="762" y="286" font-size="12.5">
+                  catalogue-source-private
+                </text>
+                <text x="762" y="306" font-size="12.5">
+                  Original PSD masters of early designs (zipped)
+                </text>
+                <rect
+                  x="742"
+                  y="342"
+                  width="438"
+                  height="92"
+                  rx="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <text x="762" y="370" font-size="15" font-weight="600">
+                  Cloudflare R2 · public
+                </text>
+                <text x="762" y="392" font-size="12.5">
+                  vizha-assets-staging, via assets.vizhainvites.com
+                </text>
+                <text x="762" y="412" font-size="12.5">
+                  Website images (checksum-pinned), shared by both envs
+                </text>
+                <rect
+                  x="742"
+                  y="448"
+                  width="438"
+                  height="92"
+                  rx="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                />
+                <text x="762" y="476" font-size="15" font-weight="600">
+                  Cloudflare R2 · private
+                </text>
+                <text x="762" y="498" font-size="12.5">
+                  vizha-sources: design files + admin PSD uploads
+                </text>
+                <text x="762" y="518" font-size="12.5">
+                  customer-uploads (photos) · private-deliveries
+                </text>
+                <rect
+                  x="742"
+                  y="564"
+                  width="438"
+                  height="92"
+                  rx="12"
+                  fill="none"
+                  stroke="#ff7a1a"
+                  stroke-width="1.5"
+                  stroke-dasharray="6 5"
+                />
+                <text x="762" y="592" font-size="15" font-weight="600">
+                  Not built yet
+                </text>
+                <text x="762" y="614" font-size="12.5">
+                  Video invitation templates
+                </text>
+                <text x="762" y="634" font-size="12.5">
+                  Web invitation templates
+                </text>
+              </g>
+            </g>
+          </svg>
+          <figcaption>
+            Pushing to the staging branch updates vizha-staging; pushing to main
+            updates vizha-production. Both services run the same code, and each
+            connects only to its own database and buckets. The dashed box is the
+            part still to be designed.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2>Where each kind of file lives</h2>
-<p class="note">Per environment. Production gets its own copy of each location, named with production instead of staging.</p>
-<div class="scroll"><table class="stack">
-<thead><tr><th>What</th><th>Stored in</th><th>Who can reach it</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>Product list, prices, categories</td><td>Supabase PostgreSQL</td><td>The app; shown on the site</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Accounts, carts, orders, saved personalization</td><td>Supabase PostgreSQL</td><td>The app, per signed-in customer</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Payment and delivery records</td><td>PostgreSQL <code>object_store</code>, encrypted</td><td>The app only</td><td>Survives deploys and restarts</td></tr>
-<tr><td>PSD templates uploaded in admin</td><td>Cloudflare R2 <code>vizha-sources-&lt;env&gt;</code>, folder <code>admin-templates/</code></td><td>Admins on the allowlist</td><td><span class="tag">Live on staging</span></td></tr>
-<tr><td>Archived design sources and references</td><td>Cloudflare R2 <code>vizha-sources-staging</code>, folder <code>sources/</code></td><td>Operators</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Original PSD masters (early designs)</td><td>Supabase Storage <code>catalogue-source-private</code></td><td>Operators</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Published template art: covers, layers, fonts</td><td>Supabase Storage <code>catalogue-assets-public</code></td><td>Everyone (public CDN)</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Customer photos for invitations</td><td>Cloudflare R2 <code>vizha-customer-uploads-staging</code></td><td>The owning customer, via the app</td><td><span class="tag">Staging only, by design</span></td></tr>
-<tr><td>Paid invitation downloads (PNG archives)</td><td>Cloudflare R2 <code>vizha-private-deliveries-&lt;env&gt;</code></td><td>The buyer, by 60-second signed link; kept 30 days</td><td><span class="tag">Off until enabled</span></td></tr>
-<tr><td>Website images</td><td>Cloudflare R2 <code>vizha-assets-staging</code> (public, shared by both environments)</td><td>Everyone, via assets.vizhainvites.com</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Site styles, fonts, icons, page code</td><td>The app itself (<code>public/</code>, built code)</td><td>Everyone</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Video invitation templates</td><td>Not designed yet</td><td>—</td><td><span class="tag plan">Coming soon</span></td></tr>
-<tr><td>Web invitation templates</td><td>Not designed yet</td><td>—</td><td><span class="tag plan">Coming soon</span></td></tr>
-</tbody></table></div>
-</div></section>
+    <section class="band" style="padding-top: 0">
+      <div class="wrap">
+        <h2>Where each kind of file lives</h2>
+        <p class="note">
+          Per environment. Production gets its own copy of each location, named
+          with production instead of staging.
+        </p>
+        <div class="scroll">
+          <table class="stack">
+            <thead>
+              <tr>
+                <th>What</th>
+                <th>Stored in</th>
+                <th>Who can reach it</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Product list, prices, categories</td>
+                <td>Supabase PostgreSQL</td>
+                <td>The app; shown on the site</td>
+                <td><span class="tag">Live</span></td>
+              </tr>
+              <tr>
+                <td>Accounts, carts, orders, saved personalization</td>
+                <td>Supabase PostgreSQL</td>
+                <td>The app, per signed-in customer</td>
+                <td><span class="tag">Live</span></td>
+              </tr>
+              <tr>
+                <td>Payment and delivery records</td>
+                <td>PostgreSQL <code>object_store</code>, encrypted</td>
+                <td>The app only</td>
+                <td>Survives deploys and restarts</td>
+              </tr>
+              <tr>
+                <td>PSD templates uploaded in admin</td>
+                <td>
+                  Cloudflare R2 <code>vizha-sources-&lt;env&gt;</code>, folder
+                  <code>admin-templates/</code>
+                </td>
+                <td>Admins on the allowlist</td>
+                <td><span class="tag">Live on staging</span></td>
+              </tr>
+              <tr>
+                <td>Archived design sources and references</td>
+                <td>
+                  Cloudflare R2 <code>vizha-sources-staging</code>, folder
+                  <code>sources/</code>
+                </td>
+                <td>Operators</td>
+                <td><span class="tag">Live</span></td>
+              </tr>
+              <tr>
+                <td>Original PSD masters (early designs)</td>
+                <td>Supabase Storage <code>catalogue-source-private</code></td>
+                <td>Operators</td>
+                <td><span class="tag">Live</span></td>
+              </tr>
+              <tr>
+                <td>Published template art: covers, layers, fonts</td>
+                <td>Supabase Storage <code>catalogue-assets-public</code></td>
+                <td>Everyone (public CDN)</td>
+                <td><span class="tag">Live</span></td>
+              </tr>
+              <tr>
+                <td>Customer photos for invitations</td>
+                <td>
+                  Cloudflare R2 <code>vizha-customer-uploads-staging</code>
+                </td>
+                <td>The owning customer, via the app</td>
+                <td><span class="tag">Staging only, by design</span></td>
+              </tr>
+              <tr>
+                <td>Paid invitation downloads (PNG archives)</td>
+                <td>
+                  Cloudflare R2
+                  <code>vizha-private-deliveries-&lt;env&gt;</code>
+                </td>
+                <td>The buyer, by 60-second signed link; kept 30 days</td>
+                <td><span class="tag">Off until enabled</span></td>
+              </tr>
+              <tr>
+                <td>Website images</td>
+                <td>
+                  Cloudflare R2 <code>vizha-assets-staging</code> (public,
+                  shared by both environments)
+                </td>
+                <td>Everyone, via assets.vizhainvites.com</td>
+                <td><span class="tag">Live</span></td>
+              </tr>
+              <tr>
+                <td>Site styles, fonts, icons, page code</td>
+                <td>The app itself (<code>public/</code>, built code)</td>
+                <td>Everyone</td>
+                <td><span class="tag">Live</span></td>
+              </tr>
+              <tr>
+                <td>Video invitation templates</td>
+                <td>Not designed yet</td>
+                <td>—</td>
+                <td><span class="tag plan">Coming soon</span></td>
+              </tr>
+              <tr>
+                <td>Web invitation templates</td>
+                <td>Not designed yet</td>
+                <td>—</td>
+                <td><span class="tag plan">Coming soon</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-<section class="band" style="padding-top:0"><div class="wrap cols">
-<div>
-<h2>Staging and production side by side</h2>
-<div class="scroll"><table>
-<thead><tr><th></th><th>Staging</th><th>Production</th></tr></thead>
-<tbody>
-<tr><td>Git branch</td><td>staging</td><td>main</td></tr>
-<tr><td>Render service</td><td>vizha-staging, free</td><td>vizha-production, paid</td></tr>
-<tr><td>Web address</td><td>staging.vizhainvites.com</td><td>vizhainvites.com</td></tr>
-<tr><td>Database</td><td>Supabase Staging</td><td>Supabase Production (new)</td></tr>
-<tr><td>Payments</td><td>Razorpay test mode</td><td>Off until live checkout is built</td></tr>
-<tr><td>Email</td><td>Allowlisted testers only</td><td>Verified vizhainvites.com sender</td></tr>
-<tr><td>R2 buckets</td><td>vizha-sources, -customer-uploads, -private-deliveries (-staging)</td><td>Same three with -production (to create)</td></tr>
-</tbody></table></div>
-</div>
-<div>
-<h2>Proposed home for the new template types</h2>
-<p class="note">A suggestion to decide on, not built. It follows the pattern the PSD templates already use: private originals, public published output.</p>
-<ol>
-<li><b>Video templates:</b> project and source files in a private R2 bucket. Rendered MP4 previews in a public bucket. Each customer's finished video in the private deliveries bucket, by signed link.</li>
-<li><b>Web invitation templates:</b> layout and text as rows in PostgreSQL, next to the product. Images and fonts in the existing public assets bucket. The live invitation page served by the app at its own address.</li>
-<li>Both reuse the existing product types <code>video-invitation</code> and <code>web-invitation</code>, which are already in the database as coming soon.</li>
-</ol>
-</div>
-</div></section>
-</body>
+    <section class="band" style="padding-top: 0">
+      <div class="wrap cols">
+        <div>
+          <h2>Staging and production side by side</h2>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Staging</th>
+                  <th>Production</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Git branch</td>
+                  <td>staging</td>
+                  <td>main</td>
+                </tr>
+                <tr>
+                  <td>Render service</td>
+                  <td>vizha-staging, free</td>
+                  <td>vizha-production, paid</td>
+                </tr>
+                <tr>
+                  <td>Web address</td>
+                  <td>staging.vizhainvites.com</td>
+                  <td>vizhainvites.com</td>
+                </tr>
+                <tr>
+                  <td>Database</td>
+                  <td>Supabase Staging</td>
+                  <td>Supabase Production (new)</td>
+                </tr>
+                <tr>
+                  <td>Payments</td>
+                  <td>Razorpay test mode</td>
+                  <td>Off until live checkout is built</td>
+                </tr>
+                <tr>
+                  <td>Email</td>
+                  <td>Allowlisted testers only</td>
+                  <td>Verified vizhainvites.com sender</td>
+                </tr>
+                <tr>
+                  <td>R2 buckets</td>
+                  <td>
+                    vizha-sources, -customer-uploads, -private-deliveries
+                    (-staging)
+                  </td>
+                  <td>Same three with -production (to create)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h2>Proposed home for the new template types</h2>
+          <p class="note">
+            A suggestion to decide on, not built. It follows the pattern the PSD
+            templates already use: private originals, public published output.
+          </p>
+          <ol>
+            <li>
+              <b>Video templates:</b> project and source files in a private R2
+              bucket. Rendered MP4 previews in a public bucket. Each customer's
+              finished video in the private deliveries bucket, by signed link.
+            </li>
+            <li>
+              <b>Web invitation templates:</b> layout and text as rows in
+              PostgreSQL, next to the product. Images and fonts in the existing
+              public assets bucket. The live invitation page served by the app
+              at its own address.
+            </li>
+            <li>
+              Both reuse the existing product types
+              <code>video-invitation</code> and <code>web-invitation</code>,
+              which are already in the database as coming soon.
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </body>
 </html>

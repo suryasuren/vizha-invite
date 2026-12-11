@@ -4,16 +4,16 @@ Applies to every route, editor interaction, API, database query, media path, bac
 
 ## Application targets
 
-| Target                                                   | Acceptance measurement                                                                    |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| LCP ≤ 2.5 seconds                                        | Representative routes and devices; field p75 where available                              |
-| INP ≤ 200 milliseconds                                   | Real typing, click, drag and navigation interactions; Lighthouse alone is insufficient    |
-| CLS ≤ 0.1                                                | Fonts, media, loading-to-content and error/state transitions                              |
-| Lighthouse performance ≥ 90                              | Document build, device/network profile, route and sample count                            |
-| Accessibility ≥ 95; best practices ≥ 95; public SEO ≥ 90 | Automated thresholds supplement manual checks; private pages intentionally stay unindexed |
-| 1,000 concurrent users                                   | Documented capacity acceptance workload; a target, not an established capability          |
-| Ordinary lightweight API p95 ≤ 300 ms; p99 ≤ 1 second | Measure successful responses, failures and throttling separately under representative load |
-| Application availability ≥ 99.9% monthly | External monitoring over a complete calendar month; local tests cannot establish availability |
+| Target                                                                                            | Acceptance measurement                                                                                                     |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| LCP ≤ 2.5 seconds                                                                                 | Representative routes and devices; field p75 where available                                                               |
+| INP ≤ 200 milliseconds                                                                            | Real typing, click, drag and navigation interactions; Lighthouse alone is insufficient                                     |
+| CLS ≤ 0.1                                                                                         | Fonts, media, loading-to-content and error/state transitions                                                               |
+| Lighthouse performance ≥ 90                                                                       | Document build, device/network profile, route and sample count                                                             |
+| Accessibility ≥ 95; best practices ≥ 95; public SEO ≥ 90                                          | Automated thresholds supplement manual checks; private pages intentionally stay unindexed                                  |
+| 1,000 concurrent users                                                                            | Documented capacity acceptance workload; a target, not an established capability                                           |
+| Ordinary lightweight API p95 ≤ 300 ms; p99 ≤ 1 second                                             | Measure successful responses, failures and throttling separately under representative load                                 |
+| Application availability ≥ 99.9% monthly                                                          | External monitoring over a complete calendar month; local tests cannot establish availability                              |
 | Zero duplicate financial operations, unhandled critical exceptions or critical workflow data loss | Financial reconciliation, exception monitoring and recovery verification; a zero count in one test is not production proof |
 
 These are release and operational targets, not claims of current performance. Existing stricter repository gates remain authoritative: do not lower them to the directive's minimums to make a run pass.
