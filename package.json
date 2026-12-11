@@ -30,7 +30,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:unit": "node --test tests/unit/*.test.mjs",
-    "payments:check": "node scripts/operations/check-payment-config.mjs",
+    "payments:check": "tsx scripts/operations/check-payment-config.mjs",
     "test:payments": "npm run test:quality -- payments",
     "backend:setup": "node scripts/database/setup-local-staging.mjs",
     "backend:supabase:bootstrap": "tsx scripts/database/bootstrap-supabase-staging.ts",
