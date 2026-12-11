@@ -1,5 +1,6 @@
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  const { startScheduler } = await import("./server/jobs/scheduler");
-  startScheduler();
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { startScheduler } = await import("./server/jobs/scheduler");
+    startScheduler();
+  }
 }
