@@ -1,6 +1,6 @@
 # Cloudflare R2 asset cutover
 
-The application cutover, bundled-file cleanup and isolated staging acceptance completed on 2026-11-19. Runtime revision `2b83a51ac8ae7d0830c94cfed2fe91e94310a0e1` is deployed at https://vizha-readiness-1a7b6313.netlify.app (deployment `6afefeeafc887f681c78b0f3`). The product site's deployment was not changed. Detailed results are in [r2-cutover-evidence.json](r2-cutover-evidence.json).
+The application cutover, bundled-file cleanup and isolated staging acceptance completed on 2026-11-19. Runtime revision `2b83a51ac8ae7d0830c94cfed2fe91e94310a0e1` is deployed at https://vizha-readiness-1a7b6313.netlify.app (deployment `6afefeeafc887f681c78b0f3`). The product site's deployment was not changed.
 
 ## Storage and delivery
 
@@ -33,7 +33,7 @@ Install the isolated operator dependencies with `npm ci --prefix scripts/assets 
 
 Multipart checkpoints and per-source locks live in ignored `.local/assets/uploads/` with private permissions. Ctrl-C retains resumable state and releases the lock. After a forced process kill, inspect the lock's recorded PID and remove only that lock after confirming its process has stopped. A changed source is rejected rather than merged with a previous upload. SDK requests and full-object readback each have a 120-second deadline; a slow connection may require another explicit resume. The 2 GiB size guard is a safety ceiling, not a measured upload-time guarantee.
 
-A real 17 MiB generated fixture was interrupted after its first 8 MiB acknowledgement, then resumed with one existing and two new parts. Full SHA-256 verification and private-access denial passed; the generated object and incomplete upload were removed. Ten focused multipart tests additionally cover lost part/completion acknowledgements, expiry, changed content, corrupt remote parts, cancellation, checkpoint failure, conflicting completion, duplicate part identities and unsafe source paths. Customer acceptance remains separate and covers the editor as documented in [customer-photo-storage.json](customer-photo-storage.json).
+A real 17 MiB generated fixture was interrupted after its first 8 MiB acknowledgement, then resumed with one existing and two new parts. Full SHA-256 verification and private-access denial passed; the generated object and incomplete upload were removed. Ten focused multipart tests additionally cover lost part/completion acknowledgements, expiry, changed content, corrupt remote parts, cancellation, checkpoint failure, conflicting completion, duplicate part identities and unsafe source paths.
 
 Private credentials belong only in ignored `.local/assets/r2-credentials.json` with mode 0600. The initial operator token expires after 24 hours; obtain fresh bucket-scoped access when needed. Browser and application runtime delivery require no R2 credentials. Preserve the private bucket and archive manifest. Restored source files are operator inputs; do not recommit large originals without a specific need.
 
@@ -44,5 +44,3 @@ For rollback, restore the retained previous staging deployment `6afee379a08c6187
 The owner approved replacing Hostinger nameservers with `malcolm.ns.cloudflare.com` and `ophelia.ns.cloudflare.com`; registration remains at Hostinger. Both 1.1.1.1 and 8.8.8.8 returned the new delegation and all six original website/email values (12/12 checks). Apex and www HTTPS returned 200. No test email was sent.
 
 The existing A record (`2.57.91.91`), www CNAME, staging DKIM, staging SPF, return-path MX and tracking CNAME were preserved as DNS-only records. The automatic scan missed the four email records, which were imported from the inspected Hostinger table. Website TTL is Cloudflare Auto; email TTLs remain 3600. No DS record was present at change time. The original record snapshot is retained privately at `.local/assets/hostinger-dns-before.json`.
-
-Historical storage-only setup evidence is in [r2-storage-evidence.json](r2-storage-evidence.json). The current application acceptance is in [r2-cutover-evidence.json](r2-cutover-evidence.json). This work refreshes affected acceptance evidence without adding unverified completions to the 767-item ledger.
