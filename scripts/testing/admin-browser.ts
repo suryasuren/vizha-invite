@@ -45,15 +45,27 @@ await withIsolatedTestDatabase(async (env) => {
     errors: string[] = [];
   try {
     let ready = false;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 360 && server.exitCode === null; i++) {
       try {
-        if ((await fetch(`${config.origin}/admin/login/`)).ok) {
+        if (
+          (
+            await fetch(`${config.origin}/admin/login/`, {
+              signal: AbortSignal.timeout(60000),
+            })
+          ).ok
+        ) {
           ready = true;
           break;
         }
       } catch {}
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
+    if (!ready)
+      console.error(
+        (await readFile("performance-results/admin/server.log", "utf8")).slice(
+          -4000,
+        ),
+      );
     assert(ready, "Admin browser server ready");
     browser = await chromium.launch({ channel: "chrome" });
     const context = await browser.newContext({ acceptDownloads: true });
