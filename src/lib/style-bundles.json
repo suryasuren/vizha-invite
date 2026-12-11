@@ -3,7 +3,7 @@
     "/assets/style-bundles/home-eb6e43d985de3bf1.css"
   ],
   "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/catalogue-gallery.css": [
-    "/assets/style-bundles/catalogue-f22c4469ad480bc9.css"
+    "/assets/style-bundles/catalogue-5ae21d861e1d3dd6.css"
   ],
   "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/cart.css": [
     "/assets/style-bundles/cart-c89478d969e214eb.css"
@@ -17,5 +17,7 @@
   "/assets/storefront.css|/login/login.css": [
     "/assets/style-bundles/login-6b3ed7e0fac42d6a.css"
   ],
-  "/account/account.css": ["/assets/style-bundles/account-d74a299220bc8fbc.css"]
+  "/account/account.css": [
+    "/assets/style-bundles/account-d74a299220bc8fbc.css"
+  ]
 }

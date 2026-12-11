@@ -714,11 +714,7 @@ export default function initialize(scope, services) {
         let cached = cardNodes.get(product.id);
         if (!cached || cached.signature !== signature) {
           const template = document.createElement("template");
-          template.innerHTML = catalogueCardMarkup(
-            product,
-            index,
-            saved.has(product.id),
-          );
+          template.innerHTML = catalogueCardMarkup(product, index);
           cached = { element: template.content.firstElementChild, signature };
           cardNodes.set(product.id, cached);
         }
