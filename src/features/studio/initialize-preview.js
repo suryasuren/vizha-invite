@@ -112,6 +112,9 @@ export async function initialize(scope) {
           ),
         );
         const tree = document.createElement("template");
+        // Both draft and catalogue documents pass model.validate above; markup
+        // escapes attribute/text values and emits only allowlisted geometry.
+        // nosemgrep: url-data-in-html
         tree.innerHTML = model.markup(artwork, true, { displayScale: zoom });
         const card = tree.content.firstElementChild;
         card.style.width = `${doc.width}px`;

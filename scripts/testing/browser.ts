@@ -761,6 +761,7 @@ await withIsolatedTestDatabase(async (env) => {
       await page.goto(`${base.origin}/account/#orders`);
       await page.locator("[data-ready=true]").waitFor();
       await page.locator(".account-order-card").waitFor();
+      await page.locator(".account-order-card summary").click();
       assert.match(
         await page.locator(".account-order-card").innerText(),
         new RegExp(`pay_${id}`),
