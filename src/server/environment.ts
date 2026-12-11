@@ -39,8 +39,7 @@ export function backendConfig(env: NodeJS.ProcessEnv = process.env) {
     environment === "production" &&
     (env.NODE_ENV !== "production" ||
       env.PRODUCTION_RELEASE !== "true" ||
-      local ||
-      (env.CONTEXT && env.CONTEXT !== "production"))
+      local)
   )
     throw new BackendError("Production backend is disabled in this runtime.");
   if (environment === "staging" && origin === env.PRODUCTION_APP_ORIGIN)

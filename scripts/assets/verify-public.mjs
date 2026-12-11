@@ -25,7 +25,7 @@ await Promise.all(
         const response = await fetch(
           `${origin}/${object.key.split("/").map(encodeURIComponent).join("/")}`,
           {
-            headers: { Origin: "https://vizha-readiness-1a7b6313.netlify.app" },
+            headers: { Origin: "https://staging.vizhainvites.com" },
             redirect: "error",
             signal: AbortSignal.timeout(60000),
           },

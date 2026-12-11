@@ -14,7 +14,7 @@ import { sendPreviewOnce } from "../../scripts/lib/send-preview-once.mjs";
 const configured = {
   RESEND_API_KEY: "re_example_secret",
   RESEND_TEST_EMAIL: "owner@example.com",
-  SITE_URL: "https://vizhainvite.netlify.app",
+  SITE_URL: "https://vizhainvites.com",
 };
 
 test("test defaults need no domain and the readiness report never reveals credentials", () => {
@@ -29,10 +29,7 @@ test("test defaults need no domain and the readiness report never reveals creden
   assert(
     configurationReport({}).errors.some((e) => e.includes("RESEND_TEST_EMAIL")),
   );
-  assert.equal(
-    configuredSiteURL(configured),
-    "https://vizhainvite.netlify.app",
-  );
+  assert.equal(configuredSiteURL(configured), "https://vizhainvites.com");
 });
 
 test("configuration rejects header injection, invalid modes, public secrets and placeholder origins", () => {

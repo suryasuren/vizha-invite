@@ -38,8 +38,5 @@ export const GET = observed("catalogue.read", async (request: Request) => {
   } catch (error) {
     response = apiError(error);
   }
-  // The Netlify Next adapter otherwise varies only on its own query parameters.
-  // Include duplicates and malformed values so cached success cannot hide rejection.
-  response.headers.set("Netlify-Vary", "query");
   return response;
 });

@@ -7,7 +7,7 @@ assert(origin && new URL(origin).origin === origin);
 assert(
   (new URL(origin).hostname === "127.0.0.1" &&
     new URL(origin).protocol === "http:") ||
-    origin === "https://vizha-readiness-1a7b6313.netlify.app",
+    origin === "https://staging.vizhainvites.com",
   "Only isolated local or approved hosted staging is supported",
 );
 const payloads = [

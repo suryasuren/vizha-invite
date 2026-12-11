@@ -242,15 +242,13 @@ for (const [
     responses,
     "x-auth-policy": auth,
     "x-rate-policy": rate,
-    "x-hosted-ingress-policy":
-      "Netlify: 240 requests per 60 seconds per domain and client IP across /api paths, in addition to account/action limits. Enforcement can lag by up to 10 seconds. Excess requests are rewritten to a no-store JSON 429 with Retry-After: 60.",
     "x-idempotency-policy": replay,
     "x-body-limit-bytes": input ? bodyBytes : 0,
     "x-timeout-policy": path.startsWith("/admin/")
       ? "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
       : path.startsWith("/photo-uploads/")
         ? "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
-        : "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Netlify synchronous execution has a 60-second hard ceiling. Pre-invocation uploads are host-buffered; isolated staging returned HTTP 408 after approximately 60 seconds without upload progress. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+        : "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
     "x-production-checkout": path.startsWith("/payments/")
       ? "Disabled until production payment and delivery release acceptance."
       : undefined,

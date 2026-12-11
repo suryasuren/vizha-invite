@@ -56,8 +56,8 @@ const config: NextConfig = {
     ],
     "/downloads/invoices/*": ["./src/server/commerce/invoice-fonts/**/*"],
   },
-  // Keep the Netlify server function under its 250 MB limit: these folders are
-  // never read at runtime (public/ is served by the CDN, not the function).
+  // Keep the server bundle small: these folders are never read at runtime
+  // (public assets are served statically or from the asset CDN).
   outputFileTracingExcludes: {
     "*": [
       "design-assets/**",
@@ -79,7 +79,6 @@ const config: NextConfig = {
       "node_modules/lighthouse/**",
       "node_modules/typescript/**",
       "node_modules/eslint*/**",
-      "node_modules/@netlify/plugin-nextjs/**",
     ],
   },
   poweredByHeader: false,

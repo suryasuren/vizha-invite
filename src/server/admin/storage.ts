@@ -41,11 +41,7 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
   const bucket = env("BUCKET");
   if (!bucket) {
     // Never silently write to an ephemeral filesystem on a hosted runtime.
-    if (
-      !config.local ||
-      config.environment !== "staging" ||
-      process.env.NETLIFY
-    )
+    if (!config.local || config.environment !== "staging")
       throw new BackendError(
         "Private template storage is not configured.",
         503,

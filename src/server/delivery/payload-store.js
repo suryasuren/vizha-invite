@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile, link, unlink } from "node:fs/promises";
 import { join } from "node:path";
-import { blobBackend, getStore } from "../storage/blobs.js";
+import { getStore } from "../storage/blobs.js";
 import { attachmentBudget, mailbox } from "./config.js";
 
 const payloadLimit = attachmentBudget + 2 * 1024 * 1024;
@@ -55,7 +55,7 @@ export function validateDeliveryPayload(value) {
 // Private worker storage. No URLs, credentials or ciphertext reach browser APIs.
 // Local storage is explicit and used only by isolated tests, never as a fallback.
 /**
- * @param {{environment: string, dataKey: string, keyId?: string, previousKeys?: Record<string, string>, storage?: string, siteID?: string, token?: string}} options
+ * @param {{environment: string, dataKey: string, keyId?: string, previousKeys?: Record<string, string>, storage?: string}} options
  * @param {string} [directory]
  */
 export function deliveryPayloadStore(
@@ -64,9 +64,7 @@ export function deliveryPayloadStore(
     dataKey,
     keyId = "initial",
     previousKeys = {},
-    storage = blobBackend(),
-    siteID,
-    token,
+    storage = "postgres",
   },
   directory,
 ) {
@@ -74,13 +72,7 @@ export function deliveryPayloadStore(
     !["staging", "production"].includes(environment) ||
     typeof dataKey !== "string" ||
     !/^[0-9a-f]{64}$/i.test(dataKey) ||
-    !["netlify", "postgres", "local"].includes(storage) ||
-    ((siteID !== undefined || token !== undefined) &&
-      (typeof siteID !== "string" ||
-        !identifier.test(siteID) ||
-        typeof token !== "string" ||
-        !token ||
-        /\s/.test(token))) ||
+    !["postgres", "local"].includes(storage) ||
     !/^[a-zA-Z0-9_-]{1,32}$/.test(keyId) ||
     !previousKeys ||
     typeof previousKeys !== "object" ||
@@ -93,19 +85,11 @@ export function deliveryPayloadStore(
         typeof secret !== "string" ||
         !/^[0-9a-f]{64}$/i.test(secret),
     ) ||
-    (storage === "local" &&
-      (environment !== "staging" || !directory || process.env.NETLIFY))
+    (storage === "local" && (environment !== "staging" || !directory))
   )
     throw Error("Private delivery storage is not configured.");
   const namespace = `invitation-payloads-${environment}-v1`;
-  const remote =
-    storage !== "local"
-      ? getStore({
-          name: namespace,
-          consistency: "strong",
-          ...(siteID ? { siteID, token } : {}),
-        })
-      : null;
+  const remote = storage !== "local" ? getStore({ name: namespace }) : null;
   const key = Buffer.from(dataKey, "hex");
   const keys = new Map(
     Object.entries({ ...previousKeys, [keyId]: dataKey }).map(

@@ -20,15 +20,13 @@ export const requestPolicies = {
 export function trustedClientAddress(
   request: Request,
   local: boolean,
-  netlify = process.env.NETLIFY === "true",
   trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase(),
 ) {
   if (local) return "127.0.0.1";
-  // Another host's proxy header is trusted only when explicitly configured after
-  // verifying that the host overwrites it (never a client-appendable list).
-  const header = netlify
-    ? "x-nf-client-connection-ip"
-    : trustedHeader && /^[a-z0-9-]{1,64}$/.test(trustedHeader)
+  // A proxy header is trusted only when explicitly configured after verifying
+  // that the hosting edge overwrites it (never a client-appendable list).
+  const header =
+    trustedHeader && /^[a-z0-9-]{1,64}$/.test(trustedHeader)
       ? trustedHeader
       : null;
   const address = header ? request.headers.get(header)?.trim() : null;

@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import nextEnv from "@next/env";
-import { blobBackend, getStore } from "../../src/server/storage/blobs.js";
 import { backendConfig } from "../../src/server/environment";
 import {
   createPool,
@@ -20,17 +19,6 @@ const environment = backendConfig();
 const payments = paymentConfig();
 if (environment.environment !== "staging" || payments.storage === "local")
   throw Error("This recovery command is restricted to hosted test payments.");
-const siteID = process.env.NETLIFY_SITE_ID;
-const token = process.env.NETLIFY_AUTH_TOKEN;
-// Netlify Blobs needs explicit site credentials outside the host; the
-// PostgreSQL object store uses the environment's database configuration.
-if (
-  blobBackend() === "netlify" &&
-  (!siteID || !/^[a-f0-9-]{36}$/.test(siteID) || !token)
-)
-  throw Error(
-    "Supply the authorized site and token privately through the environment.",
-  );
 const pool = createPool(environment);
 try {
   await assertDatabaseIdentity(pool, environment);
@@ -40,14 +28,7 @@ try {
     [userId],
   );
   if (user.rowCount !== 1) throw Error("Verified account required.");
-  const store = paymentStore(payments, undefined, {
-    storeFactory: (options) =>
-      getStore({
-        ...(typeof options === "string" ? { name: options } : options),
-        siteID,
-        token,
-      }),
-  });
+  const store = paymentStore(payments);
   const api = razorpayClient(payments, (url, options) => {
     if (options?.method !== "GET")
       throw Error(

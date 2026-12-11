@@ -1,5 +1,4 @@
 import { deliverySettings, mailbox } from "./config.js";
-import { blobBackend } from "../storage/blobs.js";
 
 export function deliveryWorkerConfig(backend, env = process.env) {
   if (!["staging", "production"].includes(backend.environment))
@@ -32,8 +31,6 @@ export function deliveryWorkerConfig(backend, env = process.env) {
     throw Error("Delivery test recipient must be enabled for Staging.");
   const dataKey = value("PAYLOAD_KEY");
   const keyId = value("PAYLOAD_KEY_ID");
-  const siteID = value("BLOBS_SITE_ID");
-  const token = value("BLOBS_TOKEN");
   let previousKeys;
   try {
     previousKeys = JSON.parse(value("PREVIOUS_PAYLOAD_KEYS") || "{}");
@@ -43,11 +40,6 @@ export function deliveryWorkerConfig(backend, env = process.env) {
   if (
     !/^[0-9a-f]{64}$/i.test(dataKey) ||
     !/^[a-zA-Z0-9_-]{1,32}$/.test(keyId) ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      siteID,
-    ) ||
-    !token ||
-    /\s/.test(token) ||
     !previousKeys ||
     typeof previousKeys !== "object" ||
     Array.isArray(previousKeys) ||
@@ -79,16 +71,9 @@ export function deliveryWorkerConfig(backend, env = process.env) {
     throw Error(
       "Delivery keys must be distinct from other purposes and environments.",
     );
-  for (const key of [
-    "RESEND_API_KEY",
-    "PAYLOAD_KEY",
-    "BLOBS_SITE_ID",
-    "BLOBS_TOKEN",
-  ])
+  for (const key of ["RESEND_API_KEY", "PAYLOAD_KEY"])
     if (value(key) === env[`${other}_DELIVERY_${key}`]?.trim())
-      throw Error(
-        "Delivery environments must use separate credentials and sites.",
-      );
+      throw Error("Delivery environments must use separate credentials.");
   const siteURL = new URL(backend.origin);
   if (siteURL.protocol !== "https:" || siteURL.origin !== backend.origin)
     throw Error("Delivery email links require the configured HTTPS website.");
@@ -100,9 +85,7 @@ export function deliveryWorkerConfig(backend, env = process.env) {
       dataKey,
       keyId,
       previousKeys,
-      siteID,
-      token,
-      storage: blobBackend(env),
+      storage: "postgres",
     },
   };
 }

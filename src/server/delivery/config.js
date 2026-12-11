@@ -49,7 +49,7 @@ export function deliverySettings(env = process.env) {
 }
 
 export function configuredSiteURL(env = process.env) {
-  const url = new URL(env.SITE_URL || "https://vizhainvite.netlify.app");
+  const url = new URL(env.SITE_URL || "https://vizhainvites.com");
   if (
     url.protocol !== "https:" ||
     url.username ||

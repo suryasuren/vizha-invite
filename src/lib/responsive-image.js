@@ -12,7 +12,7 @@ export const catalogueImageOrigin = "https://assets.vizhainvites.com";
 // Presentation only: saved documents and full-resolution export sources stay intact.
 export function responsiveImageProps(source, width, height, sizes) {
   // Hosted catalogue artwork: resize through the same-origin image optimizer
-  // (Netlify Image CDN in production) from the largest prebuilt CDN variant.
+  // (Next.js image optimizer) from the largest prebuilt CDN variant.
   // Same-origin delivery avoids a separate connection before the main image
   // and lets the optimizer serve AVIF/WebP at exactly the rendered width.
   const stored = /^\/assets\/catalogue\/([a-f0-9]{64})\.webp$/.exec(source);

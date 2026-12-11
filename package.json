@@ -26,9 +26,9 @@
     "test:lighthouse": "npm run test:quality -- lighthouse",
     "typecheck": "tsc --noEmit && npm run typecheck:backend",
     "typecheck:backend": "tsc --project tsconfig.backend.json --noEmit",
-    "lint": "eslint src netlify tests/unit tests/migration tests/backend next.config.ts",
-    "format": "prettier --write src netlify tests next.config.ts eslint.config.mjs",
-    "format:check": "prettier --check src netlify tests next.config.ts eslint.config.mjs",
+    "lint": "eslint src tests/unit tests/migration tests/backend next.config.ts",
+    "format": "prettier --write src tests next.config.ts eslint.config.mjs",
+    "format:check": "prettier --check src tests next.config.ts eslint.config.mjs",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "payments:check": "node scripts/check-payment-config.mjs",
     "test:payments": "npm run test:quality -- payments",
@@ -65,7 +65,6 @@
     "test:admin:browser": "tsx scripts/backend/admin-browser.ts"
   },
   "devDependencies": {
-    "@netlify/plugin-nextjs": "^5.16.6",
     "@types/node": "26.6.6",
     "@types/pdfkit": "^0.17.7",
     "@types/pg": "8.23.1",
@@ -85,7 +84,6 @@
   "dependencies": {
     "@aws-sdk/client-s3": "3.1172.0",
     "@aws-sdk/s3-request-presigner": "3.1172.0",
-    "@netlify/blobs": "^11.1.9",
     "@next/env": "16.4.6",
     "ag-psd": "34.2.3",
     "better-auth": "1.7.23",

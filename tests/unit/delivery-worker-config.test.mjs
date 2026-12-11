@@ -16,8 +16,6 @@ const fixture = (prefix = "STAGING") =>
       TEST_EMAIL: "operator@example.com",
       PAYLOAD_KEY: "a".repeat(64),
       PAYLOAD_KEY_ID: "release-1",
-      BLOBS_SITE_ID: "11111111-1111-4111-8111-111111111111",
-      BLOBS_TOKEN: "test-storage-token",
     }).map(([key, value]) => [`${prefix}_DELIVERY_${key}`, value]),
   );
 
@@ -28,13 +26,8 @@ test("worker configuration keeps staging test-only and separates production sett
   });
   assert.equal(staging.sender.EMAIL_DELIVERY_MODE, "test");
   assert.equal(staging.sender.RESEND_TEST_EMAIL, backend.emailAllowlist[0]);
-  // Durable storage follows the host: Netlify Blobs on Netlify, PostgreSQL elsewhere.
+  // Delivery payloads are stored in the environment's PostgreSQL database.
   assert.equal(staging.payloads.storage, "postgres");
-  assert.equal(
-    deliveryWorkerConfig(backend, { ...fixture(), NETLIFY: "true" }).payloads
-      .storage,
-    "netlify",
-  );
   assert.equal(staging.siteURL, backend.origin);
   const production = deliveryWorkerConfig(
     {
@@ -54,8 +47,6 @@ test("worker refuses missing, shared, public and malformed credentials before wo
     "RESEND_API_KEY",
     "PAYLOAD_KEY",
     "PAYLOAD_KEY_ID",
-    "BLOBS_SITE_ID",
-    "BLOBS_TOKEN",
     "TEST_EMAIL",
   ]) {
     const env = fixture();
@@ -67,11 +58,6 @@ test("worker refuses missing, shared, public and malformed credentials before wo
     { PAYMENT_DATA_KEY: "A".repeat(64) },
     { PRODUCTION_DELIVERY_PAYLOAD_KEY: "a".repeat(64) },
     { PRODUCTION_DELIVERY_RESEND_API_KEY: "test-provider-key" },
-    {
-      PRODUCTION_DELIVERY_BLOBS_SITE_ID:
-        fixture().STAGING_DELIVERY_BLOBS_SITE_ID,
-    },
-    { PRODUCTION_DELIVERY_BLOBS_TOKEN: "test-storage-token" },
     { NEXT_PUBLIC_DELIVERY_PAYLOAD_KEY: "secret" },
     { STAGING_DELIVERY_PREVIOUS_PAYLOAD_KEYS: "not-json" },
     { STAGING_DELIVERY_PREVIOUS_PAYLOAD_KEYS: "[]" },
@@ -81,7 +67,6 @@ test("worker refuses missing, shared, public and malformed credentials before wo
         old: "A".repeat(64),
       }),
     },
-    { STAGING_DELIVERY_BLOBS_SITE_ID: "-".repeat(36) },
   ])
     assert.throws(() =>
       deliveryWorkerConfig(backend, { ...fixture(), ...other }),

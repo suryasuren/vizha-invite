@@ -13,12 +13,12 @@ import { getStore } from "../storage/blobs.js";
 /**
  * @param {object} config
  * @param {string} [directory]
- * @param {{timeoutMs?: number, fetcher?: typeof fetch, storeFactory?: typeof getStore, signal?: AbortSignal}} [options]
+ * @param {{timeoutMs?: number, storeFactory?: typeof getStore, signal?: AbortSignal}} [options]
  */
 export function paymentStore(
   config,
   directory = resolve(/*turbopackIgnore: true*/ process.cwd(), ".payment-data"),
-  { timeoutMs = 5000, fetcher = fetch, storeFactory = getStore, signal } = {},
+  { timeoutMs = 5000, storeFactory = getStore, signal } = {},
 ) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 5000)
     throw new TypeError("Invalid payment storage deadline.");
@@ -27,45 +27,27 @@ export function paymentStore(
     .digest("hex")
     .slice(0, 16);
   const hosted = config.storage !== "local";
+  // Bound each object-store call by the payment deadline and the caller's
+  // cancellation signal so a stalled database never holds a request open.
   async function remoteOperation(action) {
-    const controller = new AbortController();
-    const cancellation = signal
-      ? AbortSignal.any([controller.signal, signal])
-      : controller.signal;
+    if (signal?.aborted) throw signal.reason;
     let timer;
+    let onAbort;
     const deadline = new Promise((_, reject) => {
       timer = setTimeout(() => {
         const error = new Error("Payment storage deadline exceeded.");
         error.code = "ETIMEDOUT";
-        controller.abort(error);
         reject(error);
       }, timeoutMs);
+      onAbort = () => reject(signal.reason);
+      signal?.addEventListener("abort", onAbort, { once: true });
     });
     try {
-      const remote = storeFactory({
-        name: `payments-test-${namespace}`,
-        consistency: "strong",
-        fetch: async (url, options) => {
-          // The SDK retries thrown network failures. A terminal 408 prevents
-          // those retries from starting more network work after our deadline.
-          if (cancellation.aborted) return new Response(null, { status: 408 });
-          try {
-            return await fetcher(url, {
-              ...options,
-              cache: "no-store",
-              signal: cancellation,
-            });
-          } catch (error) {
-            if (cancellation.aborted)
-              return new Response(null, { status: 408 });
-            throw error;
-          }
-        },
-      });
+      const remote = storeFactory({ name: `payments-test-${namespace}` });
       return await Promise.race([action(remote), deadline]);
     } finally {
       clearTimeout(timer);
-      controller.abort();
+      signal?.removeEventListener("abort", onAbort);
     }
   }
   const root = join(directory, namespace);

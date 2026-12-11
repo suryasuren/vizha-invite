@@ -13,7 +13,7 @@ import {
 import { createHash } from "node:crypto";
 import { databaseRenderAssets } from "./database-catalogue.mjs";
 
-// Run in an isolated Chromium worker, not a short-lived Netlify request.
+// Run in an isolated Chromium worker, not inside a web request.
 // Only packaged shared assets, data URIs and checksum-verified database artwork are allowed.
 /**
  * @param {import("playwright").Browser} browser

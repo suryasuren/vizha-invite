@@ -5,8 +5,7 @@
   },
   "include": [
     "scripts/backend/**/*.ts",
-    "tests/**/*.ts",
-    "netlify/functions/**/*.mts"
+    "tests/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

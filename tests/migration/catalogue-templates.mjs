@@ -6,7 +6,7 @@ const origin = process.env.AUDIT_URL;
 assert(
   origin &&
     (["127.0.0.1", "localhost"].includes(new URL(origin).hostname) ||
-      origin === "https://six-batches--vizha-readiness-1a7b6313.netlify.app"),
+      origin === "https://staging.vizhainvites.com"),
 );
 const results = [];
 for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {

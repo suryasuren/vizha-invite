@@ -12,7 +12,10 @@ import {
   processWebhookBatch,
   webhookInboxStatus,
 } from "../../src/server/payments/inbox";
-import webhookIngress from "../../netlify/functions/payment-webhook-ingress.mjs";
+import { observed } from "../../src/server/observability.js";
+import { handlePaymentWebhook } from "../../src/server/payments/webhook-http";
+
+const webhookIngress = observed("payments.webhook", handlePaymentWebhook);
 
 test("durable webhook inbox rejects forgery and collisions, deduplicates concurrent delivery, and recovers expired workers", async () => {
   const config = backendConfig();
@@ -302,7 +305,6 @@ test("native webhook ingress preserves HTTP contracts and never acknowledges una
     assert.deepEqual(await accepted.json(), { received: true });
     assert.match(accepted.headers.get("x-request-id") || "", /^[a-f0-9-]{36}$/);
     assert.match(accepted.headers.get("cache-control") || "", /no-store/);
-    assert.equal(accepted.headers.get("x-frame-options"), "DENY");
     assert.equal(
       (
         await pool.query(

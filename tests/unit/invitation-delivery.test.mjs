@@ -27,7 +27,7 @@ const order = () => ({
   customer: { name: "Sample customer", email: "owner@example.com" },
   items: [item()],
 });
-const siteURL = "https://vizhainvite.netlify.app/";
+const siteURL = "https://vizhainvites.com/";
 const png = await sharp({
   create: { width: 1440, height: 1920, channels: 3, background: "white" },
 })

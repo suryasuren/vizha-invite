@@ -2,7 +2,7 @@ import { mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 
-// Local test receipts only. Never use the ephemeral Netlify filesystem as a ledger.
+// Local test receipts only. Never use a hosted server's ephemeral filesystem as a ledger.
 export async function sendPreviewOnce({
   message,
   folder,

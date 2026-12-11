@@ -440,20 +440,27 @@ test("request limits ignore forged proxy headers and reject writes before mutati
     headers: {
       "x-forwarded-for": "203.0.113.1",
       "x-real-ip": "203.0.113.2",
-      "x-nf-client-connection-ip": "203.0.113.3",
+      "cf-connecting-ip": "203.0.113.3",
     },
   });
-  assert.equal(trustedClientAddress(forged, false, false), "unknown");
-  assert.equal(trustedClientAddress(forged, true, true), "127.0.0.1");
-  assert.equal(trustedClientAddress(forged, false, true), "203.0.113.3");
+  assert.equal(trustedClientAddress(forged, false, ""), "unknown");
+  assert.equal(trustedClientAddress(forged, false, "Bad Header!"), "unknown");
+  assert.equal(
+    trustedClientAddress(forged, true, "cf-connecting-ip"),
+    "127.0.0.1",
+  );
+  assert.equal(
+    trustedClientAddress(forged, false, "cf-connecting-ip"),
+    "203.0.113.3",
+  );
   for (const address of ["", "spoofed", "203.0.113.1, 203.0.113.2"])
     assert.equal(
       trustedClientAddress(
         new Request(config.origin, {
-          headers: { "x-nf-client-connection-ip": address },
+          headers: { "cf-connecting-ip": address },
         }),
         false,
-        true,
+        "cf-connecting-ip",
       ),
       "unknown",
     );

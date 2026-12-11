@@ -8,7 +8,7 @@ const origin = new URL(base);
 assert.equal(origin.origin, base);
 assert(
   (origin.protocol === "http:" && origin.hostname === "127.0.0.1") ||
-    base === "https://vizha-readiness-1a7b6313.netlify.app",
+    base === "https://staging.vizhainvites.com",
   "Only local tests and the approved isolated staging site are allowed",
 );
 await mkdir("performance-results", { recursive: true });

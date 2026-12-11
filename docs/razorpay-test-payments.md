@@ -15,8 +15,8 @@ Start the app, add an invitation, save contact details, and choose **Review orde
 ## Dashboard and deployed test setup
 
 1. Keep the Razorpay Dashboard in **Test Mode**. Configure automatic capture in the account's payment capture settings. Authorization alone is not treated as payment success by this application.
-2. In the Netlify Functions environment, configure the test credentials, `PAYMENT_DATA_KEY`, and `RAZORPAY_WEBHOOK_SECRET`, with `PAYMENT_STORE=netlify`. Set the correct `SITE_URL`. Do not deploy `.env.local`. Keep local storage off on Netlify: function disks are ephemeral.
-3. Deploy the application to the intended HTTPS test origin. The store uses site-wide Netlify Blobs, strong reads and atomic conditional inserts, with AES-256-GCM encryption. It survives deploys and isolates namespaces by API key ID. The runtime needs the normal Netlify Blobs context from the official Next.js adapter. Check storage from the deployed runtime before accepting test orders.
+2. In the Render service environment, configure the test credentials, `PAYMENT_DATA_KEY`, and `RAZORPAY_WEBHOOK_SECRET`, with `PAYMENT_STORE=postgres`. Set the correct `SITE_URL`. Do not deploy `.env.local`. Never use local storage on a hosted server: its disk is ephemeral.
+3. Deploy the application to the intended HTTPS test origin. The store uses the environment's PostgreSQL `object_store` table with atomic conditional inserts and AES-256-GCM encryption. It survives deploys and isolates namespaces by API key ID. Check storage from the deployed runtime before accepting test orders.
 4. Add a Test Mode webhook in Razorpay for `https://YOUR-TEST-HOST/api/payments/webhook/` (include the trailing slash). Use the exact configured `RAZORPAY_WEBHOOK_SECRET`. Select `payment.captured`, `payment.failed`, `order.paid`, and optionally `refund.processed`.
 5. Verify an actual webhook delivery in the Dashboard after a test checkout. Localhost cannot receive Razorpay webhooks directly. A local signed-payload test does not establish end-to-end delivery from Razorpay.
 6. Use a test bank's **Success** and **Failure** buttons or the test card details in the official documentation. Payment-method availability is controlled by the merchant account and Razorpay; the preference on the cart is not a promise that every method is enabled. Never enter real bank/card credentials for this test.
@@ -46,4 +46,3 @@ Live rollout is a separate change: merchant approval, the real tax/invoice polic
 - [Razorpay integration best practices](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/best-practices/)
 - [Webhook validation, duplicates and event ordering](https://razorpay.com/docs/webhooks/validate-test/)
 - [Order receipt lookup](https://razorpay.com/docs/api/orders/fetch-all/)
-- [Netlify Blobs conditional writes and consistency](https://docs.netlify.com/build/data-and-storage/netlify-blobs/)

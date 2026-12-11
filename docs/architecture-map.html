@@ -154,7 +154,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 <tbody>
 <tr><td>Product list, prices, categories</td><td>Supabase PostgreSQL</td><td>The app; shown on the site</td><td><span class="tag">Live</span></td></tr>
 <tr><td>Accounts, carts, orders, saved personalization</td><td>Supabase PostgreSQL</td><td>The app, per signed-in customer</td><td><span class="tag">Live</span></td></tr>
-<tr><td>Payment and delivery records</td><td>PostgreSQL <code>object_store</code>, encrypted</td><td>The app only</td><td><span class="tag">New</span> replaces Netlify Blobs</td></tr>
+<tr><td>Payment and delivery records</td><td>PostgreSQL <code>object_store</code>, encrypted</td><td>The app only</td><td>Survives deploys and restarts</td></tr>
 <tr><td>PSD templates uploaded in admin</td><td>Cloudflare R2 <code>vizha-sources-&lt;env&gt;</code>, folder <code>admin-templates/</code></td><td>Admins on the allowlist</td><td><span class="tag">Live on staging</span></td></tr>
 <tr><td>Archived design sources and references</td><td>Cloudflare R2 <code>vizha-sources-staging</code>, folder <code>sources/</code></td><td>Operators</td><td><span class="tag">Live</span></td></tr>
 <tr><td>Original PSD masters (early designs)</td><td>Supabase Storage <code>catalogue-source-private</code></td><td>Operators</td><td><span class="tag">Live</span></td></tr>

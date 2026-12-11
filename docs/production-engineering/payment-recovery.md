@@ -2,7 +2,7 @@
 
 Keep the immutable claim when an Orders request times out or its acknowledgement is lost. Never delete it to retry creation. The receipt is derived from the claim fingerprint and binds the verified account to authoritative purchase content.
 
-An authorized operator supplies the isolated staging configuration and Netlify site credential privately through the process environment. Do not put credentials in command arguments, repository files, tickets or CI logs. Use the claim fingerprint and the verified account's actual authentication ID; authentication IDs are opaque strings, not necessarily UUIDs.
+An authorized operator supplies the isolated staging configuration privately through the process environment. Do not put credentials in command arguments, repository files, tickets or CI logs. Use the claim fingerprint and the verified account's actual authentication ID; authentication IDs are opaque strings, not necessarily UUIDs.
 
 ```sh
 npx tsx scripts/backend/recover-payment.ts --reconcile CLAIM_FINGERPRINT VERIFIED_ACCOUNT_ID

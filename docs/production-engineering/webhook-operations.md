@@ -1,6 +1,6 @@
 # Durable payment webhook processing
 
-On Netlify, `payment-webhook-ingress.mts` serves the same `/api/payments/webhook/` URL through a small dedicated function. The Next.js route and native function share `handlePaymentWebhook`; the native path avoids starting authentication and page-rendering modules. Its pool is bounded to one connection per process. The configured application role and deployment identity are checked in the same SQL statement that inserts the event.
+The Next.js route `/api/payments/webhook/` calls `handlePaymentWebhook`. Its pool is bounded to one connection per process. The configured application role and deployment identity are checked in the same SQL statement that inserts the event.
 
 The webhook verifies the HMAC over the exact raw bytes using the current or
 retained previous secret, then validates the event schema. Supported events are
@@ -10,11 +10,10 @@ flag. It contains no raw customer payload, signature or webhook secret. A duplic
 ID with different bytes fails with 409; an identical retry preserves the job state.
 Unsupported events are acknowledged without work.
 
-`netlify/functions/payment-webhooks.mts` runs every minute on a published staging
-deployment in test-payment mode. Netlify does not expose scheduled functions as
-public URL invocations. Each run claims at most four independent jobs, with
+`src/server/jobs/payment-webhooks.ts` runs every minute inside the staging server
+(`VIZHA_SCHEDULER=true`) in test-payment mode. It has no public URL. Each run claims at most four independent jobs, with
 `SKIP LOCKED`, two-minute leases and a 24-second provider/storage cancellation
-signal. The platform has a 30-second execution limit. A hard interruption can
+signal. A hard interruption can
 leave a lease; a subsequent run recovers it. Database work is transactional, and
 late workers cannot acknowledge a replacement lease. Provider reconciliation and
 immutable business effects finish before the inbox becomes processed.

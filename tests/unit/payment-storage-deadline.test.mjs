@@ -1,46 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getStore } from "@netlify/blobs";
 import { paymentStore } from "../../src/server/payments/store.js";
 
 const config = {
   keyId: "rzp_test_deadlinefixture",
   dataKey: "cd".repeat(32),
-  storage: "netlify",
+  storage: "postgres",
 };
-const storeFactory = (options) =>
-  getStore({
-    ...options,
-    siteID: "deadline-fixture",
-    token: "no-provider-access",
-    edgeURL: "https://blobs.invalid",
-    uncachedEdgeURL: "https://blobs.invalid",
-  });
 const timeout = (error) => {
   assert.equal(error.code, "ETIMEDOUT");
   assert.equal(error.message, "Payment storage deadline exceeded.");
   return true;
 };
+const never = () => new Promise(() => {});
 
-test("hosted payment storage preserves atomic encrypted records through the real SDK", async () => {
+// In-memory stand-in for the PostgreSQL object store API.
+function memoryStores(records = new Map()) {
+  return (options) => ({
+    async get(key) {
+      assert.match(options.name, /^payments-test-[0-9a-f]{16}$/);
+      return records.get(key) ?? null;
+    },
+    async set(key, value, { onlyIfNew } = {}) {
+      if (onlyIfNew && records.has(key)) return { modified: false, etag: "" };
+      records.set(key, value);
+      return { modified: true, etag: "" };
+    },
+  });
+}
+
+test("hosted payment storage keeps atomic encrypted records", async () => {
   const records = new Map();
-  const fetcher = async (url, options) => {
-    assert.equal(new URL(url).hostname, "blobs.invalid");
-    assert(options.signal instanceof AbortSignal);
-    assert.equal(options.cache, "no-store");
-    const key = new URL(url).pathname;
-    if (options.method === "put") {
-      assert.equal(options.headers["if-none-match"], "*");
-      if (records.has(key)) return new Response(null, { status: 412 });
-      records.set(key, options.body);
-      return new Response(null, { status: 200 });
-    }
-    assert.equal(options.method, "get");
-    return records.has(key)
-      ? new Response(records.get(key))
-      : new Response(null, { status: 404 });
-  };
-  const make = () => paymentStore(config, undefined, { fetcher, storeFactory });
+  const make = () =>
+    paymentStore(config, undefined, { storeFactory: memoryStores(records) });
   assert.equal(await make().get("absent"), null);
   const value = { owner: "private-fixture-owner", amount: 118 };
   const writes = await Promise.all(
@@ -51,68 +43,38 @@ test("hosted payment storage preserves atomic encrypted records through the real
   assert(![...records.values()].some((body) => body.includes(value.owner)));
 });
 
-test("stalled hosted reads stop at the deadline and abort underlying network work", async () => {
-  let requests = 0;
-  let signal;
-  const fetcher = async (_url, options) => {
-    requests++;
-    signal = options.signal;
-    return new Promise((_, reject) =>
-      signal.addEventListener("abort", () => reject(signal.reason), {
-        once: true,
-      }),
-    );
-  };
+test("stalled hosted reads stop at the deadline", async () => {
   const store = paymentStore(config, undefined, {
-    fetcher,
-    storeFactory,
+    storeFactory: () => ({ get: never }),
     timeoutMs: 25,
   });
   const started = performance.now();
   await assert.rejects(store.get("claim-fixture"), timeout);
   assert(performance.now() - started < 1000);
-  assert(signal.aborted);
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  assert.equal(
-    requests,
-    1,
-    "The SDK must not issue another network request after expiry",
-  );
 });
 
 test("a timed-out atomic write remains recoverable without repeating the write", async () => {
-  let encrypted;
-  let requests = 0;
-  const fetcher = async (_url, options) => {
-    requests++;
-    if (options.method === "get") return new Response(encrypted);
-    assert.equal(options.headers["if-none-match"], "*");
-    encrypted = options.body;
-    return new Promise((_, reject) =>
-      options.signal.addEventListener(
-        "abort",
-        () => reject(options.signal.reason),
-        { once: true },
-      ),
-    );
-  };
+  const records = new Map();
+  let writes = 0;
+  const memory = memoryStores(records);
   const store = paymentStore(config, undefined, {
-    fetcher,
-    storeFactory,
     timeoutMs: 25,
+    storeFactory: (options) => ({
+      ...memory(options),
+      async set(key, value) {
+        writes++;
+        records.set(key, value);
+        return never();
+      },
+    }),
   });
   const value = { receipt: "uncertain-fixture" };
   await assert.rejects(store.insert("claim-fixture", value), timeout);
-  assert.equal(requests, 1);
   assert.deepEqual(await store.get("claim-fixture"), value);
-  assert.equal(
-    requests,
-    2,
-    "Recovery reads the immutable claim; it does not repeat the write",
-  );
+  assert.equal(writes, 1, "Recovery reads the claim; it does not rewrite it");
 });
 
-test("payment storage rejects invalid deadlines before network access", () => {
+test("payment storage rejects invalid deadlines before storage access", () => {
   for (const timeoutMs of [0, -1, 5001, 1.5, Infinity, NaN])
     assert.throws(
       () => paymentStore(config, undefined, { timeoutMs }),
@@ -120,25 +82,20 @@ test("payment storage rejects invalid deadlines before network access", () => {
     );
 });
 
-test("worker cancellation aborts hosted storage without scheduling SDK retries", async () => {
+test("worker cancellation stops hosted storage calls", async () => {
   const controller = new AbortController();
-  let requests = 0;
+  let calls = 0;
   const store = paymentStore(config, undefined, {
-    storeFactory,
     signal: controller.signal,
-    fetcher: async (_url, options) => {
-      requests++;
-      return new Promise((_, reject) => {
-        options.signal.addEventListener(
-          "abort",
-          () => reject(options.signal.reason),
-          { once: true },
-        );
+    storeFactory: () => ({
+      get() {
+        calls++;
         controller.abort();
-      });
-    },
+        return never();
+      },
+    }),
   });
   await assert.rejects(store.get("cancelled-worker"));
   await assert.rejects(store.get("cancelled-worker"));
-  assert.equal(requests, 1);
+  assert.equal(calls, 1);
 });

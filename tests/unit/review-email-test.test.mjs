@@ -44,9 +44,9 @@ test("only same-origin local JSON requests may trigger test delivery", () => {
   assert(!localReviewRequest(request("https://untrusted.example"), env));
   assert(
     !localReviewRequest(
-      new Request("https://vizhainvite.netlify.app/api/dev/review-email/", {
+      new Request("https://vizhainvites.com/api/dev/review-email/", {
         headers: {
-          origin: "https://vizhainvite.netlify.app",
+          origin: "https://vizhainvites.com",
           "Content-Type": "application/json",
         },
       }),

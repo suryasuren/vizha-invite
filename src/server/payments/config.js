@@ -1,5 +1,4 @@
 import { statusErrorCode } from "../api/errors.js";
-import { blobBackend } from "../storage/blobs.js";
 export class PaymentError extends Error {
   constructor(message, status = 400, code = statusErrorCode(status)) {
     super(message);
@@ -19,11 +18,8 @@ export function paymentConfig(env = process.env, now = Date.now()) {
       "Test payments are not configured. Please try again later.",
       503,
     );
-  const storage = env.PAYMENT_STORE || blobBackend(env);
-  if (
-    !["local", "netlify", "postgres"].includes(storage) ||
-    (storage === "local" && env.NETLIFY)
-  )
+  const storage = env.PAYMENT_STORE || "postgres";
+  if (!["local", "postgres"].includes(storage))
     throw new PaymentError("Payment storage is not configured.", 503);
   const current = env.RAZORPAY_WEBHOOK_SECRET;
   const previous = env.RAZORPAY_WEBHOOK_SECRET_PREVIOUS;

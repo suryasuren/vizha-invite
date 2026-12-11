@@ -103,7 +103,7 @@ export async function handleAuth(
       }
     }
     const headers = new Headers(request.headers);
-    // Never trust arbitrary forwarded headers. Netlify supplies this header; local requests share a safe bucket.
+    // Never trust arbitrary forwarded headers; only the configured edge header is used.
     headers.set(
       "x-vizha-client-ip",
       trustedClientAddress(request, config.local),

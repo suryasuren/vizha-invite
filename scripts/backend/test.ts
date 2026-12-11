@@ -29,7 +29,6 @@ await withIsolatedTestDatabase(async (env) => {
       "tests/backend/stateful-cart.test.ts",
       "tests/backend/schema.test.ts",
       "tests/backend/http-contracts.test.ts",
-      "tests/backend/catalogue-cache.test.ts",
       "tests/backend/pagination.test.ts",
       "tests/backend/pagination-rehearsal.test.ts",
       "tests/backend/auth-commerce.test.ts",

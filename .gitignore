@@ -13,7 +13,6 @@ __pycache__/
 performance-results/
 
 .next/
-.netlify/
 *.tsbuildinfo
 .payment-data/
 .local/

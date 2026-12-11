@@ -1,15 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blobBackend, postgresStore } from "../../src/server/storage/blobs.js";
+import { getStore, postgresStore } from "../../src/server/storage/blobs.js";
 
-test("durable object storage follows the host unless chosen explicitly", () => {
-  assert.equal(blobBackend({}), "postgres");
-  assert.equal(blobBackend({ NETLIFY: "true" }), "netlify");
-  assert.equal(
-    blobBackend({ NETLIFY: "true", BLOB_STORE: "postgres" }),
-    "postgres",
-  );
-  assert.throws(() => blobBackend({ BLOB_STORE: "memory" }));
+test("durable object stores are PostgreSQL stores with validated names", () => {
+  assert.equal(typeof getStore("payments-test").get, "function");
+  assert.equal(typeof getStore({ name: "operations" }).list, "function");
+  assert.throws(() => getStore("Not Valid"));
 });
 
 test("postgres object store validates names, keys and values before querying", async () => {

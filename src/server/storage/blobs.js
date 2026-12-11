@@ -1,35 +1,18 @@
-import { getStore as netlifyStore } from "@netlify/blobs";
-
-// The subset of the Netlify Blobs store API that this application uses:
-// get, set/setJSON (optionally onlyIfNew), delete and prefix listing.
-// On Netlify the native store is used. Elsewhere (Render, local hosted tests)
-// the same API is served by the object_store table in the environment's own
-// PostgreSQL database, so no extra storage service is needed.
+// Durable key/value objects stored in the environment's own PostgreSQL
+// database (object_store table). Implements the small store API the payment,
+// delivery and operations modules use: get, set/setJSON (optionally
+// onlyIfNew), delete and prefix/directory listing.
 
 const PAGE_SIZE = 1000;
 const storeName = /^[a-z0-9-]{1,80}$/;
-
-/** @param {NodeJS.ProcessEnv} [env] */
-export function blobBackend(env = process.env) {
-  const backend =
-    env.BLOB_STORE || (env.NETLIFY === "true" ? "netlify" : "postgres");
-  if (backend !== "netlify" && backend !== "postgres")
-    throw Error("Invalid durable object storage.");
-  return backend;
-}
 
 async function runtimePool() {
   const { backend } = await import("../runtime");
   return backend().pool;
 }
 
-/**
- * Drop-in replacement for `getStore` from "@netlify/blobs".
- * @param {string | {name: string, [key: string]: unknown}} options
- */
-export function getStore(options, env = process.env) {
-  if (blobBackend(env) === "netlify")
-    return netlifyStore(/** @type {any} */ (options));
+/** @param {string | {name: string, [key: string]: unknown}} options */
+export function getStore(options) {
   return postgresStore(typeof options === "string" ? options : options.name);
 }
 
