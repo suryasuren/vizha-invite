@@ -31,7 +31,6 @@
 .vz-skeleton i::after,
 .vz-skeleton-block::after,
 .cart-layout[data-cart-loading] .cart-totals dd::after,
-[data-route-pending]::after,
 .vz-pending-bar::after {
   content: "";
   position: absolute;
@@ -102,7 +101,6 @@
   .vz-skeleton i::after,
   .vz-skeleton-block::after,
   .cart-layout[data-cart-loading] .cart-totals dd::after,
-  [data-route-pending]::after,
   .vz-pending-bar::after {
     animation: none;
     transform: none;
@@ -138,16 +136,6 @@
   .login-page button[aria-busy="true"]::after {
     animation: none;
   }
-}
-
-[data-route-pending] {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-[data-route-pending]::after {
-  border-radius: inherit;
-  pointer-events: none;
 }
 
 img[data-deferred-src],
