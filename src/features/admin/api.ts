@@ -35,7 +35,6 @@ export async function adminAPI<T>(
       (error as { status?: number }).status === 401 &&
       path.startsWith("/api/admin/")
     )
-      // Discard the private workspace and any cached data when its session expires.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/admin/login/");
     throw error;

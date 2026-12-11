@@ -39,7 +39,6 @@ try {
     appPassword: randomBytes(32).toString("hex"),
     migrationPassword: randomBytes(32).toString("hex"),
   };
-  // Persist generated credentials before any database change so a retry can recover.
   await writeFile(path, JSON.stringify(prepared, null, 2) + "\n", {
     mode: 0o600,
     flag: "wx",
@@ -108,14 +107,12 @@ try {
       await client.query("ROLLBACK");
       process.exitCode = 0;
     } else {
-      // Only generated hexadecimal passwords enter these DDL statements.
       await client.query(
         `CREATE ROLE vizha_staging_app LOGIN PASSWORD '${prepared.appPassword}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`,
       );
       await client.query(
         `CREATE ROLE vizha_staging_migrations LOGIN PASSWORD '${prepared.migrationPassword}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS`,
       );
-      // Transaction poolers do not preserve connection startup timeout settings.
       await client.query(
         "ALTER ROLE vizha_staging_app SET statement_timeout='15s'",
       );
@@ -151,7 +148,6 @@ try {
   if (identity.rows[0].name) await client.query("COMMIT");
 } catch (error) {
   await client?.query("ROLLBACK").catch(() => {});
-  // PostgreSQL errors can contain query text; never print credential-bearing DDL.
   console.error("Staging bootstrap failed; uncommitted changes rolled back.", {
     code: (error as NodeJS.ErrnoException).code || "BOOTSTRAP_GUARD",
   });

@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import type { AnchorHTMLAttributes } from "react";
 
-/** For destinations updated by a canvas or form controller after hydration. */
 export function LiveLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
   const router = useRouter();
   return (

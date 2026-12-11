@@ -40,7 +40,6 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
     process.env[`${prefix}_ADMIN_STORAGE_${name}`]?.trim() || "";
   const bucket = env("BUCKET");
   if (!bucket) {
-    // Never silently write to an ephemeral filesystem on a hosted runtime.
     if (!config.local || config.environment !== "staging")
       throw new BackendError(
         "Private template storage is not configured.",

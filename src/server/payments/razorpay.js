@@ -59,7 +59,6 @@ export function razorpayClient(
         throw Error("provider");
       return result;
     } catch {
-      // Never return provider bodies, credentials or customer information.
       throw new PaymentError(
         "Razorpay could not be reached. Check payment status before trying again.",
         502,

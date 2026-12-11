@@ -1,8 +1,3 @@
-// Durable key/value objects stored in the environment's own PostgreSQL
-// database (object_store table). Implements the small store API the payment,
-// delivery and operations modules use: get, set/setJSON (optionally
-// onlyIfNew), delete and prefix/directory listing.
-
 const PAGE_SIZE = 1000;
 const storeName = /^[a-z0-9-]{1,80}$/;
 

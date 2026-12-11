@@ -52,8 +52,6 @@ export function validateDeliveryPayload(value) {
   return bytes;
 }
 
-// Private worker storage. No URLs, credentials or ciphertext reach browser APIs.
-// Local storage is explicit and used only by isolated tests, never as a fallback.
 /**
  * @param {{environment: string, dataKey: string, keyId?: string, previousKeys?: Record<string, string>, storage?: string}} options
  * @param {string} [directory]

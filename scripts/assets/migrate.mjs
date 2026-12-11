@@ -11,7 +11,6 @@ export const buckets = Object.freeze({
 });
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-// Recompute the inventory on every run; a saved manifest never authorizes a path.
 export async function migrateAssets({
   root,
   storage,
@@ -143,7 +142,6 @@ async function main() {
           { abortSignal: AbortSignal.timeout(120000) },
         );
       } catch (error) {
-        // Another run may have uploaded the same immutable key. Always verify it.
         if (error.$metadata?.httpStatusCode !== 412) throw error;
       }
     },

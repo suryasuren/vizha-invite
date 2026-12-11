@@ -108,7 +108,6 @@ export function prepareOrder(payload, products = []) {
         );
       }
       prices.push(product.price);
-      // Preserve the purchased draft; editable client prices are never trusted.
       return {
         id: item.id,
         design: product.id,
@@ -318,7 +317,6 @@ export function paymentService({
         verifiedAt: new Date().toISOString(),
       });
       await onReconciled(record, { status: "paid", payment: paid });
-      // Test payments never invoke live fulfilment, email delivery or publishing.
       return {
         status: "paid",
         orderId: record.orderId,
@@ -356,7 +354,6 @@ export function paymentService({
         throw new PaymentError("Order is not persisted yet. Retry event.", 503);
       return { received: true };
     }
-    // Fetch current state; late failed/authorized events cannot overwrite paid.
     const result = await reconcile(record);
     await store.insert(eventKey, {
       type: event.type,
@@ -383,8 +380,6 @@ export function paymentService({
           );
         return { ...publicOrder(record), ...(await reconcile(record)) };
       }
-      // Never automatically repeat an uncertain Orders POST after a crash/timeout.
-      // The receipt in the immutable claim supports operator reconciliation.
       const receipt = `vzt_${fingerprint.slice(0, 32)}`;
       const claimed = await store.insert(`claim-${fingerprint}`, {
         receipt,
@@ -433,7 +428,6 @@ export function paymentService({
         ) !== fingerprint
       )
         throw new PaymentError("Recovery claim could not be verified.", 503);
-      // Recovery never creates a provider order or releases the immutable claim.
       const order = await findClaimedOrder(claim.receipt);
       const record = await persistOrder(
         fingerprint,

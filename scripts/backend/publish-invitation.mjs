@@ -1,6 +1,4 @@
 import { matchesSupabaseProject } from "../../src/server/database/project-url.js";
-// Staging operator command. Upload/verify immutable objects before atomically
-// switching the catalogue. Customer records and previous revisions are retained.
 import nextEnv from "@next/env";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -334,7 +332,6 @@ try {
           [product.id, rev],
         )
       ).rows[0].document;
-      // jsonb normalizes key ordering; compare semantic JSON recursively via PostgreSQL.
       const matching = (
         await client.query(
           "SELECT document=$3::jsonb AS ok FROM product_template_revisions WHERE product_id=$1 AND revision=$2",

@@ -1,4 +1,3 @@
-// Public support contacts supplied by the owner on 6 December 2026.
 export const support = {
   email: "suryasuren19@gmail.com",
   whatsappLabel: "+91 80564 21958",

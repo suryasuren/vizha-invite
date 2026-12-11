@@ -1,5 +1,3 @@
-// Operator-only: convert the approved Photoshop component export to the existing
-// catalogue document contract. No application routes or customer data change.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
@@ -190,8 +188,6 @@ try {
     await document.fonts.ready;
     await Promise.all([...document.images].map((i) => i.decode()));
   });
-  // SVG and Canvas can disagree slightly on font advance widths. Fit against
-  // the actual renderer too, retaining the Photoshop component boxes.
   const svgMetrics = await page
     .locator(".studio-object svg text")
     .evaluateAll((nodes) =>

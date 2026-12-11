@@ -198,8 +198,6 @@ export default function initialize(scope, services) {
         }
       }
       services.VizhaStudioDOM.patch($("#canvas-wrap"), tree.content);
-      // Attribute serialization rounds CSS transforms; keep the fitted scale
-      // precise when reusing the initial artwork node.
       $("#canvas-wrap").firstElementChild.style.transform = `scale(${zoom})`;
       $("#canvas-wrap").firstElementChild.style.setProperty(
         "--studio-scale",
@@ -517,7 +515,6 @@ export default function initialize(scope, services) {
       if (isImportedTemplate(product)) {
         const template = core.validate(product.templateDocument);
         if (!template) throw Error("This invitation template is unavailable.");
-        // Load the fonts this design actually uses, before fitting edited wording.
         const custom = document.createElement("style");
         custom.textContent = core.customFonts(template);
         scope.appendBody(custom);
@@ -1143,7 +1140,6 @@ export default function initialize(scope, services) {
       scope
         .observe(ResizeObserver, () => {
           if (resizeFrame) return;
-          // Avoid layout writes during delivery and redundant fitting notifications.
           resizeFrame = scope.requestAnimationFrame(() => {
             resizeFrame = 0;
             if (doc && fitted && fittedZoom() !== zoom) fit();
@@ -1356,7 +1352,6 @@ export default function initialize(scope, services) {
       $("#design-title").textContent = product.name;
       document.title = `${product.name} · Vizha Studio`;
       if (params.has("edit")) {
-        // Working edits are reused only when their database version is current.
         invitation = cartStore.working(params.get("edit"));
         if (
           !invitation ||

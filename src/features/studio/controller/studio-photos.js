@@ -240,9 +240,7 @@ export default function initializePhotos(scope, services, api, esc) {
           );
           if (scope.disposed) return;
           Object.assign(photo, preview);
-        } catch {
-          /* Keep inaccessible browser files out of the gallery. */
-        }
+        } catch {}
       }
       uploads = uploads.filter((photo) => photo.src);
       renderGallery();

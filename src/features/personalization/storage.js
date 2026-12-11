@@ -1,5 +1,3 @@
-// Each invitation has its own working copy and an independent, committed cart snapshot.
-// Per-item keys avoid rewriting unrelated invitations when a second tab edits the cart.
 export const CART_PREFIX = "vizha-cart-v1:";
 const WORK_PREFIX = "vizha-personalization-v1:";
 const languages = ["ta", "te", "kn", "ml", "hi", "en"];
@@ -143,7 +141,6 @@ export function invitationStore(storage, validateDocument) {
         updatedAt: Math.max(Date.now(), (previous?.updatedAt || 0) + 1),
       };
       delete saved.cartRevision;
-      // Only the chosen language is purchased; alternate working drafts stay out of the cart.
       delete saved.languageDrafts;
       write(CART_PREFIX, saved);
       value.cartRevision = saved.updatedAt;

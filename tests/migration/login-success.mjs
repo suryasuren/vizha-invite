@@ -22,7 +22,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       });
       const errors = [];
       page.on("pageerror", (error) => {
-        // WebKit can block Next's development-only stack-frame overlay request.
         if (
           error.message.includes("/__nextjs_original-stack-frames") &&
           error.message.includes("access control checks")
@@ -93,7 +92,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         Date.now() - verificationStarted >= 2400,
         "Verification must show loading before success",
       );
-      // A duplicate submission must not restart verification or navigation.
       await page.locator("#code-form").evaluate((form) => form.requestSubmit());
       assert.equal(await page.locator(".login-caption").isVisible(), false);
       assert.equal(await page.locator("#code-error").isVisible(), false);

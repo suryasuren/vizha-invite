@@ -44,7 +44,6 @@ export function createAuthentication(
     },
     verification: { modelName: "auth_verifications", storeInDatabase: true },
     emailAndPassword: { enabled: false },
-    // Google and all other social providers are intentionally disabled.
     socialProviders: {},
     rateLimit: {
       enabled: true,
@@ -96,9 +95,6 @@ export function createAuthentication(
     handler: (request: Request) => {
       const attempt: { error?: unknown } = {};
       return delivery.run(attempt, async () => {
-        // Better Auth awaits delivery by default but intentionally catches its
-        // errors. Report provider rejection accurately, isolated per request.
-        // Do not configure backgroundTasks for this synchronous delivery flow.
         const response = await auth.handler(request);
         return attempt.error ? apiError(attempt.error) : response;
       });

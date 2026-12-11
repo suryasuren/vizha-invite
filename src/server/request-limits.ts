@@ -23,14 +23,11 @@ export function trustedClientAddress(
   trustedHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase(),
 ) {
   if (local) return "127.0.0.1";
-  // A proxy header is trusted only when explicitly configured after verifying
-  // that the hosting edge overwrites it (never a client-appendable list).
   const header =
     trustedHeader && /^[a-z0-9-]{1,64}$/.test(trustedHeader)
       ? trustedHeader
       : null;
   const address = header ? request.headers.get(header)?.trim() : null;
-  // Other forwarded headers are client-controlled. Unknown peers share a bounded bucket.
   return address && isIP(address) ? address.toLowerCase() : "unknown";
 }
 

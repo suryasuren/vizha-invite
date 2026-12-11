@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 
-// WCAG 2.5.8 permits an equivalent, sufficiently sized control on the same page.
-// Verify the actual alternative action; never waive target-size for other controls.
 export async function verifyStudioTargetAlternatives(page, violations) {
   const exceptions = [];
   const remaining = [];

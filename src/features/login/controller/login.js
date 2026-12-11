@@ -305,7 +305,6 @@ export default function initialize(scope) {
     scope.clearInterval(cooldownTimer);
     scope.clearTimeout(redirectTimer);
   });
-  // Confirm an existing session on reload; incomplete users resume onboarding.
   const initialAttempt = attempt;
   request("/api/session/")
     .then((session) => {

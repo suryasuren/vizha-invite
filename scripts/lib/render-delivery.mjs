@@ -13,8 +13,6 @@ import {
 import { createHash } from "node:crypto";
 import { databaseRenderAssets } from "./database-catalogue.mjs";
 
-// Run in an isolated Chromium worker, not inside a web request.
-// Only packaged shared assets, data URIs and checksum-verified database artwork are allowed.
 /**
  * @param {import("playwright").Browser} browser
  * @param {unknown} document
@@ -42,7 +40,6 @@ export async function renderDelivery(
     ? new Map()
     : await databaseRenderAssets(document.design);
   signal?.throwIfAborted();
-  // Export at the original document resolution, never the small on-screen preview.
   const context = await browser.newContext({
     deviceScaleFactor: 1,
     javaScriptEnabled: false,
@@ -174,7 +171,6 @@ export async function renderDelivery(
     for (const savedPage of orderedPages(document)) {
       signal?.throwIfAborted();
       const page = structuredClone(savedPage);
-      // Avoid silently downscaling unusually large studio documents.
       if (page.width * page.height > 24000000)
         throw new Error(
           "Invitation page exceeds the high-resolution renderer limit.",
@@ -203,7 +199,6 @@ html,body{margin:0;padding:0;background:white}*{box-sizing:border-box}.studio-ca
         );
         await document.fonts.ready;
       }, page.layers);
-      // Same quick-editor fit calculation, using loaded browser fonts.
       if (basic) {
         page.layers = await tab.evaluate(
           ({ layers, originals }) => {
@@ -250,13 +245,11 @@ html,body{margin:0;padding:0;background:white}*{box-sizing:border-box}.studio-ca
       const capture = await tab
         .locator(".studio-card")
         .screenshot({ type: "png", animations: "disabled", scale: "device" });
-      // Lossless compression: preserve every rendered pixel while reducing email size.
       const png = await sharp(capture)
         .removeAlpha()
         .png({ compressionLevel: 9, adaptiveFiltering: true })
         .toBuffer();
       const meta = await sharp(png).metadata();
-      // Decode the actual delivered pixels, including blend modes/background.
       for (const qr of page.layers.filter((l) => l.qr && !l.hidden)) {
         const scale = meta.width / page.width,
           radians = (qr.rotation * Math.PI) / 180;
@@ -291,7 +284,6 @@ html,body{margin:0;padding:0;background:white}*{box-sizing:border-box}.studio-ca
           info.height,
           { inversionAttempts: "attemptBoth" },
         );
-        // For this product all venue QR codes are links. Other QR kinds still must scan.
         if (!decoded || (qr.qr.kind === "link" && decoded.data !== qr.qr.value))
           throw new Error(
             "A venue QR code cannot be scanned correctly in the final image.",

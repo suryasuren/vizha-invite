@@ -54,8 +54,6 @@ export function initializeQuickEditor(
   }
   function ensureSession() {
     if (active && content && product) return;
-    // React refresh/effect replay can retain an open dialog while replacing its
-    // controller. Reconnect it to the same working copy before accepting input.
     if (!product || String(product.id) !== dialog.dataset.productId)
       product = find(dialog.dataset.productId);
     const language = dialog.dataset.invitationLanguage;
@@ -103,7 +101,6 @@ export function initializeQuickEditor(
     cartConfirmed = true;
     const button = $("[data-quick-add]");
     button.dataset.cartState = "saved";
-    // Keep keyboard focus on the confirmation; repeated submissions are ignored.
     button.setAttribute("aria-disabled", "true");
     button.innerHTML = `<span class="quick-cart-confirmation"><svg class="quick-cart-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10 3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${updating ? "Cart updated" : "Added to cart"}</span></span>`;
     error("");
@@ -223,7 +220,6 @@ export function initializeQuickEditor(
       panel: `<span id="dialog-title" hidden>Personalize invitation</span><form id="personalize-form">${fields}<details class="quick-labels"><summary>Edit date, time &amp; venue labels</summary>${["date", "time", "place"].map((key) => field(`label-${key}`, `${{ date: "Date", time: "Time", place: "Venue" }[key]} label`, content.detailLabels[key], 60)).join("")}</details></form><footer class="quick-actions"><p id="personalization-status" role="status" aria-live="polite"></p><div class="quick-action-buttons"><button type="button" class="button button-outline" data-advanced aria-label="Advanced personalization in the studio"><span>Open studio</span><span aria-hidden="true">→</span></button><button type="submit" form="personalize-form" class="button button-primary" data-quick-add aria-live="polite" aria-atomic="true"><span>${active.cartRevision ? "Update cart" : "Add to cart"}</span><span class="quick-cart-price">${formatPrice(p.price)}</span></button></div><small>Fine-tune every detail in the studio.</small></footer>`,
     });
     renderWording();
-    // Font loading must not delay the first usable frame or overwrite later input.
     document.fonts.ready.then(() => {
       if (!scope.disposed && dialog.dataset.view === "personalize")
         fit($("#editor-art .live-invitation"));
@@ -274,7 +270,6 @@ export function initializeQuickEditor(
       for (const [key, draft] of drafts)
         if (draft.id === active.id) drafts.delete(key);
       drafts.set(`${active.design}:${active.language}`, active);
-      // The cart commit is authoritative even if a subsequent working-copy write fails.
       try {
         store.saveWorking(active);
       } catch {}

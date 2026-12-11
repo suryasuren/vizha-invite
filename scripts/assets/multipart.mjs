@@ -6,7 +6,6 @@ export const partBytes = 8 * 1024 * 1024;
 export const maximumUploadBytes = 2 * 1024 * 1024 * 1024;
 const md5 = (bytes) => createHash("md5").update(bytes).digest("hex");
 
-/** Sequential R2 parts bound memory and can reconcile an acknowledgement lost before checkpointing. */
 export async function uploadMultipart({
   filename,
   identity,
@@ -67,7 +66,6 @@ export async function uploadMultipart({
         remote = await storage.list(identity, state.uploadId, signal);
       } catch (error) {
         if (error.name !== "NoSuchUpload") throw error;
-        // A lost completion acknowledgement may have committed the immutable object.
         if (await storage.verify(identity, signal)) {
           await journal.remove();
           progress({
@@ -158,7 +156,6 @@ export async function uploadMultipart({
       }
       complete.push({ PartNumber: number, ETag: etag });
       position += length;
-      // 100% is reserved for the committed object's full SHA-256 readback.
       progress({
         phase: "uploading",
         bytes: position,
@@ -184,7 +181,6 @@ export async function uploadMultipart({
     try {
       await storage.complete(identity, state.uploadId, complete, signal);
     } catch (error) {
-      // Never assume a timeout means completion failed or overwrite a competing object.
       verified = await storage.verify(identity, signal);
       if (!verified) throw error;
     }

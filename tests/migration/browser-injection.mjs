@@ -27,8 +27,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     name === "chromium" ? { channel: "chrome" } : {},
   );
   const checks = [];
-  // Each independent hostile-input fixture starts with its own document and
-  // storage. Navigation cancellation is covered by the navigation suites.
   const fixture = async (run) => {
     const context = await browser.newContext();
     try {

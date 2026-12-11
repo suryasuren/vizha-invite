@@ -42,8 +42,6 @@ export function artworkPainted(wrap, scope, capMs = 1200) {
         if (settled || done) return;
         settled = true;
         if (--remaining) return;
-        // Give loaded artwork a paint opportunity, but keep the original
-        // deadline active: background tabs can suspend animation frames.
         frame = requestAnimationFrame(() => {
           paintTimer = setTimeout(finish, 0);
         });
@@ -95,8 +93,6 @@ export async function initialize(scope) {
           ? model.validate(product.templateDocument)
           : null;
     if (doc && wrap) {
-      // Corrupt or inaccessible drafts are left to the full recovery controller.
-      // Text and QR content wait for wording, fonts and account ownership checks.
       const artwork = {
         ...doc,
         layers: doc.layers
@@ -116,10 +112,6 @@ export async function initialize(scope) {
           ),
         );
         const tree = document.createElement("template");
-        // Both draft and catalogue documents pass model.validate above; markup
-        // escapes attribute/text values and emits only allowlisted geometry.
-        // Covered by Studio domain and hostile-input browser regressions.
-        // nosemgrep: url-data-in-html
         tree.innerHTML = model.markup(artwork, true, { displayScale: zoom });
         const card = tree.content.firstElementChild;
         card.style.width = `${doc.width}px`;
@@ -133,8 +125,6 @@ export async function initialize(scope) {
       }
     }
   }
-  // The editor controller is large. Let the instant preview artwork (the main
-  // content) download and paint first, then load the editor right after it.
   if (previewing) await artworkPainted(wrap, scope);
   if (scope.disposed) return;
   const pendingController = loadController();

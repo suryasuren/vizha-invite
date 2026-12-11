@@ -8,9 +8,6 @@ type Item = {
   document?: unknown;
 };
 
-// Old quick-editor carts stored only wording. Resolve their original revision;
-// new saves freeze the complete rendered document so later publications cannot
-// change a customer's invitation. One bounded query serves the entire cart.
 export async function freezeBasicDocuments<T extends Item>(
   db: Pool | PoolClient,
   items: T[],

@@ -1,7 +1,6 @@
 import type { Pool } from "pg";
 import { BackendError } from "../environment";
 
-// Operator-only service: deliberately not exported through a customer/public route.
 export async function productMetrics(
   pool: Pool,
   mode: "test" | "live",

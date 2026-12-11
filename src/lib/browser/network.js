@@ -18,7 +18,6 @@ export default function initialize(scope, services) {
     const signal = AbortSignal.any(
       [controller.signal, scope.signal].filter(Boolean),
     );
-    // The deadline includes queueing and body consumption, not just headers.
     const timer = setTimeout(
       () =>
         controller.abort(

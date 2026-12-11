@@ -1,4 +1,3 @@
-/** Bound decoded bytes, including compressed responses and bodies without Content-Length. */
 export async function readResponseBytes(response, maxBytes, signal) {
   const reader = response.body?.getReader();
   if (!reader) throw new Error("Missing response body.");
@@ -8,7 +7,6 @@ export async function readResponseBytes(response, maxBytes, signal) {
   signal.addEventListener("abort", abort, { once: true });
   try {
     signal.throwIfAborted();
-    // Encoded Content-Length cannot measure the decoded stream; always count it.
     const length = response.headers.get("content-length");
     if (length && /^\d+$/.test(length) && Number(length) > maxBytes)
       throw new Error("Response exceeds its limit.");

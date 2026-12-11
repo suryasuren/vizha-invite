@@ -1,4 +1,3 @@
-// Local development worker. Customer recipients and production sends are forbidden.
 import "./lib/email-env.mjs";
 import { databaseCatalogue } from "./lib/database-catalogue.mjs";
 import { resolve } from "node:path";
@@ -18,7 +17,7 @@ import { sendPreviewOnce } from "./lib/send-preview-once.mjs";
 
 if (!reviewTestEnabled())
   throw new Error("Local review email testing is disabled.");
-const dryRun = process.argv.includes("--dry-run"); // CLI verification only, never exposed by the route.
+const dryRun = process.argv.includes("--dry-run");
 const config = deliverySettings();
 const send = dryRun
   ? async () => ({ id: "local-dry-run", status: "accepted" })

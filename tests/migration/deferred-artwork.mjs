@@ -47,8 +47,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             .hasAttribute("data-deferred-background"),
       );
       const after = await section.boundingBox();
-      // Firefox can round a fractional CSS pixel differently after scrolling.
-      // Keep the tolerance below a hundredth of a pixel, not a visible shift.
       assert(Math.abs(after.width - before.width) < 0.01);
       assert(Math.abs(after.height - before.height) < 0.01);
       await page.evaluate(async () => {
@@ -56,7 +54,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const background = getComputedStyle(element).backgroundImage;
         if (!background.includes("occasion-ink-artwork"))
           throw Error("Artwork was not restored");
-        // Await the actual sprite URLs before retaining the visual evidence.
         const urls = [...background.matchAll(/url\("?([^"\)]+)"?\)/g)].map(
           (match) => match[1],
         );

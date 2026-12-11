@@ -1,4 +1,3 @@
-/** JSON is the only representation for version 1; a more specific q=0 wins. */
 export function acceptsJSON(value) {
   if (value === null || value.trim() === "") return true;
   let specificity = -1;
@@ -21,7 +20,6 @@ export function acceptsJSON(value) {
     for (const parameter of parameters) {
       const part = parameter.trim();
       if (!/^q\s*=/.test(part)) {
-        // This representation has no media-type parameters.
         supported = false;
         continue;
       }

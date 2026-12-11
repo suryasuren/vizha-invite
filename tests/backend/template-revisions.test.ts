@@ -132,7 +132,6 @@ test("template replacement preserves saved wording and old layouts without expos
       Buffer.byteLength(JSON.stringify(savedCart)) <
         Buffer.byteLength(JSON.stringify(previousBody)) * 0.7,
     );
-    // Older non-document templates still use the existing catalogue fallback.
     const unresolved = {
       design,
       origin: "basic",

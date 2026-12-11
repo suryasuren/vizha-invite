@@ -1,8 +1,6 @@
 import type { PoolClient } from "pg";
 import { BackendError } from "../environment";
 
-// Cumulative integer allocation is deterministic, reconciles to the exact total,
-// and uses BigInt for intermediate multiplication rather than floating point.
 export function allocateMinorUnits(total: number, weights: number[]) {
   if (
     !Number.isSafeInteger(total) ||
@@ -26,8 +24,6 @@ export function allocateMinorUnits(total: number, weights: number[]) {
   });
 }
 
-// Read only original order data. A single legacy line has an unambiguous subtotal;
-// ambiguous multi-line legacy prices remain unallocated instead of being invented.
 export async function recordFinancials(client: PoolClient, orderId: string) {
   const order = (
     await client.query(

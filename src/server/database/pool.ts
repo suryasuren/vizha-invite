@@ -15,7 +15,6 @@ export function createPool(
     (config.environment === "production" && local)
   )
     throw new BackendError("Invalid database configuration.");
-  // Never let a connection-string parameter silently disable certificate validation.
   for (const key of ["sslmode", "sslcert", "sslkey", "sslrootcert"])
     url.searchParams.delete(key);
   const pool = new Pool({
@@ -52,9 +51,6 @@ export const databaseIdentityValues = (config: BackendConfig) => [
   config.databaseId,
 ];
 
-// Coalesce only checks that are currently executing against the same pool and
-// expected identity. Never cache a completed result: later requests must detect
-// identity changes or outages, and sessions/authorization are always read afresh.
 const identityChecks = new WeakMap<Pool, Map<string, Promise<void>>>();
 
 export async function assertDatabaseIdentity(

@@ -51,7 +51,7 @@ test("one invitation email includes every page as an ordered PNG attachment", as
     ["silk-temple-page-01.png", "silk-temple-page-02.png"],
   );
   assert(delivery.message.html.includes("2 pages"));
-  assert(!delivery.message.html.includes("Download your invitation")); // No dead button without storage.
+  assert(!delivery.message.html.includes("Download your invitation"));
   assert.equal(delivery.message.to, "owner@example.com");
 });
 
@@ -63,7 +63,6 @@ test("delivery retains personalized text and studio edits, regardless of the sel
     document.layers.find((l) => l.id === "p1-layer-14").text,
     "கார்த்திகேயன்",
   );
-  // A frozen purchase document wins over later quick-editor changes.
   const frozen = { ...basic, document };
   frozen.basic.templateValues["p1-layer-14"] = "Changed after purchase";
   assert.equal(

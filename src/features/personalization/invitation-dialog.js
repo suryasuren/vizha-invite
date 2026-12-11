@@ -119,8 +119,6 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
     const url = new URL(location.href);
     if (!url.searchParams.has("design") && !url.searchParams.has("edit"))
       return;
-    // A dismissed deep link must not reopen on refresh or a later history visit.
-    // Keep catalogue filters, language, hash and Next's existing history state.
     url.searchParams.delete("design");
     url.searchParams.delete("edit");
     history.replaceState(

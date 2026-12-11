@@ -83,8 +83,6 @@ export function initializeCartPreview(scope, { store, core, preview, labels }) {
       $("#cart-preview-description").textContent =
         `Your saved personalisation · ${labels[item.language] || item.language}`;
       if (item.document) {
-        // Saved documents include both wording and Studio layout changes.
-        // Never substitute an unsaved working copy or the current catalogue art.
         const documents = [item.document, ...(item.document.pages || [])].sort(
           (a, b) => a.pageOrder - b.pageOrder,
         );

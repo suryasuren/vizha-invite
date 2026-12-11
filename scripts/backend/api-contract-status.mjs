@@ -1,7 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-/** Inspect a bounded operator export without reproducing its private contents. */
 export function inspectContractLogs(
   source,
   since,

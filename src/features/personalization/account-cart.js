@@ -2,8 +2,6 @@ import { requestJSON } from "../../lib/browser/http.js";
 import { invitationStore, validateInvitation } from "./storage.js";
 import { invalidateLocalSession } from "../../lib/browser/session-sync.js";
 
-// Working edits may live in memory while navigating the editor. Committed cart
-// data is read/written only through the authenticated API, never Web Storage.
 const workingCopies = new Map();
 let workingOwner = null;
 export function clearAccountCart() {

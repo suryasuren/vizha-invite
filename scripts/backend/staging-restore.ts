@@ -49,7 +49,6 @@ const run = promisify(execFile);
 await mkdir(".local/restores", { recursive: true, mode: 0o700 });
 const directory = await mkdtemp(resolve(".local/restores/staging-"));
 const data = join(directory, "data");
-// macOS limits Unix socket paths to 103 bytes; mkdtemp keeps this socket private.
 const socket = await mkdtemp("/tmp/vizha-restore-");
 const port = await new Promise<number>((accept, reject) => {
   const server = createServer();
@@ -186,7 +185,6 @@ try {
     STAGING_DATABASE_CA: "",
     STAGING_AUTH_SECRET: randomBytes(32).toString("hex"),
   };
-  // Exercise forward migration of the actual older staging backup, only on the clone.
   await run(
     process.execPath,
     ["node_modules/tsx/dist/cli.mjs", "scripts/backend/migrate.ts"],
@@ -233,7 +231,6 @@ try {
       2,
     ),
   );
-  // Diagnostics stay private: restore errors can contain row contents.
   await writeFile(
     join(directory, "failure.log"),
     error instanceof Error ? error.stack || error.message : "unknown",

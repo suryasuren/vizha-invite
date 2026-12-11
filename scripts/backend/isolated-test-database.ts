@@ -100,7 +100,6 @@ export function testDatabaseName(env: NodeJS.ProcessEnv = process.env) {
   return `vizha_test_${identity.replaceAll("-", "")}`;
 }
 
-/** Own a fresh synthetic database for exactly one test run; never reuse data. */
 export async function withIsolatedTestDatabase<T>(
   run: (env: NodeJS.ProcessEnv) => Promise<T>,
   reportName?: "backend" | "browser" | "quality" | "rehearsal",

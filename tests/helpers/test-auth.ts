@@ -11,7 +11,6 @@ import {
 import { createAuthentication } from "../../src/server/auth/factory";
 import { handleAuth } from "../../src/server/auth/handler";
 
-// Exercise real session/profile endpoints; only OTP delivery is captured locally.
 export async function authenticateTestContext(
   context: BrowserContext,
   origin: string,
@@ -41,7 +40,6 @@ export async function authenticateTestContext(
   });
   try {
     await assertDatabaseIdentity(pool, config);
-    // Each browser case represents a new customer; localhost shares one IP bucket.
     await pool.query("DELETE FROM request_limits");
     const sent = await handleAuth(
       new Request(`${origin}/api/auth/email-otp/send-verification-otp/`, {

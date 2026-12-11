@@ -9,7 +9,6 @@ type Options = {
   timeoutMs?: number;
 };
 
-/** Bound the complete startup, including module loading and controller work. */
 export function initializePage({
   scope,
   load,

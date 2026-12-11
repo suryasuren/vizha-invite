@@ -25,7 +25,7 @@ type ProviderPayment = {
 };
 export function commerceHooks(pool: Pool) {
   async function onOrder(record: OrderRecord) {
-    if (!record.userId) return; // Legacy guest test records are never assigned by matching an email.
+    if (!record.userId) return;
     await transaction(pool, async (client) => {
       const result = await client.query(
         `INSERT INTO orders(user_id,provider_order_id,receipt,mode,currency,subtotal,discount,tax,amount,billing_snapshot,coupon)
@@ -130,10 +130,6 @@ export function commerceHooks(pool: Pool) {
       );
       if (state.status === "paid" || state.status === "refunded") {
         await syncDeliveryJobs(client, order.id);
-        // Test checkout follows the same cart lifecycle; fulfilment remains
-        // separate and disabled for test payments.
-        // Lock the cart in the same order as saveCart. Preserve drafts edited or
-        // re-added after checkout, and advance revision so stale clients conflict.
         const cart = (
           await client.query(
             "SELECT id FROM carts WHERE user_id=$1 FOR UPDATE",
@@ -162,8 +158,6 @@ export function commerceHooks(pool: Pool) {
   }
   return { onOrder, onReconciled };
 }
-// Restore only this account's unsettled order for the exact saved cart. An old
-// browser reference, another customer's order, or changed wording cannot select it.
 export async function checkoutRecoveryOrder(pool: Pool, userId: string) {
   const { rows } = await pool.query(
     `WITH current_items AS (

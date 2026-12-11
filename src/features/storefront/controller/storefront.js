@@ -1477,7 +1477,6 @@ export default function initialize(scope, services) {
       event.preventDefault();
       showPreview(scenes[target.dataset.scene]);
     }
-    // Coming-soon sections are announced site-wide by PageSurface.
     if (
       target.hasAttribute("data-info") &&
       !comingSoonMessage(target.dataset.info)
@@ -1780,7 +1779,6 @@ export default function initialize(scope, services) {
     if (event.key === storageKey || event.key === null) syncBrowserShortlist();
   });
   scope.listen(window, "pageshow", syncBrowserShortlist);
-  // An explicit category link takes precedence over an older saved filter.
   if (!isHome && restoredCatalogue && !entryOccasion) {
     if (Object.hasOwn(occasionLabels, restoredCatalogue.filter))
       setFilter(restoredCatalogue.filter);

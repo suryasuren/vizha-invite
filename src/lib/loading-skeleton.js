@@ -1,5 +1,3 @@
-// Static trusted geometry shared by server markup and controller refreshes.
-// Reuse the loaded card/grid classes so their responsive rules stay authoritative.
 const bar = (width = "100%") =>
   `<span class="vz-skeleton-block" style="width:${width}">&nbsp;</span>`;
 const savedCard = `<article class="saved-design" aria-hidden="true"><div class="saved-art vz-skeleton-block"></div><h3>${bar("80%")}</h3><small>${bar("65%")}</small><div class="saved-actions"><span class="vz-skeleton-block vz-skeleton-action"></span><span class="vz-skeleton-block vz-skeleton-heart"></span></div></article>`;

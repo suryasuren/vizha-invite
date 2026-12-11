@@ -129,7 +129,6 @@ test("configuration rejects missing setup and all live keys", () => {
     RAZORPAY_KEY_SECRET: config.secret,
     PAYMENT_DATA_KEY: config.dataKey,
   };
-  // Hosted storage is the PostgreSQL object store unless PAYMENT_STORE says local.
   assert.equal(paymentConfig(env).storage, "postgres");
   assert.equal(
     paymentConfig({ ...env, PAYMENT_STORE: "postgres" }).storage,

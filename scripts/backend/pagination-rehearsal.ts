@@ -7,7 +7,6 @@ import {
 } from "../../src/server/commerce/catalogue";
 import { purchaseHistory } from "../../src/server/commerce/orders";
 
-/** Synthetic rows stay uncommitted and are always rolled back. */
 export async function rehearsePagination(
   pool: Pool,
   expectedDatabaseId: string,
@@ -78,7 +77,6 @@ export async function rehearsePagination(
       "INSERT INTO product_category_links(product_id,category_id) SELECT id,$2 FROM unnest($1::uuid[]) AS id",
       [ids, category],
     );
-    // Capture the actual application's SQL rather than maintain a second query.
     let sql = "";
     const traced = {
       query: (text: string, values: unknown[]) => {

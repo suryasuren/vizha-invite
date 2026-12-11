@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { writeFile, mkdir } from "node:fs/promises";
 
-// Pure data boundaries: no browser profile, user files or network access.
 import initializeDocument, {
   clearDraftRecovery,
 } from "../../src/features/studio/controller/studio-document.js";

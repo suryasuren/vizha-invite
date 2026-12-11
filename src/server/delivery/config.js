@@ -1,4 +1,3 @@
-// Server-only settings shared by the worker, sender and setup checks.
 export const attachmentBudget = 18 * 1024 * 1024;
 const testSender = "Vizha Invites <onboarding@resend.dev>";
 const address = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/;
@@ -60,7 +59,6 @@ export function configuredSiteURL(env = process.env) {
   return url.origin;
 }
 
-// Status only. This intentionally excludes API key and address values.
 export function configurationReport(env = process.env) {
   const config = deliverySettings(env);
   let siteReady = true;

@@ -31,9 +31,6 @@ export function initialRouteStyles(pathname: string) {
   ];
 }
 
-// Latin font files every first render of a route paints with (measured at
-// mobile and desktop widths). Preloading them lets the fonts download alongside
-// the stylesheet instead of after it. Keep in sync with fonts.css usage.
 const brand = ["latin-reference-1", "latin-reference-2", "latin-reference-3"];
 const text = ["latin-font-6", "latin-font-7", "latin-font-8", "latin-font-9"];
 export function initialRouteFonts(pathname: string) {
@@ -44,7 +41,7 @@ export function initialRouteFonts(pathname: string) {
       : section === "login"
         ? ["latin-font-5", ...text]
         : section === "account"
-          ? [] // Signed-in content varies; let the stylesheet discover fonts.
+          ? []
           : section === "cart"
             ? ["latin-font-4", "latin-font-8", ...brand]
             : section === "e-invitations"

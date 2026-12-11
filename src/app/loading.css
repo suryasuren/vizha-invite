@@ -164,7 +164,6 @@ img[data-image-loading] {
   }
 }
 
-/* Preserve the actual surface's layout and breakpoint rules while data loads. */
 .vz-skeleton-contents {
   display: contents;
 }
@@ -211,8 +210,6 @@ img[data-image-loading] {
   }
 }
 
-/* Form-shaped skeleton (e.g. the studio wording panel). It fills the visible
-   panel so content below it does not jump when the real form arrives. */
 .vz-skeleton.vz-skeleton-fields {
   display: flex;
   flex-direction: column;

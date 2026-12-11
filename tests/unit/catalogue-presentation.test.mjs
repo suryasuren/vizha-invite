@@ -1,6 +1,4 @@
 import test from "node:test";
-// next/image only validates remote hosts against next.config.ts outside tests;
-// the application build supplies that configuration.
 process.env.NODE_ENV = "test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -80,8 +78,6 @@ test("R2 delivery maps only verified sources and retains original image export U
   );
   const image = originals.find(([, v]) => v.endsWith(".webp"))[1];
   const props = responsiveImageProps(image, 1800, 2700, "22px");
-  // Hosted artwork is resized by the same-origin optimizer from the largest
-  // prebuilt CDN variant; the source document keeps its original path.
   const optimized =
     /^\/_next\/image\/?\?url=https%3A%2F%2Fassets\.vizhainvites\.com%2Fcatalogue%2Fpreview-v1%2F[a-f0-9]{64}%2F1800\.webp&w=\d+&q=\d+$/;
   assert.match(props.src, optimized);

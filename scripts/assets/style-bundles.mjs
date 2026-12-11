@@ -4,7 +4,6 @@ import { resolve, dirname, posix } from "node:path";
 import groups from "../../src/lib/style-groups.json" with { type: "json" };
 import postcss from "postcss";
 import cssnano from "next/dist/compiled/cssnano-simple/index.js";
-// Run at Next development/build time; production serves the generated artifact.
 export async function buildStyleBundles() {
   const root = resolve(import.meta.dirname, "../.."),
     manifest = {};
@@ -20,8 +19,6 @@ export async function buildStyleBundles() {
         ),
       )
       .join("\n");
-    // Public route bundles bypass Next's CSS pipeline. Use the same bundled
-    // minifier as Next, preserving its color handling and original source files.
     const { css } = await postcss([
       cssnano({ colormin: false }, postcss),
     ]).process(source, { from: undefined });
@@ -35,17 +32,13 @@ export async function buildStyleBundles() {
   const target = resolve(root, "src/lib/style-bundles.json"),
     body = JSON.stringify(manifest, null, 2) + "\n";
   if (existsSync(target)) {
-    // Formatting the checked-in manifest must not make every subsequent build
-    // dirty it again. CSS content hashes, not JSON whitespace, define changes.
     try {
       if (
         JSON.stringify(JSON.parse(readFileSync(target, "utf8"))) ===
         JSON.stringify(manifest)
       )
         return;
-    } catch {
-      // Rebuild an invalid generated manifest from its authoritative inputs.
-    }
+    } catch {}
   }
   writeFileSync(target, body);
 }

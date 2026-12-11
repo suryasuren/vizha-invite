@@ -82,9 +82,7 @@ export function importedDocument(content = {}, product) {
           const result = qrServices.VizhaQR.generate({ ...layer.qr, value });
           layer.qr = result.config;
           layer.src = result.src;
-        } catch {
-          /* Keep the last template QR while a URL is being typed; saving validates it. */
-        }
+        } catch {}
       }
     }
   }

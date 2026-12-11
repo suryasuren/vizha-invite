@@ -2,7 +2,6 @@ import type { Pool, PoolClient } from "pg";
 import { BackendError } from "../environment";
 import manifest from "./schema-manifest.json";
 
-/** Older releases accept additional forward migrations, never missing or edited ones. */
 export async function assertDatabaseSchema(db: Pool | PoolClient) {
   const expected = Object.entries(manifest);
   const { rows } = await db.query<{ name: string; checksum: string }>(

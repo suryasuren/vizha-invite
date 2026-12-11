@@ -38,7 +38,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     const request = new Promise((resolve) => {
       requested = resolve;
     });
-    // The cart route loads one bundled stylesheet (see style-groups.json).
     await page.route("**/assets/style-bundles/cart-*.css", async (route) => {
       const response = await route.fetch();
       requested();
@@ -47,7 +46,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     });
     await page.getByRole("link", { name: "Shopping bag", exact: true }).click();
     await request;
-    // Keep the previous screen painted while the new route's CSS is stalled.
     await page.waitForTimeout(500);
     assert(
       await page.locator('[data-preview="1"]').first().isVisible(),

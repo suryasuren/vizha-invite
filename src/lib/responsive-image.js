@@ -9,12 +9,7 @@ const escapeAttribute = (value) =>
 
 const catalogueImageOrigin = "https://assets.vizhainvites.com";
 
-// Presentation only: saved documents and full-resolution export sources stay intact.
 export function responsiveImageProps(source, width, height, sizes) {
-  // Hosted catalogue artwork: resize through the same-origin image optimizer
-  // (Next.js image optimizer) from the largest prebuilt CDN variant.
-  // Same-origin delivery avoids a separate connection before the main image
-  // and lets the optimizer serve AVIF/WebP at exactly the rendered width.
   const stored = /^\/assets\/catalogue\/([a-f0-9]{64})\.webp$/.exec(source);
   if (stored && Math.min(width, height) > 24)
     return getImageProps({
@@ -24,8 +19,6 @@ export function responsiveImageProps(source, width, height, sizes) {
       height: Math.max(1, Math.round(height)),
       sizes,
     }).props;
-  // Tiny rules already cost only a few bytes. Re-encoding them can also produce
-  // extreme aspect ratios that browsers cannot decode reliably.
   const props =
     Math.min(width, height) > 24 &&
     (/^\/assets\/[a-zA-Z0-9/_.-]+\.(webp|png|jpe?g)$/.test(source) ||

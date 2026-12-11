@@ -11,8 +11,6 @@ export async function cleanupExpiredRecords(pool: Pool, batchSize = 1000) {
     throw Error("Cleanup batch must be between 1 and 10000.");
   const counts: Record<string, number> = {};
   for (const [table, expiry, id] of targets) {
-    // Identifiers are fixed above. Concurrent cleanup/renewal skips locked rows;
-    // each statement commits independently so a failed later table can retry.
     const result = await pool.query(
       `WITH expired AS (
          SELECT "${id}" FROM "${table}" WHERE "${expiry}" < now()

@@ -8,8 +8,6 @@ import { mkdir, readFile, writeFile, link, unlink } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { getStore } from "../storage/blobs.js";
 
-// Immutable encrypted records: atomic insert prevents competing requests from
-// creating duplicate orders. No process-memory or ephemeral serverless storage.
 /**
  * @param {object} config
  * @param {string} [directory]
@@ -27,8 +25,6 @@ export function paymentStore(
     .digest("hex")
     .slice(0, 16);
   const hosted = config.storage !== "local";
-  // Bound each object-store call by the payment deadline and the caller's
-  // cancellation signal so a stalled database never holds a request open.
   async function remoteOperation(action) {
     if (signal?.aborted) throw signal.reason;
     let timer;

@@ -151,7 +151,6 @@ try {
 } finally {
   try {
     await assertDatabaseIdentity(pool, config);
-    // Release only the local load fixture's anonymous catalogue bucket.
     await pool.query("DELETE FROM request_limits WHERE key=$1", [
       rateKey(config.secret, `${config.environment}:catalogue:read:127.0.0.1`),
     ]);

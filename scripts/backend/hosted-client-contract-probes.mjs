@@ -3,7 +3,6 @@ import { validateAPIResponse } from "../../src/lib/browser/api-contracts.generat
 import { responseSchemas } from "../../src/server/api/contracts.js";
 import { hostedOrigin } from "./hosted-edge-probes.mjs";
 
-/** Negative writes omit Origin and credentials as a second guard against mutations. */
 export async function probeHostedClientContracts(origin, request = fetch) {
   const base = hostedOrigin(origin);
   const checks = [];

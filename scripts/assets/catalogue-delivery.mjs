@@ -1,5 +1,3 @@
-// Migrate presentation assets only. Immutable purchased revisions and PSD sources
-// remain intact; the map can be rolled back without editing customer documents.
 import env from "@next/env";
 import { readFile, writeFile, stat } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -59,7 +57,6 @@ async function put(bytes, key, mime) {
         IfNoneMatch: "*",
       }),
     );
-  // Verify actual public delivery, including checksum and content type, before use.
   const res = await fetch("https://assets.vizhainvites.com/" + key, {
     signal: AbortSignal.timeout(60000),
   });
@@ -146,7 +143,6 @@ try {
   console.log(
     JSON.stringify({ products: rows.map((r) => r.code), sources: list.length }),
   );
-  // Bounded concurrency keeps memory and origin connections predictable.
   let index = 0;
   await Promise.all(
     Array.from({ length: 8 }, async () => {

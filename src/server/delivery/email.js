@@ -1,4 +1,3 @@
-// Transactional email: inline styles and tables also work without web fonts or JS.
 const esc = (s) =>
   String(s).replace(
     /[&<>"']/g,

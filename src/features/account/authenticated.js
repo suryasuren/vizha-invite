@@ -96,7 +96,6 @@ export function initializeAccountData(scope) {
         );
         clearAccountCart();
         publishSessionChange();
-        // A full navigation clears cached private account renders after revocation.
         if (!scope.disposed)
           window.location.replace(new URL("/login/", location.origin).href);
       } catch (error) {

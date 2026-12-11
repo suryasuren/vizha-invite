@@ -3,7 +3,6 @@ import initializeDocuments from "../features/studio/controller/studio-document.j
 const services = {};
 initializeDocuments({}, services);
 
-/** Validate persisted content without silently dropping purchased pages or layers. */
 export function validatePersonalization(item) {
   if (
     item.origin === "basic" &&

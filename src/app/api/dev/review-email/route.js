@@ -87,7 +87,6 @@ export async function POST(request) {
           reject(new Error("output"));
         }
       });
-      // Worker diagnostics must never expose credentials or customer snapshots.
       child.stderr.resume();
       child.stdin.on("error", () => {});
       child.on("error", (error) => {

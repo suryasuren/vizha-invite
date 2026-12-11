@@ -3,7 +3,6 @@ import { support } from "@/lib/support";
 import { FooterSocials } from "./FooterSocials";
 import "./footer.css";
 
-// Populate only with the business owner's verified public contact details.
 const business = {
   legalName: "",
   gstin: "",

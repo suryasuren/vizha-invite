@@ -3,7 +3,6 @@ import { validateAPIResponse } from "./api-contracts.generated.js";
 
 const retryable = new Set([429, 502, 503, 504]);
 
-// RFC 9110 requires recipients to accept all three HTTP-date formats in UTC.
 function httpDate(value, now) {
   if (typeof value !== "string") return null;
   let parts =
@@ -55,7 +54,6 @@ export function retryAfterMilliseconds(value, now = Date.now(), serverDate) {
     const milliseconds = Number(value.trim()) * 1000;
     return Number.isSafeInteger(milliseconds) ? milliseconds : null;
   }
-  // Use the response clock so a fast device clock cannot shorten the minimum.
   const reference = httpDate(serverDate, now) ?? now;
   const time = httpDate(value, reference);
   return time === null ? null : Math.max(0, time - reference);
@@ -83,7 +81,6 @@ function wait(milliseconds, signal) {
   });
 }
 
-/** First-party JSON transport. Mutation attempts are never replayed automatically. */
 export async function requestJSON(scope, path, init = {}, policy = {}) {
   if (
     typeof path !== "string" ||
@@ -115,7 +112,6 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
     retries > 2
   )
     throw new TypeError("Invalid HTTP request policy.");
-  // Keep private admin DTO validation out of the storefront bundle.
   const validateResponse = path.startsWith("/api/admin/")
     ? (await import("./admin-api-contracts.generated.js")).validateAPIResponse
     : validateAPIResponse;
@@ -273,7 +269,6 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
       /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)
     )
       failure.requestId = id;
-    // A lost response does not establish whether a write reached the server.
     failure.uncertain =
       attempted &&
       !["GET", "HEAD"].includes(method) &&

@@ -4,7 +4,6 @@ import {
   emptyCatalogueMarkup,
 } from "./cards";
 export function CatalogueGrid({ products }: { products: Invitation[] }) {
-  // The controller owns this interactive island; SSR and filtering share the same escaped renderer.
   return (
     <div
       className="product-grid"

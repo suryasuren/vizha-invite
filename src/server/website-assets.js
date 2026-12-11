@@ -10,14 +10,12 @@ export function websiteAsset(pathname) {
 
 class TransientAssetError extends Error {}
 
-/** Fetch only a checked-in immutable object; never follow an origin redirect. */
 export async function readWebsiteAsset(
   pathname,
   { signal, fetchImpl = fetch } = {},
 ) {
   const asset = websiteAsset(pathname);
   if (!asset) throw Error("Unknown website asset");
-  // Both attempts share the deadline; a disconnected caller stops all work.
   const deadline = signal
     ? AbortSignal.any([signal, AbortSignal.timeout(20000)])
     : AbortSignal.timeout(20000);
@@ -68,7 +66,6 @@ export async function readWebsiteAsset(
         !(error instanceof TypeError || error instanceof TransientAssetError)
       )
         throw error;
-      // A verified immutable GET can be repeated; integrity failures cannot.
       await delay(150, undefined, { signal: deadline });
     }
   }

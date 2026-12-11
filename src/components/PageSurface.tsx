@@ -56,8 +56,6 @@ function Surface({ feature, styles, children, initializer }: Props) {
     }
     observeSessionChanges(scope, () => {
       if (scope.disposed) return;
-      // Remove old private UI immediately and release pending writes/leave guards.
-      // A new document also discards the router cache and all in-memory drafts.
       if (root.current) root.current.style.display = "none";
       scope.dispose();
       window.location.reload();
@@ -93,12 +91,10 @@ function Surface({ feature, styles, children, initializer }: Props) {
       if (!destination || warmed.has(destination)) return;
       warmed.add(destination);
       router.prefetch(url.pathname + url.search);
-      // A failed speculative load is retried by the normal route initializer.
       void features[destination]().catch(() => warmed.delete(destination));
     };
     scope.listen(document, "pointerover", warmDestination, { passive: true });
     scope.listen(document, "focusin", warmDestination);
-    // Generated editor links also use the Next router; modified clicks retain browser behavior.
     const navigate = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -157,7 +153,6 @@ function Surface({ feature, styles, children, initializer }: Props) {
         event.stopPropagation();
       }
     };
-    // Sections that are not available yet announce themselves with a toast.
     const announceComingSoon = (event: Event) => {
       const link = (event.target as Element).closest<HTMLElement>(
         "[data-info]",
@@ -176,8 +171,6 @@ function Surface({ feature, styles, children, initializer }: Props) {
       window.removeEventListener("click", navigate);
       window.removeEventListener("click", guardNavigation, true);
     });
-    // Manually scoped route styles may still be loading after client navigation.
-    // Do not open a dialog or measure invitation text against the outgoing CSS.
     const pendingStyles = styles.flatMap((href) => {
       const link = [
         ...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
@@ -197,8 +190,6 @@ function Surface({ feature, styles, children, initializer }: Props) {
     });
     initializePage({
       scope,
-      // Server-rendered content is already visible; page controllers start
-      // once the initial paint is done instead of competing with it.
       load: initializer
         ? () => Promise.resolve({ initialize: initializer })
         : () => afterInitialPaint().then(features[feature]),
@@ -248,8 +239,6 @@ function RoutedSurface(props: Props) {
   const query = useSearchParams();
   const identity = new URLSearchParams(query.toString());
   if (props.feature === "studio") {
-    // The mounted studio already changes and saves language before replacing
-    // the URL. Remounting here would discard its in-memory language/history state.
     identity.delete("language");
     if (!identity.has("design")) identity.set("design", "1101");
   }

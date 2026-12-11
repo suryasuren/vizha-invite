@@ -148,7 +148,6 @@ try {
   await page.screenshot({
     path: "performance-results/imported-studio-desktop.png",
   });
-  // A fresh preview on a narrow phone still offers both pages without horizontal overflow.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}/e-invitations/?design=1&language=ta`);
   await ready();

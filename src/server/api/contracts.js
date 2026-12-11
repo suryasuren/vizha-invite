@@ -47,8 +47,6 @@ export const cartItemSchema = z.looseObject({
   design: z.number().int().positive(),
   language: z.enum(["ta", "te", "kn", "ml", "hi", "en"]),
   origin: z.enum(["basic", "studio"]),
-  // Invitation graphs have their own bounded domain validator. Do not traverse
-  // an untrusted graph here before that validator can reject its size/depth.
   basic: z.unknown().optional(),
   document: z.unknown().optional(),
   updatedAt: z.number().nonnegative(),
@@ -310,7 +308,6 @@ export const responseSchemas = {
   webhook: object({ received: z.literal(true) }),
 };
 
-/** Validate the wire representation, including serialized PostgreSQL dates. */
 export function contractJSON(name, value, status = 200, extra = {}) {
   let body;
   try {
@@ -328,7 +325,6 @@ export function contractJSON(name, value, status = 200, extra = {}) {
     if (!schema || !schema.safeParse(wire).success || !validStatus)
       throw new ResponseContractError();
   } catch {
-    // Serialization failures must not expose getters, values or schema issues.
     throw new ResponseContractError();
   }
   const headers = new Headers(extra);

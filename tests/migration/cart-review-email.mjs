@@ -30,8 +30,6 @@ await context.addInitScript(
   },
   { item },
 );
-// All send requests are intercepted: this test never sends email.
-// Exercise the legacy local email preview only when payment checkout is disabled.
 await context.route("**/api/payments/config/", (route) =>
   route.fulfill({ json: { enabled: false } }),
 );

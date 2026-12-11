@@ -66,7 +66,6 @@ try {
   );
   assert.equal(await page.locator(".invitation-page-outgoing").count(), 0);
   await page.locator("#quick-template-p2-layer-27").fill("20.11.2026");
-  // Interrupt both directions and edit during the last transition.
   for (const i of [0, 1, 0, 1])
     await page.locator(`[data-invitation-page="${i}"]`).click();
   await page.locator("#quick-template-p2-layer-27").fill("21.11.2026");
@@ -109,7 +108,6 @@ try {
     path: "performance-results/invitation-slide-desktop.png",
   });
   if (process.env.CHECK_REFRESH === "1") {
-    // Exercise actual Next Fast Refresh with retained imperative dialog contents.
     original = await readFile(source, "utf8");
     probe = original.replace(
       "const warmed = new Set<string>();",

@@ -66,11 +66,8 @@ export function initializeCheckoutDetails(
       if (typeof saved?.[key] === "string") seed[key] = saved[key];
     for (const key of ["whatsappUpdates", "invoiceRequested"])
       seed[key] = saved?.[key] === true;
-    // Adopt complete details from the earlier inline form; keep partial entries as a draft.
     if (!Object.keys(validate(seed).errors).length) committed = { ...seed };
-  } catch {
-    // Storage remains optional until a save is requested; never show a false success.
-  }
+  } catch {}
 
   function values() {
     return {
@@ -168,7 +165,6 @@ export function initializeCheckoutDetails(
   function close(force = false) {
     if (dialog.open && (!saving || force === true)) {
       dialog.close();
-      // Unlock scrolling with the close, rather than waiting for its queued event.
       document.body.classList.remove("cart-details-open");
     }
   }
@@ -216,7 +212,6 @@ export function initializeCheckoutDetails(
     syncFields();
     const errors = validate(values()).errors;
     if (checkoutTextFields.includes(field.name)) {
-      // Keep an already-invalid field red until its value is valid.
       if (field.getAttribute("aria-invalid") === "true") {
         if (!errors[field.name]) field.removeAttribute("aria-invalid");
         $(`#cart-${field.name}-error`).textContent = errors[field.name] || "";
@@ -240,8 +235,6 @@ export function initializeCheckoutDetails(
     if (result.details.invoice) next.gstin = result.details.invoice.gstin;
     dismissNotification("checkout-details");
     error.textContent = "";
-    // Details are stored in this tab's sessionStorage, which is synchronous:
-    // save immediately without a busy state or artificial delay.
     try {
       sessionStorage.setItem(
         contactKey,

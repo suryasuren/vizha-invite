@@ -78,7 +78,6 @@ try {
     );
     applied.push(name);
   }
-  // Separate app and migration credentials are required; quote role names safely.
   const role = config.databaseRole;
   const quoted = '"' + role.replaceAll('"', '""') + '"';
   const migrationRole = (await client.query("SELECT current_user AS name"))
@@ -114,8 +113,6 @@ try {
     "admin_template_uploads",
     "object_store",
   ];
-  // Schema privileges are established by the administrator during bootstrap.
-  // A hosted migration role owns our tables, not Supabase's public schema.
   const privileges = await client.query(
     "SELECT has_schema_privilege($1,'public','USAGE') AS can_use, has_schema_privilege($1,'public','CREATE') AS can_create",
     [role],
@@ -152,8 +149,6 @@ try {
       [table, role],
     );
     const existing = policy.rows[0];
-    // Recreating unchanged policies takes exclusive locks on busy auth tables.
-    // Keep the established policy; fail closed on unexpected policy drift.
     if (existing) {
       if (!existing.expected)
         throw Error(

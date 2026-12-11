@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 
-// Use the project's compiler so this regression also runs on Node 20.
 const source = await readFile(
   new URL("../../src/lib/route-styles.ts", import.meta.url),
   "utf8",

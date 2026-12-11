@@ -156,7 +156,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           .evaluateAll((nodes) =>
             nodes.map((node) => new URL(node.href).pathname),
           );
-        // Next may split shared root and shell styles into separate chunks.
         assert(sharedStyles.length > 0);
         assert.equal(new Set(sharedStyles).size, sharedStyles.length);
         await page.evaluate(() => document.fonts.ready);
@@ -174,7 +173,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await ready();
           assert.equal(new URL(page.url()).pathname, "/e-invitations/");
           await page.locator("[data-preview]").first().click();
-          // The selected template is fetched on demand before the preview opens.
           await page.locator("#content-dialog[open]").waitFor();
           await page.keyboard.press("Escape");
           await page.locator(".brand").click();

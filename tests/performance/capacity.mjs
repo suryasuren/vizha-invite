@@ -18,8 +18,6 @@ assert.equal(new URL(origin).protocol, "http:");
 testDatabaseName();
 const profiles = {
   smoke: [{ name: "smoke", users: 5, seconds: 60 }],
-  // A bounded test of the directive's target concurrency, not a substitute for
-  // the sustained/spike/soak profiles or distributed hosted acceptance.
   target: [{ name: "target", users: 1000, seconds: 60 }],
   sustained: [{ name: "sustained", users: 100, seconds: 1800 }],
   spike: [
@@ -56,7 +54,6 @@ async function save() {
   await rename(output + ".tmp", output);
 }
 await save();
-// One-millisecond buckets up to the request deadline keep eight-hour memory bounded.
 function histogram() {
   return new Uint32Array(10002);
 }
@@ -125,7 +122,6 @@ try {
   }
   await browser.close();
   browser = null;
-  // No rate-limit clearing after fixture setup or during the measured workload.
   for (const phase of phases) {
     const started = performance.now();
     const reads = histogram(),
@@ -167,7 +163,6 @@ try {
         result.resources.push(await sampleResources());
         await save();
       });
-      // Attach rejection immediately while requests continue until this phase ends.
       void saving.catch(() => {});
     }
     await Promise.all(

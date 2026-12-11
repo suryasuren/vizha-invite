@@ -60,7 +60,6 @@ export async function prepareTemplate(
   storage: TemplateStorage,
   id: string,
 ) {
-  // One conversion per database at a time, across server instances. No long SQL transaction.
   const deadline = Date.now() + 150000;
   const remaining = () => {
     const milliseconds = deadline - Date.now();
@@ -134,7 +133,6 @@ export async function prepareTemplate(
       await file.close();
     }
     const sourceSha256 = hash.digest("hex");
-    // Reuse only an exact source digest, never a filename or product code match.
     const known = (
       await client.query(
         "SELECT r.document,r.assets,p.preview_image FROM product_template_revisions r JOIN products p ON p.id=r.product_id WHERE r.source_archive->>'sourceSha256'=$1 AND r.revision=p.metadata->>'templateRevision' AND p.status='active' ORDER BY r.created_at DESC LIMIT 1",

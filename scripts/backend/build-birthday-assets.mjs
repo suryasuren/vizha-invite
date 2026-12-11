@@ -1,5 +1,3 @@
-// Build VI-01-0002 from the visible Photoshop component export. No flattened
-// invitation is used in the editor: the cover is only a catalogue thumbnail.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import sharp from "sharp";
@@ -108,8 +106,6 @@ try {
     );
     await document.fonts.ready;
   }, fonts);
-  // Substitute the openly licensed body face for the desktop-only system font.
-  // Match the original ink bounds, preserving the original centered layout.
   const fitted = await proof.evaluate((layers) => {
     const ctx = document.createElement("canvas").getContext("2d");
     return layers

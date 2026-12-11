@@ -1,4 +1,3 @@
-// Server/worker only. Never import into a client component.
 import { attachmentBudget, deliverySettings, mailbox } from "./config.js";
 import { readRequestBody } from "../request-body.js";
 
@@ -59,7 +58,6 @@ export function createResendSender(env = process.env, request = fetch) {
       );
       error.status = response.status;
       error.retryable = response.status === 429 || response.status >= 500;
-      // Do not log recipient, attachment data, secrets or raw provider response.
       throw error;
     }
     let result;
@@ -81,6 +79,6 @@ export function createResendSender(env = process.env, request = fetch) {
       !/^[a-zA-Z0-9_-]{1,128}$/.test(result.id)
     )
       throw new Error("Email provider did not return a message ID.");
-    return { id: result.id, status: "accepted" }; // Accepted is not delivered.
+    return { id: result.id, status: "accepted" };
   };
 }

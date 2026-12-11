@@ -13,8 +13,6 @@ assert(base && new URL(base).hostname === "127.0.0.1");
 assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
 const directory = "performance-results/account";
 await mkdir(directory, { recursive: true });
-// Exercise the embedded fonts and pagination, including glyphs that failed with
-// WOFF2 subsets. The browser download below separately checks the deployed route.
 const multilingual = await invoicePDF({
   id: "font-fixture",
   orderId: "order_font_fixture",
@@ -157,7 +155,6 @@ try {
     await page.locator("[data-avatar-image]").first().getAttribute("src"),
     /^data:image\/jpeg;base64,/,
   );
-  // Server validates image bytes, ownership and CSRF independently of the browser.
   const badPhoto = await context.request.post(`${base}/api/profile/`, {
     headers: { Origin: base },
     data: { ...profile, photo: "data:image/png;base64,SGVsbG8=" },

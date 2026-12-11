@@ -87,16 +87,12 @@ export function RouteMotion() {
     previous.current = identity;
     clearTimeout(pendingTimer.current);
     clearPendingLink.current();
-    // The navigation finished. Returning to the source page later (e.g. via
-    // Back) must not show the stale pending skeleton again.
     setPendingAt(null);
     const motion = new ViewMotion();
     motion.enter(document.querySelector("main"), "route");
     return () => motion.dispose();
   }, [identity]);
   return pendingAt === identity ? (
-    // Keep the outgoing page and navigation usable until the destination is
-    // ready. The actual link shimmers in place; there is no unrelated overlay.
     <span className="vz-sr-only" role="status">
       Loading page…
     </span>

@@ -12,7 +12,6 @@ const schemas = {};
 function addSchema(name, schema, io) {
   const generated = z.toJSONSchema(schema, { io });
   delete generated.$schema;
-  // Zod's recursive JSON DTO uses local definitions; anchor them in its component.
   const rebase = (value) => {
     if (!value || typeof value !== "object") return;
     if (value.$ref === "#") value.$ref = `#/components/schemas/${name}`;

@@ -1,10 +1,7 @@
-// Shared display/pricing policy. The payment server independently resolves every
-// product from its catalogue and calculates the amount; never charge a client quote.
 import { checkoutCountries } from "./checkout-options.js";
 
 export const checkoutConfig = Object.freeze({ gstPercent: 18, coupons: [] });
 
-// Fulfilment comes from catalogue products, never from editable cart storage.
 export function deliveryFor(products) {
   return {
     hasDigital: products.some((product) => product?.format === "digital"),
@@ -58,7 +55,6 @@ export function validateCheckout(
     const billingAddress = clean("billingAddress");
     if (!company || company.length > 160)
       errors.company = "Enter your business name.";
-    // Format validation only. Registration must be verified by the future checkout service.
     if (!/^[0-9A-Z]{15}$/.test(gstin))
       errors.gstin = "Enter the 15-character GSTIN.";
     if (!billingAddress || billingAddress.length > 500)

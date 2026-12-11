@@ -17,8 +17,6 @@ type CheckoutProduct = {
   unitAmount: number;
 };
 
-// The legacy numeric ID only locates an editor design. Prices and availability
-// come from the database; client-supplied UUIDs, SKUs and prices are ignored.
 export async function checkoutProducts(db: Pool | PoolClient, ids: number[]) {
   if (ids.length > 5 || ids.some((id) => !Number.isSafeInteger(id) || id < 1))
     throw new BackendError(
@@ -84,8 +82,6 @@ type StorefrontProduct = {
   url: string;
 };
 
-// The renderer contract is derived from persisted product fields. There is no
-// fallback to a bundled product list if the database is unavailable.
 export async function storefrontCatalogue(
   pool: Pool,
   page = 1,

@@ -5,8 +5,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash, X509Certificate } from "node:crypto";
-// Optional loopback-only transport check. Production CDNs use multiplexed HTTP/2;
-// keep the original HTTP/1.1 benchmark available and label the result explicitly.
 export async function qualityHTTP2(backendPort) {
   const directory = await mkdtemp(join(tmpdir(), "vizha-quality-tls-"));
   const key = join(directory, "key.pem"),

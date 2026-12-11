@@ -18,7 +18,6 @@ test("expired-record cleanup is bounded, concurrent and safe during renewal", as
   let lock;
   try {
     await assertDatabaseIdentity(pool, config);
-    // Remove only expired fixture records left by previous isolated test runs.
     await cleanupExpiredRecords(pool, 10000);
     await pool.query(
       'INSERT INTO users(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',

@@ -12,8 +12,6 @@ const services = {};
 initializeDocument({}, services);
 export const deliveryDocument = services.VizhaStudio;
 
-// Resolve the immutable purchase snapshot, never the buyer's later edits.
-// Never resolve an order from the buyer's current browser cart at send time.
 export function resolveDeliveryDocument(item, product) {
   let raw;
   if (item.document) raw = item.document;
@@ -54,8 +52,6 @@ export function orderedPages(doc) {
   );
 }
 
-// PNG attachments use a conservative 18MB encoded budget for common inboxes.
-// Larger packages need a private download URL; never omit a page or reduce quality.
 export async function prepareInvitationDelivery({
   order,
   item,

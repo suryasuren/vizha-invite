@@ -57,8 +57,6 @@ type Dependencies = {
   ) => Promise<{ id: string }>;
 };
 
-// Invoke from a trusted worker only. Browser requests never supply order details,
-// recipient, paid status, or rendered content. Provider adapters remain injectable.
 export async function processDeliveryJob(
   pool: Pool,
   dependencies: Dependencies,

@@ -1,7 +1,6 @@
 import { requireUser } from "../auth/authorization";
 import { BackendError } from "../environment";
 
-/** Explicit operator-managed access; storefront accounts cannot grant roles. */
 export function isAdmin(email: string, environment: string) {
   return (process.env[`${environment.toUpperCase()}_ADMIN_EMAILS`] || "")
     .split(",")

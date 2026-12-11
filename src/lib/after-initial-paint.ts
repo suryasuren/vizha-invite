@@ -1,8 +1,3 @@
-// Non-critical startup work (page controllers, analytics) must not compete with
-// the first paint of server-rendered content. On the initial document only,
-// wait until the high-priority (LCP candidate) images have actually painted.
-// Client-side navigations never wait, and a cap keeps interactivity bounded on
-// slow networks.
 let settled = false;
 let pending: Promise<void> | null = null;
 
@@ -29,8 +24,6 @@ function painted(image: HTMLImageElement, signal: AbortSignal): Promise<void> {
       return;
     }
     signal.addEventListener("abort", finish, { once: true });
-    // The browser reports a largest-contentful-paint entry after the frame that
-    // displays the image, which is exactly the moment the main content is shown.
     try {
       observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries())
@@ -44,7 +37,6 @@ function painted(image: HTMLImageElement, signal: AbortSignal): Promise<void> {
     } catch {
       observer = undefined;
     }
-    // A smaller image is never an LCP entry; fall back to decode + painted frames.
     function fallback() {
       if (done) return;
       void image
@@ -70,8 +62,6 @@ export function afterInitialPaint(capMs = 2000): Promise<void> {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      // A stalled/non-LCP image must not retain observers and event listeners
-      // after the interactivity deadline has released the page controllers.
       controller.abort();
       setTimeout(resolve, 0);
     };

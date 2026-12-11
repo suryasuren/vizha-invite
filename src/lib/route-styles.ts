@@ -1,5 +1,3 @@
-// Load route CSS without applying it to the outgoing page. Suspending before
-// the route commits lets Next retain that page during a client transition.
 const resources = new Map<string, Promise<void>>();
 const ready = new Set<string>();
 const groups = new Map<string, Promise<void>>();
@@ -7,8 +5,6 @@ const settled = Promise.resolve();
 
 export function pendingRouteStyles(styles: string[]) {
   if (typeof document === "undefined") return settled;
-  // React must read the same promise on the suspended render and its retry,
-  // even after some or all of these stylesheets have finished loading.
   const key = JSON.stringify(styles);
   const existing = groups.get(key);
   if (existing) return existing;
@@ -38,8 +34,6 @@ export function pendingRouteStyles(styles: string[]) {
             const finish = () => {
               clearTimeout(timeout);
               link.remove();
-              // A failed request must not trap navigation. The mounted surface
-              // retries its stylesheet and reports a normal loading error.
               ready.add(href);
               resolve();
             };

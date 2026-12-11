@@ -19,14 +19,9 @@ body .app-notification {
   animation: notification-enter 180ms ease-out;
 }
 
-/* Informational and success toasts use the brand's wine and gold (as in the announcement
-   bar and selected tabs) so they stand out on the cream pages. */
-/* Pages with the site header (114px tall on tablet/desktop) place toasts just
-   below it; pages without it (e.g. sign-in) keep them near the top. */
 body:has(.site-header) .app-notification {
   top: max(124px, env(safe-area-inset-top));
 }
-/* The studio has its own header (68px on desktop, 108px when it wraps). */
 body:has(.studio-header) .app-notification {
   top: max(80px, env(safe-area-inset-top));
 }
@@ -35,7 +30,6 @@ body:has(.studio-header) .app-notification {
     top: max(118px, env(safe-area-inset-top));
   }
 }
-/* Over an open dialog the site header is covered, so sit near the top. */
 body dialog:modal .app-notification {
   top: max(20px, env(safe-area-inset-top));
 }
@@ -93,7 +87,6 @@ body
   .app-notification-close:focus-visible {
   outline-color: #eac080;
 }
-/* A gold line counts down until the toast closes itself. */
 body .app-notification:is([data-tone="info"], [data-tone="success"])::after {
   content: "";
   position: absolute;
@@ -106,7 +99,6 @@ body .app-notification:is([data-tone="info"], [data-tone="success"])::after {
   animation: notification-countdown var(--notification-duration, 3s) linear
     forwards;
 }
-/* Follow-up action, e.g. "View cart". */
 body .app-notification-action {
   flex: none;
   align-self: center;
@@ -181,7 +173,6 @@ body .app-notification-close svg {
   stroke-linecap: round;
 }
 
-/* Keep invalid controls recognisable across the route-specific legacy styles. */
 html body :is(input, select, textarea)[aria-invalid="true"] {
   border-color: #c3525a !important;
   background-color: #fff6f6 !important;
@@ -208,7 +199,6 @@ html body :is(input, select, textarea)[aria-invalid="true"]:focus {
     right: max(12px, env(safe-area-inset-right));
     width: calc(100vw - 24px);
   }
-  /* Just below the mobile site header (141px tall). */
   body:has(.site-header) .app-notification {
     top: max(150px, env(safe-area-inset-top));
   }

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 
-/** Real same-origin network stalls; browser request interception can mask aborts. */
 export async function stalledOrigin(upstream) {
   assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
   assert.equal(new URL(upstream).hostname, "127.0.0.1");

@@ -136,8 +136,6 @@ export function privateDeliveryStore(
           );
           created = true;
         } catch (error) {
-          // Only an atomic-create conflict is safe to resolve immediately.
-          // An ambiguous transport failure is retried by the durable job later.
           if (error?.$metadata?.httpStatusCode !== 412) throw error;
         } finally {
           body.destroy();
@@ -156,7 +154,6 @@ export function privateDeliveryStore(
         Number(object.Metadata.pages) !== archive.pages
       )
         throw Error("An existing invitation archive contains different pages.");
-      // A previously verified package remains immutable across ZIP library upgrades.
       return {
         expiresAt: object.Metadata["expires-at"],
         bytes: object.ContentLength,

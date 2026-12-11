@@ -20,7 +20,6 @@ await withIsolatedTestDatabase(async (env) => {
   process.env.STAGING_APP_ORIGIN = "http://127.0.0.1:5176";
   process.env.VIZHA_BACKEND_TEST = "true";
   process.env.APP_ENV = "staging";
-  // Provider calls are intercepted below; browser tests never inherit payment credentials.
   Object.assign(process.env, {
     RAZORPAY_MODE: "test",
     RAZORPAY_KEY_ID: "rzp_test_browserfixture",
@@ -81,7 +80,6 @@ await withIsolatedTestDatabase(async (env) => {
       throw Error("Isolated browser test server did not become ready.");
     browser = await chromium.launch({ channel: "chrome" });
     for (const width of [1440, 390]) {
-      // This isolated database is shared by sequential test runs, never by the app.
       await pool.query("DELETE FROM request_limits");
       const email = `browser-${randomUUID()}@example.com`;
       let otp = "";
@@ -133,7 +131,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.route(
         "**/api/auth/email-otp/send-verification-otp/",
         async (route) => {
-          // Exercise the actual send handler with a captured provider. No product backdoor or real email.
           const req = route.request();
           const response = await handleAuth(
             new Request(req.url(), {
@@ -150,7 +147,6 @@ await withIsolatedTestDatabase(async (env) => {
           });
         },
       );
-      // Alias redirects are development-only; built Staging uses its configured origin.
       const navigationOrigin =
         process.env.VIZHA_BROWSER_PRODUCTION === "true"
           ? base.origin
@@ -184,7 +180,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.locator("#verification-code").fill(otp);
       await page.locator("#code-form [type=submit]").click();
       await page.locator("#profile-step").waitFor();
-      // Reloading a verified but incomplete account must resume onboarding.
       await page.reload();
       await page.locator("[data-ready=true]").waitFor();
       assert.equal(await page.locator("#profile-step").count(), 1);
@@ -344,7 +339,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.locator(".cart-designs").screenshot({
         path: `performance-results/backend/cart-preview-badge-${width}.png`,
       });
-      // Failed fresh reads show an error instead of presenting a stale saved version.
       await page.route("**/api/cart/", (route) =>
         route.fulfill({
           status: 503,
@@ -370,7 +364,6 @@ await withIsolatedTestDatabase(async (env) => {
           .items,
         storedCart.items,
       );
-      // An old browser-wide order must not contaminate account checkout recovery.
       await page.evaluate(() =>
         localStorage.setItem(
           "vizha-razorpay-order-v1",
@@ -388,7 +381,6 @@ await withIsolatedTestDatabase(async (env) => {
           "legacy_other_account",
         ),
       );
-      // A single Pay button validates details and opens the provider directly.
       assert.equal(
         await page.locator(".cart-review, #cart-reviewed").count(),
         0,
@@ -407,7 +399,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.locator(".cart-summary").screenshot({
         path: `performance-results/backend/single-pay-${width}.png`,
       });
-      // Mock only the provider boundary: no Razorpay order is created or charged.
       let orderRequests = 0;
       let providerAmount = 29382;
       await page.route("**/api/payments/orders/", async (route) => {
@@ -441,8 +432,6 @@ await withIsolatedTestDatabase(async (env) => {
       constructor(options) { window.checkoutOptions = options; }
       on() {} close() {} open() { window.checkoutOpened = (window.checkoutOpened || 0) + 1; }
     }`);
-      // Record rendered frames across hover, disabled/loading, retry and completion.
-      // A shared primary hover rule previously removed the gold background.
       await page.evaluate(`window.paymentFrames = []; window.paymentFrameId = requestAnimationFrame(function sample() {
       const button = document.querySelector('#cart-pay');
       const style = getComputedStyle(button);
@@ -486,7 +475,6 @@ await withIsolatedTestDatabase(async (env) => {
         Reflect.get(window, "checkoutOptions").modal.ondismiss(),
       );
       assert.equal(await page.locator("#cart-pay").isEnabled(), true);
-      // A new price must not silently open checkout at an unexpected amount.
       providerAmount = 30000;
       await page.locator("#cart-pay").click();
       await page.waitForFunction(() =>
@@ -511,7 +499,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.waitForFunction(
         () => Reflect.get(window, "checkoutOpened") === 2,
       );
-      // Verification failure must block another payment until reconciliation.
       await page.route("**/api/payments/verify/", (route) =>
         route.fulfill({
           status: 503,
@@ -599,8 +586,6 @@ await withIsolatedTestDatabase(async (env) => {
           "Payment button changed height",
         );
       }
-      // Simulate the post-reconciliation cart response. Database removal and
-      // snapshot protection are exercised by the PostgreSQL commerce tests.
       await page.route("**/api/cart/", (route) =>
         route.fulfill({
           json: { ...storedCart, revision: storedCart.revision + 1, items: [] },
@@ -660,8 +645,6 @@ await withIsolatedTestDatabase(async (env) => {
           .items[0].id,
         savedItemId,
       );
-      // A fresh browser context receives only the login cookie: no localStorage,
-      // sessionStorage, IndexedDB, editor cache or working draft is copied.
       const otherContext = await browser.newContext({
         storageState: { cookies: await page.context().cookies(), origins: [] },
         viewport: { width, height: 1000 },
@@ -840,7 +823,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.locator("[data-ready=true]").waitFor();
       const profileLink = page.locator(".account-action");
       assert.equal(await profileLink.getAttribute("href"), "/account/");
-      // Desktop and mobile must use the current session when opening the profile.
       if (width === 390) {
         await page.getByRole("button", { name: "Open navigation" }).click();
         await page

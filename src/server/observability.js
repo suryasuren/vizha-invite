@@ -17,7 +17,6 @@ const timeoutCodes = new Set(["57014", "ETIMEDOUT", "ECONNABORTED"]);
 function failureKind(error) {
   if (error instanceof ResponseContractError)
     return "response_contract_invalid";
-  // Error messages, stacks, query text and arbitrary codes may contain secrets.
   let code;
   try {
     code = error instanceof Error ? error.code : undefined;
@@ -35,9 +34,7 @@ function emit(event) {
     console.log(
       JSON.stringify({ ...event, timestamp: new Date().toISOString() }),
     );
-  } catch {
-    // Observability must never turn a completed commerce operation into a retry.
-  }
+  } catch {}
 }
 export function requestId() {
   return requests.getStore()?.id;
@@ -108,7 +105,6 @@ export function observed(
           },
         );
       }
-      // Clone headers without consuming the body or changing Set-Cookie values.
       const headers = new Headers(response.headers);
       headers.set("X-Request-ID", context.id);
       headers.set("X-API-Version", "1");
@@ -144,9 +140,7 @@ export function observed(
       emit(event);
       try {
         onComplete(event);
-      } catch {
-        /* Logging cannot change commerce outcomes. */
-      }
+      } catch {}
       return result;
     });
   };

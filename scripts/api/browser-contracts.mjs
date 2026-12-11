@@ -57,8 +57,6 @@ function compile(schema, value = "value", depth = 0) {
           : `(!Object.hasOwn(${value}, ${JSON.stringify(key)}) || ${check})`,
       );
     }
-    // Clients deliberately tolerate additive response fields in compatibility v1.
-    // Record DTOs currently allow arbitrary JSON values and string keys.
     if (
       schema.additionalProperties &&
       Object.keys(schema.additionalProperties).length

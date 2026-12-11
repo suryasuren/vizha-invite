@@ -44,8 +44,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await route.continue();
         });
         await page.goto(origin + "/cart/", { waitUntil: "domcontentloaded" });
-        // WebKit can briefly expose both React's server fallback and streamed
-        // subtree. Measure only after hydration has resolved that boundary.
         await page.waitForFunction(
           () => document.querySelectorAll("#cart-layout").length === 1,
         );
@@ -165,7 +163,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           deferred.length > 0,
           "Exercise actual offscreen invitation placeholders",
         );
-        // Existing decorative rotations remain; loading must not animate them.
         assert(deferred.every((image) => !image.motion));
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.route("**/refunds/**", async (route) => {

@@ -281,7 +281,6 @@ export async function initialize(scope) {
   });
 
   async function preparePayment() {
-    // Refresh the account cart before creating an immutable payment snapshot.
     if (!(await render()) || scope.disposed || !items.length || !totals)
       return null;
     const saved = contactEditor.saved();

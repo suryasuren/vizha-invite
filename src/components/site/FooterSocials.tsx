@@ -1,4 +1,3 @@
-// Platform homepages requested for now; replace with business profiles when available.
 const socialProfiles = [
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/" },
   { id: "facebook", label: "Facebook", href: "https://www.facebook.com/" },

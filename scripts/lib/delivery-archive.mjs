@@ -15,7 +15,6 @@ import { archiveLimit } from "../../src/server/delivery/archive-config.js";
 
 export const maximumArchiveBytes = archiveLimit;
 
-/** Keep the archive private until a caller has published and verified it. */
 export async function withDeliveryArchive(
   pages,
   useArchive,

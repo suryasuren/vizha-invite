@@ -79,7 +79,6 @@ async function upload() {
   bytes.writeUInt32BE(900, 18);
   bytes.writeUInt16BE(8, 22);
   bytes.writeUInt16BE(3, 24);
-  // Each fixture's complete source digest is distinct.
   bytes.writeUInt32BE(ids.length, 38);
   await startTemplate(pool, userId, storage, {
     id,

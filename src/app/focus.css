@@ -1,6 +1,3 @@
-/* Text inputs match :focus-visible even after a click in many browsers.
-   Suppress only pointer-initiated rings; existing keyboard indicators remain.
-   The important overrides unify the legacy route styles without changing borders. */
 html[data-focus-input="pointer"]
   body
   :is(a, button, input, select, textarea, summary, [tabindex]):focus,

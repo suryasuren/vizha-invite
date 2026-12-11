@@ -43,8 +43,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       ),
       nonce,
     );
-    // Parser-inserted scripts exercise normal CSP enforcement; DevTools evaluate
-    // can bypass script checks and is not an XSS test.
     const probe = await page.context().newPage();
     await probe.route(`${base}/__csp_probe__/`, (route) =>
       route.fulfill({

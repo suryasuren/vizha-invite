@@ -84,8 +84,6 @@ export default function initialize(scope) {
       if (link.dataset.view === view) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
-    // Keep the selected section visible in the horizontal navigation on phones,
-    // including direct links and browser back/forward, without scrolling the page.
     const tabs = $(".account-tabs");
     const active = tabs.querySelector('[aria-current="page"]');
     if (tabs.scrollWidth > tabs.clientWidth) {

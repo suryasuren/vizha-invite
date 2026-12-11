@@ -11,7 +11,6 @@ function storedToken() {
   }
 }
 
-// Only an opaque invalidation token is shared. Authentication remains server-side.
 export function publishSessionChange() {
   const token = crypto.randomUUID();
   publishedToken = token;

@@ -25,8 +25,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   page.on("download", () => errors.push("Unexpected customer download"));
   const ready = () => page.locator('[data-ready="true"]').waitFor();
   const open = async (language = "ta") => {
-    // Let WebKit finish speculative Next prefetches before this fixture performs
-    // a full navigation; otherwise its aborted fetches appear as page errors.
     if (name === "webkit") await page.waitForLoadState("networkidle");
     await page.goto(`${base}/e-invitations/?design=1&language=${language}`);
     await ready();
@@ -462,7 +460,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         const requested = new Promise((resolve) => {
           styleRequested = resolve;
         });
-        // The cart route loads one bundled stylesheet (see style-groups.json).
         await page.route(
           "**/assets/style-bundles/cart-*.css",
           async (route) => {
@@ -475,7 +472,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         try {
           await page.locator("#add-to-cart-button").click();
           await requested;
-          // Retain the styled studio until cart assets are ready to commit.
           assert(await page.locator("#add-to-cart-button").isVisible());
           assert.equal(await page.locator("#content-dialog[open]").count(), 0);
           releaseStyle();
@@ -551,8 +547,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             "true",
           );
         }
-        // A deliberate new deep link still opens; dismissing it replaces the
-        // current history entry instead of leaving an auto-open entry behind.
         await page.goto(`${base}/e-invitations/?design=1&language=ta`);
         await ready();
         await page.reload();
@@ -664,7 +658,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           ),
           true,
         );
-        // A success toast confirms the add and offers a shortcut to the cart.
         const addedToast = page.locator(
           '.app-notification[data-tone="success"]',
           { hasText: "Added to your cart." },

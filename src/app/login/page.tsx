@@ -24,7 +24,6 @@ export default async function Page({
   } catch (error) {
     if (!(error instanceof BackendError && error.status === 401)) throw error;
   }
-  // Verified users with unfinished profiles still need the onboarding form.
   if (account?.profile) {
     const { next } = await searchParams;
     redirect(loginDestination(next, "/account/"));

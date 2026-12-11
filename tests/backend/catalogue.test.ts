@@ -385,7 +385,6 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
         assert.equal(m.unitsPurchased, "1");
         assert.equal(m.revenueExcludingTaxBeforeRefunds, "101");
         assert.equal(m.collectedIncludingTax, "119");
-        // Test checkout completes the same cart lifecycle as live checkout.
         assert.equal(m.savedCartCopies, "1");
         const paidCart = await getCart(pool, userId);
         assert.deepEqual(

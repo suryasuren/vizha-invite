@@ -1,5 +1,3 @@
-// Native lazy loading fetches several screens ahead. Artwork only needs to be
-// fetched shortly before its card enters the viewport, including horizontal rails.
 export function observeDeferredImages(root: HTMLElement) {
   let disposed = false;
   const pending = new Map<HTMLImageElement, () => void>();
@@ -13,8 +11,6 @@ export function observeDeferredImages(root: HTMLElement) {
       image.removeAttribute("data-image-loading");
       pending.delete(image);
     };
-    // A stalled image must not shimmer indefinitely. Keep its source and alt
-    // text so a late response can still render normally without moving its box.
     const deadline = setTimeout(finish, 15000);
     pending.set(image, finish);
     image.addEventListener("load", finish, { once: true });

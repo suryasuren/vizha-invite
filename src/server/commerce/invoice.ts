@@ -58,8 +58,6 @@ export async function invoiceOrder(
   return rows[0];
 }
 
-// Purchase snapshots supply every name and amount. Current profile/catalogue edits
-// never alter an invoice; test orders are explicitly marked on the document.
 export async function invoicePDF(order: InvoiceOrder): Promise<Buffer> {
   const doc = new PDFDocument({
     size: "A4",

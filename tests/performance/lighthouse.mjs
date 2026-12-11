@@ -7,8 +7,6 @@ const phase = process.env.AUDIT_PHASE || "optimized",
 if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname))
   throw Error("Use a local server.");
 const dir = `performance-results/${phase}/lighthouse`;
-// With QUALITY_HTTP2, Chrome reaches the TLS transport (pinned test key) and
-// Node metadata requests use the plain-HTTP backend behind it.
 const metadataBase = process.env.VIZHA_QUALITY_HTTP_ORIGIN || base;
 await mkdir(dir, { recursive: true });
 const summary = [];
@@ -47,8 +45,6 @@ for (const formFactor of profiles)
           "best-practices",
           "seo",
         ],
-        // Staging must stay unindexed. Check that policy separately; retain every
-        // other SEO audit. These scores do not certify production crawlability.
         skipAudits: staging ? ["is-crawlable"] : [],
         formFactor,
         throttling:
@@ -127,8 +123,6 @@ for (const formFactor of profiles)
         runtimeError: lhr.runtimeError,
       });
       await writeFile(`${dir}/summary.json`, JSON.stringify(summary, null, 2));
-      // Keep each complete or interrupted sample when the same isolated build
-      // is measured repeatedly; the stable summary still feeds the CI gate.
       await writeFile(
         `${dir}/sample-${sampleId}.json`,
         JSON.stringify(summary, null, 2),

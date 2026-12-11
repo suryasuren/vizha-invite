@@ -16,7 +16,6 @@ export function templateFontPath(design, revision, src) {
     `/assets/template-fonts/${design}/${revision}/${hash}.woff2`
   );
 }
-// Presentation changes never mutate the persisted revision or purchased snapshot.
 export function catalogueDocument(document, design, revision) {
   if (!document) return null;
   const copy = structuredClone(document);

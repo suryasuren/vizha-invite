@@ -4,7 +4,6 @@ const supported = (file) =>
   file.size <= 5242880 &&
   ["image/png", "image/jpeg", "image/webp"].includes(file.type);
 
-/** Materialized bytes avoid WebKit failures persisting temporary file-backed Blobs. */
 export async function encodePhotoAsset(record) {
   const { file, ...metadata } = record;
   if (!supported(file)) throw Error("Invalid original photo");

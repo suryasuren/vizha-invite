@@ -78,7 +78,6 @@ try {
   await page.reload();
   await page.locator('[data-ready="true"]').waitFor();
   assert.equal(await page.locator("[data-cart-item]").count(), 1);
-  // A cart containing only a deleted design becomes the normal empty state.
   await page.evaluate((old) => {
     localStorage.removeItem("vizha-cart-v1:current-invitation");
     localStorage.setItem("vizha-cart-v1:" + old.id, JSON.stringify(old));

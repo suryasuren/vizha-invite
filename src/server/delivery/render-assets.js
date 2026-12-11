@@ -1,4 +1,3 @@
-/** Only immutable public artwork on this project's storage origin can reach the renderer. */
 export function trustedRenderAsset(asset, projectRef) {
   if (
     !/^[a-z]{20}$/.test(projectRef || "") ||

@@ -38,7 +38,6 @@ try {
   const loading = page.waitForRequest("**/assets/studio-advanced.css");
   await page.locator("[data-advanced]").click();
   await loading;
-  // The outgoing editor stays visible while the destination styles are pending.
   assert(await page.locator("#content-dialog").isVisible());
   await page.waitForURL("**/studio/**");
   await ready();

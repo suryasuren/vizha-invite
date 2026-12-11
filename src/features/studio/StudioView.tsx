@@ -23,8 +23,6 @@ export function StudioView() {
           href="/"
           aria-label="Vizha Invites Studio home"
         >
-          {/* The space keeps "Invites STUDIO" separate in the accessible name;
-              whitespace between flex items is not rendered. */}
           Vizha <span>Invites</span> <small>STUDIO</small>
         </Link>
 
@@ -117,7 +115,6 @@ export function StudioView() {
             ))}
           </div>
           <section id="details-panel">
-            {/* Replaced by the editor's wording form once it loads. */}
             <LoadingSkeleton
               kind="fields"
               label="Loading your invitation wording…"

@@ -31,8 +31,6 @@ export default async function Page({
   } catch (error) {
     reportFailure(error);
   }
-  // Multi-page templates keep their layers per page; the instant preview draws
-  // the first visible, non-QR image layer of the first page.
   const template = catalogue?.products[0]?.templateDocument as
     | {
         layers?: Record<string, unknown>[];

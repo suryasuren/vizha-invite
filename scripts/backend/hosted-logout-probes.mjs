@@ -235,7 +235,6 @@ export async function hostedLogoutProbes(fixture, expectedOrigin, engineName) {
   } catch (error) {
     report.status = "FAIL";
     report.failure = error.name;
-    // Error text may include a private URL or a submitted fixture value.
   } finally {
     await browser.close();
   }

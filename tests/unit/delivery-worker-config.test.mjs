@@ -26,7 +26,6 @@ test("worker configuration keeps staging test-only and separates production sett
   });
   assert.equal(staging.sender.EMAIL_DELIVERY_MODE, "test");
   assert.equal(staging.sender.RESEND_TEST_EMAIL, backend.emailAllowlist[0]);
-  // Delivery payloads are stored in the environment's PostgreSQL database.
   assert.equal(staging.payloads.storage, "postgres");
   assert.equal(staging.siteURL, backend.origin);
   const production = deliveryWorkerConfig(

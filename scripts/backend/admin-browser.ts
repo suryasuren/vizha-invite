@@ -306,7 +306,6 @@ await withIsolatedTestDatabase(async (env) => {
       await context.request.get(`${config.origin}/api/admin/templates/`)
     ).json();
     assert.equal(data.templates.length, 1);
-    // Exact-source reuse is tested against a verified synthetic revision, not a forged API response.
     const uploadId = data.templates[0].id;
     const artwork = await sharp({
       create: { width: 600, height: 900, channels: 4, background: "#f5ead7" },
@@ -436,7 +435,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.setViewportSize({ width, height: 960 });
       await check(page, `published-library-${width}`);
     }
-    // Static copy of the verified fixture screen for the visual inspector. No session is saved.
     const snapshot = await page.evaluate(async () => {
       const html = document.documentElement.cloneNode(true) as HTMLElement;
       html.querySelectorAll("script,link").forEach((node) => node.remove());

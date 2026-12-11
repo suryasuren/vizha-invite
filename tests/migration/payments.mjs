@@ -158,7 +158,6 @@ try {
     );
     assert(await page.locator("#cart-check-payment").isVisible());
     assert.equal(await page.evaluate(() => window.checkoutOpened || 0), 0);
-    // A failure in callback verification must never display false success.
     paymentStatus = "created";
     verifyFailure = true;
     recoveryOrder = null;
@@ -184,7 +183,6 @@ try {
         .querySelector("#cart-payment-status")
         ?.textContent.includes("Test payment confirmed"),
     );
-    // A changed server price requires a new deliberate Pay click.
     paymentStatus = "created";
     amount = 30000;
     recoveryOrder = null;

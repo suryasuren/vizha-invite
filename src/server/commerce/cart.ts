@@ -76,8 +76,6 @@ export async function getCart(pool: Pool, userId: string) {
     pool,
     1,
     cart.items.map((item: { design: number }) => item.design),
-    // Saved documents own the preview. Only old, unresolved items need the
-    // catalogue template; avoid sending a second full document on every read.
     cart.items.some((item: { document?: unknown }) => !item.document),
   );
   return { ...cart, userId, products: catalogue.products };
@@ -114,7 +112,7 @@ export async function mutateCartItem(
         [cart.id, id],
       )
     ).rows[0]?.snapshot;
-    if (method === "DELETE" && !previous) return; // Safe retry of an already-completed removal.
+    if (method === "DELETE" && !previous) return;
     if ((previous?.updatedAt ?? null) !== expectedUpdatedAt)
       throw new BackendError(
         "This invitation changed or was removed on another device. Reopen it from your cart before saving.",

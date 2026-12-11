@@ -195,7 +195,6 @@ export async function putTemplatePart(
         409,
       );
     await storage.put(id, part, bytes);
-    // Verify persisted bytes before acknowledging this immutable part.
     if (digest(await storage.read(id, part)) !== parsed.data.sha256)
       throw Error("Stored template integrity mismatch");
     upload.parts[String(part)] = {
@@ -236,8 +235,6 @@ export async function completeTemplate(
         "The PSD upload is incomplete. Retry the upload.",
         409,
       );
-    // The database function has narrowly scoped draft-insert privileges. The
-    // shared application role keeps its existing read-only catalogue access.
     await db.query("SELECT finalize_admin_template($1,$2)", [id, userId]);
     const result = await db.query<Upload>(
       "SELECT * FROM admin_template_uploads WHERE id=$1",

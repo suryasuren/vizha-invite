@@ -35,7 +35,6 @@ export function photoStorage() {
     endpoint,
     credentials: { accessKeyId, secretAccessKey },
     maxAttempts: 1,
-    // R2 rejects an SDK-added CRC checksum alongside our explicit Content-MD5.
     requestChecksumCalculation: "WHEN_REQUIRED",
   });
   const operationDeadline = AbortSignal.timeout(25000);
@@ -55,7 +54,6 @@ export function photoStorage() {
         throw Error("Missing photo object body");
       const chunks: Buffer[] = [];
       let length = 0;
-      // SDK response streams must remain bounded after headers arrive.
       const stream = body as import("node:stream").Readable;
       const cancel = () => stream.destroy(new Error("Photo read deadline"));
       deadline.addEventListener("abort", cancel, { once: true });

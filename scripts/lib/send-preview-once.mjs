@@ -2,7 +2,6 @@ import { mkdir, open, readFile, rename, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { join } from "node:path";
 
-// Local test receipts only. Never use a hosted server's ephemeral filesystem as a ledger.
 export async function sendPreviewOnce({
   message,
   folder,
@@ -50,7 +49,6 @@ export async function sendPreviewOnce({
   } finally {
     await handle.close();
   }
-  // Any send failure keeps the pending receipt. A second process cannot re-send.
   const result = await send(message, key);
   const next = `${receipt}.${randomUUID()}.tmp`;
   await writeFile(next, JSON.stringify({ key, ...result }), { mode: 0o600 });

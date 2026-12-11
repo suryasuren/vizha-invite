@@ -1,5 +1,3 @@
-// Sections that are not available yet. Their links (header, menu, footer and
-// format cards) show a short informational toast instead of navigating.
 const messages: Record<string, string> = {
   printed: "Printed cards are coming soon. Explore our e-invitations for now.",
   videos: "Video invites are coming soon. Explore our e-invitations for now.",

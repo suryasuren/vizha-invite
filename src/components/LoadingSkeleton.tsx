@@ -15,7 +15,6 @@ export function LoadingSkeleton({
       />
     );
   if (kind === "fields")
-    // Label + input bars, shaped like a form that is still loading.
     return (
       <div
         className="vz-skeleton vz-skeleton-fields"

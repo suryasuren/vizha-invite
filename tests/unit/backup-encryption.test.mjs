@@ -35,7 +35,6 @@ async function fixture(t) {
     recipient: /^# public key: (age1\w+)$/m.exec(stdout)?.[1],
   };
 }
-// The real pinned binary is required: missing encryption tooling must fail CI.
 test("encrypted backup authenticates original bytes and uses private files", async (t) => {
   const f = await fixture(t),
     source = Buffer.from("generated backup fixture\n"),

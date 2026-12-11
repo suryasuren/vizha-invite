@@ -233,8 +233,6 @@ export function initializeRazorpay(scope, { prepare, onPaid }) {
               orderId: order.orderId,
               ...response,
             });
-            // A successful signature alone does not prove capture. Reconcile
-            // authorization/capture delays without opening another payment.
             for (
               let attempt = 0;
               result.status === "pending" && attempt < 3 && !scope.disposed;
@@ -287,7 +285,6 @@ export function initializeRazorpay(scope, { prepare, onPaid }) {
     },
     setTotal(amount) {
       total = amount;
-      // Cart refreshes must not clear a completed or uncertain payment state.
       setBusy(busy);
     },
   };

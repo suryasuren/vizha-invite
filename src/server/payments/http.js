@@ -27,8 +27,6 @@ export function sameOrigin(request) {
   } catch {
     throw new PaymentError("Please open checkout from this website.", 403);
   }
-  // Next can normalize 127.0.0.1 to localhost internally. The browser's Host
-  // header preserves the actual authority; never trust arbitrary forwarded hosts.
   const matchesHost =
     origin.host === request.headers.get("host") &&
     origin.protocol === target.protocol;

@@ -101,8 +101,6 @@ export async function processWebhookBatch(
   signal: AbortSignal,
 ) {
   const result = { processed: 0, retried: 0, expired: 0 };
-  // Four independent leases bound each scheduled invocation. A killed worker's
-  // lease is recovered; acknowledgement never precedes durable reconciliation.
   await Promise.all(
     Array.from({ length: 4 }, async () => {
       if (signal.aborted) return;
@@ -116,9 +114,7 @@ export async function processWebhookBatch(
       try {
         await processEvent(lease);
         succeeded = true;
-      } catch {
-        /* Retry without retaining provider diagnostics. */
-      }
+      } catch {}
       if (signal.aborted) {
         result.expired++;
         return;

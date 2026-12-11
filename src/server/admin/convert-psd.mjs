@@ -1,4 +1,3 @@
-// Runs in a bounded child process. No database, credentials, network or shell input.
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";

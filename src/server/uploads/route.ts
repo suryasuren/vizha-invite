@@ -42,7 +42,6 @@ export async function photoRoute(
       writing ? "photos:write" : "photos:read",
       user.id,
     );
-    // Validate configuration before accepting any durable upload state.
     storage = photoStorage();
     if (action === "list")
       return contractJSON("photoUploads", await listPhotos(pool, user.id));

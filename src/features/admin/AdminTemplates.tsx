@@ -98,7 +98,6 @@ export function AdminTemplates({ email }: { email: string }) {
   );
   useEffect(() => {
     const controller = new AbortController();
-    // Fetch state belongs to this abortable request, including filter changes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load(controller.signal);
     return () => controller.abort();

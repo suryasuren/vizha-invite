@@ -12,7 +12,6 @@ const globalRuntime = globalThis as typeof globalThis & {
   vizhaAuthFactory?: typeof createAuthentication;
 };
 export function backend() {
-  // One bounded pool per process, including development hot reloads.
   const existing = globalRuntime.vizhaBackend;
   const config = backendConfig();
   if (
@@ -25,9 +24,6 @@ export function backend() {
       existing.config.secret !== config.secret)
   )
     throw new Error("Backend configuration changed; restart the server.");
-  // Next reloads environment settings during development, but this shared
-  // runtime survives module reloads. Refresh mail settings without creating
-  // another connection pool or retaining an obsolete recipient allowlist.
   if (
     existing &&
     (globalRuntime.vizhaAuthFactory !== createAuthentication ||

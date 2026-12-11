@@ -85,8 +85,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
                 endTime <= 220,
             ),
           );
-          // WebKit's rendering timeline can lag the test process under CI load.
-          // Wait for actual completion; keep the documented duration limit above.
           await page.waitForFunction(
             () =>
               !document
@@ -300,10 +298,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
               .filter((a) => a.id === "vizha-view").length;
           });
           expectMotion(count);
-          // Unavailable sections announce themselves with an info toast
-          // instead of opening a dialog.
           await page.locator('.vz-nav [data-info="printed"]').click();
-          // The message is filled in on the next frame for screen readers.
           const toast = page.locator('.app-notification[data-tone="info"]', {
             hasText: /Printed cards are coming soon/,
           });
@@ -459,7 +454,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             ),
           );
           await page.emulateMedia({ reducedMotion: "reduce" });
-          // WebKit delivers preference changes asynchronously to existing queries.
           await page.waitForFunction(
             () =>
               matchMedia("(prefers-reduced-motion: reduce)").matches &&

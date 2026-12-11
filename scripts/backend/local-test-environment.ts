@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 
-/** Destructive fixtures always target the isolated local test cluster. */
 export async function useLocalStagingForTests(
   env: NodeJS.ProcessEnv = process.env,
   configPath = ".local/staging/local-test-environment.json",

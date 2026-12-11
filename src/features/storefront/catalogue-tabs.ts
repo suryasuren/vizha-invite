@@ -8,11 +8,6 @@ type IndicatorOptions = {
   group: string;
 };
 
-/**
- * A pill that slides to the active tab. The controller owns selection; this
- * only follows its active tab visually. Shared by every tab row so they all
- * move the same way.
- */
 function initializeTabIndicator(
   scope: BrowserScope,
   {
@@ -37,8 +32,6 @@ function initializeTabIndicator(
     const active = tabs.querySelector<HTMLElement>(activeSelector);
     if (!active) return;
     const previous = indicator.getBoundingClientRect();
-    // A resize (e.g. the selected label turning bold) only re-measures; it must
-    // not cancel a slide that is already in progress.
     if (animate) scope.motion.cancel(group);
     const bounds = tabs.getBoundingClientRect();
     const target = active.getBoundingClientRect();
@@ -61,7 +54,6 @@ function initializeTabIndicator(
     positioned = true;
   };
 
-  // Keep the pill aligned when responsive sizing, labels or fonts change.
   const observer = new ResizeObserver(() => update(false));
   observer.observe(tabs);
   tabs.querySelectorAll(tab).forEach((element) => observer.observe(element));
@@ -85,7 +77,6 @@ export function initializeCatalogueTabs(scope: BrowserScope) {
   });
 }
 
-/** Home page "Featured designs" occasion tabs. */
 export function initializeFeaturedTabs(scope: BrowserScope) {
   return initializeTabIndicator(scope, {
     container: ".fs-tabs",

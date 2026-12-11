@@ -23,7 +23,6 @@ try {
       const page = await context.newPage();
       await page.addInitScript((skip) => {
         sessionStorage.setItem("vizha-nav-location-asked", "1");
-        // Skip only early artwork; the full editor still reads genuine empty storage.
         if (skip) {
           const get = Storage.prototype.getItem;
           let first = true;

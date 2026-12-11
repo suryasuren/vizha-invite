@@ -183,8 +183,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           null,
         );
         assert.equal(await page.locator(".app-notification").count(), 0);
-        // Details are stored locally, so saving completes immediately: no
-        // artificial delay, no spinner, and the dialog closes on one click.
         await page.locator("#cart-save-details").click();
         await page.locator("#cart-details-dialog").waitFor({ state: "hidden" });
         assert.notEqual(
@@ -501,8 +499,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             assert(save && save.y >= 0 && save.y + save.height <= 1000);
             await page.locator("#cart-save-details").focus();
             await page.keyboard.press("Tab");
-            // Native dialogs may let Tab visit browser chrome before wrapping.
-            // No background page control may receive focus during that cycle.
             if (
               await page.evaluate(
                 () => document.activeElement === document.body,

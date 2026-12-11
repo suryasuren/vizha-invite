@@ -249,9 +249,6 @@ try {
         before: true,
         revoked: true,
       });
-      // WebKit emits a pageerror for the deliberately forbidden redirect even
-      // though fetch rejects and the caller handles it. Retain that diagnostic;
-      // every other error remains a failure.
       const expectedNetworkErrors = errors.filter(
         (message) =>
           name === "webkit" &&

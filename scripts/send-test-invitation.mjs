@@ -1,4 +1,3 @@
-// Explicit, operator-run test only; never sends to a checkout customer.
 import "./lib/email-env.mjs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";

@@ -13,7 +13,6 @@ export function decodeJSONBody(bytes) {
   }
 }
 
-/** Bound the entire body read, including peers that stop sending midway. */
 export async function readRequestBody(request, limit, timeoutMs = 15000) {
   if (
     !Number.isSafeInteger(limit) ||
@@ -36,7 +35,6 @@ export async function readRequestBody(request, limit, timeoutMs = 15000) {
   const interrupted = new Promise((_, reject) => {
     const stop = (error) => {
       reject(error);
-      // A broken stream's cancel promise must not extend the request deadline.
       void reader.cancel().catch(() => {});
     };
     timer = setTimeout(

@@ -15,7 +15,6 @@ export function contentSecurityPolicy({
     nonce
       ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://checkout.razorpay.com${development ? " 'unsafe-eval'" : ""}`
       : "script-src 'none'",
-    // Invitation artwork and the existing interface use dynamic inline styles.
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://*.razorpay.com https://*.razorpay.in https://assets.vizhainvites.com${storage}`,
     `font-src 'self' data: blob:${storage}`,

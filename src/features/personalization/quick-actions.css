@@ -1,5 +1,3 @@
-/* Keep the action row independent of status and helper text. This stylesheet
-   is bundled by Next so layout changes also refresh in an already-open editor. */
 #content-dialog .quick-actions {
   display: flex;
   flex-direction: column;
@@ -55,8 +53,6 @@
   gap: 0;
 }
 
-/* A broad, full-height ribbon stays at full strength during the sweep.
-   Each button clips it to its own surface, underneath the label. */
 #content-dialog .quick-action-buttons > .button::before {
   content: "";
   position: absolute;

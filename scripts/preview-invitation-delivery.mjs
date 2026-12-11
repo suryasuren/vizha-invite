@@ -1,4 +1,3 @@
-// Offline preview only. Never connects to Resend or sends any emails.
 import "./lib/email-env.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";

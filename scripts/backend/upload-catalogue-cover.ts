@@ -105,7 +105,6 @@ try {
     )
       throw Error(`Cover upload failed (${uploaded.status}).`);
   }
-  // A public GET without credentials proves delivery before changing the catalogue.
   const verification = await fetch(publicURL, {
     redirect: "error",
     signal: AbortSignal.timeout(30000),

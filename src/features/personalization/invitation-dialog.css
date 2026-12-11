@@ -164,7 +164,6 @@
   }
 }
 
-/* Scrolling remains available to wheel, touch and keyboard without a visible rail. */
 #content-dialog,
 #content-dialog .invitation-dialog-panel,
 #content-dialog #personalize-form,

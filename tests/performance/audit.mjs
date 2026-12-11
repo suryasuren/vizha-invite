@@ -303,7 +303,6 @@ try {
             page.locator("#close-preview").click(),
           );
         }
-        // Measure frame intervals during a finite native wheel-scroll window, not average FPS.
         await page.evaluate(() => {
           window.auditFrames = [];
           window.frameStop = false;

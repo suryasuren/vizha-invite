@@ -117,8 +117,6 @@ await withIsolatedTestDatabase(async (env) => {
     PAYMENT_DATA_KEY: randomBytes(32).toString("hex"),
     PAYMENT_STORE: "local",
     AUDIT_URL: origin,
-    // The optional HTTP/2 transport proxies this backend; Node-side metadata
-    // checks use it directly instead of trusting the loopback test certificate.
     VIZHA_QUALITY_HTTP_ORIGIN: `http://127.0.0.1:${port}`,
   });
   await seedTestCatalogue();
@@ -246,8 +244,6 @@ await withIsolatedTestDatabase(async (env) => {
     if (generatedTypes.includes(".next-quality-test/"))
       await writeFile("next-env.d.ts", previousTypes);
     await log.close();
-    // The outer owner removes the entire generated database, including immutable
-    // purchase fixtures. Row deletion would violate the real order audit rules.
     process.removeListener("SIGINT", interrupt);
     process.removeListener("SIGTERM", interrupt);
   }

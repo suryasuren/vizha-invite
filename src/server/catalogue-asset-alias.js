@@ -29,7 +29,6 @@ export function catalogueAliasMetadata(target, projectRef) {
   }
 }
 
-/** Preserve same-origin legacy URLs without granting a general redirect proxy. */
 export async function catalogueAliasResponse(
   target,
   projectRef,

@@ -12,7 +12,6 @@ const config: NextConfig = {
   images: {
     localPatterns: [{ pathname: "/assets/**", search: "" }],
     remotePatterns: [
-      // Prebuilt catalogue artwork variants, resized by the image optimizer.
       {
         protocol: "https",
         hostname: "assets.vizhainvites.com",
@@ -56,8 +55,6 @@ const config: NextConfig = {
     ],
     "/downloads/invoices/*": ["./src/server/commerce/invoice-fonts/**/*"],
   },
-  // Keep the server bundle small: these folders are never read at runtime
-  // (public assets are served statically or from the asset CDN).
   outputFileTracingExcludes: {
     "*": [
       "design-assets/**",
@@ -87,8 +84,6 @@ const config: NextConfig = {
     const localRedirects: Awaited<
       ReturnType<NonNullable<NextConfig["redirects"]>>
     > = [];
-    // Use one cookie origin in local development. Never redirect authentication
-    // POSTs or relax their Origin checks to accept an alternate host.
     if (
       process.env.NODE_ENV === "development" &&
       (process.env.APP_ENV || "staging") === "staging"
@@ -144,7 +139,6 @@ const config: NextConfig = {
         ],
       },
       {
-        // Only the authenticated, script-free admin preview may be framed by this site.
         source: "/api/admin/templates/:id/preview/:path*",
         headers: [
           {
@@ -169,8 +163,6 @@ const config: NextConfig = {
   },
 };
 export default async function nextConfig(phase: string) {
-  // Production serves the already-generated artifact. Keep the compiler and
-  // source-file writes out of server startup and read-only deployment runtimes.
   if (phase !== PHASE_PRODUCTION_SERVER) {
     const { buildStyleBundles } =
       await import("./scripts/assets/style-bundles.mjs");

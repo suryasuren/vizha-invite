@@ -5,7 +5,6 @@ import nextTypescript from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
-  // Preserve image rendering and route-specific stylesheet order from the approved design.
   {
     rules: {
       "@next/next/no-img-element": "off",

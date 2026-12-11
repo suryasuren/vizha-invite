@@ -1,11 +1,3 @@
-// In-process scheduler for the long-running Node server (Render). It starts
-// only when VIZHA_SCHEDULER=true is set explicitly.
-//
-// Each job keeps a fixed cadence, never overlaps with itself, and logs a
-// failure without crashing the web server. Jobs are idempotent and guarded by
-// their own environment checks, so a missed tick (for example while a free
-// staging instance sleeps) is caught up by the next one.
-
 type Job = { name: string; everyMs: number; run: () => Promise<void> };
 
 const jobs: Job[] = [
@@ -41,7 +33,6 @@ export function startScheduler(env: NodeJS.ProcessEnv = process.env) {
       try {
         await job.run();
       } catch {
-        // The job modules log their own structured failure events.
         console.error(
           JSON.stringify({
             event: "scheduler.job",

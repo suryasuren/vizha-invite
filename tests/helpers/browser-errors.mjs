@@ -23,7 +23,6 @@ export function watchBrowserErrors(page, origin, errors) {
   });
   page.on("console", (message) => {
     if (message.type() !== "error") return;
-    // Chrome logs expected guest cart rejection; JS errors at the same URL still fail.
     if (
       expectedGuestResponse(message.location().url, 401, origin) &&
       /^Failed to load resource:.*\b401\b/.test(message.text())
@@ -32,8 +31,6 @@ export function watchBrowserErrors(page, origin, errors) {
     const index = errors.length;
     const summary = `${message.text()} ${message.location().url}`;
     errors.push(summary);
-    // Firefox renders Error arguments as JSHandle@object. Retain the original
-    // entry immediately, then enrich it before a report is finalized.
     const detail = Promise.all(
       message
         .args()

@@ -7,7 +7,6 @@ import {
   saveCart,
 } from "../../src/server/commerce/cart";
 
-/** Exercise generated accounts only, with a reproducible action sequence. */
 export async function rehearseStatefulCart(
   pool: Pool,
   expectedDatabaseId: string,
@@ -36,7 +35,6 @@ export async function rehearseStatefulCart(
       let random = seed;
       const next = () =>
         (random = (Math.imul(random, 1664525) + 1013904223) >>> 0);
-      // Shuffle a balanced corpus so every operation is covered for each seed.
       const actions = Array.from({ length: 24 }, (_, index) => index % 6);
       for (let i = actions.length - 1; i > 0; i--) {
         const j = next() % (i + 1);

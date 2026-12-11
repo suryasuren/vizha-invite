@@ -14,7 +14,6 @@ const timeout = (error) => {
 };
 const never = () => new Promise(() => {});
 
-// In-memory stand-in for the PostgreSQL object store API.
 function memoryStores(records = new Map()) {
   return (options) => ({
     async get(key) {

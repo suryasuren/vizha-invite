@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { transaction } from "../database/pool";
 
-// Called inside the payment transaction, after locking/updating its order.
 export async function syncDeliveryJobs(client: PoolClient, orderId: string) {
   await client.query(
     `INSERT INTO delivery_jobs(order_item_id)
@@ -56,8 +55,6 @@ export async function claimDeliveryJob(
   return rows[0] ?? null;
 }
 
-// Commit sending before contacting the provider. An expired sending lease must
-// be reconciled; it is never automatically placed back on the send queue.
 export async function beginDeliverySend(
   pool: Pool,
   lease: DeliveryLease,

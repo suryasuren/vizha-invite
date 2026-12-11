@@ -29,7 +29,6 @@ const stateSchema = z.strictObject({
     .nullable(),
 });
 
-/** Persist the notification identity before delivery; a lost acknowledgement reuses it. */
 export async function notifyObservation(
   store,
   send,

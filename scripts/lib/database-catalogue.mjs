@@ -44,8 +44,6 @@ export async function databaseCatalogue(designIds) {
   }
 }
 
-// Renderer access is restricted to objects recorded for this product. Private
-// source archives are never returned, fetched, or exposed to Chromium.
 export async function databaseRenderAssets(design) {
   nextEnv.loadEnvConfig(process.cwd(), true);
   const { backendConfig } = await tsImport(

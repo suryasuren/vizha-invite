@@ -1,6 +1,4 @@
 import { matchesSupabaseProject } from "../../src/server/database/project-url.js";
-// Staging operator command. Upload/verify immutable objects before atomically
-// switching the catalogue. Customer records and previous revisions are retained.
 import nextEnv from "@next/env";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";

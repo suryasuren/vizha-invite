@@ -14,7 +14,6 @@ export async function readUserSession(
       returnHeaders: true,
     })
     .catch((error: unknown) => {
-      // Revocation may win a race with renewal after the initial session read.
       if (isAPIError(error) && error.statusCode === 401)
         return { response: null, headers: new Headers(error.headers) };
       throw error;
@@ -30,7 +29,6 @@ export async function readUserSession(
 }
 
 export async function requireUser(headers: Headers, complete = false) {
-  // Server-rendered pages cannot forward auth cookies. Only /api/session renews.
   const runtime = await readUserSession(headers);
   if (!runtime.user)
     throw new BackendError(

@@ -66,7 +66,6 @@ try {
     .locator("#image-upload")
     .setInputFiles("public/assets/vow-and-bloom/silk-and-temple.webp");
   await page.locator("[data-use-photo]").first().waitFor();
-  // Upload places the new photo; the gallery also allows adding another copy.
   await page.waitForFunction(
     (expected) =>
       document.querySelectorAll("#canvas-wrap [data-layer]").length ===

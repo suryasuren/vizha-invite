@@ -1,4 +1,3 @@
-// This temporary testing flow is deliberately unavailable on deployed sites.
 export function reviewTestEnabled(env = process.env) {
   return (
     env.NODE_ENV === "development" &&
@@ -11,8 +10,6 @@ export function localReviewRequest(request, env = process.env) {
   if (!reviewTestEnabled(env)) return false;
   const url = new URL(request.url);
   if (!["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)) return false;
-  // Next's dev server can normalize request.url to localhost when the browser
-  // used 127.0.0.1. Match the browser Origin against the actual Host header.
   const host = request.headers.get("host") || url.host;
   let origin;
   try {
@@ -54,7 +51,6 @@ export function validateReviewPayload(body) {
       );
     ids.add(item.id);
   }
-  // Explicitly discard any client-supplied recipient, sender or paid status.
   return { customerName: body.customerName.trim(), items: body.items };
 }
 

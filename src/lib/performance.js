@@ -1,4 +1,3 @@
-/* Local-first performance diagnostics. No personal content, query strings or storage values. */
 import { onCLS, onINP, onLCP, onFCP, onTTFB } from "web-vitals";
 const metrics = new Map(),
   samples = [];
@@ -39,12 +38,9 @@ try {
     }
   });
   observer.observe({ type: "longtask", buffered: true });
-} catch {
-  /* Long Tasks is unavailable in some supported engines. */
-}
+} catch {}
 function flush() {
   if (!endpoint) return;
-  // Aggregates only, bounded to five vitals and one long-task summary per flush.
   const payload = JSON.stringify({
     ...context(),
     metrics: [...metrics.values()],
@@ -119,7 +115,6 @@ window.VizhaPerformance = {
     samples: samples.slice(),
   }),
   sampleFrames,
-  // Call after a user action is committed; names must describe controls, never their input values.
   measure: (name, startedAt) => {
     if (/^[a-z-]{1,40}$/.test(name) && Number.isFinite(startedAt))
       requestAnimationFrame(() =>

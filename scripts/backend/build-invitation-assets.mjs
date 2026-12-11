@@ -1,4 +1,3 @@
-// Offline operator tool: Photoshop exports stay outside the public application.
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";

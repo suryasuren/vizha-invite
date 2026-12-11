@@ -1,4 +1,3 @@
-// Public codes are stable contracts. Provider diagnostics never become codes.
 export const errorCodes = Object.freeze({
   UNAVAILABLE: [503],
   SCHEMA_MISMATCH: [503],

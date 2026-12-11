@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { transaction } from "../../src/server/database/pool";
 
-/** Only generated rate-limit rows are touched; no account or provider writes. */
 export async function rehearseTransactionRecovery(
   pool: Pool,
   expectedDatabaseId: string,
@@ -44,7 +43,6 @@ export async function rehearseTransactionRecovery(
       await client.query("BEGIN");
       await client.query(insert, [keys[2]]);
     } finally {
-      // Close only this rehearsal's client, never terminate a shared backend.
       client.release(true);
     }
     for (const key of keys) {

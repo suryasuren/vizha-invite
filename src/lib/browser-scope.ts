@@ -2,7 +2,6 @@ import { ViewMotion } from "./view-motion";
 
 type Navigate = (href: string, replace?: boolean) => void;
 
-/** Owns the resources used by an imperative editor or page controller. */
 export class BrowserScope {
   disposed = false;
   readonly motion = new ViewMotion();
@@ -75,8 +74,6 @@ export class BrowserScope {
   ) {
     if (this.disposed || !target) return;
     target.addEventListener(type, listener, options);
-    // React can replay effects while retaining DOM nodes. Remove listeners from
-    // retained controls as well as global targets before a controller remounts.
     this.cleanups.push(() =>
       target.removeEventListener(type, listener, options),
     );
@@ -143,13 +140,9 @@ export class BrowserScope {
     });
 
   fetch = async (input: RequestInfo | URL, init: RequestInit = {}) => {
-    // Native signal composition avoids retaining one event listener per request
-    // for the entire page lifetime, while also cancelling response-body reads.
     const signal = init.signal
       ? AbortSignal.any([this.controller.signal, init.signal])
       : this.controller.signal;
-    // Retain the composed signal until headers settle. Without this reference,
-    // WebKit can lose cancellation when JavaScript no longer retains this signal.
     const response = await window.fetch(input, { ...init, signal });
     if (signal.aborted) {
       void response.body?.cancel().catch(() => {});
@@ -169,7 +162,6 @@ export class BrowserScope {
         failures++;
       }
     };
-    // Flush drafts while still active, but a failing exit must not retain the page.
     this.exits.forEach(release);
     this.disposed = true;
     release(() => this.motion.dispose());

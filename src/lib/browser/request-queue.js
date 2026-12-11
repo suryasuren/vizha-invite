@@ -1,4 +1,3 @@
-/** Page-owned FIFO capacity. A cancelled waiter never starts a network request. */
 export function createRequestQueue(concurrency = 4, capacity = 128) {
   let active = 0;
   const waiting = new Set();

@@ -45,7 +45,6 @@ test("OpenAPI references resolve and every production route has an operation or 
     if (
       normalized === "/api/auth/[...all]/" ||
       normalized === "/api/dev/review-email/" ||
-      // Authenticated sandboxed HTML document, not a JSON API.
       normalized === "/api/admin/templates/{id}/preview/"
     )
       continue;
