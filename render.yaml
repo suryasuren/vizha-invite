@@ -18,7 +18,7 @@ services:
     plan: free # sleeps when idle; fine for testing, never for customers
     branch: staging
     autoDeploy: true
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:render
     healthCheckPath: /api/health/
     domains:
@@ -95,7 +95,7 @@ services:
   #   # A free instance must never serve customers or payment webhooks.
   #   branch: main
   #   autoDeploy: true
-  #   buildCommand: npm ci && npm run build
+  #   buildCommand: npm ci --include=dev && npm run build
   #   startCommand: npm run start:render
   #   healthCheckPath: /api/health/
   #   domains:
