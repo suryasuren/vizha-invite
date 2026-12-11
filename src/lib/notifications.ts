@@ -36,8 +36,7 @@ export function notify(
       : tone === "success"
         ? "m8.2 12.3 2.6 2.6 5-5.4"
         : "M12 7.5v5M12 16h.01";
-  const lifetime = duration ?? (tone === "info" ? 3000 : 5000);
-  element.style.setProperty("--notification-duration", `${lifetime}ms`);
+  const lifetime = duration ?? 5000;
   element.innerHTML = `<svg class="app-notification-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="${glyph}"/></svg><p class="app-notification-message"></p><button type="button" class="app-notification-close" aria-label="Dismiss notification"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>`;
   const text = element.querySelector("p")!;
   if (action) {
@@ -104,7 +103,37 @@ export function notify(
     { capture: true, signal: events.signal },
   );
   owner?.addEventListener("close", close, { signal: events.signal });
-  const timer = setTimeout(close, lifetime);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let remaining = lifetime;
+  let startedAt = 0;
+  const leave = () => {
+    element.dataset.leaving = "";
+    timer = setTimeout(close, 180);
+  };
+  const resume = () => {
+    if (timer !== undefined || "leaving" in element.dataset) return;
+    startedAt = Date.now();
+    timer = setTimeout(leave, remaining);
+  };
+  const pause = () => {
+    if (timer === undefined || "leaving" in element.dataset) return;
+    clearTimeout(timer);
+    timer = undefined;
+    remaining = Math.max(1500, remaining - (Date.now() - startedAt));
+  };
+  const hold = () =>
+    element.matches(":hover") || element.contains(document.activeElement);
+  element.addEventListener("pointerenter", pause, { signal: events.signal });
+  element.addEventListener("focusin", pause, { signal: events.signal });
+  element.addEventListener("pointerleave", () => hold() || resume(), {
+    signal: events.signal,
+  });
+  element.addEventListener(
+    "focusout",
+    () => requestAnimationFrame(() => hold() || resume()),
+    { signal: events.signal },
+  );
+  resume();
   current = {
     element,
     key,

@@ -87,18 +87,6 @@ body
   .app-notification-close:focus-visible {
   outline-color: #eac080;
 }
-body .app-notification:is([data-tone="info"], [data-tone="success"])::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: #eac080;
-  transform-origin: left;
-  animation: notification-countdown var(--notification-duration, 3s) linear
-    forwards;
-}
 body .app-notification-action {
   flex: none;
   align-self: center;
@@ -119,11 +107,6 @@ body .app-notification-action:hover {
 body .app-notification-action:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
-}
-@keyframes notification-countdown {
-  to {
-    transform: scaleX(0);
-  }
 }
 
 body .app-notification-message {
@@ -206,9 +189,18 @@ html body :is(input, select, textarea)[aria-invalid="true"]:focus {
     top: max(12px, env(safe-area-inset-top));
   }
 }
+body .app-notification[data-leaving] {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 180ms ease-in,
+    transform 180ms ease-in;
+}
 @media (prefers-reduced-motion: reduce) {
-  body .app-notification,
-  body .app-notification:is([data-tone="info"], [data-tone="success"])::after {
+  body .app-notification {
     animation: none;
+  }
+  body .app-notification[data-leaving] {
+    transform: none;
   }
 }
