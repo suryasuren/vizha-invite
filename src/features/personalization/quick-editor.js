@@ -146,17 +146,19 @@ export function initializeQuickEditor(
     fit(art);
   }
   function dateLayers() {
-    return importedTextLayers(product).map((layer) => ({
-      ...layer,
-      text: content.templateValues?.[layer.id] ?? layer.text,
-    }));
+    return importedTextLayers(product, dialog.dataset.invitationLanguage).map(
+      (layer) => ({
+        ...layer,
+        text: content.templateValues?.[layer.id] ?? layer.text,
+      }),
+    );
   }
   function dateField(id, label, group, model) {
     return `<label class="editor-field editor-date" for="quick-date-${id}"><span>${esc(label)}</span><input type="date" id="quick-date-${id}" data-date-group="${group}" value="${isoDate(model.groups[group]?.date)}"></label>`;
   }
   function importedForm(pageIndex) {
-    const items = importedFields(pageIndex, product);
     const language = dialog.dataset.invitationLanguage;
+    const items = importedFields(pageIndex, product, language);
     const model = templateDateModel(dateLayers(), language);
     const placements = templateDatePlacements(
       model,

@@ -1,4 +1,6 @@
 import { contentSecurityPolicy } from "../content-security.js";
+import { loadPrepared, languageStates, saveTranslation } from "./translations";
+import { latestJobs, requestTranslation } from "./translation-jobs";
 import {
   prepareTemplate,
   publishTemplate,
@@ -33,7 +35,11 @@ export async function adminRoute(
     | "discard"
     | "prepare"
     | "publish"
-    | "preview",
+    | "preview"
+    | "translations"
+    | "translation-status"
+    | "translate"
+    | "translation",
   request: Request,
   context?: Context,
 ) {
@@ -47,6 +53,8 @@ export async function adminRoute(
       "discard",
       "prepare",
       "publish",
+      "translate",
+      "translation",
     ].includes(action);
     if (writing) requireOrigin(request, config);
     await limitOperation(
@@ -69,6 +77,7 @@ export async function adminRoute(
         await startTemplate(pool, user.id, storage, await readJSON(request)),
       );
     const { id, part } = await context!.params;
+    const actor = { id: user.id, email: user.email };
     if (!z.uuid().safeParse(id).success)
       throw new BackendError("Template not found.", 404);
     if (action === "prepare") {
@@ -86,7 +95,53 @@ export async function adminRoute(
         );
       return contractJSON(
         "auth",
-        await publishTemplate(pool, id, body.data.revision),
+        await publishTemplate(
+          pool,
+          id,
+          body.data.revision,
+          body.data.languages,
+          config.origin,
+          actor,
+        ),
+      );
+    }
+    if (action === "translations" || action === "translation-status") {
+      const { preparation, occasion } = await loadPrepared(pool, id);
+      const status = {
+        revision: preparation.revision,
+        languages: languageStates(preparation),
+        jobs: await latestJobs(pool, id),
+      };
+      return action === "translations"
+        ? contractJSON("adminTemplateTranslations", {
+            ...status,
+            from: preparation.document.language || "ta",
+            occasion,
+            document: preparation.document,
+          })
+        : contractJSON("adminTemplateTranslationStatus", status);
+    }
+    if (action === "translate") {
+      await limitOperation(pool, config, "admin:translate", user.id);
+      const body = adminRequestSchemas.adminTemplateTranslate.safeParse(
+        await readJSON(request),
+      );
+      if (!body.success)
+        throw new BackendError("Choose a language to translate into.", 400);
+      return contractJSON(
+        "adminTemplateTranslationJob",
+        await requestTranslation(pool, id, body.data.language, actor),
+      );
+    }
+    if (action === "translation") {
+      const body = adminRequestSchemas.adminTemplateTranslationSave.safeParse(
+        await readJSON(request, 2200000),
+      );
+      if (!body.success)
+        throw new BackendError("The translation could not be saved.", 400);
+      return contractJSON(
+        "adminTemplateTranslation",
+        await saveTranslation(pool, storage, id, actor, body.data),
       );
     }
     if (action === "preview")

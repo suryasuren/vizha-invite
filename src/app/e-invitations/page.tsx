@@ -7,6 +7,8 @@ import type { Metadata, Viewport } from "next";
 import { PageSurface } from "@/components/PageSurface";
 import { CatalogueView } from "@/features/storefront/CatalogueView";
 import { CatalogueSnapshot } from "@/features/storefront/CatalogueSnapshot";
+import { localizedImage } from "@/features/storefront/cards";
+import { requestSiteLanguage } from "@/server/site-language";
 export const metadata: Metadata = pageMetadata("/e-invitations/", {
   title: "E-invitations — Vizha Invites",
   description:
@@ -16,10 +18,11 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const { pool } = await readyBackend();
   const catalogue = await publicStorefrontCatalogue(pool);
+  const { language } = await requestSiteLanguage();
   const first = catalogue.products[0];
   if (first) {
     const image = responsiveImageProps(
-      first.image,
+      localizedImage(first, language),
       600,
       900,
       "(max-width: 560px) calc(100vw - 48px), (max-width: 999px) 45vw, 280px",
@@ -41,7 +44,7 @@ export default async function Page() {
         "/assets/catalogue-gallery.css",
       ]}
     >
-      <CatalogueView products={catalogue.products} />
+      <CatalogueView products={catalogue.products} language={language} />
       <CatalogueSnapshot data={catalogue} />
     </PageSurface>
   );

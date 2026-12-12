@@ -1,8 +1,8 @@
 import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
+import { localPostgresHost } from "../../scripts/testing/local-test-environment";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { resolve } from "node:path";
 import pg from "pg";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
@@ -21,7 +21,7 @@ if (
 test("connection loss rolls back incomplete writes and the application pool recovers", async () => {
   const pool = createPool(backendConfig());
   const admin = new pg.Pool({
-    host: resolve(".local/staging"),
+    host: localPostgresHost(),
     port: 55432,
     user: "vizha_local_admin",
     database: testDatabaseName(),

@@ -64,6 +64,7 @@ type StorefrontProduct = {
   name: string;
   description: string;
   image: string;
+  images: Record<string, string>;
   categories: string[];
   price: number;
   unitAmount: number;
@@ -81,6 +82,22 @@ type StorefrontProduct = {
   available: boolean;
   url: string;
 };
+
+// metadata.languageImages: { hi: "<card artwork URL>" } for the languages a
+// design offers besides its first, whose artwork is preview_image.
+function languageImages(value: unknown, languages: string[]) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .filter(
+        ([language, src]) =>
+          languages.includes(language) &&
+          typeof src === "string" &&
+          /^(https:\/\/|\/assets\/)/.test(src),
+      )
+      .map(([language, src]) => [language, catalogueAsset(src as string)]),
+  );
+}
 
 export async function storefrontCatalogue(
   pool: Pool,
@@ -124,6 +141,7 @@ export async function storefrontCatalogue(
       name: row.name,
       description: row.description,
       image: catalogueAsset(row.preview_image || ""),
+      images: languageImages(row.metadata.languageImages, languages),
       categories: row.categories,
       price: row.unit_amount / 100,
       unitAmount: row.unit_amount,

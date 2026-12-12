@@ -7,6 +7,7 @@ import {
   catalogueCardMarkup,
   formatPrice,
   emptyCatalogueMarkup,
+  localizedImage,
 } from "../cards";
 import {
   initializeCatalogueTabs,
@@ -20,7 +21,11 @@ import {
   ensureTemplate,
   cancelTemplateLoad,
 } from "../catalogue-client";
-import { parseSiteLanguage, siteMessages } from "@/lib/site-language";
+import {
+  parseSiteLanguage,
+  siteLanguageFromCookie,
+  siteMessages,
+} from "@/lib/site-language";
 export default function initialize(scope, services) {
   const catalogue = services.catalogue;
   document.documentElement.classList.add("js");
@@ -82,10 +87,13 @@ export default function initialize(scope, services) {
     scope.navigate(`/e-invitations/${query ? "?" + query : ""}`, false);
   }
   let languageReturnProduct = null;
+  // Website language: a design offered in it shows that language's artwork,
+  // and its preview opens in that language.
+  const siteLanguage = siteLanguageFromCookie();
   const normalizeProducts = (records) =>
     records.map((product) => ({
       ...product,
-      image: assetURL(product.image),
+      image: assetURL(localizedImage(product, siteLanguage)),
     }));
   const featured = normalizeProducts(catalogue.products);
   let products = featured;
@@ -184,6 +192,14 @@ export default function initialize(scope, services) {
     return services.InvitationPreview.languages.includes(context.language)
       ? context.language
       : locale.stateLanguages[context.state] || "ta";
+  }
+  // A chosen invitation language wins; otherwise a design offered in the
+  // website language opens in it, matching the artwork on its card.
+  function designLanguage(p) {
+    return locale.context().source !== "choice" &&
+      p.languages?.includes(siteLanguage)
+      ? siteLanguage
+      : catalogueLanguage();
   }
   const scenes = Object.fromEntries(
     [
@@ -309,7 +325,7 @@ export default function initialize(scope, services) {
     stopLoading();
     if (scope.disposed || request !== previewRequest) return;
     const requested =
-      requestedLanguage || previewLanguages.get(p.id) || catalogueLanguage();
+      requestedLanguage || previewLanguages.get(p.id) || designLanguage(p);
     const language =
       p.languages && !p.languages.includes(requested)
         ? p.languages[0]
@@ -388,7 +404,7 @@ export default function initialize(scope, services) {
   function showPersonalize(p, language) {
     if (!p) return;
     previewRequest++;
-    language = language || previewLanguages.get(p.id) || catalogueLanguage();
+    language = language || previewLanguages.get(p.id) || designLanguage(p);
     if (p.languages && !p.languages.includes(language))
       language = p.languages[0];
     quickEditor.open(p, language);

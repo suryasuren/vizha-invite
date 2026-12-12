@@ -21,6 +21,8 @@ await withIsolatedTestDatabase(async (env) => {
     STAGING_ADMIN_EMAILS: email,
     STAGING_ADMIN_STORAGE_BUCKET: "",
     VIZHA_BACKEND_TEST: "true",
+    // Deterministic translations: the AI is never called by tests.
+    VIZHA_TEST_TRANSLATOR: "true",
   });
   Object.assign(process.env, env);
   const config = backendConfig(),
@@ -260,10 +262,12 @@ await withIsolatedTestDatabase(async (env) => {
       mimeType: "image/vnd.adobe.photoshop",
       buffer: bytes,
     });
-    let failed = false;
+    // Chunk 1 fails five times in a row: the dialog retries it by itself
+    // with backoff, then hands over to the admin's Retry, which completes.
+    let failures = 0;
     await page.route("**/api/admin/templates/*/chunks/1/", async (route) => {
-      if (route.request().method() === "PUT" && !failed) {
-        failed = true;
+      if (route.request().method() === "PUT" && failures < 5) {
+        failures++;
         await route.fulfill({
           status: 503,
           contentType: "application/json",
@@ -277,8 +281,11 @@ await withIsolatedTestDatabase(async (env) => {
     await page
       .getByRole("button", { name: "Save template", exact: true })
       .click();
-    await page.getByRole("button", { name: "Retry upload" }).waitFor();
-    assert(failed);
+    await page.getByText(/retrying automatically \(1 of 4\)/).waitFor();
+    await page
+      .getByRole("button", { name: "Retry upload" })
+      .waitFor({ timeout: 60000 });
+    assert.equal(failures, 5);
     await page.getByRole("button", { name: "Retry upload" }).click();
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     await page
@@ -436,6 +443,40 @@ await withIsolatedTestDatabase(async (env) => {
       await page.setViewportSize({ width, height: 960 });
       await check(page, `review-${width}`);
     }
+    // Languages: translate in the background, review, approve one.
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page
+      .getByRole("button", { name: "Translate all 5 languages", exact: true })
+      .click();
+    const hindiTab = page.getByRole("tab", { name: /Hindi/ });
+    await hindiTab.getByText("Ready to approve").waitFor({ timeout: 60000 });
+    await hindiTab.click();
+    await page.getByText("Fitting text…").waitFor({ state: "detached" });
+    const wording = page.getByRole("textbox", { name: /^Hindi wording for / });
+    await wording.fill("निमंत्रण 5");
+    await page.getByText("Numbers differ").waitFor();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Approve Hindi", exact: true })
+        .isDisabled(),
+      true,
+    );
+    await wording.fill("निमंत्रण");
+    await page.getByText("Numbers differ").waitFor({ state: "detached" });
+    await page.getByText("Fitting text…").waitFor({ state: "detached" });
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 960 });
+      await check(page, `languages-${width}`);
+    }
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.getByLabel(/I have read every line and both previews/).check();
+    await page
+      .getByRole("button", { name: "Approve Hindi", exact: true })
+      .click();
+    await page.getByText(/Hindi is approved/).waitFor({ timeout: 60000 });
+    await page.getByText(new RegExp(`approved by ${email}`)).waitFor();
+    await page.getByRole("tab", { name: /English/ }).click();
+    await page.getByText(/in English, Hindi\./).waitFor();
     await page
       .getByLabel("I have checked the preview and it is ready for customers.")
       .check();
@@ -509,7 +550,21 @@ await withIsolatedTestDatabase(async (env) => {
       (await context.request.get(`${config.origin}${asset.url}`)).status(),
       200,
     );
+    const storefront = await (
+      await context.request.get(
+        `${config.origin}/api/storefront/catalogue/?summary=true`,
+      )
+    ).json();
+    const listed = storefront.products.find(
+      (p: { code: string }) => p.code === data.templates[0].code,
+    );
+    assert.deepEqual(listed.languages, ["en", "hi"]);
+    assert.match(listed.images.hi, /^\/assets\/admin-templates\/.+\.webp$/);
     const guest = await browser.newContext();
+    assert.equal(
+      (await guest.request.get(`${config.origin}${listed.images.hi}`)).status(),
+      200,
+    );
     assert.equal(
       (await guest.request.get(`${config.origin}${asset.url}`)).status(),
       200,
@@ -564,11 +619,12 @@ await withIsolatedTestDatabase(async (env) => {
             "OTP login and wrong code",
             "guest denial",
             "modal focus/Escape",
-            "interrupted upload retry",
+            "automatic upload retry, then manual retry",
             "12-chunk PSD integrity",
             "search/category filters",
             "private download bytes",
             "prepare editable preview and publish",
+            "background translation, line checks, approval and language publishing",
             "category, price and public artwork",
             "preview authentication and publication origin",
             "cross-origin denial",
@@ -580,7 +636,7 @@ await withIsolatedTestDatabase(async (env) => {
       ),
     );
     console.log(
-      "Admin browser checks passed: login, upload retry, private download, responsive views and accessibility.",
+      "Admin browser checks passed: login, upload retry, language review and publishing, private download, responsive views and accessibility.",
     );
   } finally {
     await browser?.close();

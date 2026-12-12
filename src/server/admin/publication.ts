@@ -10,6 +10,9 @@ import { digest, type TemplateStorage } from "./storage";
 import { createDocumentModel } from "../../features/studio/controller/studio-document-model.js";
 import { readWebsiteAsset } from "../website-assets.js";
 import { TEMPLATE_CHUNK_BYTES } from "../../features/admin/contracts";
+import { importedDocument } from "../../features/personalization/imported-template.js";
+import { approvedTranslations, recordEvent, type Actor } from "./translations";
+import { assertDatabaseSchema } from "../database/schema";
 
 const execute = promisify(execFile);
 type Document = {
@@ -240,24 +243,149 @@ export async function prepareTemplate(
     client.release();
   }
 }
+async function readPublication(pool: Pool, id: string) {
+  return (
+    await pool.query(
+      "SELECT u.preparation,p.status,p.metadata->>'templateRevision' AS live FROM admin_template_uploads u JOIN products p ON p.id=u.product_id WHERE u.id=$1 AND u.state='complete'",
+      [id],
+    )
+  ).rows[0];
+}
+/**
+ * Whether `revision` was already published with languages: the prepared
+ * revision was then replaced by the merged one that went live.
+ */
+const publishedFrom = (
+  row: Awaited<ReturnType<typeof readPublication>>,
+  revision: string,
+) =>
+  row?.preparation?.baseRevision === revision &&
+  row.status === "active" &&
+  row.live === row.preparation.revision;
+
 export async function publishTemplate(
   pool: Pool,
   id: string,
   revision: string,
+  languages: string[] = [],
+  origin = "",
+  actor?: Actor,
 ) {
-  const row = (
-    await pool.query(
-      "SELECT preparation FROM admin_template_uploads WHERE id=$1 AND state='complete'",
-      [id],
-    )
-  ).rows[0];
-  if (!row?.preparation || row.preparation.revision !== revision)
+  const row = await readPublication(pool, id);
+  if (publishedFrom(row, revision)) return { ok: true };
+  const preparation = row?.preparation;
+  if (!preparation || preparation.revision !== revision)
     throw new BackendError(
       "Prepare and review the latest template before publishing.",
       409,
     );
-  validatePrepared(row.preparation.document);
-  await pool.query("SELECT publish_admin_template($1,$2)", [id, revision]);
+  validatePrepared(preparation.document);
+  if (!languages.length) {
+    await pool.query("SELECT publish_admin_template($1,$2)", [id, revision]);
+    return { ok: true };
+  }
+  // Publishing languages needs this release's database (migration 015):
+  // an older one would publish the template in its own language only.
+  await assertDatabaseSchema(pool);
+  const approved = await approvedTranslations(preparation, languages, origin);
+  const document: Document = structuredClone(preparation.document);
+  document.translations = approved.translations;
+  document.addedFonts = approved.fonts.map((f) => f.name);
+  document.fonts = [...(document.fonts || []), ...approved.fonts];
+  // Every language must render as a complete document, and every page
+  // must carry the translation fonts its text uses (the template's own
+  // fonts are checked when it is prepared).
+  const model = createDocumentModel();
+  const pages = (d: Document) => [d, ...(d.pages || [])];
+  const added = new Set(document.addedFonts as string[]);
+  const original = pages(preparation.document);
+  for (const language of [approved.from, ...approved.languages]) {
+    const variant = model.validate(
+      importedDocument({ language }, { templateDocument: document }),
+    ) as unknown as Document | null;
+    const complete =
+      variant?.language === language &&
+      pages(variant).length === original.length &&
+      pages(variant).every(
+        (page, i) =>
+          page.layers.length === original[i].layers.length &&
+          page.layers.every((layer) => {
+            const font = (layer as { font?: string }).font || "";
+            return (
+              !added.has(font) ||
+              (page.fonts || []).some((f) => f.name === font)
+            );
+          }),
+      );
+    if (!complete)
+      throw new BackendError(
+        `The ${language.toUpperCase()} version could not be built. Review it again.`,
+        422,
+      );
+  }
+  const assets = { ...preparation.assets, ...approved.covers };
+  const languageList = [approved.from, ...approved.languages];
+  const languageImages = {
+    [approved.from]: preparation.preview,
+    ...approved.languageImages,
+  };
+  const merged = digest(
+    Buffer.from(
+      JSON.stringify({
+        sourceSha256: preparation.sourceSha256,
+        document,
+        assets,
+        preview: preparation.preview,
+        languages: languageList,
+        languageImages,
+      }),
+    ),
+  );
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const updated = await client.query(
+      `UPDATE admin_template_uploads SET preparation = preparation || jsonb_build_object(
+         'document',$3::jsonb,'assets',$4::jsonb,'revision',$5::text,'baseRevision',$2::text,
+         'languages',$6::jsonb,'languageImages',$7::jsonb)
+       WHERE id=$1 AND state='complete' AND preparation->>'revision'=$2`,
+      [
+        id,
+        revision,
+        JSON.stringify(document),
+        JSON.stringify(assets),
+        merged,
+        JSON.stringify(languageList),
+        JSON.stringify(languageImages),
+      ],
+    );
+    if (updated.rowCount !== 1) {
+      // A simultaneous request published it first: same outcome.
+      await client.query("ROLLBACK");
+      if (publishedFrom(await readPublication(pool, id), revision))
+        return { ok: true };
+      throw new BackendError(
+        "Prepare and review the latest template before publishing.",
+        409,
+      );
+    }
+    await client.query("SELECT publish_admin_template($1,$2)", [id, merged]);
+    for (const language of approved.languages)
+      await recordEvent(client, {
+        id,
+        language,
+        action: "published",
+        actor: actor?.id || approved.approvals[language]!.id,
+        revision: merged,
+        detail: { approvedBy: approved.approvals[language] },
+      });
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
   return { ok: true };
 }
 export async function templatePreview(pool: Pool, id: string) {

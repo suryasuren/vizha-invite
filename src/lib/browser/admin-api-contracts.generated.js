@@ -96,6 +96,95 @@ const validators = {
     value["page"] >= 1 &&
     value["page"] <= 10000 &&
     typeof value["hasMore"] === "boolean",
+  adminTemplateTranslations: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    typeof value["revision"] === "string" &&
+    ["ta", "en", "hi", "kn", "te", "ml"].includes(value["from"]) &&
+    typeof value["from"] === "string" &&
+    typeof value["occasion"] === "string" &&
+    value["document"] !== null &&
+    typeof value["document"] === "object" &&
+    !Array.isArray(value["document"]) &&
+    value["languages"] !== null &&
+    typeof value["languages"] === "object" &&
+    !Array.isArray(value["languages"]) &&
+    value["jobs"] !== null &&
+    typeof value["jobs"] === "object" &&
+    !Array.isArray(value["jobs"]),
+  adminTemplateTranslationStatus: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    typeof value["revision"] === "string" &&
+    value["languages"] !== null &&
+    typeof value["languages"] === "object" &&
+    !Array.isArray(value["languages"]) &&
+    value["jobs"] !== null &&
+    typeof value["jobs"] === "object" &&
+    !Array.isArray(value["jobs"]),
+  adminTemplateTranslationJob: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    typeof value["id"] === "string" &&
+    pattern1.test(value["id"]) &&
+    ["ta", "en", "hi", "kn", "te", "ml"].includes(value["language"]) &&
+    typeof value["language"] === "string" &&
+    ["queued", "running", "done", "failed"].includes(value["state"]) &&
+    typeof value["state"] === "string" &&
+    Number.isSafeInteger(value["attempts"]) &&
+    value["attempts"] >= 0 &&
+    value["attempts"] <= 3 &&
+    (typeof value["error"] === "string" || value["error"] === null) &&
+    typeof value["createdAt"] === "string" &&
+    (typeof value["finishedAt"] === "string" || value["finishedAt"] === null),
+  adminTemplateTranslation: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    ["ta", "en", "hi", "kn", "te", "ml"].includes(value["language"]) &&
+    typeof value["language"] === "string" &&
+    value["state"] !== null &&
+    typeof value["state"] === "object" &&
+    !Array.isArray(value["state"]) &&
+    typeof value["state"]["base"] === "string" &&
+    Array.isArray(value["state"]["rows"]) &&
+    value["state"]["rows"].length <= 400 &&
+    value["state"]["rows"].every(
+      (item2) =>
+        item2 !== null &&
+        typeof item2 === "object" &&
+        !Array.isArray(item2) &&
+        typeof item2["id"] === "string" &&
+        typeof item2["label"] === "string" &&
+        typeof item2["role"] === "string" &&
+        typeof item2["method"] === "string" &&
+        typeof item2["source"] === "string" &&
+        (typeof item2["text"] === "string" || item2["text"] === null) &&
+        typeof item2["backTranslation"] === "string" &&
+        typeof item2["verdict"] === "string" &&
+        typeof item2["reason"] === "string" &&
+        Array.isArray(item2["flags"]) &&
+        item2["flags"].every((item4) => typeof item4 === "string"),
+    ) &&
+    value["state"]["layers"] !== null &&
+    typeof value["state"]["layers"] === "object" &&
+    !Array.isArray(value["state"]["layers"]) &&
+    typeof value["state"]["approved"] === "boolean" &&
+    ((value["state"]["approvedBy"] !== null &&
+      typeof value["state"]["approvedBy"] === "object" &&
+      !Array.isArray(value["state"]["approvedBy"]) &&
+      typeof value["state"]["approvedBy"]["id"] === "string" &&
+      typeof value["state"]["approvedBy"]["email"] === "string") ||
+      value["state"]["approvedBy"] === null) &&
+    (typeof value["state"]["approvedAt"] === "string" ||
+      value["state"]["approvedAt"] === null) &&
+    (typeof value["state"]["cover"] === "string" ||
+      value["state"]["cover"] === null) &&
+    typeof value["state"]["translatedAt"] === "string" &&
+    typeof value["state"]["updatedAt"] === "string",
   adminTemplatePart: (value) =>
     value !== null &&
     typeof value === "object" &&
@@ -125,6 +214,34 @@ export function validateAPIResponse(path, method, data) {
     new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/publish/$").test(path)
   )
     return validators.auth(data);
+  if (
+    method === "GET" &&
+    new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/translations/$").test(
+      path,
+    )
+  )
+    return validators.adminTemplateTranslations(data);
+  if (
+    method === "POST" &&
+    new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/translations/$").test(
+      path,
+    )
+  )
+    return validators.adminTemplateTranslationJob(data);
+  if (
+    method === "GET" &&
+    new RegExp(
+      "^/api/admin/templates/[a-zA-Z0-9-]{1,80}/translations/status/$",
+    ).test(path)
+  )
+    return validators.adminTemplateTranslationStatus(data);
+  if (
+    method === "PUT" &&
+    new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/translations/$").test(
+      path,
+    )
+  )
+    return validators.adminTemplateTranslation(data);
   if (method === "GET" && path === "/api/admin/session/")
     return validators.adminSession(data);
   if (method === "GET" && path === "/api/admin/templates/")

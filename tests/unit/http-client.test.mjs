@@ -512,3 +512,45 @@ test("only explicit admin preparation requests may use the extended deadline", a
     /Invalid HTTP request policy/,
   );
 });
+
+test("admin uploads, translation review and publishing have their own longer deadlines", async () => {
+  const scope = {
+    fetch: async () =>
+      new Response(JSON.stringify({ ok: true }), {
+        headers: { "Content-Type": "application/json" },
+      }),
+    signal: new AbortController().signal,
+  };
+  const template = "/api/admin/templates/11111111-1111-4111-8111-111111111111";
+  for (const [path, method, timeoutMs] of [
+    [`${template}/chunks/7/`, "PUT", 90000],
+    [`${template}/translations/`, "GET", 120000],
+    [`${template}/translations/`, "PUT", 120000],
+    [`${template}/publish/`, "POST", 120000],
+  ]) {
+    // The policy is accepted (the response then fails its contract check).
+    const outcome = await requestJSON(
+      scope,
+      path,
+      { method },
+      { timeoutMs },
+    ).catch((error) => error);
+    assert.doesNotMatch(
+      String(outcome?.message),
+      /Invalid HTTP request policy/,
+      `${method} ${path}`,
+    );
+  }
+  for (const [path, method, timeoutMs] of [
+    [`${template}/chunks/7/`, "PUT", 120000],
+    [`${template}/chunks/7/`, "GET", 90000],
+    [`${template}/translations/`, "POST", 60000],
+    [`${template}/translations/status/`, "GET", 60000],
+    ["/api/cart/", "PUT", 90000],
+  ])
+    await assert.rejects(
+      requestJSON(scope, path, { method }, { timeoutMs }),
+      /Invalid HTTP request policy/,
+      `${method} ${path}`,
+    );
+});

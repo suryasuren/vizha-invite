@@ -112,6 +112,8 @@ try {
     "customer_photo_uploads",
     "admin_template_uploads",
     "object_store",
+    "admin_translation_jobs",
+    "admin_template_events",
   ];
   const privileges = await client.query(
     "SELECT has_schema_privilege($1,'public','USAGE') AS can_use, has_schema_privilege($1,'public','CREATE') AS can_create",
@@ -161,7 +163,7 @@ try {
     }
   }
   await client.query(
-    `REVOKE INSERT,UPDATE,DELETE ON deployment_identity,product_types,product_categories,products,product_category_links,product_variants,product_template_revisions,catalogue_asset_aliases FROM ${quoted}; REVOKE UPDATE,DELETE ON order_items,order_item_financials FROM ${quoted}`,
+    `REVOKE INSERT,UPDATE,DELETE ON deployment_identity,product_types,product_categories,products,product_category_links,product_variants,product_template_revisions,catalogue_asset_aliases FROM ${quoted}; REVOKE UPDATE,DELETE ON order_items,order_item_financials,admin_template_events FROM ${quoted}`,
   );
   for (const fn of [
     "finalize_admin_template(uuid,text)",

@@ -5,9 +5,19 @@ export type Invitation = {
   id: number;
   name: string;
   image: string;
+  /** Card artwork per invitation language, for designs offering several. */
+  images?: Partial<Record<string, string>>;
   categories: string[];
   price?: number;
 };
+
+/** The design's artwork in the visitor's website language, when it has it. */
+export function localizedImage(
+  product: Pick<Invitation, "image" | "images">,
+  language?: string,
+) {
+  return (language && product.images?.[language]) || product.image;
+}
 
 export const emptyCatalogueMarkup =
   '<div class="empty-state"><h3>No invitations available</h3><p>There are currently no designs in this collection.</p></div>';
@@ -51,10 +61,14 @@ export function formatPrice(product: { price?: number }) {
     : "Coming soon";
 }
 
-export function catalogueCardMarkup(product: Invitation, index: number) {
+export function catalogueCardMarkup(
+  product: Invitation,
+  index: number,
+  language?: string,
+) {
   const name = escape(product.name);
   const image = responsiveImageAttributes(
-    assetURL(product.image),
+    assetURL(localizedImage(product, language)),
     600,
     900,
     "(max-width: 560px) calc(100vw - 48px), (max-width: 999px) 45vw, 280px",

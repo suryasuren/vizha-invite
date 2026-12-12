@@ -10,6 +10,7 @@ await withIsolatedTestDatabase(async (env) => {
       "--test",
       "tests/backend/admin-templates.test.ts",
       "tests/backend/admin-publication.test.ts",
+      "tests/backend/admin-translations.test.ts",
     ],
     { env, stdio: "inherit" },
   );

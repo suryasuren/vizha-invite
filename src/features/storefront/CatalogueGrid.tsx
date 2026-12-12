@@ -3,7 +3,13 @@ import {
   type Invitation,
   emptyCatalogueMarkup,
 } from "./cards";
-export function CatalogueGrid({ products }: { products: Invitation[] }) {
+export function CatalogueGrid({
+  products,
+  language,
+}: {
+  products: Invitation[];
+  language?: string;
+}) {
   return (
     <div
       className="product-grid"
@@ -14,7 +20,9 @@ export function CatalogueGrid({ products }: { products: Invitation[] }) {
       dangerouslySetInnerHTML={{
         __html:
           products
-            .map((product, index) => catalogueCardMarkup(product, index))
+            .map((product, index) =>
+              catalogueCardMarkup(product, index, language),
+            )
             .join("") || emptyCatalogueMarkup,
       }}
     />

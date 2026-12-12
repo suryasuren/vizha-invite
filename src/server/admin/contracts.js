@@ -5,9 +5,70 @@ const clean = z
   .min(1)
   .max(200)
   .regex(/^[^\x00-\x1f<>]+$/);
+const siteLanguage = z.enum(["ta", "en", "hi", "kn", "te", "ml"]);
+const layerId = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
+const translatedLayer = z.strictObject({
+  text: z.string().max(2000),
+  font: z.string().max(80),
+  weight: z.number().optional(),
+  size: z.number().finite().optional(),
+  psdBaseline: z.number().finite().optional(),
+  psdInset: z.number().finite().optional(),
+});
+const translationRow = z.strictObject({
+  id: z.string(),
+  label: z.string(),
+  role: z.string(),
+  method: z.string(),
+  source: z.string(),
+  text: z.string().nullable(),
+  backTranslation: z.string(),
+  verdict: z.string(),
+  reason: z.string(),
+  flags: z.array(z.string()),
+});
+// Responses use untyped records: the browser contract compiler checks
+// objects with named fields only. Requests stay fully typed.
+const translationState = z.strictObject({
+  base: z.string(),
+  rows: z.array(translationRow).max(400),
+  layers: z.record(z.string(), z.unknown()),
+  approved: z.boolean(),
+  approvedBy: z.strictObject({ id: z.string(), email: z.string() }).nullable(),
+  approvedAt: z.string().nullable(),
+  cover: z.string().nullable(),
+  translatedAt: z.string(),
+  updatedAt: z.string(),
+});
+const translationJob = z.strictObject({
+  id: z.uuid(),
+  language: siteLanguage,
+  state: z.enum(["queued", "running", "done", "failed"]),
+  attempts: z.number().int().min(0).max(3),
+  error: z.string().nullable(),
+  createdAt: z.string(),
+  finishedAt: z.string().nullable(),
+});
 export const adminRequestSchemas = {
   adminTemplatePublish: z.strictObject({
     revision: z.string().regex(/^[a-f0-9]{64}$/),
+    languages: z.array(siteLanguage).max(5).optional(),
+  }),
+  adminTemplateTranslate: z.strictObject({ language: siteLanguage }),
+  adminTemplateTranslationSave: z.strictObject({
+    language: siteLanguage,
+    updatedAt: z.string().max(40),
+    layers: z.record(layerId, translatedLayer),
+    approved: z.boolean(),
+    cover: z
+      .strictObject({
+        sha256: z.string().regex(/^[a-f0-9]{64}$/),
+        base64: z
+          .string()
+          .max(2097152)
+          .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+      })
+      .optional(),
   }),
   adminTemplateStart: z.strictObject({
     id: z.uuid(),
@@ -71,6 +132,24 @@ export const adminResponseSchemas = {
     categories: z.array(z.strictObject({ id: z.uuid(), name: z.string() })),
     page: z.number().int().min(1).max(10000),
     hasMore: z.boolean(),
+  }),
+  adminTemplateTranslations: z.strictObject({
+    revision: z.string(),
+    from: siteLanguage,
+    occasion: z.string(),
+    document: z.record(z.string(), z.unknown()),
+    languages: z.record(z.string(), z.unknown()),
+    jobs: z.record(z.string(), z.unknown()),
+  }),
+  adminTemplateTranslationStatus: z.strictObject({
+    revision: z.string(),
+    languages: z.record(z.string(), z.unknown()),
+    jobs: z.record(z.string(), z.unknown()),
+  }),
+  adminTemplateTranslationJob: translationJob,
+  adminTemplateTranslation: z.strictObject({
+    language: siteLanguage,
+    state: translationState,
   }),
   adminTemplatePart: z.strictObject({
     base64: z.string().max(699052),

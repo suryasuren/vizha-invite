@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { resolve } from "node:path";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import pg from "pg";
 import nextEnv from "@next/env";
@@ -15,6 +14,7 @@ import {
   generatedTestDatabase,
   withIsolatedTestDatabase,
 } from "./isolated-test-database";
+import { localPostgresHost } from "./local-test-environment";
 
 nextEnv.loadEnvConfig(process.cwd(), true);
 const cleanupReport =
@@ -48,7 +48,7 @@ for (const value of [
 assert.equal(generatedTestDatabase(valid, randomUUID()), false);
 
 const admin = new pg.Pool({
-  host: resolve(".local/staging"),
+  host: localPostgresHost(),
   port: 55432,
   user: "vizha_local_admin",
   database: "postgres",

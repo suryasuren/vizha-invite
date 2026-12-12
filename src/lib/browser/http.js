@@ -81,6 +81,19 @@ function wait(milliseconds, signal) {
   });
 }
 
+// Admin requests that legitimately take longer than an ordinary one: PSD
+// preparation, upload parts on a slow connection (storage may take up to a
+// minute), the translation review (a large template document, or a
+// language saved with its card image) and publishing with languages.
+function longestWait(method, path) {
+  const template = "^/api/admin/templates/[a-f0-9-]{36}/";
+  const is = (pattern) => new RegExp(template + pattern + "$").test(path);
+  if (method === "POST" && is("prepare/")) return 180000;
+  if (method === "PUT" && is("chunks/(?:0|[1-9][0-9]{0,2})/")) return 90000;
+  if (method !== "POST" && is("translations/")) return 120000;
+  if (method === "POST" && is("publish/")) return 120000;
+  return 30000;
+}
 export async function requestJSON(scope, path, init = {}, policy = {}) {
   if (
     typeof path !== "string" ||
@@ -99,11 +112,7 @@ export async function requestJSON(scope, path, init = {}, policy = {}) {
   if (
     !Number.isSafeInteger(timeoutMs) ||
     timeoutMs < 1 ||
-    timeoutMs >
-      ((init.method || "GET").toUpperCase() === "POST" &&
-      /^\/api\/admin\/templates\/[a-f0-9-]{36}\/prepare\/$/.test(path)
-        ? 180000
-        : 30000) ||
+    timeoutMs > longestWait((init.method || "GET").toUpperCase(), path) ||
     !Number.isSafeInteger(maxBytes) ||
     maxBytes < 1 ||
     maxBytes > 32 * 1024 * 1024 ||

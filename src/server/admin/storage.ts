@@ -91,7 +91,9 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
     maxAttempts: 1,
     requestChecksumCalculation: "WHEN_REQUIRED",
   });
-  const signal = () => AbortSignal.timeout(12000);
+  // Each request moves at most one 512 KiB part. 60 s keeps it bounded while
+  // allowing slow admin uplinks (12 s failed parts at ~50 KB/s).
+  const signal = () => AbortSignal.timeout(60000);
   const store: TemplateStorage = {
     scope: `s3:${endpoint}/${bucket}`,
     async put(id, part, bytes) {

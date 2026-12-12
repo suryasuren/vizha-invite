@@ -6,6 +6,8 @@ import { consumeRate, rateKey } from "./auth/rate-limit";
 export const requestPolicies = {
   "admin:prepare": { seconds: 60, maximum: 6 },
   "admin:read": { seconds: 60, maximum: 240 },
+  // Each request runs several paid AI calls: one language of one template.
+  "admin:translate": { seconds: 300, maximum: 20 },
   "admin:write": { seconds: 60, maximum: 720 },
   "delivery:read": { seconds: 60, maximum: 30 },
   "photos:read": { seconds: 60, maximum: 180 },

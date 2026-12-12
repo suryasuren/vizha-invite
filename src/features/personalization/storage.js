@@ -38,12 +38,16 @@ export function wording(sample, draft) {
 }
 
 export function textSnapshot(content) {
-  return Object.fromEntries(
+  const snapshot = Object.fromEntries(
     [...textFields, "people", "detailLabels", "templateValues"].map((key) => [
       key,
       copy(content[key] ?? ""),
     ]),
   );
+  // The invitation language picks a template's translated wording and type.
+  if (languages.includes(content.language))
+    snapshot.language = content.language;
+  return snapshot;
 }
 
 export function createInvitation(design, language, basic) {

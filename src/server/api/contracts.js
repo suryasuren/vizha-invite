@@ -123,6 +123,15 @@ export const requestSchemas = {
     payload: jsonObject.optional(),
   }),
 };
+// Card artwork per invitation language, when a design has more than one.
+const languageImages = object({
+  en: text.optional(),
+  ta: text.optional(),
+  te: text.optional(),
+  kn: text.optional(),
+  ml: text.optional(),
+  hi: text.optional(),
+});
 const storefrontProduct = object({
   id: z.number().int().positive(),
   catalogProductId: z.uuid(),
@@ -130,6 +139,7 @@ const storefrontProduct = object({
   name: text,
   description: text,
   image: text,
+  images: languageImages.optional(),
   categories: z.array(id),
   price: z.number().nonnegative(),
   unitAmount: money,

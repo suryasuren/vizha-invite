@@ -15,7 +15,13 @@ const occasionTabs = [
   ["manjal-neerattu-vizha", "Coming of age"],
 ] as const;
 
-export function CatalogueView({ products }: { products: Invitation[] }) {
+export function CatalogueView({
+  products,
+  language,
+}: {
+  products: Invitation[];
+  language?: string;
+}) {
   const catalogueCount = (occasion = "all") =>
     countProducts(products, occasion);
   return (
@@ -135,7 +141,7 @@ export function CatalogueView({ products }: { products: Invitation[] }) {
               role="status"
               hidden={true}
             ></div>{" "}
-            <CatalogueGrid products={products} />{" "}
+            <CatalogueGrid products={products} language={language} />{" "}
             <aside
               className="ec-ending"
               aria-labelledby="collection-foot-title"

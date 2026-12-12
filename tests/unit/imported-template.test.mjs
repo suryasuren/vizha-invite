@@ -132,3 +132,127 @@ test("responsive previews preserve original artwork sources for full-resolution 
     assert(exported.includes(`src="${layer.src}"`));
   assert.deepEqual(doc, before);
 });
+
+const font = (name) => ({
+  name,
+  src: "data:font/woff2;base64," + Buffer.from(name).toString("base64"),
+});
+const text = (id, value, fontName) => ({
+  id,
+  label: "Line " + id,
+  type: "text",
+  text: value,
+  font: fontName,
+  size: 40,
+  weight: 400,
+  color: "#5a2a22",
+  align: "center",
+  leading: 1.35,
+  tracking: 0,
+  x: 0,
+  y: 0,
+  w: 400,
+  h: 60,
+});
+const translated = {
+  template: "invitation-translated",
+  templateDocument: {
+    version: 1,
+    design: 99,
+    language: "ta",
+    width: 800,
+    height: 1100,
+    background: "#ffffff",
+    fonts: ["Tamil Title", "Shared Date", "Hindi Title", "Unused"].map(font),
+    addedFonts: ["Hindi Title"],
+    layers: [
+      text("title", "திருமணம்", "Tamil Title"),
+      text("day", "14", "Shared Date"),
+    ],
+    pages: [],
+    translations: {
+      hi: {
+        layers: {
+          title: {
+            text: "विवाह",
+            label: "शीर्षक",
+            font: "Hindi Title",
+            size: 52,
+            w: 9e9,
+          },
+        },
+      },
+    },
+  },
+};
+
+test("a translated template opens in the requested language with its own fonts", () => {
+  const hindi = importedDocument({ language: "hi" }, translated);
+  assert.equal(hindi.language, "hi");
+  assert.equal(hindi.translations, undefined);
+  assert.equal(hindi.addedFonts, undefined);
+  const title = hindi.layers.find((l) => l.id === "title");
+  assert.equal(title.text, "विवाह");
+  assert.equal(title.font, "Hindi Title");
+  assert.equal(title.size, 52);
+  assert.equal(title.w, 400, "out-of-range numbers are ignored");
+  assert.equal(hindi.layers.find((l) => l.id === "day").text, "14");
+  assert.deepEqual(
+    hindi.fonts.map((f) => f.name),
+    ["Shared Date", "Hindi Title"],
+  );
+  assert(core.validate(hindi).layers.length === 2);
+
+  const tamil = importedDocument({}, translated);
+  assert.equal(tamil.language, "ta");
+  assert.equal(tamil.layers[0].text, "திருமணம்");
+  assert.deepEqual(
+    tamil.fonts.map((f) => f.name),
+    ["Tamil Title", "Shared Date"],
+  );
+  for (const language of ["kn", "__proto__", "constructor", 7])
+    assert.equal(importedDocument({ language }, translated).language, "ta");
+  assert.equal(translated.templateDocument.layers[0].text, "திருமணம்");
+});
+
+test("translated wording and its language survive the saved snapshot", () => {
+  const sample = importedContent(translated, "hi");
+  assert.equal(sample.language, "hi");
+  assert.equal(sample.templateValues.title, "विवाह");
+  const saved = textSnapshot(
+    wording(sample, { templateValues: { title: "शुभ विवाह" } }),
+  );
+  assert.equal(saved.language, "hi");
+  const doc = importedDocument(saved, translated);
+  assert.equal(doc.layers[0].text, "शुभ विवाह");
+  assert.equal(doc.layers[0].font, "Hindi Title");
+  assert.equal(importedContent(translated, "te").language, "ta");
+});
+
+test("every page of a translated template gets the fonts its text uses", () => {
+  const twoPages = structuredClone(translated);
+  twoPages.templateDocument.pages = [
+    {
+      pageId: "inside",
+      width: 800,
+      height: 1100,
+      background: "#ffffff",
+      fonts: [font("Tamil Title")],
+      layers: [text("inside-title", "திருமணம்", "Tamil Title")],
+    },
+  ];
+  twoPages.templateDocument.translations.hi.layers["inside-title"] = {
+    text: "विवाह",
+    font: "Hindi Title",
+  };
+  const hindi = importedDocument({ language: "hi" }, twoPages);
+  assert.deepEqual(
+    hindi.pages[0].fonts.map((f) => f.name),
+    ["Hindi Title"],
+  );
+  const tamil = importedDocument({}, twoPages);
+  assert.deepEqual(
+    tamil.pages[0].fonts.map((f) => f.name),
+    ["Tamil Title"],
+  );
+});

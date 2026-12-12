@@ -267,6 +267,494 @@
         "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
       }
     },
+    "/api/admin/templates/{id}/translations/": {
+      "get": {
+        "operationId": "adminTemplateTranslations",
+        "summary": "admin Template Translations",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/adminTemplateTranslationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "admin-session",
+        "x-rate-policy": "240 per minute per admin account.",
+        "x-idempotency-policy": "The prepared template and the review state of each translated language.",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+      },
+      "post": {
+        "operationId": "adminTemplateTranslate",
+        "summary": "admin Template Translate",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/adminTemplateTranslateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/adminTemplateTranslationJobResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "admin-session-origin",
+        "x-rate-policy": "20 per 5 minutes per admin account; a daily limit for the whole site.",
+        "x-idempotency-policy": "Queues one language for background translation (fixed rules, then AI with meaning checks) and returns the job. A language already queued or running returns that job.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+      },
+      "put": {
+        "operationId": "adminTemplateTranslationSave",
+        "summary": "admin Template Translation Save",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/adminTemplateTranslationSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/adminTemplateTranslationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "admin-session-origin",
+        "x-rate-policy": "720 per minute per admin account.",
+        "x-idempotency-policy": "Saves one language's reviewed wording over the version it was based on (updatedAt), records approvals; approval is refused while a line breaks a rule and requires the language's card image.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+      }
+    },
+    "/api/admin/templates/{id}/translations/status/": {
+      "get": {
+        "operationId": "adminTemplateTranslationStatus",
+        "summary": "admin Template Translation Status",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/adminTemplateTranslationStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "admin-session",
+        "x-rate-policy": "240 per minute per admin account.",
+        "x-idempotency-policy": "Review state and latest translation job of each language, without the template document; polled while jobs run.",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+      }
+    },
     "/api/admin/session/": {
       "get": {
         "operationId": "adminSession",
@@ -4322,10 +4810,131 @@
           "revision": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
+          },
+          "languages": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ta",
+                "en",
+                "hi",
+                "kn",
+                "te",
+                "ml"
+              ]
+            }
           }
         },
         "required": [
           "revision"
+        ],
+        "additionalProperties": false
+      },
+      "adminTemplateTranslateRequest": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "en",
+              "hi",
+              "kn",
+              "te",
+              "ml"
+            ]
+          }
+        },
+        "required": [
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "adminTemplateTranslationSaveRequest": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "en",
+              "hi",
+              "kn",
+              "te",
+              "ml"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "layers": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "font": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "weight": {
+                  "type": "number"
+                },
+                "size": {
+                  "type": "number"
+                },
+                "psdBaseline": {
+                  "type": "number"
+                },
+                "psdInset": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "text",
+                "font"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "approved": {
+            "type": "boolean"
+          },
+          "cover": {
+            "type": "object",
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "base64": {
+                "type": "string",
+                "maxLength": 2097152,
+                "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+              }
+            },
+            "required": [
+              "sha256",
+              "base64"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "language",
+          "updatedAt",
+          "layers",
+          "approved"
         ],
         "additionalProperties": false
       },
@@ -5108,6 +5717,296 @@
         ],
         "additionalProperties": false
       },
+      "adminTemplateTranslationsResponse": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "en",
+              "hi",
+              "kn",
+              "te",
+              "ml"
+            ]
+          },
+          "occasion": {
+            "type": "string"
+          },
+          "document": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "languages": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "jobs": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "revision",
+          "from",
+          "occasion",
+          "document",
+          "languages",
+          "jobs"
+        ],
+        "additionalProperties": false
+      },
+      "adminTemplateTranslationStatusResponse": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "languages": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "jobs": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "revision",
+          "languages",
+          "jobs"
+        ],
+        "additionalProperties": false
+      },
+      "adminTemplateTranslationJobResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "en",
+              "hi",
+              "kn",
+              "te",
+              "ml"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "language",
+          "state",
+          "attempts",
+          "error",
+          "createdAt",
+          "finishedAt"
+        ],
+        "additionalProperties": false
+      },
+      "adminTemplateTranslationResponse": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "en",
+              "hi",
+              "kn",
+              "te",
+              "ml"
+            ]
+          },
+          "state": {
+            "type": "object",
+            "properties": {
+              "base": {
+                "type": "string"
+              },
+              "rows": {
+                "maxItems": 400,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "backTranslation": {
+                      "type": "string"
+                    },
+                    "verdict": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "flags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "role",
+                    "method",
+                    "source",
+                    "text",
+                    "backTranslation",
+                    "verdict",
+                    "reason",
+                    "flags"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "layers": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "approved": {
+                "type": "boolean"
+              },
+              "approvedBy": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "email"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "approvedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cover": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "translatedAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "base",
+              "rows",
+              "layers",
+              "approved",
+              "approvedBy",
+              "approvedAt",
+              "cover",
+              "translatedAt",
+              "updatedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "language",
+          "state"
+        ],
+        "additionalProperties": false
+      },
       "adminTemplatePartResponse": {
         "type": "object",
         "properties": {
@@ -5636,6 +6535,30 @@
                 "image": {
                   "type": "string"
                 },
+                "images": {
+                  "type": "object",
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "ta": {
+                      "type": "string"
+                    },
+                    "te": {
+                      "type": "string"
+                    },
+                    "kn": {
+                      "type": "string"
+                    },
+                    "ml": {
+                      "type": "string"
+                    },
+                    "hi": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
                 "categories": {
                   "type": "array",
                   "items": {
@@ -6046,6 +6969,30 @@
                 },
                 "image": {
                   "type": "string"
+                },
+                "images": {
+                  "type": "object",
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "ta": {
+                      "type": "string"
+                    },
+                    "te": {
+                      "type": "string"
+                    },
+                    "kn": {
+                      "type": "string"
+                    },
+                    "ml": {
+                      "type": "string"
+                    },
+                    "hi": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
                 },
                 "categories": {
                   "type": "array",

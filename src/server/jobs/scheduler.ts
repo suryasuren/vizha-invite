@@ -12,6 +12,11 @@ const jobs: Job[] = [
     run: async () => (await import("./operations-monitor")).default(),
   },
   {
+    name: "admin.translations",
+    everyMs: 60_000,
+    run: async () => (await import("./translations")).default(),
+  },
+  {
     name: "photos.cleanup",
     everyMs: 15 * 60_000,
     run: async () => (await import("./photo-cleanup")).default(),

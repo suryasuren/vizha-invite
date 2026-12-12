@@ -4,7 +4,10 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, readdir, lstat, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import pg from "pg";
-import { useLocalStagingForTests } from "./local-test-environment";
+import {
+  localPostgresHost,
+  useLocalStagingForTests,
+} from "./local-test-environment";
 
 const runDirectory = () => resolve(".local/staging/test-runs");
 
@@ -153,7 +156,7 @@ export async function withIsolatedTestDatabase<T>(
     STAGING_EMAIL_ALLOWLIST: "",
   });
   const admin = new pg.Pool({
-    host: resolve(".local/staging"),
+    host: localPostgresHost(),
     port: 55432,
     user: "vizha_local_admin",
     database: "postgres",

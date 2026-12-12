@@ -513,7 +513,8 @@ export default function initialize(scope, services) {
             : old,
       );
       if (isImportedTemplate(product)) {
-        const template = core.validate(product.templateDocument);
+        // Built first so the fonts of the chosen language are the ones loaded.
+        const template = core.validate(importedDocument(content, product));
         if (!template) throw Error("This invitation template is unavailable.");
         const custom = document.createElement("style");
         custom.textContent = core.customFonts(template);
@@ -531,7 +532,7 @@ export default function initialize(scope, services) {
             ),
           ),
         );
-        return core.validate(importedDocument(content, product));
+        return template;
       }
       $("#seed-container").innerHTML = core.template(product, language, {
         ...content,

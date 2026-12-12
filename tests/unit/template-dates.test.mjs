@@ -62,3 +62,27 @@ test("a two-day range moves together", () => {
   const changes = applyTemplateDate(layers, "en", "main", "2027-05-07");
   assert.equal(changes.r, "07.05.2027  -  08.05.2027");
 });
+
+test("split day, month and weekday layers update in every translated language", () => {
+  const samples = {
+    hi: ["दिसंबर 2026", "सोमवार · सायं 6.00 बजे से", "जनवरी 2027", "बुधवार"],
+    te: ["డిసెంబర్ 2026", "సోమవారం · సాయంత్రం", "జనవరి 2027", "బుధవారం"],
+    kn: ["ಡಿಸೆಂಬರ್ 2026", "ಸೋಮವಾರ · ಸಂಜೆ", "ಜನವರಿ 2027", "ಬುಧವಾರ"],
+    ml: ["ഡിസംബർ 2026", "തിങ്കളാഴ്ച · വൈകുന്നേരം", "ജനുവരി 2027", "ബുധനാഴ്ച"],
+  };
+  for (const [language, [month, weekday, nextMonth, nextDay]] of Object.entries(
+    samples,
+  )) {
+    const layers = [
+      layer("day", "Date · day", "14"),
+      layer("month", "Date · month and year", month),
+      layer("time", "Reception · weekday and time", weekday),
+    ];
+    const model = templateDateModel(layers, language);
+    assert.equal(isoDate(model.groups.main.date), "2026-12-14", language);
+    const changes = applyTemplateDate(layers, language, "main", "2027-01-20");
+    assert.equal(changes.day, "20", language);
+    assert.equal(changes.month, nextMonth, language);
+    assert(changes.time.startsWith(nextDay), language);
+  }
+});

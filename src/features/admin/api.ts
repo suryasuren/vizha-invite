@@ -5,6 +5,8 @@ export async function adminAPI<T>(
   method = "GET",
   body?: unknown,
   signal?: AbortSignal,
+  timeoutMs = path.endsWith("/prepare/") ? 180000 : 30000,
+  maxBytes = 1024 * 1024,
 ): Promise<T> {
   const scope = {
     fetch: window.fetch.bind(window),
@@ -25,8 +27,8 @@ export async function adminAPI<T>(
             }),
       },
       {
-        timeoutMs: path.endsWith("/prepare/") ? 180000 : 30000,
-        maxBytes: 1024 * 1024,
+        timeoutMs,
+        maxBytes,
         message: "The request could not be completed. Please try again.",
       },
     );
@@ -39,6 +41,12 @@ export async function adminAPI<T>(
       window.location.assign("/admin/login/");
     throw error;
   }
+}
+/** Whether a failed request may succeed when sent again unchanged. */
+export function retryable(error: unknown) {
+  if ((error as { name?: string }).name === "AbortError") return false;
+  const status = (error as { status?: number }).status;
+  return !status || status === 408 || status === 429 || status >= 500;
 }
 export const errorMessage = (error: unknown) =>
   error instanceof Error

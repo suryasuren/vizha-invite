@@ -200,6 +200,22 @@ const validators = {
         typeof item1["name"] === "string" &&
         typeof item1["description"] === "string" &&
         typeof item1["image"] === "string" &&
+        (!Object.hasOwn(item1, "images") ||
+          (item1["images"] !== null &&
+            typeof item1["images"] === "object" &&
+            !Array.isArray(item1["images"]) &&
+            (!Object.hasOwn(item1["images"], "en") ||
+              typeof item1["images"]["en"] === "string") &&
+            (!Object.hasOwn(item1["images"], "ta") ||
+              typeof item1["images"]["ta"] === "string") &&
+            (!Object.hasOwn(item1["images"], "te") ||
+              typeof item1["images"]["te"] === "string") &&
+            (!Object.hasOwn(item1["images"], "kn") ||
+              typeof item1["images"]["kn"] === "string") &&
+            (!Object.hasOwn(item1["images"], "ml") ||
+              typeof item1["images"]["ml"] === "string") &&
+            (!Object.hasOwn(item1["images"], "hi") ||
+              typeof item1["images"]["hi"] === "string"))) &&
         Array.isArray(item1["categories"]) &&
         item1["categories"].every(
           (item3) => typeof item3 === "string" && item3.length >= 1,
@@ -366,6 +382,22 @@ const validators = {
         typeof item1["name"] === "string" &&
         typeof item1["description"] === "string" &&
         typeof item1["image"] === "string" &&
+        (!Object.hasOwn(item1, "images") ||
+          (item1["images"] !== null &&
+            typeof item1["images"] === "object" &&
+            !Array.isArray(item1["images"]) &&
+            (!Object.hasOwn(item1["images"], "en") ||
+              typeof item1["images"]["en"] === "string") &&
+            (!Object.hasOwn(item1["images"], "ta") ||
+              typeof item1["images"]["ta"] === "string") &&
+            (!Object.hasOwn(item1["images"], "te") ||
+              typeof item1["images"]["te"] === "string") &&
+            (!Object.hasOwn(item1["images"], "kn") ||
+              typeof item1["images"]["kn"] === "string") &&
+            (!Object.hasOwn(item1["images"], "ml") ||
+              typeof item1["images"]["ml"] === "string") &&
+            (!Object.hasOwn(item1["images"], "hi") ||
+              typeof item1["images"]["hi"] === "string"))) &&
         Array.isArray(item1["categories"]) &&
         item1["categories"].every(
           (item3) => typeof item3 === "string" && item3.length >= 1,

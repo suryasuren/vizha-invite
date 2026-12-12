@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { adminAPI, errorMessage } from "./api";
+import { adminAPI, errorMessage, retryable } from "./api";
 import {
   TEMPLATE_CHUNK_BYTES,
   TEMPLATE_MAX_BYTES,
@@ -8,6 +8,22 @@ import {
 } from "./contracts";
 
 type Upload = { id: string; state: string; parts: number[] };
+const PART_ATTEMPTS = 5;
+/** Waits, ending early (as an abort) when the upload is cancelled. */
+function pause(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason);
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
 export function AddTemplateDialog({
   categories,
   onClose,
@@ -26,7 +42,8 @@ export function AddTemplateDialog({
     [error, setError] = useState("");
   const [busy, setBusy] = useState(false),
     [progress, setProgress] = useState(0),
-    [started, setStarted] = useState(false);
+    [started, setStarted] = useState(false),
+    [retrying, setRetrying] = useState(0);
   const id = useRef<string>(""),
     controller = useRef<AbortController | null>(null);
   const metadata = useRef<object | null>(null),
@@ -125,12 +142,27 @@ export function AddTemplateDialog({
             let binary = "";
             for (let i = 0; i < bytes.length; i += 8192)
               binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-            await adminAPI(
-              `/api/admin/templates/${id.current}/chunks/${part}/`,
-              "PUT",
-              { base64: btoa(binary), sha256 },
-              signal,
-            );
+            const body = { base64: btoa(binary), sha256 };
+            // A part is safe to resend: the server accepts the same bytes
+            // again. Temporary failures retry on their own with growing
+            // pauses, so a slow connection does not need manual retries.
+            for (let attempt = 1; ; attempt++) {
+              try {
+                await adminAPI(
+                  `/api/admin/templates/${id.current}/chunks/${part}/`,
+                  "PUT",
+                  body,
+                  signal,
+                  90000,
+                );
+                break;
+              } catch (e) {
+                if (attempt >= PART_ATTEMPTS || !retryable(e)) throw e;
+                setRetrying(attempt);
+                await pause(Math.min(2000 * 2 ** (attempt - 1), 15000), signal);
+              }
+            }
+            setRetrying(0);
           }
           setProgress(Math.round(((part + 1) / parts) * 100));
         }
@@ -148,6 +180,7 @@ export function AddTemplateDialog({
         id.current = "";
         setStarted(false);
       }
+      setRetrying(0);
       setError(errorMessage(e));
       setBusy(false);
     }
@@ -286,7 +319,9 @@ export function AddTemplateDialog({
               <p role="status">
                 {progress === 100
                   ? "Saving template…"
-                  : `Uploading PSD · ${progress}%`}
+                  : retrying
+                    ? `Uploading PSD · ${progress}% · Slow connection, retrying automatically (${retrying} of ${PART_ATTEMPTS - 1})`
+                    : `Uploading PSD · ${progress}%`}
               </p>
             </div>
           )}

@@ -16,7 +16,11 @@ export async function derivedAssetBytes(
       [id, hash, allowDraft],
     )
   ).rows[0];
-  const asset = row?.preparation?.assets?.[hash];
+  // Card images of translations under review are visible to admins only,
+  // until publishing moves the approved ones into the template's assets.
+  const asset =
+    row?.preparation?.assets?.[hash] ??
+    (allowDraft ? row?.preparation?.translationAssets?.[hash] : undefined);
   if (!asset || asset.uploadId !== id || asset.sha256 !== hash) return null;
   const storage = templateStorage(config);
   try {

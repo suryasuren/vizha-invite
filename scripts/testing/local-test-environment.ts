@@ -1,4 +1,27 @@
+import { lstatSync, mkdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+/**
+ * Directory of the local test PostgreSQL's Unix socket: .local/staging, or
+ * a private folder under /tmp when the project path is too long for a
+ * socket (macOS allows 103 bytes).
+ */
+export function localPostgresHost(root = resolve(".local/staging")) {
+  if (Buffer.byteLength(`${root}/.s.PGSQL.55432`) <= 103) return root;
+  const uid = process.getuid?.();
+  const short = `/tmp/vizha-pg-${uid}`;
+  mkdirSync(short, { recursive: true, mode: 0o700 });
+  const info = lstatSync(short);
+  if (
+    !info.isDirectory() ||
+    info.isSymbolicLink() ||
+    info.uid !== uid ||
+    info.mode & 0o077
+  )
+    throw Error(`${short} must be a private directory owned by this user.`);
+  return short;
+}
 
 export async function useLocalStagingForTests(
   env: NodeJS.ProcessEnv = process.env,
