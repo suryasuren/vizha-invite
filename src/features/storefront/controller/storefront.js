@@ -119,11 +119,11 @@ export default function initialize(scope, services) {
     reception: "Reception",
     "save-the-date": "Save the date",
     "baby-shower": "Baby shower",
-    "ear-piercing": "Kaathani Vizha",
+    "ear-piercing": "Ear piercing",
     housewarming: "Housewarming",
     naming: "Naming ceremony",
     birthday: "Birthday",
-    "manjal-neerattu-vizha": "Manjal Neerattu Vizha",
+    "manjal-neerattu-vizha": "Coming of age",
   };
   const occasionSearchTerms = {
     wedding:
@@ -763,7 +763,13 @@ export default function initialize(scope, services) {
         grid,
         !products.length
           ? emptyCatalogueMarkup
-          : emptyState(
+          : !products.some((p) => matchesOccasion(p, currentFilter))
+            ? emptyState(
+                `${escapeHTML(occasionLabels[currentFilter] || "These")} designs are on their way.`,
+                "Meanwhile, explore our other invitations.",
+                `<button class="button button-outline" data-reset>Browse all ${products.length} designs</button>`,
+              )
+            : emptyState(
               "Let’s find another match.",
               "Try another occasion or language to find your invitation.",
             ),
@@ -1319,15 +1325,36 @@ export default function initialize(scope, services) {
     $("#dialog-content").innerHTML =
       `<div class="dialog-content-panel sx-panel sv-panel"><div class="sv-head"><div><h2 id="dialog-title">Your shortlist <span class="sv-count">${selected.length}</span></h2></div>${selected.length ? `<button type="button" class="sv-share" data-share-shortlist>${icon("up-right")} Share shortlist</button>` : ""}</div>${missing ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}<ul class="sv-grid" role="list">${selected.map(savedCard).join("")}</ul><div class="sv-foot"><a class="sv-browse" href="/e-invitations/">Browse more designs ${icon("arrow")}</a></div></div>`;
   }
+  // Every home-page occasion has its own tab. Any other occasion reached by
+  // link (e.g. ?occasion=celebrations from the home rail) gets one extra tab
+  // at the end; choosing another unlisted occasion reuses it.
+  function showOccasionTab(value) {
+    let tab = $("#tab-occasion");
+    if (!tab) {
+      tab = document.createElement("button");
+      tab.id = "tab-occasion";
+      tab.type = "button";
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", "product-grid");
+      tab.innerHTML =
+        '<span data-tab-label></span> <span class="ec-tab-count"></span>';
+      $(".filter-tabs").append(tab);
+    }
+    tab.dataset.filter = value;
+    tab.querySelector("[data-tab-label]").textContent =
+      occasionLabels[value] || value;
+    tab.querySelector(".ec-tab-count").dataset.collectionCount = value;
+  }
   function setFilter(value, focus = false) {
     currentFilter = value;
+    if (
+      value !== "all" &&
+      !scope.querySelector(`[data-filter="${CSS.escape(value)}"]`)
+    )
+      showOccasionTab(value);
     const tabs = [...scope.querySelectorAll("[data-filter]")];
     const selectedTab =
       tabs.find((button) => button.dataset.filter === value) || $("#tab-all");
-    ($("#tab-all [data-tab-label]") || $("#tab-all")).textContent =
-      selectedTab.dataset.filter === value
-        ? "All designs"
-        : occasionLabels[value] || value;
     tabs.forEach((button) => {
       const active = button === selectedTab;
       button.setAttribute("aria-selected", String(active));

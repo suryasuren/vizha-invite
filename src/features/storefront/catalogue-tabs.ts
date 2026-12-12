@@ -33,6 +33,13 @@ function initializeTabIndicator(
     if (!active) return;
     const previous = indicator.getBoundingClientRect();
     if (animate) scope.motion.cancel(group);
+    // When the tab row scrolls sideways, keep the active tab in view.
+    const visible = tabs.getBoundingClientRect();
+    const chosen = active.getBoundingClientRect();
+    if (chosen.left < visible.left)
+      tabs.scrollLeft += chosen.left - visible.left - 16;
+    else if (chosen.right > visible.right)
+      tabs.scrollLeft += chosen.right - visible.right + 16;
     const bounds = tabs.getBoundingClientRect();
     const target = active.getBoundingClientRect();
     Object.assign(indicator.style, {

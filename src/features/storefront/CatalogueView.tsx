@@ -3,6 +3,18 @@ import { CatalogueGrid } from "./CatalogueGrid";
 import { SiteShell } from "@/components/site/SiteShell";
 import Image from "next/image";
 
+// Same occasions, in the same order, as "Shop by occasion" on the home page.
+const occasionTabs = [
+  ["wedding", "Wedding"],
+  ["engagement", "Engagement"],
+  ["birthday", "Birthday"],
+  ["baby-shower", "Baby shower"],
+  ["housewarming", "Housewarming"],
+  ["ear-piercing", "Ear piercing"],
+  ["naming", "Naming ceremony"],
+  ["manjal-neerattu-vizha", "Coming of age"],
+] as const;
+
 export function CatalogueView({ products }: { products: Invitation[] }) {
   const catalogueCount = (occasion = "all") =>
     countProducts(products, occasion);
@@ -87,71 +99,23 @@ export function CatalogueView({ products }: { products: Invitation[] }) {
                   <span className="ec-tab-count" data-collection-count="all">
                     {catalogueCount("all")}
                   </span>
-                </button>{" "}
-                <button
-                  id="tab-wedding"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="product-grid"
-                  tabIndex={-1}
-                  data-filter="wedding"
-                >
-                  Wedding
-                  <span
-                    className="ec-tab-count"
-                    data-collection-count="wedding"
+                </button>
+                {occasionTabs.map(([id, label]) => (
+                  <button
+                    key={id}
+                    id={`tab-${id}`}
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="product-grid"
+                    tabIndex={-1}
+                    data-filter={id}
                   >
-                    {catalogueCount("wedding")}
-                  </span>
-                </button>{" "}
-                <button
-                  id="tab-engagement"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="product-grid"
-                  tabIndex={-1}
-                  data-filter="engagement"
-                >
-                  Engagement
-                  <span
-                    className="ec-tab-count"
-                    data-collection-count="engagement"
-                  >
-                    {catalogueCount("engagement")}
-                  </span>
-                </button>{" "}
-                <button
-                  id="tab-birthday"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="product-grid"
-                  tabIndex={-1}
-                  data-filter="birthday"
-                >
-                  Birthday
-                  <span
-                    className="ec-tab-count"
-                    data-collection-count="birthday"
-                  >
-                    {catalogueCount("birthday")}
-                  </span>
-                </button>{" "}
-                <button
-                  id="tab-celebrations"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="product-grid"
-                  tabIndex={-1}
-                  data-filter="celebrations"
-                >
-                  Celebrations
-                  <span
-                    className="ec-tab-count"
-                    data-collection-count="celebrations"
-                  >
-                    {catalogueCount("celebrations")}
-                  </span>
-                </button>{" "}
+                    {label}
+                    <span className="ec-tab-count" data-collection-count={id}>
+                      {catalogueCount(id)}
+                    </span>
+                  </button>
+                ))}
               </div>{" "}
             </div>{" "}
             <div className="collection-results">

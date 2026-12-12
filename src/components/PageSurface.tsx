@@ -261,6 +261,11 @@ export function PageSurface(props: Props) {
   use(pendingRouteStyles(styles));
   return (
     <>
+      {/* Next.js scrolls to the top after a navigation only when the new page
+          has a top-level element with a layout box. Everything else here is a
+          <link> or a display:contents wrapper, so without this marker the old
+          scroll position is kept (and clamped to the bottom on shorter pages). */}
+      <div aria-hidden="true" style={{ display: "block", height: 0 }} />
       {styles.map((href) => (
         <link key={href} rel="stylesheet" href={href} />
       ))}

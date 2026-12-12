@@ -185,13 +185,13 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.keyboard.press("End");
           assert.equal(
             await page
-              .locator('[data-filter="celebrations"]')
+              .locator('[data-filter="manjal-neerattu-vizha"]')
               .getAttribute("aria-selected"),
             "true",
           );
           assert(
             await page
-              .locator('[data-filter="celebrations"]')
+              .locator('[data-filter="manjal-neerattu-vizha"]')
               .evaluate((el) => el === document.activeElement),
           );
           await page.waitForTimeout(240);
@@ -221,7 +221,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             const pill = document.querySelector(".ec-tab-indicator");
             const wedding = document.querySelector('[data-filter="wedding"]');
             const celebrations = document.querySelector(
-              '[data-filter="celebrations"]',
+              '[data-filter="manjal-neerattu-vizha"]',
             );
             wedding.click();
             const animation = pill.getAnimations()[0];
