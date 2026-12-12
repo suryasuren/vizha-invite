@@ -16,6 +16,7 @@ import "../../public/assets/fonts.css";
 import "./motion.css";
 import "./focus.css";
 import "./loading.css";
+import "./site-language.css";
 import "./notifications.css";
 import "@/features/personalization/quick-actions.css";
 import "@/features/personalization/invitation-dialog.css";

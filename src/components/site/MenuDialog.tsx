@@ -1,5 +1,12 @@
 import Link from "next/link";
-export function MenuDialog({ active }: { active: string }) {
+import { requestSiteLanguage } from "@/server/site-language";
+import { SiteLanguageSwitcher } from "./SiteLanguageSwitcher";
+
+export async function MenuDialog({ active }: { active: string }) {
+  const { language, t } = await requestSiteLanguage();
+  // English keeps its "All e-invitations" wording; other languages reuse the
+  // header's translated label.
+  const local = language === "en" ? undefined : language;
   return (
     <>
       <dialog
@@ -30,25 +37,27 @@ export function MenuDialog({ active }: { active: string }) {
             href="/e-invitations/"
             aria-current={active === "/e-invitations/" ? "page" : undefined}
           >
-            All e-invitations{" "}
+            <span lang={local}>
+              {language === "en" ? "All e-invitations" : t.nav.eInvitations}
+            </span>{" "}
             <svg aria-hidden="true">
               <use href="#i-arrow"></use>
             </svg>
           </Link>
           <a href="#collection" data-info="printed">
-            Printed cards{" "}
+            <span lang={local}>{t.nav.printedCards}</span>{" "}
             <svg aria-hidden="true">
               <use href="#i-arrow"></use>
             </svg>
           </a>
           <a href="#collection" data-info="videos">
-            Video invites{" "}
+            <span lang={local}>{t.nav.videoInvites}</span>{" "}
             <svg aria-hidden="true">
               <use href="#i-arrow"></use>
             </svg>
           </a>
           <a href="#collection" data-info="web-invites">
-            Wedding websites{" "}
+            <span lang={local}>{t.nav.weddingWebsites}</span>{" "}
             <svg aria-hidden="true">
               <use href="#i-arrow"></use>
             </svg>
@@ -96,6 +105,7 @@ export function MenuDialog({ active }: { active: string }) {
             </svg>
           </Link>
         </nav>
+        <SiteLanguageSwitcher language={language} label={t.languageLabel} />
       </dialog>
     </>
   );

@@ -1,0 +1,200 @@
+/* Website-language text (Tamil, Malayalam, Telugu, Kannada, Hindi). Same files as the
+   invitation fonts, but each declares only its own script, so a page loads
+   just the script it shows (English pages load none). */
+@font-face {
+  font-family: "Vizha UI Tamil";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-tamil-400-0.woff2) format("woff2");
+  unicode-range: U+0B80-0BFF;
+}
+@font-face {
+  font-family: "Vizha UI Tamil";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-tamil-600-0.woff2) format("woff2");
+  unicode-range: U+0B80-0BFF;
+}
+@font-face {
+  font-family: "Vizha UI Telugu";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-telugu-400-0.woff2) format("woff2");
+  unicode-range: U+0C00-0C7F;
+}
+@font-face {
+  font-family: "Vizha UI Telugu";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-telugu-600-0.woff2) format("woff2");
+  unicode-range: U+0C00-0C7F;
+}
+@font-face {
+  font-family: "Vizha UI Kannada";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-kannada-400-0.woff2) format("woff2");
+  unicode-range: U+0C80-0CFF;
+}
+@font-face {
+  font-family: "Vizha UI Kannada";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-kannada-600-0.woff2) format("woff2");
+  unicode-range: U+0C80-0CFF;
+}
+@font-face {
+  font-family: "Vizha UI Malayalam";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-malayalam-400-0.woff2) format("woff2");
+  unicode-range: U+0D00-0D7F;
+}
+@font-face {
+  font-family: "Vizha UI Malayalam";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-malayalam-600-0.woff2) format("woff2");
+  unicode-range: U+0D00-0D7F;
+}
+@font-face {
+  font-family: "Vizha UI Devanagari";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-devanagari-400-0.woff2) format("woff2");
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF;
+}
+@font-face {
+  font-family: "Vizha UI Devanagari";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/assets/fonts/wording-sans-devanagari-600-0.woff2) format("woff2");
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF;
+}
+
+/* Website language switcher. Uses the system font: it covers every Indic
+   script, so listing the language names downloads no web fonts. */
+/* Switcher placement: header on wider screens, menu drawer on phones.
+   The <select> fills the whole pill so any part of it opens the list. */
+.vz-site-language {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 38px;
+  margin-left: 6px;
+  border: 1px solid rgba(214, 198, 186, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink, #30232a);
+  transition:
+    border-color 0.15s ease-out,
+    background-color 0.15s ease-out;
+}
+.vz-site-language:hover {
+  border-color: var(--maroon, #681f35);
+  background: #fff;
+}
+.vz-site-language:focus-within {
+  outline: 3px solid #ad7951;
+  outline-offset: 2px;
+}
+.vz-site-language svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--maroon, #681f35);
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+.vz-site-language::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.vz-site-language select {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0 28px 0 32px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+  outline: none;
+}
+.vz-menu .vz-site-language {
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 18px 4px 0;
+}
+.vz-menu .vz-site-language select {
+  font-size: 15px;
+}
+@media (pointer: coarse) {
+  .vz-site-language {
+    min-height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .vz-header .vz-site-language {
+    display: none;
+  }
+}
+
+/* Tamil, Malayalam and Kannada menu labels are much longer than English, so the inline
+   menu only fits on very wide screens; below that use the menu button, as
+   every language already does under 1400px. */
+@media (max-width: 1799px) {
+  body[data-page]
+    .vz-header:is(
+      [data-site-language="ta"],
+      [data-site-language="ml"],
+      [data-site-language="kn"]
+    )
+    .studio-nav.vz-nav {
+    display: none;
+  }
+  body[data-page]
+    .vz-header:is(
+      [data-site-language="ta"],
+      [data-site-language="ml"],
+      [data-site-language="kn"]
+    )
+    .menu-toggle {
+    display: grid;
+  }
+  body[data-page]
+    .vz-header:is(
+      [data-site-language="ta"],
+      [data-site-language="ml"],
+      [data-site-language="kn"]
+    )
+    .header-actions.vz-actions {
+    margin-left: auto;
+  }
+}

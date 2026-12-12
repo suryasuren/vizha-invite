@@ -3,8 +3,22 @@ import { LiveLink } from "@/components/LiveLink";
 import Link from "next/link";
 import { getImageProps } from "next/image";
 import { SiteShell } from "@/components/site/SiteShell";
+import { requestSiteLanguage } from "@/server/site-language";
+import type { HomeOccasion } from "@/lib/site-language";
 
-export function HomeView({ products }: { products: Invitation[] }) {
+const homeOccasions: HomeOccasion[] = [
+  "wedding",
+  "engagement",
+  "birthday",
+  "baby-shower",
+  "housewarming",
+  "ear-piercing",
+  "naming",
+  "manjal-neerattu-vizha",
+];
+
+export async function HomeView({ products }: { products: Invitation[] }) {
+  const { language, t } = await requestSiteLanguage();
   const heroImage = (
     src: string,
     width: number,
@@ -170,17 +184,18 @@ export function HomeView({ products }: { products: Invitation[] }) {
         <section
           className="vz-section vz-occasions"
           aria-labelledby="occasion-title"
+          lang={language}
         >
           {" "}
           <div className="container">
             {" "}
             <div className="vz-section-head">
               <div>
-                <h2 id="occasion-title">Shop by occasion</h2>
-                <p>Find designs made for each of your family’s celebrations.</p>
+                <h2 id="occasion-title">{t.occasions.title}</h2>
+                <p>{t.occasions.subtitle}</p>
               </div>
               <Link className="vz-link" href="/e-invitations/">
-                View all occasions{" "}
+                {t.occasions.viewAll}{" "}
                 <svg aria-hidden="true">
                   <use href="#i-arrow"></use>
                 </svg>
@@ -190,116 +205,24 @@ export function HomeView({ products }: { products: Invitation[] }) {
               className="vz-occasion-grid vz-occ-banners"
               data-deferred-background
             >
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=wedding"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">Wedding</span>
-                    <span className="vz-occasion-sub">
-                      Muhurtham &amp; kalyanam
+              {homeOccasions.map((occasion) => (
+                <li key={occasion}>
+                  <Link
+                    className="vz-occasion"
+                    href={`/e-invitations/?occasion=${occasion}`}
+                  >
+                    <span className="vz-occasion-art" aria-hidden="true"></span>
+                    <span className="vz-occasion-body">
+                      <span className="vz-occasion-name">
+                        {t.occasions.cards[occasion].name}
+                      </span>
+                      <span className="vz-occasion-sub">
+                        {t.occasions.cards[occasion].sub}
+                      </span>
                     </span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=engagement"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">Engagement</span>
-                    <span className="vz-occasion-sub">Nichayathartham</span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=birthday"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">Birthday</span>
-                    <span className="vz-occasion-sub">
-                      First birthdays and more
-                    </span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=baby-shower"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">Baby shower</span>
-                    <span className="vz-occasion-sub">
-                      Valaikaapu &amp; seemantham
-                    </span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=housewarming"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">Housewarming</span>
-                    <span className="vz-occasion-sub">Griha pravesam</span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=ear-piercing"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">Kaathani Vizha</span>
-                    <span className="vz-occasion-sub">
-                      Ear-piercing ceremony
-                    </span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=naming"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">Naming ceremony</span>
-                    <span className="vz-occasion-sub">
-                      Namakaranam &amp; thottil
-                    </span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className="vz-occasion"
-                  href="/e-invitations/?occasion=manjal-neerattu-vizha"
-                >
-                  <span className="vz-occasion-art" aria-hidden="true"></span>
-                  <span className="vz-occasion-body">
-                    <span className="vz-occasion-name">
-                      Manjal Neerattu Vizha
-                    </span>
-                    <span className="vz-occasion-sub">
-                      Coming-of-age ceremony
-                    </span>
-                  </span>
-                </Link>
-              </li>
+                  </Link>
+                </li>
+              ))}
             </ul>{" "}
           </div>{" "}
         </section>{" "}
@@ -308,14 +231,16 @@ export function HomeView({ products }: { products: Invitation[] }) {
           id="collection"
           aria-labelledby="collection-title"
           tabIndex={-1}
+          lang={language}
+          data-site-language={language}
         >
           {" "}
           <div className="fs-layout">
             {" "}
             <div className="fs-header" id="digital" tabIndex={-1}>
               <div className="fs-heading">
-                <h2 id="collection-title">Featured designs</h2>
-                <p>Find an invitation that feels like you.</p>
+                <h2 id="collection-title">{t.featured.title}</h2>
+                <p>{t.featured.subtitle}</p>
               </div>
               <LiveLink
                 className="fs-see-all"
@@ -323,11 +248,11 @@ export function HomeView({ products }: { products: Invitation[] }) {
                 href="/e-invitations/"
               >
                 <span>
-                  See all
+                  {t.featured.seeAll}
                   <span className="fs-see-all-more">
-                    {" "}
-                    <span data-featured-total="">{catalogueCount()}</span>{" "}
-                    designs
+                    {t.featured.seeAllCount(
+                      t.featured.designs(catalogueCount(), "all"),
+                    )}
                   </span>
                 </span>
                 <svg aria-hidden="true">
@@ -339,14 +264,14 @@ export function HomeView({ products }: { products: Invitation[] }) {
               <div
                 className="fs-tabs"
                 role="group"
-                aria-label="Filter featured invitations by occasion"
+                aria-label={t.featured.tabsLabel}
               >
                 <button
                   type="button"
                   data-home-occasion="all"
                   aria-pressed="true"
                 >
-                  All{" "}
+                  {t.featured.tabs.all}{" "}
                   <span className="fs-count" data-occasion-total="all">
                     {catalogueCount("all")}
                   </span>
@@ -356,7 +281,7 @@ export function HomeView({ products }: { products: Invitation[] }) {
                   data-home-occasion="wedding"
                   aria-pressed="false"
                 >
-                  Wedding{" "}
+                  {t.featured.tabs.wedding}{" "}
                   <span className="fs-count" data-occasion-total="wedding">
                     {catalogueCount("wedding")}
                   </span>
@@ -366,7 +291,7 @@ export function HomeView({ products }: { products: Invitation[] }) {
                   data-home-occasion="engagement"
                   aria-pressed="false"
                 >
-                  Engagement{" "}
+                  {t.featured.tabs.engagement}{" "}
                   <span className="fs-count" data-occasion-total="engagement">
                     {catalogueCount("engagement")}
                   </span>
@@ -376,7 +301,7 @@ export function HomeView({ products }: { products: Invitation[] }) {
                   data-home-occasion="celebrations"
                   aria-pressed="false"
                 >
-                  Celebrations{" "}
+                  {t.featured.tabs.celebrations}{" "}
                   <span className="fs-count" data-occasion-total="celebrations">
                     {catalogueCount("celebrations")}
                   </span>
@@ -385,13 +310,13 @@ export function HomeView({ products }: { products: Invitation[] }) {
               <div
                 className="fs-nav"
                 role="group"
-                aria-label="Browse featured designs"
+                aria-label={t.featured.browseLabel}
               >
                 <button
                   type="button"
                   className="fs-arrow fs-prev"
                   data-rail-prev=""
-                  aria-label="Previous design"
+                  aria-label={t.featured.previous}
                   aria-controls="featured-rail"
                 >
                   <svg aria-hidden="true">
@@ -402,7 +327,7 @@ export function HomeView({ products }: { products: Invitation[] }) {
                   type="button"
                   className="fs-arrow fs-next"
                   data-rail-next=""
-                  aria-label="Next design"
+                  aria-label={t.featured.next}
                   aria-controls="featured-rail"
                 >
                   <svg aria-hidden="true">
@@ -424,12 +349,12 @@ export function HomeView({ products }: { products: Invitation[] }) {
                 role="list"
                 tabIndex={0}
                 aria-roledescription="carousel"
-                aria-label="Featured invitations. Use left and right arrow keys to browse."
+                aria-label={t.featured.railLabel}
               ></ul>
             </div>{" "}
             <div className="fs-footer">
               <span className="fs-position" id="featured-position"></span>
-              <span>Made to be yours.</span>
+              <span>{t.featured.madeToBeYours}</span>
             </div>{" "}
             <p
               className="fs-sr"

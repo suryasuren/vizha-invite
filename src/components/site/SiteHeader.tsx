@@ -1,9 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
-export function SiteHeader({ active }: { active: string }) {
+import { requestSiteLanguage } from "@/server/site-language";
+import { SiteLanguageSwitcher } from "./SiteLanguageSwitcher";
+
+export async function SiteHeader({ active }: { active: string }) {
+  const { language, t } = await requestSiteLanguage();
   return (
     <>
-      <header className="site-header vz-header">
+      <header className="site-header vz-header" data-site-language={language}>
         <div className="header-inner container vz-header-inner">
           <Link
             className="brand vz-brand"
@@ -26,21 +30,25 @@ export function SiteHeader({ active }: { active: string }) {
             </span>
           </Link>
 
-          <nav className="studio-nav vz-nav" aria-label="Main navigation">
+          <nav
+            className="studio-nav vz-nav"
+            aria-label="Main navigation"
+            lang={language}
+          >
             <Link
               href="/e-invitations/"
               aria-current={active === "/e-invitations/" ? "page" : undefined}
             >
-              E-invitations
+              {t.nav.eInvitations}
             </Link>
             <a href="#collection" data-info="printed">
-              Printed cards
+              {t.nav.printedCards}
             </a>
             <a href="#collection" data-info="videos">
-              Video invites
+              {t.nav.videoInvites}
             </a>
             <a href="#collection" data-info="web-invites">
-              Wedding websites
+              {t.nav.weddingWebsites}
             </a>
           </nav>
 
@@ -102,6 +110,7 @@ export function SiteHeader({ active }: { active: string }) {
               </svg>
               <span data-nav-location-name="">Tamil Nadu</span>
             </button>
+            <SiteLanguageSwitcher language={language} label={t.languageLabel} />
             <button
               className="icon-button menu-toggle"
               type="button"

@@ -20,6 +20,7 @@ import {
   ensureTemplate,
   cancelTemplateLoad,
 } from "../catalogue-client";
+import { parseSiteLanguage, siteMessages } from "@/lib/site-language";
 export default function initialize(scope, services) {
   const catalogue = services.catalogue;
   document.documentElement.classList.add("js");
@@ -41,6 +42,13 @@ export default function initialize(scope, services) {
         })[c],
     );
   const locale = services.InvitationLocale;
+  // Website language of the home "Featured designs" section, as rendered by
+  // the server (separate from the invitation preview language above).
+  const featuredText = siteMessages(
+    parseSiteLanguage(
+      scope.querySelector("[data-site-language]")?.dataset.siteLanguage,
+    ),
+  ).featured;
   const priceFormatter = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
@@ -770,9 +778,9 @@ export default function initialize(scope, services) {
                 `<button class="button button-outline" data-reset>Browse all ${products.length} designs</button>`,
               )
             : emptyState(
-              "Let’s find another match.",
-              "Try another occasion or language to find your invitation.",
-            ),
+                "Let’s find another match.",
+                "Try another occasion or language to find your invitation.",
+              ),
       );
     }
     if (changed && catalogueRendered) scope.motion.enter(grid, "catalogue");
@@ -848,12 +856,7 @@ export default function initialize(scope, services) {
     const matching = products.filter((p) => matchesOccasion(p, homeOccasion));
     railItems = matching.slice(0, 10);
     railTotal = matching.length;
-    railLabel =
-      homeOccasion === "all"
-        ? ""
-        : homeOccasion === "celebrations"
-          ? " celebration"
-          : ` ${occasionLabels[homeOccasion].toLowerCase()}`;
+    railLabel = featuredText.designs(railTotal, homeOccasion);
     railHref = `/e-invitations/${homeOccasion === "all" ? "" : `?occasion=${homeOccasion}`}`;
     scope
       .querySelectorAll("[data-home-occasion]")
@@ -875,10 +878,10 @@ export default function initialize(scope, services) {
     const seeAll = $("#featured-see-all");
     seeAll.href = railHref;
     seeAll.querySelector("span").innerHTML =
-      `See all<span class="fs-see-all-more"> <span data-featured-total>${railTotal}</span>${railLabel} designs</span>`;
+      `${escapeHTML(featuredText.seeAll)}<span class="fs-see-all-more">${escapeHTML(featuredText.seeAllCount(railLabel))}</span>`;
     seeAll.setAttribute(
       "aria-label",
-      `See all ${railTotal}${railLabel} designs`,
+      `${featuredText.seeAll}${featuredText.seeAllCount(railLabel)}`,
     );
     const extras = matching
       .filter((p) => !railItems.includes(p))
@@ -891,8 +894,8 @@ export default function initialize(scope, services) {
       );
       $("[data-rail-prev]").disabled = true;
       $("[data-rail-next]").disabled = true;
-      $("#featured-position").textContent = "No invitations available";
-      $("#home-results").textContent = "No invitations available";
+      $("#featured-position").textContent = featuredText.noInvitations;
+      $("#home-results").textContent = featuredText.noInvitations;
       railRendered = true;
       return;
     }
@@ -900,10 +903,10 @@ export default function initialize(scope, services) {
       railItems
         .map(
           (p, i) =>
-            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} Preview ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px", true)} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span><span class="fs-card-info"><span class="fs-card-bottom"><span class="fs-card-price">${formatPrice(p)}</span> <span class="fs-card-link">Preview ${icon("arrow")}</span></span></span></button><button type="button" class="fs-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}">${icon("heart")}<span class="fs-sr">${saved.has(p.id) ? "Saved" : "Save"}</span></button></li>`,
+            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} ${escapeHTML(featuredText.preview)} ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px", true)} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span></button></li>`,
         )
         .join("") +
-      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px", true)} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${railTotal}${railLabel} designs</strong><span>Find the one that feels like your celebration.</span><span class="fs-end-cta">Explore the collection ${icon("arrow")}</span></a></li>`;
+      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px", true)} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${escapeHTML(railLabel)}</strong><span>${escapeHTML(featuredText.endHint)}</span><span class="fs-end-cta">${escapeHTML(featuredText.explore)} ${icon("arrow")}</span></a></li>`;
     if (replaceChangedMarkup(rail, markup)) {
       railActive = -1;
       goToSlide(0, true);
@@ -955,8 +958,12 @@ export default function initialize(scope, services) {
       last = visible.at(-1)?.index || 0;
     const label =
       first >= railItems.length
-        ? "Full collection"
-        : `${first + 1}–${Math.min(last + 1, railItems.length)} of ${railItems.length} featured`;
+        ? featuredText.fullCollection
+        : featuredText.position(
+            first + 1,
+            Math.min(last + 1, railItems.length),
+            railItems.length,
+          );
     $("[data-rail-prev]").disabled = start <= 2;
     $("[data-rail-next]").disabled = start >= end - 2;
     railActive = nearest;

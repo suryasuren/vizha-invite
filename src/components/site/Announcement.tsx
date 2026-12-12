@@ -1,14 +1,15 @@
 import Link from "next/link";
-export function Announcement() {
+import { requestSiteLanguage } from "@/server/site-language";
+
+export async function Announcement() {
+  const { language, t } = await requestSiteLanguage();
   return (
     <>
-      <div className="announcement vz-announcement">
+      <div className="announcement vz-announcement" lang={language}>
         <p>
-          {
-            "Every design previews in Tamil, Telugu, Kannada, Malayalam, Hindi and English "
-          }
+          {`${t.announcement.text} `}
           <Link href="/e-invitations/">
-            Browse designs <span aria-hidden="true">→</span>
+            {t.announcement.browse} <span aria-hidden="true">→</span>
           </Link>
         </p>
       </div>

@@ -6,8 +6,8 @@
   --white:#ffffff; --ivory:#faf7f2; --blush:#f5ece4; --sand:#efe4d8; --line:#e6dbd2; --line-strong:#d6c6ba;
   --ink:#2b2026; --body:#4a3d43; --muted:#6b5a61;
   --maroon:#681f35; --maroon-dark:#4f1c2d; --maroon-tint:#f6e9ec; --gold:#b8893f; --gold-soft:#e8c78e; --cream:#fff7e9;
-  --heading:'Bricolage Grotesque','Capriola',system-ui,sans-serif;
-  --text:'Capriola','Manrope','Noto Sans Tamil',system-ui,sans-serif;
+  --heading:'Bricolage Grotesque','Capriola','Vizha UI Tamil','Vizha UI Telugu','Vizha UI Malayalam','Vizha UI Kannada','Vizha UI Devanagari',system-ui,sans-serif;
+  --text:'Capriola','Manrope','Vizha UI Tamil','Vizha UI Telugu','Vizha UI Malayalam','Vizha UI Kannada','Vizha UI Devanagari',system-ui,sans-serif;
   /* shared tokens used by dialogs and existing components */
   --serif:var(--heading); --sans:var(--text); --display:var(--text);
   --radius:12px; --radius-sm:8px;
