@@ -4948,6 +4948,126 @@
         "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."
       }
+    },
+    "/api/vitals/": {
+      "post": {
+        "operationId": "webVitals",
+        "summary": "web Vitals",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webVitalsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webVitalsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "origin",
+        "x-rate-policy": "30 per minute per client address, per server instance; excess readings are dropped with 429.",
+        "x-idempotency-policy": "Anonymous page-speed readings, written only to server logs. Pages are reduced to known routes; no account, address or query string is kept. Repeats are harmless.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
+      }
     }
   },
   "components": {
@@ -5646,6 +5766,122 @@
           "event"
         ],
         "additionalProperties": {}
+      },
+      "webVitalsRequest": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "viewport": {
+            "type": "string",
+            "enum": [
+              "mobile",
+              "desktop"
+            ]
+          },
+          "network": {
+            "type": "string",
+            "enum": [
+              "slow-2g",
+              "2g",
+              "3g",
+              "4g",
+              "unknown"
+            ]
+          },
+          "metrics": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "CLS",
+                    "INP",
+                    "LCP",
+                    "FCP",
+                    "TTFB"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 600000
+                },
+                "rating": {
+                  "type": "string",
+                  "enum": [
+                    "good",
+                    "needs-improvement",
+                    "poor"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9.-]{1,64}$"
+                },
+                "navigationType": {
+                  "type": "string",
+                  "enum": [
+                    "navigate",
+                    "reload",
+                    "back-forward",
+                    "back-forward-cache",
+                    "prerender",
+                    "restore",
+                    "soft-navigation"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "value",
+                "rating",
+                "id",
+                "navigationType"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "longTasks": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "total": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400000
+              },
+              "max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400000
+              }
+            },
+            "required": [
+              "count",
+              "total",
+              "max"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "route",
+          "viewport",
+          "network",
+          "metrics",
+          "longTasks"
+        ],
+        "additionalProperties": false
       },
       "adminSessionResponse": {
         "type": "object",
@@ -6477,6 +6713,19 @@
         },
         "required": [
           "status"
+        ],
+        "additionalProperties": false
+      },
+      "webVitalsResponse": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "accepted"
         ],
         "additionalProperties": false
       },

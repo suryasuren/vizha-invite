@@ -60,6 +60,8 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Where src/lib/performance.js sends anonymous page-speed readings. */}
+        <meta name="vizha-performance-endpoint" content="/api/vitals/" />
         <script
           nonce={requestHeaders.get("x-nonce") || undefined}
           dangerouslySetInnerHTML={{

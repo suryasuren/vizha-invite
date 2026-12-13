@@ -101,6 +101,12 @@ const validators = {
     !Array.isArray(value) &&
     ["ready", "unavailable"].includes(value["status"]) &&
     typeof value["status"] === "string",
+  webVitals: (value) =>
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    value["accepted"] === true &&
+    typeof value["accepted"] === "boolean",
   auth: (value) =>
     value !== null &&
     typeof value === "object" &&
@@ -689,5 +695,7 @@ export function validateAPIResponse(path, method, data) {
     return validators.paymentStatus(data);
   if (method === "POST" && path === "/api/payments/webhook/")
     return validators.webhook(data);
+  if (method === "POST" && path === "/api/vitals/")
+    return validators.webVitals(data);
   return false;
 }

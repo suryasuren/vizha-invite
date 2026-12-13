@@ -401,4 +401,14 @@ export const operations = [
     "Provider retries retained; ingress budget must be configured at the edge.",
     "Signature over exact raw bytes; acknowledge only after durable inbox insertion. A bounded scheduled worker reconciles authoritative provider state before marking the event processed. Duplicate IDs with changed bytes are rejected; concurrent effects remain guarded by database constraints. No timestamp cutoff: delayed legitimate retries remain valid.",
   ],
+  [
+    "/vitals/",
+    "post",
+    "webVitals",
+    "webVitals",
+    "webVitals",
+    "origin",
+    "30 per minute per client address, per server instance; excess readings are dropped with 429.",
+    "Anonymous page-speed readings, written only to server logs. Pages are reduced to known routes; no account, address or query string is kept. Repeats are harmless.",
+  ],
 ];

@@ -122,6 +122,36 @@ export const requestSchemas = {
     event: text.min(1).max(100),
     payload: jsonObject.optional(),
   }),
+  // Anonymous page-speed readings from src/lib/performance.js.
+  webVitals: object({
+    route: text.max(200),
+    viewport: z.enum(["mobile", "desktop"]),
+    network: z.enum(["slow-2g", "2g", "3g", "4g", "unknown"]),
+    metrics: z
+      .array(
+        object({
+          name: z.enum(["CLS", "INP", "LCP", "FCP", "TTFB"]),
+          value: z.number().min(0).max(600000),
+          rating: z.enum(["good", "needs-improvement", "poor"]),
+          id: text.regex(/^[A-Za-z0-9.-]{1,64}$/),
+          navigationType: z.enum([
+            "navigate",
+            "reload",
+            "back-forward",
+            "back-forward-cache",
+            "prerender",
+            "restore",
+            "soft-navigation",
+          ]),
+        }),
+      )
+      .max(5),
+    longTasks: object({
+      count: z.number().int().min(0).max(100000),
+      total: z.number().min(0).max(86400000),
+      max: z.number().min(0).max(86400000),
+    }),
+  }),
 };
 // Card artwork per invitation language, when a design has more than one.
 const languageImages = object({
@@ -201,6 +231,7 @@ export const responseSchemas = {
     requestId: z.uuid().optional(),
   }),
   health: object({ status: z.enum(["ready", "unavailable"]) }),
+  webVitals: object({ accepted: z.literal(true) }),
   auth: object({ ok: z.literal(true), expiresIn: z.literal(300).optional() }),
   session: z.union([
     object({ user: z.null() }),
