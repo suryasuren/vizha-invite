@@ -336,6 +336,46 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
         );
       },
     );
+    await t.test(
+      "item writes create the cart once, bump its revision, and stop at five invitations",
+      async () => {
+        const customer = randomUUID();
+        await pool.query(
+          'INSERT INTO users(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',
+          [customer, "Cart Limit", `${customer}@example.com`],
+        );
+        const add = (id: string) =>
+          mutateCartItem(pool, customer, id, "PUT", {
+            item: cartItem(id),
+            expectedUpdatedAt: null,
+          });
+        // Two first writes race to create the same cart; both must land.
+        const first = await Promise.all([add("one"), add("two")]);
+        const cart = await getCart(pool, customer);
+        assert.equal(cart.items.length, 2);
+        assert.equal(cart.revision, 2);
+        assert(first.every((result) => result.items.length >= 1));
+        for (const id of ["three", "four", "five"]) await add(id);
+        await assert.rejects(add("six"), /up to five/);
+        const full = await getCart(pool, customer);
+        assert.equal(full.items.length, 5);
+        assert.equal(full.revision, 5);
+        const removed = await mutateCartItem(pool, customer, "one", "DELETE", {
+          expectedUpdatedAt: full.items.find(
+            (item: { id: string }) => item.id === "one",
+          ).updatedAt,
+        });
+        assert.equal(removed.items.length, 4);
+        assert.equal(removed.revision, 6);
+        const missing = await mutateCartItem(pool, customer, "one", "DELETE", {
+          expectedUpdatedAt: null,
+        });
+        assert.equal(missing.revision, 6);
+        assert.equal((await add("six")).items.length, 5);
+        // Leave no saved cart behind for the product metrics checks below.
+        await pool.query("DELETE FROM users WHERE id=$1", [customer]);
+      },
+    );
     const itemA = cartItem("first"),
       itemB = cartItem("second", designB);
     const record = {

@@ -81,6 +81,9 @@ export async function getCart(pool: Pool, userId: string) {
   return { ...cart, userId, products: catalogue.products };
 }
 
+const bumpRevision =
+  "UPDATE carts SET revision=revision+1,updated_at=now() WHERE id=$1";
+
 export async function mutateCartItem(
   pool: Pool,
   userId: string,
@@ -97,21 +100,24 @@ export async function mutateCartItem(
     throw new BackendError("Invalid invitation update.", 400, "INVALID_CART");
   const { item, expectedUpdatedAt } = parsed.data;
   await transaction(pool, async (client) => {
-    await client.query(
-      "INSERT INTO carts(user_id) VALUES($1) ON CONFLICT(user_id) DO NOTHING",
-      [userId],
-    );
+    // Each statement is a database round trip, so related steps are combined.
+    // The conflict upsert creates the cart if needed and locks its row, as
+    // FOR UPDATE did, serializing concurrent edits to the same cart.
     const cart = (
-      await client.query("SELECT id FROM carts WHERE user_id=$1 FOR UPDATE", [
-        userId,
-      ])
-    ).rows[0];
-    const previous = (
       await client.query(
-        "SELECT snapshot FROM cart_items WHERE cart_id=$1 AND item_id=$2",
+        `INSERT INTO carts(user_id) VALUES($1)
+         ON CONFLICT(user_id) DO UPDATE SET user_id=excluded.user_id RETURNING id`,
+        [userId],
+      )
+    ).rows[0];
+    const state = (
+      await client.query(
+        `SELECT (SELECT snapshot FROM cart_items WHERE cart_id=$1 AND item_id=$2) AS snapshot,
+         (SELECT count(*)::int FROM cart_items WHERE cart_id=$1) AS n`,
         [cart.id, id],
       )
-    ).rows[0]?.snapshot;
+    ).rows[0];
+    const previous = state.snapshot;
     if (method === "DELETE" && !previous) return;
     if ((previous?.updatedAt ?? null) !== expectedUpdatedAt)
       throw new BackendError(
@@ -121,7 +127,8 @@ export async function mutateCartItem(
       );
     if (method === "DELETE") {
       await client.query(
-        "DELETE FROM cart_items WHERE cart_id=$1 AND item_id=$2",
+        `WITH removed AS (DELETE FROM cart_items WHERE cart_id=$1 AND item_id=$2)
+         ${bumpRevision}`,
         [cart.id, id],
       );
     } else {
@@ -145,13 +152,7 @@ export async function mutateCartItem(
           "INVALID_CART",
         );
       if (!previous) {
-        const count = (
-          await client.query(
-            "SELECT count(*)::int AS n FROM cart_items WHERE cart_id=$1",
-            [cart.id],
-          )
-        ).rows[0].n;
-        if (count >= 5)
+        if (state.n >= 5)
           throw new BackendError(
             "Your cart can hold up to five invitations.",
             400,
@@ -167,10 +168,11 @@ export async function mutateCartItem(
       delete snapshot.cartRevision;
       delete snapshot.languageDrafts;
       await client.query(
-        `INSERT INTO cart_items(cart_id,item_id,product_id,snapshot,catalog_product_id,variant_id)
+        `WITH saved AS (INSERT INTO cart_items(cart_id,item_id,product_id,snapshot,catalog_product_id,variant_id)
         VALUES($1,$2,$3,$4::jsonb,$5,$6) ON CONFLICT(cart_id,item_id) DO UPDATE SET
         product_id=excluded.product_id,snapshot=excluded.snapshot,catalog_product_id=excluded.catalog_product_id,
-        variant_id=excluded.variant_id,updated_at=now()`,
+        variant_id=excluded.variant_id,updated_at=now())
+        ${bumpRevision}`,
         [
           cart.id,
           id,
@@ -181,10 +183,6 @@ export async function mutateCartItem(
         ],
       );
     }
-    await client.query(
-      "UPDATE carts SET revision=revision+1,updated_at=now() WHERE id=$1",
-      [cart.id],
-    );
   });
   return getCart(pool, userId);
 }
