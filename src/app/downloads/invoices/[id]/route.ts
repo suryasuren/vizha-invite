@@ -1,7 +1,6 @@
 import { observed } from "@/server/observability-next";
 import { requireUser } from "@/server/auth/authorization";
 import { invoiceOrder, invoicePDF } from "@/server/commerce/invoice";
-import { limitOperation } from "@/server/request-limits";
 import { apiError } from "@/server/http";
 
 export const runtime = "nodejs";
@@ -15,8 +14,11 @@ export const GET = observed(
   "invoice.download",
   async (request: Request, context: { params: Promise<{ id: string }> }) => {
     try {
-      const { user, pool, config } = await requireUser(request.headers, true);
-      await limitOperation(pool, config, "orders:read", user.id);
+      const { user, pool } = await requireUser(
+        request.headers,
+        true,
+        "orders:read",
+      );
       const { id } = await context.params;
       const order = await invoiceOrder(pool, user.id, id);
       const pdf = await invoicePDF(order);

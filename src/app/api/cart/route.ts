@@ -7,8 +7,11 @@ import { limitOperation } from "@/server/request-limits";
 export const runtime = "nodejs";
 export const GET = observed("cart.read", async (request: Request) => {
   try {
-    const { pool, user, config } = await requireUser(request.headers, true);
-    await limitOperation(pool, config, "cart:read", user.id);
+    const { pool, user } = await requireUser(
+      request.headers,
+      true,
+      "cart:read",
+    );
     return contractJSON("cart", await getCart(pool, user.id));
   } catch (error) {
     return apiError(error);

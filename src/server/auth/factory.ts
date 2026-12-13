@@ -60,6 +60,9 @@ export function createAuthentication(
       },
     },
     advanced: {
+      // Load the session and its user in one query: each sequential query
+      // costs a full database round trip on hosted environments.
+      database: { joins: true },
       cookiePrefix: `vizha-${config.environment}`,
       useSecureCookies: !config.local || config.origin.startsWith("https:"),
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax", path: "/" },
