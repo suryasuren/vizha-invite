@@ -1,5 +1,6 @@
 import { catalogueCount as countProducts, type Invitation } from "./cards";
 import { LiveLink } from "@/components/LiveLink";
+import { IntentLink } from "@/components/IntentLink";
 import Link from "next/link";
 import { getImageProps } from "next/image";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -207,7 +208,7 @@ export async function HomeView({ products }: { products: Invitation[] }) {
             >
               {homeOccasions.map((occasion) => (
                 <li key={occasion}>
-                  <Link
+                  <IntentLink
                     className="vz-occasion"
                     href={`/e-invitations/?occasion=${occasion}`}
                   >
@@ -220,7 +221,7 @@ export async function HomeView({ products }: { products: Invitation[] }) {
                         {t.occasions.cards[occasion].sub}
                       </span>
                     </span>
-                  </Link>
+                  </IntentLink>
                 </li>
               ))}
             </ul>{" "}

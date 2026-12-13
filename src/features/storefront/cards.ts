@@ -22,22 +22,24 @@ export function localizedImage(
 export const emptyCatalogueMarkup =
   '<div class="empty-state"><h3>No invitations available</h3><p>There are currently no designs in this collection.</p></div>';
 
+const celebrations = [
+  "birthday",
+  "ear-piercing",
+  "housewarming",
+  "naming",
+  "baby-shower",
+  "manjal-neerattu-vizha",
+];
+export function inOccasion(product: Invitation, occasion = "all") {
+  return (
+    occasion === "all" ||
+    (occasion === "celebrations"
+      ? product.categories.some((category) => celebrations.includes(category))
+      : product.categories.includes(occasion))
+  );
+}
 export function catalogueCount(products: Invitation[], occasion = "all") {
-  const celebrations = [
-    "birthday",
-    "ear-piercing",
-    "housewarming",
-    "naming",
-    "baby-shower",
-    "manjal-neerattu-vizha",
-  ];
-  return products.filter(
-    (product) =>
-      occasion === "all" ||
-      (occasion === "celebrations"
-        ? product.categories.some((category) => celebrations.includes(category))
-        : product.categories.includes(occasion)),
-  ).length;
+  return products.filter((product) => inOccasion(product, occasion)).length;
 }
 const price = new Intl.NumberFormat("en-IN", {
   style: "currency",

@@ -69,6 +69,42 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   }
   try {
     await check(
+      "an occasion link opens with its tab selected from the first frame",
+      async () => {
+        await page.goto(base + "/");
+        await ready();
+        const link = page.locator(
+          'a.vz-occasion[href="/e-invitations/?occasion=birthday"]',
+        );
+        await link.scrollIntoViewIfNeeded();
+        await page.evaluate(() => {
+          window.occasionFrames = [];
+          const watch = () => {
+            const tab = document.querySelector(
+              '.filter-tabs [aria-selected="true"]',
+            );
+            if (tab) window.occasionFrames.push(tab.id);
+            if (window.occasionFrames.length < 30) requestAnimationFrame(watch);
+          };
+          requestAnimationFrame(watch);
+        });
+        await link.click();
+        await page.waitForURL("**/e-invitations/?occasion=birthday");
+        await ready();
+        await page.waitForFunction(() => window.occasionFrames.length >= 30);
+        const frames = await page.evaluate(() => window.occasionFrames);
+        assert.deepEqual([...new Set(frames)], ["tab-birthday"]);
+        const html = await (
+          await fetch(base + "/e-invitations/?occasion=wedding")
+        ).text();
+        assert.match(html, /id="tab-wedding" role="tab" aria-selected="true"/);
+        assert.match(
+          html,
+          /id="product-grid"[^>]*aria-labelledby="tab-wedding"/,
+        );
+      },
+    );
+    await check(
       "browser data clearing respects cancellation and removes only Vizha storage",
       async () => {
         await page.goto(base + "/privacy/");

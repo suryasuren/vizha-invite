@@ -76,18 +76,6 @@ export async function SiteHeader({ active }: { active: string }) {
                 0
               </span>
             </Link>
-            <button
-              className="vz-nav-location"
-              type="button"
-              data-info="language"
-              data-nav-location=""
-              aria-label="Your location: Tamil Nadu. Change state or language"
-            >
-              <svg aria-hidden="true">
-                <use href="#i-pin"></use>
-              </svg>
-              <span data-nav-location-name="">Tamil Nadu</span>
-            </button>
             <SiteLanguageSwitcher language={language} label={t.languageLabel} />
             <button
               className="icon-button menu-toggle"

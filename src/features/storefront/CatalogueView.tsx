@@ -1,4 +1,8 @@
-import { catalogueCount as countProducts, type Invitation } from "./cards";
+import {
+  catalogueCount as countProducts,
+  inOccasion,
+  type Invitation,
+} from "./cards";
 import { CatalogueGrid } from "./CatalogueGrid";
 import { SiteShell } from "@/components/site/SiteShell";
 import Image from "next/image";
@@ -15,15 +19,26 @@ const occasionTabs = [
   ["manjal-neerattu-vizha", "Coming of age"],
 ] as const;
 
+/** The occasion tab a ?occasion= link selects, or "all". */
+export function catalogueOccasion(value: unknown) {
+  return occasionTabs.some(([id]) => id === value) ? (value as string) : "all";
+}
+
 export function CatalogueView({
   products,
   language,
+  occasion = "all",
 }: {
   products: Invitation[];
   language?: string;
+  occasion?: string;
 }) {
   const catalogueCount = (occasion = "all") =>
     countProducts(products, occasion);
+  // Drawn with the linked occasion already selected, so the page does not
+  // show every design first and switch tabs once the script starts.
+  const shown = products.filter((product) => inOccasion(product, occasion));
+  const occasionLabel = occasionTabs.find(([id]) => id === occasion)?.[1];
   return (
     <SiteShell
       active="/e-invitations/"
@@ -97,8 +112,9 @@ export function CatalogueView({
                 <button
                   id="tab-all"
                   role="tab"
-                  aria-selected="true"
+                  aria-selected={occasion === "all"}
                   aria-controls="product-grid"
+                  tabIndex={occasion === "all" ? undefined : -1}
                   data-filter="all"
                 >
                   <span data-tab-label="">All designs</span>
@@ -111,9 +127,9 @@ export function CatalogueView({
                     key={id}
                     id={`tab-${id}`}
                     role="tab"
-                    aria-selected="false"
+                    aria-selected={occasion === id}
                     aria-controls="product-grid"
-                    tabIndex={-1}
+                    tabIndex={occasion === id ? 0 : -1}
                     data-filter={id}
                   >
                     {label}
@@ -131,8 +147,9 @@ export function CatalogueView({
                 role="status"
                 aria-live="polite"
               >
-                {catalogueCount()} original designs · All occasions · All
-                languages
+                {occasionLabel
+                  ? `${shown.length} invitation${shown.length === 1 ? "" : "s"} · ${occasionLabel}`
+                  : `${catalogueCount()} original designs · All occasions · All languages`}
               </p>
             </div>{" "}
             <div
@@ -141,7 +158,16 @@ export function CatalogueView({
               role="status"
               hidden={true}
             ></div>{" "}
-            <CatalogueGrid products={products} language={language} />{" "}
+            <CatalogueGrid
+              products={shown}
+              language={language}
+              tab={`tab-${occasion}`}
+              empty={
+                products.length && occasionLabel
+                  ? { label: occasionLabel, total: products.length }
+                  : undefined
+              }
+            />{" "}
             <aside
               className="ec-ending"
               aria-labelledby="collection-foot-title"

@@ -99,7 +99,7 @@ for (const [name, engine] of [
       name + " dropdown Escape preserves dialog and focus",
       async () => {
         await visit("/");
-        await page.locator("[data-nav-location]").click();
+        await page.locator('footer [data-info="language"]').click();
         await page.locator(".vz-pick-button").first().click();
         assert(await page.locator(".vz-pick.is-open").count());
         await page.keyboard.press("Escape");

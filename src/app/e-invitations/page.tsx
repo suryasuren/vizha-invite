@@ -6,9 +6,12 @@ import { publicStorefrontCatalogue } from "@/server/commerce/catalogue";
 import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata, Viewport } from "next";
 import { PageSurface } from "@/components/PageSurface";
-import { CatalogueView } from "@/features/storefront/CatalogueView";
+import {
+  CatalogueView,
+  catalogueOccasion,
+} from "@/features/storefront/CatalogueView";
 import { CatalogueSnapshot } from "@/features/storefront/CatalogueSnapshot";
-import { localizedImage } from "@/features/storefront/cards";
+import { inOccasion, localizedImage } from "@/features/storefront/cards";
 import { requestSiteLanguage } from "@/server/site-language";
 export const metadata: Metadata = pageMetadata("/e-invitations/", {
   title: "E-invitations — Vizha Invites",
@@ -16,13 +19,20 @@ export const metadata: Metadata = pageMetadata("/e-invitations/", {
     "Wedding and family celebration invitations rooted in South Indian traditions. Explore Vizha Invites designs and language collections for celebrations across India.",
 });
 export const dynamic = "force-dynamic";
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { pool, config } = backend();
   const catalogue = await publicStorefrontCatalogue(pool, () =>
     assertDatabaseIdentity(pool, config),
   );
   const { language } = await requestSiteLanguage();
-  const first = catalogue.products[0];
+  const occasion = catalogueOccasion((await searchParams).occasion);
+  const first = catalogue.products.find((product) =>
+    inOccasion(product, occasion),
+  );
   if (first) {
     const image = responsiveImageProps(
       localizedImage(first, language),
@@ -47,7 +57,11 @@ export default async function Page() {
         "/assets/catalogue-gallery.css",
       ]}
     >
-      <CatalogueView products={catalogue.products} language={language} />
+      <CatalogueView
+        products={catalogue.products}
+        language={language}
+        occasion={occasion}
+      />
       <CatalogueSnapshot data={catalogue} />
     </PageSurface>
   );

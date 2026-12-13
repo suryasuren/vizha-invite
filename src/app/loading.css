@@ -228,7 +228,8 @@ img[data-image-loading] {
   overflow: hidden;
   pointer-events: none;
   background: #681f3524;
-  animation: vz-route-progress-in 0.2s 0.1s both;
+  /* Only slow navigations show the bar; prefetched ones finish before it. */
+  animation: vz-route-progress-in 0.2s 0.4s both;
 }
 .vz-route-progress::before {
   content: "";
@@ -236,7 +237,7 @@ img[data-image-loading] {
   inset: 0;
   background: #681f35;
   transform-origin: left;
-  animation: vz-route-progress 10s cubic-bezier(0.08, 0.75, 0.2, 1) 0.1s both;
+  animation: vz-route-progress 10s cubic-bezier(0.08, 0.75, 0.2, 1) 0.4s both;
 }
 a[data-route-pending] {
   cursor: progress;
@@ -255,7 +256,9 @@ a[data-route-pending] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vz-route-progress,
+  .vz-route-progress {
+    animation: vz-route-progress-in 0s 0.4s both;
+  }
   .vz-route-progress::before {
     animation: none;
   }

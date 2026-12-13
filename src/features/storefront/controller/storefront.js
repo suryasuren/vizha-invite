@@ -141,6 +141,17 @@ export default function initialize(scope, services) {
     birthday: "Birthday",
     "manjal-neerattu-vizha": "Coming of age",
   };
+  // The server draws a linked occasion (?occasion=birthday) already selected;
+  // start from it so the first render keeps the server's cards in place.
+  if (!isHome) {
+    const linked = new URLSearchParams(location.search).get("occasion");
+    if (
+      linked &&
+      Object.hasOwn(occasionLabels, linked) &&
+      document.querySelector(`#product-grid[aria-labelledby="tab-${linked}"]`)
+    )
+      currentFilter = linked;
+  }
   const occasionSearchTerms = {
     wedding:
       "muhurtham muhurtam kalyanam thirumanam pelli vivaham maduve shaadi திருமணம்",
