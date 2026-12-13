@@ -1,0 +1,22 @@
+#!/bin/sh
+# Rejects commit titles that say nothing about the change ("updated", "wip").
+# A clear title is what makes a commit findable for rollback and audit.
+# Enable once per clone: git config core.hooksPath .githooks
+# Bypass in an emergency: git commit --no-verify
+subject=$(grep -v '^#' "$1" | sed '/^[[:space:]]*$/d' | head -n 1)
+case "$subject" in
+  Merge\ * | Revert\ * | fixup!* | squash!* | amend!*) exit 0 ;;
+esac
+plain=$(printf '%s' "$subject" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9 ' | sed 's/  */ /g; s/^ //; s/ $//')
+words=$(printf '%s' "$plain" | wc -w | tr -d ' ')
+case "$plain" in
+  update | updated | updates | change | changes | fix | fixes | fixed | wip | \
+  misc | stuff | save | done | minor | test | tests | commit | edits | "")
+    vague=yes ;;
+  *) vague=no ;;
+esac
+if [ "$vague" = yes ] || [ "$words" -lt 2 ]; then
+  echo "Commit title \"$subject\" doesn't say what changed." >&2
+  echo "Write what the change does, e.g. \"Show cart totals after a price edit\"." >&2
+  exit 1
+fi

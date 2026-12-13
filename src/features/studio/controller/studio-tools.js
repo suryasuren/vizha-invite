@@ -1,3 +1,4 @@
+import { notify } from "@/lib/notifications";
 import initializePhotos from "./studio-photos.js";
 export default function initialize(scope, services) {
   services.VizhaStudioTools = function (api) {
