@@ -40,15 +40,6 @@ export function SiteFooter() {
               <Link prefetch={false} href="/e-invitations/?occasion=wedding">
                 Wedding
               </Link>
-              <a href="#collection" data-info="printed">
-                Printed cards
-              </a>
-              <a href="#collection" data-info="videos">
-                Video invitations
-              </a>
-              <a href="#collection" data-info="web-invites">
-                Wedding websites
-              </a>
               <a href="#collection" data-info="language">
                 Shop by language
               </a>

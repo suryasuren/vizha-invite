@@ -44,24 +44,6 @@ export async function MenuDialog({ active }: { active: string }) {
               <use href="#i-arrow"></use>
             </svg>
           </Link>
-          <a href="#collection" data-info="printed">
-            <span lang={local}>{t.nav.printedCards}</span>{" "}
-            <svg aria-hidden="true">
-              <use href="#i-arrow"></use>
-            </svg>
-          </a>
-          <a href="#collection" data-info="videos">
-            <span lang={local}>{t.nav.videoInvites}</span>{" "}
-            <svg aria-hidden="true">
-              <use href="#i-arrow"></use>
-            </svg>
-          </a>
-          <a href="#collection" data-info="web-invites">
-            <span lang={local}>{t.nav.weddingWebsites}</span>{" "}
-            <svg aria-hidden="true">
-              <use href="#i-arrow"></use>
-            </svg>
-          </a>
           <a href="#collection" data-info="language">
             Explore by language{" "}
             <svg aria-hidden="true">
