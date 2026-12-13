@@ -2,9 +2,13 @@ import { derivedAssetResponse } from "@/server/admin/derived-assets";
 import { readTemplateFont } from "@/server/catalogue-presentation.js";
 import { qualityAsset } from "@/server/quality-assets";
 import { websiteAssetResponse } from "@/server/website-assets.js";
-import { readyBackend } from "@/server/runtime";
+import { backend } from "@/server/runtime";
+import { assertDatabaseIdentity } from "@/server/database/pool";
 import { apiError } from "@/server/http";
-import { catalogueAliasResponse } from "@/server/catalogue-asset-alias.js";
+import {
+  catalogueAliasResponse,
+  catalogueAliasTarget,
+} from "@/server/catalogue-asset-alias.js";
 
 export const runtime = "nodejs";
 export async function GET(
@@ -22,10 +26,14 @@ export async function GET(
       request,
     );
     if (stored) return stored;
-    const { pool, config } = await readyBackend();
-    if (path[0] === "admin-templates")
+    const { pool, config } = backend();
+    const verify = () => assertDatabaseIdentity(pool, config);
+    if (path[0] === "admin-templates") {
+      await verify();
       return derivedAssetResponse(request, path, pool, config);
+    }
     if (path[0] === "template-fonts") {
+      await verify();
       const font = await readTemplateFont("/assets/" + path.join("/"), pool);
       return font
         ? new Response(font, {
@@ -37,11 +45,11 @@ export async function GET(
           })
         : new Response(null, { status: 404 });
     }
-    const result = await pool.query(
-      "SELECT target_url FROM catalogue_asset_aliases WHERE path=$1",
-      ["/assets/" + path.join("/")],
+    const target = await catalogueAliasTarget(
+      pool,
+      "/assets/" + path.join("/"),
+      verify,
     );
-    const target = result.rows[0]?.target_url;
     const ref =
       process.env[`${config.environment.toUpperCase()}_SUPABASE_PROJECT_REF`];
     return catalogueAliasResponse(target, ref, request);
