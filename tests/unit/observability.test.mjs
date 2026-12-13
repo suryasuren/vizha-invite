@@ -203,3 +203,63 @@ test("operation names are static and invalid handler responses fail closed", asy
     console.log = original;
   }
 });
+
+test("failure diagnostics locate the fault without logging messages, details or inputs", async () => {
+  const diagnostics = [];
+  const logs = [];
+  const originalError = console.error;
+  const originalLog = console.log;
+  console.error = (value) => diagnostics.push(JSON.parse(value));
+  console.log = (value) => logs.push(JSON.parse(value));
+  try {
+    class CatalogueFault extends Error {}
+    const failure = Object.assign(
+      new CatalogueFault("password=secret\n    at SELECT customer_email"),
+      { code: "XX000", detail: "card payload" },
+    );
+    const response = await observed("payments.verify", async () => {
+      throw failure;
+    })();
+    const { requestId: id } = await response.json();
+    assert.equal(diagnostics.length, 1);
+    const [event] = diagnostics;
+    assert.equal(event.event, "request.failure");
+    assert.equal(event.requestId, id);
+    assert.equal(event.failure, "unexpected");
+    assert.equal(event.errorName, "CatalogueFault");
+    assert.equal(event.errorCode, "XX000");
+    assert(event.stack.length > 0);
+    assert(event.stack.every((frame) => frame.startsWith("at ")));
+    assert(event.stack.some((frame) => frame.includes("observability.test")));
+    assert.doesNotMatch(
+      JSON.stringify(diagnostics),
+      /password|secret|SELECT|customer_email|card payload/,
+    );
+    // The completion event keeps its strict, unchanged shape.
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].event, "request.completed");
+    assert.equal(logs[0].stack, undefined);
+  } finally {
+    console.error = originalError;
+    console.log = originalLog;
+  }
+});
+
+test("failure diagnostics reject unsafe names and codes and survive hostile errors", async () => {
+  const { failureDiagnostics } =
+    await import("../../src/server/observability.js");
+  const error = Object.assign(new Error("x"), {
+    code: "customer@example.com",
+  });
+  assert.equal(failureDiagnostics(error).errorCode, undefined);
+  assert.deepEqual(failureDiagnostics("plain string"), {
+    errorName: "string",
+  });
+  const hostile = new Error("x");
+  Object.defineProperty(hostile, "stack", {
+    get() {
+      throw new Error("boom");
+    },
+  });
+  assert.deepEqual(failureDiagnostics(hostile), { errorName: "Error" });
+});

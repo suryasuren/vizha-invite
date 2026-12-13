@@ -4,6 +4,7 @@ import {
   catalogueDocument,
 } from "../catalogue-presentation.js";
 import { BackendError } from "../environment";
+import { reportFailure } from "../observability.js";
 
 type CheckoutProduct = {
   id: number;
@@ -181,14 +182,27 @@ const publicCatalogues = new WeakMap<
 >();
 const publicFresh = 30 * 1000;
 const publicStale = 5 * 60 * 1000;
+// Public presentation only: cart writes and checkout re-read availability and
+// prices from the database, so a briefly older listing cannot sell anything.
+const publicStaleIfError = 24 * 60 * 60 * 1000;
 
-export function publicStorefrontCatalogue(pool: Pool) {
+/**
+ * Public storefront listing with stale-while-revalidate and stale-if-error.
+ * `verify` (the database identity check) runs before every database read,
+ * so the identity guarantee is unchanged while cached responses no longer
+ * depend on the database being reachable at that moment.
+ */
+export function publicStorefrontCatalogue(
+  pool: Pool,
+  verify: () => Promise<void> = async () => {},
+) {
   let entry = publicCatalogues.get(pool);
   if (!entry) publicCatalogues.set(pool, (entry = { at: 0 }));
   const current = entry;
   const age = Date.now() - current.at;
   const refresh = () =>
-    (current.pending ??= storefrontCatalogue(pool, 1, undefined, false)
+    (current.pending ??= verify()
+      .then(() => storefrontCatalogue(pool, 1, undefined, false))
       .then((value) => {
         current.value = value;
         current.at = Date.now();
@@ -199,8 +213,13 @@ export function publicStorefrontCatalogue(pool: Pool) {
       }));
   if (current.value && age < publicFresh) return Promise.resolve(current.value);
   if (current.value && age < publicStale) {
-    refresh().catch(() => {});
+    refresh().catch(reportFailure);
     return Promise.resolve(current.value);
   }
-  return refresh();
+  const fallback = current.value && age < publicStaleIfError && current.value;
+  return refresh().catch((error: unknown) => {
+    if (!fallback) throw error;
+    reportFailure(error);
+    return fallback;
+  });
 }

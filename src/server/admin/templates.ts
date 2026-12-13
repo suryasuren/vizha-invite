@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { transaction } from "../database/pool";
+import { assertDatabaseSchema } from "../database/schema";
 import { BackendError } from "../environment";
 import { adminRequestSchemas } from "./contracts.js";
 import { digest, type TemplateStorage } from "./storage";
@@ -243,6 +244,15 @@ export async function completeTemplate(
     return dto(result.rows[0]);
   });
 }
+const TEMPLATE_STATUSES = ["draft", "ready", "published", "archived"] as const;
+// Saved templates with their review status, filtered by search and category.
+// $1 search, $2 category id.
+const SAVED_TEMPLATES = `SELECT u.id,p.code,u.name,c.name AS category,u.unit_amount AS "unitAmount",u.filename,u.bytes,u.created_at AS "createdAt",
+  CASE WHEN p.status='active' THEN 'published' WHEN p.status='archived' THEN 'archived' WHEN u.preparation IS NOT NULL THEN 'ready' ELSE 'draft' END AS status,
+  u.preparation->>'revision' AS revision,u.preparation_error AS "preparationError",c.slug AS "categorySlug",p.legacy_design_id AS "designId",
+  coalesce(u.preparation->>'preview',p.preview_image) AS "previewImage"
+  FROM admin_template_uploads u JOIN products p ON p.id=u.product_id JOIN product_categories c ON c.id=u.category_id
+  WHERE u.state='complete' AND ($1='' OR position(lower($1) in lower(u.name || ' ' || p.code))>0) AND ($2='' OR u.category_id::text=$2)`;
 export async function listTemplates(
   pool: Pool,
   params: URLSearchParams,
@@ -251,25 +261,31 @@ export async function listTemplates(
   if (
     [...params.keys()].some(
       (key) =>
-        !["page", "q", "category"].includes(key) ||
+        !["page", "q", "category", "status"].includes(key) ||
         params.getAll(key).length !== 1,
     )
   )
     throw new BackendError("Invalid template filters.", 400);
   const page = params.get("page") || "1",
     search = (params.get("q") || "").trim(),
-    category = params.get("category") || "";
+    category = params.get("category") || "",
+    status = params.get("status") || "";
   if (
     !/^[1-9]\d{0,4}$/.test(page) ||
     Number(page) > 10000 ||
     search.length > 100 ||
-    (category && !z.uuid().safeParse(category).success)
+    (category && !z.uuid().safeParse(category).success) ||
+    (status && !(TEMPLATE_STATUSES as readonly string[]).includes(status))
   )
     throw new BackendError("Invalid template filters.", 400);
-  const [templates, categories, pending] = await Promise.all([
+  const [templates, totals, categories, pending] = await Promise.all([
     pool.query(
-      `SELECT u.id,p.code,u.name,c.name AS category,u.unit_amount AS "unitAmount",u.filename,u.bytes,u.created_at AS "createdAt",CASE WHEN p.status='active' THEN 'published' WHEN u.preparation IS NOT NULL THEN 'ready' ELSE 'draft' END AS status,u.preparation->>'revision' AS revision,u.preparation_error AS "preparationError",c.slug AS "categorySlug",p.legacy_design_id AS "designId",coalesce(u.preparation->>'preview',p.preview_image) AS "previewImage" FROM admin_template_uploads u JOIN products p ON p.id=u.product_id JOIN product_categories c ON c.id=u.category_id WHERE u.state='complete' AND ($1='' OR position(lower($1) in lower(u.name || ' ' || p.code))>0) AND ($2='' OR u.category_id::text=$2) ORDER BY u.created_at DESC,u.id DESC LIMIT 21 OFFSET $3`,
-      [search, category, (Number(page) - 1) * 20],
+      `SELECT * FROM (${SAVED_TEMPLATES}) t WHERE ($3='' OR status=$3) ORDER BY "createdAt" DESC,id DESC LIMIT 21 OFFSET $4`,
+      [search, category, status, (Number(page) - 1) * 20],
+    ),
+    pool.query<{ status: (typeof TEMPLATE_STATUSES)[number]; count: number }>(
+      `SELECT status,count(*)::integer AS count FROM (${SAVED_TEMPLATES}) t GROUP BY status`,
+      [search, category],
     ),
     pool.query(
       "SELECT id,name FROM product_categories WHERE status='active' ORDER BY sort_order,name",
@@ -279,9 +295,12 @@ export async function listTemplates(
       [userId],
     ),
   ]);
+  const counts = Object.fromEntries(TEMPLATE_STATUSES.map((s) => [s, 0]));
+  for (const row of totals.rows) counts[row.status] = row.count;
   return {
     pending: pending.rows,
     templates: templates.rows.slice(0, 20),
+    counts,
     categories: categories.rows,
     page: Number(page),
     hasMore: templates.rows.length > 20,
@@ -333,5 +352,75 @@ export async function discardTemplate(
     "DELETE FROM admin_template_uploads WHERE id=$1 AND state='deleting'",
     [id],
   );
+  return { ok: true };
+}
+
+// The database refuses these with a message; show the admin what to do.
+function lifecycleError(error: unknown): never {
+  const message = error instanceof Error ? error.message : "";
+  if (message === "Template not found")
+    throw new BackendError("Template not found.", 404);
+  if (message === "Published templates cannot be deleted")
+    throw new BackendError(
+      "A published template can't be deleted. Remove it from the catalogue instead.",
+      409,
+    );
+  if (message === "Only published templates can be archived or restored")
+    throw new BackendError(
+      "Only a published template can be removed from or restored to the catalogue.",
+      409,
+    );
+  throw error;
+}
+
+// Deletes a template that was never published: its catalogue draft, its
+// translations and history links, then its PSD and previews.
+export async function deleteTemplate(
+  pool: Pool,
+  storage: TemplateStorage,
+  id: string,
+  actorId: string,
+) {
+  const upload = await row(pool, id);
+  if (upload.state !== "complete")
+    throw new BackendError("Template not found.", 404);
+  if (upload.storage_scope !== storage.scope)
+    throw new BackendError(
+      "This template belongs to a different storage configuration.",
+      409,
+    );
+  await assertDatabaseSchema(pool);
+  await pool
+    .query("SELECT delete_admin_template($1,$2)", [id, actorId])
+    .catch(lifecycleError);
+  try {
+    await storage.remove(id);
+  } catch (error) {
+    // The template is gone; only private files are left behind.
+    console.error(
+      JSON.stringify({
+        event: "admin.template.cleanup_failed",
+        id,
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
+  return { ok: true };
+}
+
+// Takes a published template out of the catalogue (listed=false) or puts it
+// back. Customers who already have it keep it either way.
+export async function listTemplate(
+  pool: Pool,
+  id: string,
+  actorId: string,
+  listed: boolean,
+) {
+  if (!z.uuid().safeParse(id).success)
+    throw new BackendError("Template not found.", 404);
+  await assertDatabaseSchema(pool);
+  await pool
+    .query("SELECT list_admin_template($1,$2,$3)", [id, actorId, listed])
+    .catch(lifecycleError);
   return { ok: true };
 }

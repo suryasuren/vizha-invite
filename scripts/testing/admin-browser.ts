@@ -190,15 +190,13 @@ await withIsolatedTestDatabase(async (env) => {
     await page.route("**/api/admin/templates/?*", loadingRoute);
     try {
       await page.getByRole("button", { name: "Refresh", exact: true }).click();
-      await page.locator(".admin-skeleton-row").first().waitFor();
+      await page.locator(".admin-skeleton-card").first().waitFor();
       await page.emulateMedia({ reducedMotion: "reduce" });
       for (const width of [1440, 768, 390]) {
         await page.setViewportSize({ width, height: 960 });
         assert.equal(
-          await page
-            .locator(".admin-skeleton-row .admin-template-cover")
-            .count(),
-          5,
+          await page.locator(".admin-skeleton-card .admin-card-art").count(),
+          8,
         );
         assert.equal(
           await page
@@ -215,10 +213,10 @@ await withIsolatedTestDatabase(async (env) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
     }
     await page
-      .locator(".admin-skeleton-row")
+      .locator(".admin-skeleton-card")
       .first()
       .waitFor({ state: "hidden" });
-    assert.equal(await page.locator(".admin-skeleton-row").count(), 0);
+    assert.equal(await page.locator(".admin-skeleton-card").count(), 0);
     await page
       .getByRole("button", { name: "Add template", exact: true })
       .click();
@@ -310,12 +308,29 @@ await withIsolatedTestDatabase(async (env) => {
       .getByRole("heading", { name: "No matching templates" })
       .waitFor();
     await page.getByRole("button", { name: "Clear filters" }).click();
+    // The row's secondary actions sit in a keyboard-operable menu.
+    const more = page.getByRole("button", {
+      name: "More actions for Lotus Wedding · browser test",
+      exact: true,
+    });
+    await more.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.getByRole("menu").waitFor();
+    await page.waitForFunction(
+      () => document.activeElement?.textContent === "Download PSD",
+    );
+    await check(page, "menu-1440");
+    await page.keyboard.press("Escape");
+    await page.getByRole("menu").waitFor({ state: "hidden" });
+    assert.equal(
+      await page.evaluate(() =>
+        document.activeElement?.getAttribute("aria-haspopup"),
+      ),
+      "menu",
+    );
     const downloading = page.waitForEvent("download");
-    await page
-      .getByRole("button", {
-        name: "Download Lotus Wedding · browser test PSD",
-      })
-      .click();
+    await more.click();
+    await page.getByRole("menuitem", { name: "Download PSD" }).click();
     const download = await downloading;
     const local = await download.path();
     assert(local);
@@ -483,7 +498,7 @@ await withIsolatedTestDatabase(async (env) => {
     await page
       .getByRole("button", { name: "Publish invitation", exact: true })
       .click();
-    await page.getByText("Published", { exact: true }).waitFor();
+    await page.locator(".admin-status", { hasText: "Published" }).waitFor();
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 960 });
       await check(page, `published-library-${width}`);
@@ -589,7 +604,7 @@ await withIsolatedTestDatabase(async (env) => {
         ?.textContent?.includes("Wedding"),
     );
     await page.goto(`${config.origin}/admin/`);
-    await page.getByText("Published", { exact: true }).waitFor();
+    await page.locator(".admin-status", { hasText: "Published" }).waitFor();
     const mutation = await context.request.post(
       `${config.origin}/api/admin/templates/`,
       { headers: { Origin: "https://attacker.invalid" }, data: {} },
@@ -599,6 +614,128 @@ await withIsolatedTestDatabase(async (env) => {
       await page.setViewportSize({ width, height: 960 });
       await check(page, `library-${width}`);
     }
+    // Archive and restore the published template from the list.
+    await page.setViewportSize({ width: 1440, height: 960 });
+    const published = data.templates[0];
+    const inStorefront = async () =>
+      (
+        await (
+          await context.request.get(
+            `${config.origin}/api/storefront/catalogue/?summary=true`,
+          )
+        ).json()
+      ).products.some((p: { code: string }) => p.code === published.code);
+    const removal = await context.request.delete(
+      `${config.origin}/api/admin/templates/${uploadId}/`,
+      { headers: { Origin: config.origin } },
+    );
+    assert.equal(removal.status(), 409, "A published template is not deleted");
+    await page
+      .getByRole("button", {
+        name: `More actions for ${published.name}`,
+        exact: true,
+      })
+      .click();
+    await page
+      .getByRole("menuitem", { name: "Remove from catalogue", exact: true })
+      .click();
+    await page.getByRole("dialog").waitFor();
+    await check(page, "confirm-archive-1440");
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await inStorefront(), true, "Cancel keeps it listed");
+    await page
+      .getByRole("button", {
+        name: `More actions for ${published.name}`,
+        exact: true,
+      })
+      .click();
+    await page
+      .getByRole("menuitem", { name: "Remove from catalogue", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Remove from catalogue", exact: true })
+      .click();
+    await page.locator(".admin-status", { hasText: "Archived" }).waitFor();
+    await page.getByRole("button", { name: /^Published/ }).click();
+    await page
+      .getByRole("heading", { name: "No matching templates" })
+      .waitFor();
+    await page.getByRole("button", { name: /^Archived/ }).click();
+    await page.locator(".admin-status", { hasText: "Archived" }).waitFor();
+    await check(page, "archived-1440");
+    assert.equal(await inStorefront(), false, "Archived is not listed");
+    await page.getByRole("button", { name: "Restore", exact: true }).click();
+    await page
+      .getByRole("heading", { name: "No matching templates" })
+      .waitFor();
+    await page.getByRole("button", { name: /^All/ }).click();
+    await page.locator(".admin-status", { hasText: "Published" }).waitFor();
+    assert.equal(await inStorefront(), true, "Restored is listed again");
+
+    // A saved template that was never published can be deleted.
+    const draftId = randomUUID(),
+      draftName = "Delete me · browser test",
+      draft = Buffer.alloc(42);
+    draft.write("8BPS");
+    draft.writeUInt16BE(1, 4);
+    draft.writeUInt16BE(3, 12);
+    draft.writeUInt32BE(600, 14);
+    draft.writeUInt32BE(900, 18);
+    draft.writeUInt16BE(8, 22);
+    draft.writeUInt16BE(3, 24);
+    const write = { headers: { Origin: config.origin } };
+    const base = `${config.origin}/api/admin/templates/`;
+    for (const [url, method, body] of [
+      [
+        base,
+        "post",
+        {
+          id: draftId,
+          name: draftName,
+          price: "10.00",
+          categoryId: data.categories[0].id,
+          filename: "delete-me.psd",
+          bytes: draft.length,
+        },
+      ],
+      [
+        `${base}${draftId}/chunks/0/`,
+        "put",
+        { base64: draft.toString("base64"), sha256: digest(draft) },
+      ],
+      [`${base}${draftId}/complete/`, "post", {}],
+    ] as const) {
+      const response = await context.request[method](url, {
+        ...write,
+        data: body,
+      });
+      assert(response.ok(), `${method} ${url}: ${response.status()}`);
+    }
+    await page.getByRole("button", { name: "Refresh", exact: true }).click();
+    await page
+      .getByRole("button", {
+        name: `More actions for ${draftName}`,
+        exact: true,
+      })
+      .click();
+    await page
+      .getByRole("menuitem", { name: "Delete template", exact: true })
+      .click();
+    await page.getByRole("dialog").waitFor();
+    await page
+      .getByRole("button", { name: "Delete template", exact: true })
+      .click();
+    await page.getByText(`${draftName} was deleted.`).waitFor();
+    assert.equal(
+      await page
+        .getByRole("button", {
+          name: `More actions for ${draftName}`,
+          exact: true,
+        })
+        .count(),
+      0,
+    );
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
     await page.waitForURL("**/admin/login/");
     assert.equal(
@@ -627,6 +764,7 @@ await withIsolatedTestDatabase(async (env) => {
             "background translation, line checks, approval and language publishing",
             "category, price and public artwork",
             "preview authentication and publication origin",
+            "archive, restore and delete",
             "cross-origin denial",
             "logout revocation",
           ],

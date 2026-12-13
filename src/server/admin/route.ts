@@ -18,6 +18,8 @@ import {
   completeTemplate,
   readTemplatePart,
   discardTemplate,
+  deleteTemplate,
+  listTemplate,
 } from "./templates";
 import { apiError, readJSON, requireOrigin } from "../http";
 import { contractJSON } from "../api/contracts.js";
@@ -33,6 +35,7 @@ export async function adminRoute(
     | "complete"
     | "read"
     | "discard"
+    | "listing"
     | "prepare"
     | "publish"
     | "preview"
@@ -51,6 +54,7 @@ export async function adminRoute(
       "put",
       "complete",
       "discard",
+      "listing",
       "prepare",
       "publish",
       "translate",
@@ -80,6 +84,17 @@ export async function adminRoute(
     const actor = { id: user.id, email: user.email };
     if (!z.uuid().safeParse(id).success)
       throw new BackendError("Template not found.", 404);
+    if (action === "listing") {
+      const body = adminRequestSchemas.adminTemplateListing.safeParse(
+        await readJSON(request),
+      );
+      if (!body.success)
+        throw new BackendError("Choose whether to list the template.", 400);
+      return contractJSON(
+        "auth",
+        await listTemplate(pool, id, user.id, body.data.listed),
+      );
+    }
     if (action === "prepare") {
       await limitOperation(pool, config, "admin:prepare", user.id);
       return contractJSON("auth", await prepareTemplate(pool, storage, id));
@@ -182,9 +197,17 @@ export async function adminRoute(
         "adminTemplatePart",
         await readTemplatePart(pool, storage, id, number),
       );
+    // One DELETE for both: an unfinished upload is discarded, a saved
+    // template that was never published is deleted.
+    const pending = await pool.query(
+      "SELECT 1 FROM admin_template_uploads WHERE id=$1 AND state<>'complete'",
+      [id],
+    );
     return contractJSON(
       "auth",
-      await discardTemplate(pool, user.id, storage, id),
+      pending.rowCount
+        ? await discardTemplate(pool, user.id, storage, id)
+        : await deleteTemplate(pool, storage, id, user.id),
     );
   } catch (error) {
     return apiError(error);

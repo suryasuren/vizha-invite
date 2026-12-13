@@ -99,7 +99,17 @@ export const operations = [
     "auth",
     "admin-session-origin",
     "240 per minute per admin account.",
-    "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+    "Discards an unfinished upload, or deletes a saved template that was never published together with its PSD and previews. A published template is refused (409): remove it from the catalogue instead.",
+  ],
+  [
+    "/admin/templates/{id}/listing/",
+    "post",
+    "adminTemplateListing",
+    "adminTemplateListing",
+    "auth",
+    "admin-session-origin",
+    "240 per minute per admin account.",
+    "Removes a published template from the catalogue (listed: false) or restores it (listed: true). Customers who already have it keep it. Repeating either is a no-op.",
   ],
   [
     "/admin/templates/{id}/chunks/{part}/",

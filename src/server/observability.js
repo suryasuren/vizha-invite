@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
 import { ResponseContractError } from "./api/response-error.js";
 import { negotiationFailure } from "./api/negotiation.js";
 
@@ -39,12 +40,74 @@ function emit(event) {
 export function requestId() {
   return requests.getStore()?.id;
 }
+const projectRoot = process.cwd();
+const projectURL = pathToFileURL(projectRoot).href;
+/**
+ * Diagnostic facts that never include error messages, details, inputs or
+ * other free text: messages can carry SQL, credentials or customer data.
+ * Only the class name, an allow-listed code and stack frame locations remain.
+ */
+export function failureDiagnostics(error) {
+  try {
+    if (!(error instanceof Error)) return { errorName: typeof error };
+    const name = error.constructor?.name;
+    const code = error.code;
+    const stack = typeof error.stack === "string" ? error.stack : "";
+    // V8 stacks begin with "Name: message"; drop that header by its exact
+    // text so a multi-line message cannot pose as a frame.
+    const header = `${error.name}: ${error.message}`;
+    const frameText = stack.startsWith(header)
+      ? stack.slice(header.length)
+      : stack.startsWith(String(error.name))
+        ? ""
+        : stack;
+    const frames = frameText
+      ? frameText
+          .split("\n")
+          .filter((line) => /^\s+at /.test(line))
+          .slice(0, 12)
+          .map((line) =>
+            line
+              .trim()
+              .replaceAll(projectURL, ".")
+              .replaceAll(projectRoot, ".")
+              .replace(/[?#][^\s):]*/g, "")
+              .slice(0, 240),
+          )
+      : [];
+    return {
+      errorName:
+        typeof name === "string" && /^[A-Za-z_$][\w$]{0,63}$/.test(name)
+          ? name
+          : "Error",
+      ...(typeof code === "string" && /^[A-Z0-9_]{1,32}$/i.test(code)
+        ? { errorCode: code }
+        : {}),
+      ...(frames.length ? { stack: frames } : {}),
+    };
+  } catch {
+    return { errorName: "Error" };
+  }
+}
+function emitDiagnostics(event) {
+  try {
+    console.error(
+      JSON.stringify({ ...event, timestamp: new Date().toISOString() }),
+    );
+  } catch {}
+}
 export function reportFailure(error) {
   const context = requests.getStore();
   const failure = failureKind(error);
   if (context) context.failure = failure;
   const id = context?.id || randomUUID();
   if (!context) emit({ event: "request.error", requestId: id, failure });
+  emitDiagnostics({
+    event: "request.failure",
+    requestId: id,
+    failure,
+    ...failureDiagnostics(error),
+  });
   return id;
 }
 

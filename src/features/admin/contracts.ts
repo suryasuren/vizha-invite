@@ -10,7 +10,7 @@ export type TemplateRow = {
   filename: string;
   bytes: number;
   createdAt: string;
-  status: "draft" | "ready" | "published";
+  status: "draft" | "ready" | "published" | "archived";
   revision: string | null;
   preparationError: string | null;
   categorySlug: string;
@@ -20,6 +20,7 @@ export type TemplateRow = {
 export type TemplateList = {
   pending: { id: string; name: string; state: string }[];
   templates: TemplateRow[];
+  counts: Record<TemplateRow["status"], number>;
   categories: Category[];
   page: number;
   hasMore: boolean;

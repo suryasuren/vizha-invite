@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ReviewTemplateDialog } from "./ReviewTemplateDialog";
 import { AdminBrand } from "./AdminBrand";
 import { AddTemplateDialog } from "./AddTemplateDialog";
+import { ConfirmDialog } from "./ConfirmDialog";
+import { AdminIcon } from "./AdminIcon";
+import { TemplateCard } from "./TemplateCard";
 import { adminAPI, errorMessage } from "./api";
 import {
   TEMPLATE_CHUNK_BYTES,
@@ -12,40 +15,15 @@ import {
   type TemplateRow,
 } from "./contracts";
 
-function AdminIcon({
-  name,
-}: {
-  name: "arrow" | "download" | "refresh" | "check" | "file" | "lock" | "close";
-}) {
-  const paths = {
-    arrow: "M5 10h10m-4-4 4 4-4 4",
-    download: "M10 3v9m-4-4 4 4 4-4M4 13v4h12v-4",
-    refresh: "M16 8a6 6 0 1 0 0 5M16 3v5h-5",
-    check: "m4 10 4 4 8-8",
-    file: "M11 2H4v16h12V7l-5-5Zm0 0v5h5M7 11h6M7 14h4",
-    lock: "M6 9V6a4 4 0 0 1 8 0v3M4 9h12v9H4zM10 12v3",
-    close: "m5 5 10 10M15 5 5 15",
-  };
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
-}
-const formatPrice = (paise: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 2,
-  }).format(paise / 100);
+type StatusFilter = "" | TemplateRow["status"];
+const STATUS_TABS: [StatusFilter, string][] = [
+  ["", "All"],
+  ["draft", "Drafts"],
+  ["ready", "Ready to publish"],
+  ["published", "Published"],
+  ["archived", "Archived"],
+];
+
 export function AdminTemplates({ email }: { email: string }) {
   const router = useRouter();
   const [data, setData] = useState<TemplateList | null>(null),
@@ -54,6 +32,7 @@ export function AdminTemplates({ email }: { email: string }) {
   const [query, setQuery] = useState(""),
     [search, setSearch] = useState(""),
     [category, setCategory] = useState(""),
+    [status, setStatus] = useState<StatusFilter>(""),
     [page, setPage] = useState(1);
   const [modal, setModal] = useState(false),
     [notice, setNotice] = useState(""),
@@ -61,6 +40,13 @@ export function AdminTemplates({ email }: { email: string }) {
   const [preparing, setPreparing] = useState("");
   const [review, setReview] = useState<TemplateRow | null>(null);
   const [discarding, setDiscarding] = useState("");
+  const [removal, setRemoval] = useState<{
+      template: TemplateRow;
+      kind: "delete" | "archive";
+    } | null>(null),
+    [removing, setRemoving] = useState(false),
+    [removalError, setRemovalError] = useState(""),
+    [restoring, setRestoring] = useState("");
   const [refresh, setRefresh] = useState(0),
     [signingOut, setSigningOut] = useState(false);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -80,6 +66,7 @@ export function AdminTemplates({ email }: { email: string }) {
           page: String(page),
           q: search,
           category,
+          status,
         });
         const result = await adminAPI<TemplateList>(
           `/api/admin/templates/?${params}`,
@@ -94,7 +81,7 @@ export function AdminTemplates({ email }: { email: string }) {
         if (!signal.aborted) setLoading(false);
       }
     },
-    [page, search, category],
+    [page, search, category, status],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -119,6 +106,51 @@ export function AdminTemplates({ email }: { email: string }) {
     } finally {
       setPreparing("");
       setRefresh((n) => n + 1);
+    }
+  }
+  async function remove() {
+    if (!removal) return;
+    const { template, kind } = removal;
+    setRemoving(true);
+    setRemovalError("");
+    try {
+      if (kind === "delete")
+        await adminAPI(`/api/admin/templates/${template.id}/`, "DELETE");
+      else
+        await adminAPI(`/api/admin/templates/${template.id}/listing/`, "POST", {
+          listed: false,
+        });
+      setRemoval(null);
+      setNotice(
+        kind === "delete"
+          ? `${template.name} was deleted.`
+          : `${template.name} was removed from the catalogue. You can restore it at any time.`,
+      );
+      setRefresh((n) => n + 1);
+      requestAnimationFrame(() => addButton.current?.focus());
+    } catch (e) {
+      setRemovalError(errorMessage(e));
+    } finally {
+      setRemoving(false);
+    }
+  }
+  function ask(template: TemplateRow, kind: "delete" | "archive") {
+    setRemovalError("");
+    setRemoval({ template, kind });
+  }
+  async function restore(template: TemplateRow) {
+    setRestoring(template.id);
+    setError("");
+    try {
+      await adminAPI(`/api/admin/templates/${template.id}/listing/`, "POST", {
+        listed: true,
+      });
+      setNotice(`${template.name} is back in the catalogue.`);
+      setRefresh((n) => n + 1);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setRestoring("");
     }
   }
   async function discard(id: string) {
@@ -249,11 +281,8 @@ export function AdminTemplates({ email }: { email: string }) {
       <main className="admin-canvas">
         <header className="admin-page-header">
           <div>
-            <p className="admin-breadcrumb">
-              Workspace <span aria-hidden="true">/</span> Templates
-            </p>
             <h1>E Invite Templates</h1>
-            <p>Manage the designs your customers make their own.</p>
+            <p>Upload PSD designs, review them and publish to the catalogue.</p>
           </div>
           <button
             ref={addButton}
@@ -276,57 +305,80 @@ export function AdminTemplates({ email }: { email: string }) {
             </button>
           </div>
         )}
-        <section
-          className="admin-library-panel"
-          aria-labelledby="library-heading"
-        >
-          <div className="admin-library-heading">
-            <h2 id="library-heading">Template library</h2>
-            <span className="admin-list-count">
-              {loading
-                ? "Loading templates…"
-                : `${data?.templates.length || 0} ${data?.hasMore || page > 1 ? "on this page" : data?.templates.length === 1 ? "template" : "templates"}`}
-            </span>
-          </div>
-          <div className="admin-toolbar">
-            <label className="admin-search">
-              <span className="admin-sr-only">Search templates</span>
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
-                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" />
-                <path d="m13 13 4 4" stroke="currentColor" />
-              </svg>
-              <input
-                type="search"
-                placeholder="Search by name or code"
-                maxLength={100}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-            <label className="admin-filter">
-              <span className="admin-sr-only">Filter by category</span>
-              <select
-                value={category}
-                onChange={(e) => {
-                  setCategory(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="">All categories</option>
-                {data?.categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="admin-refresh"
-              onClick={() => setRefresh((n) => n + 1)}
-              disabled={loading}
+        <section className="admin-library" aria-label="Template library">
+          <div className="admin-library-bar">
+            <div
+              className="admin-status-tabs"
+              role="group"
+              aria-label="Filter by status"
             >
-              <AdminIcon name="refresh" /> Refresh
-            </button>
+              {STATUS_TABS.map(([value, label]) => {
+                const counts = data?.counts;
+                const count = !counts
+                  ? null
+                  : value
+                    ? counts[value]
+                    : Object.values(counts).reduce((sum, n) => sum + n, 0);
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={status === value}
+                    onClick={() => {
+                      setStatus(value);
+                      setPage(1);
+                    }}
+                  >
+                    {label}
+                    {count !== null && (
+                      <span className="admin-tab-count">{count}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="admin-toolbar">
+              <label className="admin-search">
+                <span className="admin-sr-only">Search templates</span>
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                  <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" />
+                  <path d="m13 13 4 4" stroke="currentColor" />
+                </svg>
+                <input
+                  type="search"
+                  placeholder="Search by name or code"
+                  maxLength={100}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              <label className="admin-filter">
+                <span className="admin-sr-only">Filter by category</span>
+                <select
+                  value={category}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">All categories</option>
+                  {data?.categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="admin-refresh"
+                aria-label="Refresh"
+                title="Refresh"
+                onClick={() => setRefresh((n) => n + 1)}
+                disabled={loading}
+              >
+                <AdminIcon name="refresh" />
+              </button>
+            </div>
           </div>
           {error && (
             <div className="admin-error" role="alert">
@@ -352,242 +404,82 @@ export function AdminTemplates({ email }: { email: string }) {
           <span className="admin-sr-only" role="status">
             {loading ? "Loading templates…" : ""}
           </span>
-          <div className="admin-table-wrap" aria-busy={loading}>
-            <table className="admin-table">
-              <caption className="admin-sr-only">
-                E invitation PSD templates
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Template</th>
-                  <th scope="col">Category</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="admin-amount">
-                    Price
-                  </th>
-                  <th scope="col">Added</th>
-                  <th scope="col">
-                    <span className="admin-sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading
-                  ? Array.from({ length: 5 }, (_, i) => (
-                      <tr
-                        key={i}
-                        className="admin-skeleton-row"
-                        aria-hidden="true"
-                      >
-                        <td className="admin-template-name">
-                          <div className="admin-template-identity">
-                            <div className="admin-template-cover">
-                              <span
-                                className="admin-skeleton vz-skeleton-block"
-                                style={{ width: "100%", height: "100%" }}
-                              />
-                            </div>
-                            <div
-                              className="admin-template-details"
-                              style={{ flex: 1 }}
-                            >
-                              <strong>
-                                <span className="vz-skeleton-block">
-                                  &nbsp;
-                                </span>
-                              </strong>
-                              <span className="admin-template-code">
-                                <span
-                                  className="vz-skeleton-block"
-                                  style={{ width: "65%" }}
-                                >
-                                  &nbsp;
-                                </span>
-                              </span>
-                              <span className="admin-template-file">
-                                <span
-                                  className="vz-skeleton-block"
-                                  style={{ width: "85%" }}
-                                >
-                                  &nbsp;
-                                </span>
-                              </span>
-                            </div>
-                          </div>
-                        </td>
-                        <td data-label="Category">
-                          <span className="admin-skeleton vz-skeleton-block" />
-                        </td>
-                        <td data-label="Status">
-                          <span className="admin-skeleton vz-skeleton-block" />
-                        </td>
-                        <td className="admin-amount" data-label="Price">
-                          <span className="admin-skeleton vz-skeleton-block" />
-                        </td>
-                        <td data-label="Added">
-                          <span className="admin-skeleton vz-skeleton-block" />
-                        </td>
-                        <td className="admin-row-action">
-                          <span
-                            className="admin-skeleton vz-skeleton-block"
-                            style={{ width: "110px", height: "44px" }}
-                          />
-                        </td>
-                      </tr>
-                    ))
-                  : data?.templates.map((t) => (
-                      <tr key={t.id}>
-                        <td className="admin-template-name">
-                          <div className="admin-template-identity">
-                            <div className="admin-template-cover">
-                              <AdminIcon name="file" />
-                              {t.previewImage && (
-                                <img
-                                  src={t.previewImage}
-                                  alt=""
-                                  width={56}
-                                  height={76}
-                                  loading="lazy"
-                                  onError={(event) => {
-                                    event.currentTarget.style.display = "none";
-                                  }}
-                                />
-                              )}
-                            </div>
-                            <div className="admin-template-details">
-                              <strong>{t.name}</strong>
-                              <span className="admin-template-code">
-                                {t.code}
-                              </span>
-                              <span
-                                className="admin-template-file"
-                                title={t.filename}
-                              >
-                                {t.filename} ·{" "}
-                                {(t.bytes / 1024 / 1024).toFixed(1)} MiB
-                              </span>
-                            </div>
-                          </div>
-                          {t.preparationError && (
-                            <small className="admin-preparation-error">
-                              {t.preparationError}
-                            </small>
-                          )}
-                        </td>
-                        <td data-label="Category">
-                          <span className="admin-category-label">
-                            {t.category}
-                          </span>
-                        </td>
-                        <td data-label="Status">
-                          <span
-                            className={`admin-status admin-status-${preparing === t.id ? "preparing" : t.status}`}
-                          >
-                            <span aria-hidden="true" />
-                            {preparing === t.id
-                              ? "Preparing…"
-                              : t.status === "published"
-                                ? "Published"
-                                : t.status === "ready"
-                                  ? "Ready to publish"
-                                  : "Draft"}
-                          </span>
-                        </td>
-                        <td className="admin-amount" data-label="Price">
-                          {formatPrice(t.unitAmount)}
-                        </td>
-                        <td data-label="Added">
-                          {new Intl.DateTimeFormat("en-IN", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                            timeZone: "Asia/Kolkata",
-                          }).format(new Date(t.createdAt))}
-                        </td>
-                        <td className="admin-row-action">
-                          {t.status === "draft" && (
-                            <button
-                              className="admin-secondary"
-                              disabled={!!preparing}
-                              onClick={() => prepare(t)}
-                            >
-                              {preparing === t.id
-                                ? "Preparing…"
-                                : "Prepare template"}
-                            </button>
-                          )}
-                          {t.status === "ready" && (
-                            <button
-                              className="admin-secondary"
-                              onClick={() => setReview(t)}
-                            >
-                              Review &amp; publish
-                            </button>
-                          )}
-                          {t.status === "published" && (
-                            <Link
-                              href={`/e-invitations/?occasion=${encodeURIComponent(t.categorySlug)}`}
-                            >
-                              View in catalogue <AdminIcon name="arrow" />
-                            </Link>
-                          )}
-
-                          <button
-                            className="admin-download-action"
-                            title="Download original PSD"
-                            disabled={Boolean(downloading)}
-                            onClick={() => download(t)}
-                            aria-label={`Download ${t.name} PSD`}
-                          >
-                            <AdminIcon name="download" />
-                            {downloading === t.id ? "Downloading…" : "PSD"}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-              </tbody>
-            </table>
-            {loading && (
-              <p role="status" className="admin-sr-only">
-                Loading templates
+          <ul
+            className="admin-gallery"
+            aria-label="Templates"
+            aria-busy={loading}
+          >
+            {loading
+              ? Array.from({ length: 8 }, (_, i) => (
+                  <li
+                    key={i}
+                    className="admin-skeleton-card"
+                    aria-hidden="true"
+                  >
+                    <span className="admin-card-art vz-skeleton-block" />
+                    <span
+                      className="admin-skeleton vz-skeleton-block"
+                      style={{ width: "70%" }}
+                    />
+                    <span
+                      className="admin-skeleton vz-skeleton-block"
+                      style={{ width: "45%" }}
+                    />
+                  </li>
+                ))
+              : data?.templates.map((t) => (
+                  <li key={t.id}>
+                    <TemplateCard
+                      template={t}
+                      preparing={preparing}
+                      restoring={restoring}
+                      downloading={downloading}
+                      onPrepare={() => prepare(t)}
+                      onReview={() => setReview(t)}
+                      onRestore={() => restore(t)}
+                      onDownload={() => download(t)}
+                      onArchive={() => ask(t, "archive")}
+                      onDelete={() => ask(t, "delete")}
+                    />
+                  </li>
+                ))}
+          </ul>
+          {!loading && !error && data?.templates.length === 0 && (
+            <div className="admin-empty">
+              <h2>
+                {search || category || status
+                  ? "No matching templates"
+                  : "Your template library starts here"}
+              </h2>
+              <p>
+                {search || category || status
+                  ? "Try another name, category or status to find your design."
+                  : "Add your first PSD with a name, price, and category."}
               </p>
-            )}
-            {!loading && !error && data?.templates.length === 0 && (
-              <div className="admin-empty">
-                <h2>
-                  {search || category
-                    ? "No matching templates"
-                    : "Your template library starts here"}
-                </h2>
-                <p>
-                  {search || category
-                    ? "Try another name or category to find your design."
-                    : "Add your first PSD with a name, price, and category."}
-                </p>
-                {search || category ? (
-                  <button
-                    className="admin-secondary"
-                    onClick={() => {
-                      setQuery("");
-                      setSearch("");
-                      setCategory("");
-                      setPage(1);
-                    }}
-                  >
-                    Clear filters
-                  </button>
-                ) : (
-                  <button
-                    className="admin-secondary"
-                    onClick={() => setModal(true)}
-                    disabled={!data?.categories.length}
-                  >
-                    Add your first template
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+              {search || category || status ? (
+                <button
+                  className="admin-secondary"
+                  onClick={() => {
+                    setQuery("");
+                    setSearch("");
+                    setCategory("");
+                    setStatus("");
+                    setPage(1);
+                  }}
+                >
+                  Clear filters
+                </button>
+              ) : (
+                <button
+                  className="admin-secondary"
+                  onClick={() => setModal(true)}
+                  disabled={!data?.categories.length}
+                >
+                  Add your first template
+                </button>
+              )}
+            </div>
+          )}
           {data && (page > 1 || data.hasMore) && (
             <nav className="admin-pagination" aria-label="Template pages">
               <button
@@ -607,15 +499,36 @@ export function AdminTemplates({ email }: { email: string }) {
               </button>
             </nav>
           )}
-          <div className="admin-panel-footer">
-            <span>
-              <AdminIcon name="lock" />
-              Original PSD files stay private.
-            </span>
-            <span>Prepare a draft, review it, then publish.</span>
-          </div>
+          <p className="admin-library-note">
+            <AdminIcon name="lock" />
+            Original PSD files stay private. Prepare → Review → Publish.
+          </p>
         </section>
       </main>
+      {removal && (
+        <ConfirmDialog
+          title={
+            removal.kind === "delete"
+              ? `Delete ${removal.template.name}?`
+              : `Remove ${removal.template.name} from the catalogue?`
+          }
+          message={
+            removal.kind === "delete"
+              ? `This permanently deletes ${removal.template.code} with its PSD file, previews and translations. It can't be undone.`
+              : "Customers will no longer see or buy it. Anyone who already bought it or saved an invitation from it keeps it. You can restore it at any time."
+          }
+          confirmLabel={
+            removal.kind === "delete"
+              ? "Delete template"
+              : "Remove from catalogue"
+          }
+          busyLabel={removal.kind === "delete" ? "Deleting…" : "Removing…"}
+          busy={removing}
+          error={removalError}
+          onConfirm={remove}
+          onClose={() => setRemoval(null)}
+        />
+      )}
       {modal && (
         <AddTemplateDialog
           categories={data?.categories || []}
@@ -626,6 +539,7 @@ export function AdminTemplates({ email }: { email: string }) {
             setQuery("");
             setSearch("");
             setCategory("");
+            setStatus("");
             setRefresh((n) => n + 1);
             setNotice(
               "Template saved. Choose Prepare template, then review and publish it to the catalogue.",

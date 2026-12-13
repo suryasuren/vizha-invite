@@ -1,4 +1,5 @@
-import { readyBackend } from "@/server/runtime";
+import { backend } from "@/server/runtime";
+import { assertDatabaseIdentity } from "@/server/database/pool";
 import { publicStorefrontCatalogue } from "@/server/commerce/catalogue";
 import { pageMetadata } from "@/lib/site-metadata";
 import type { Metadata } from "next";
@@ -12,8 +13,10 @@ export const metadata: Metadata = pageMetadata("/", {
 });
 export const dynamic = "force-dynamic";
 export default async function Page() {
-  const { pool } = await readyBackend();
-  const catalogue = await publicStorefrontCatalogue(pool);
+  const { pool, config } = backend();
+  const catalogue = await publicStorefrontCatalogue(pool, () =>
+    assertDatabaseIdentity(pool, config),
+  );
   return (
     <PageSurface
       feature="storefront"

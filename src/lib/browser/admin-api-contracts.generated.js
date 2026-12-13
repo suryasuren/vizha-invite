@@ -69,7 +69,7 @@ const validators = {
         item1["bytes"] > 0 &&
         typeof item1["createdAt"] === "string" &&
         pattern2.test(item1["createdAt"]) &&
-        ["draft", "ready", "published"].includes(item1["status"]) &&
+        ["draft", "ready", "published", "archived"].includes(item1["status"]) &&
         typeof item1["status"] === "string" &&
         (typeof item1["revision"] === "string" || item1["revision"] === null) &&
         (typeof item1["preparationError"] === "string" ||
@@ -82,6 +82,21 @@ const validators = {
         (typeof item1["previewImage"] === "string" ||
           item1["previewImage"] === null),
     ) &&
+    value["counts"] !== null &&
+    typeof value["counts"] === "object" &&
+    !Array.isArray(value["counts"]) &&
+    Number.isSafeInteger(value["counts"]["draft"]) &&
+    value["counts"]["draft"] >= 0 &&
+    value["counts"]["draft"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["ready"]) &&
+    value["counts"]["ready"] >= 0 &&
+    value["counts"]["ready"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["published"]) &&
+    value["counts"]["published"] >= 0 &&
+    value["counts"]["published"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["archived"]) &&
+    value["counts"]["archived"] >= 0 &&
+    value["counts"]["archived"] <= 9007199254740991 &&
     Array.isArray(value["categories"]) &&
     value["categories"].every(
       (item1) =>
@@ -251,6 +266,11 @@ export function validateAPIResponse(path, method, data) {
   if (
     method === "DELETE" &&
     new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/$").test(path)
+  )
+    return validators.auth(data);
+  if (
+    method === "POST" &&
+    new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/listing/$").test(path)
   )
     return validators.auth(data);
   if (

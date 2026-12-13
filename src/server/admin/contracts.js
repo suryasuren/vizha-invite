@@ -55,6 +55,7 @@ export const adminRequestSchemas = {
     languages: z.array(siteLanguage).max(5).optional(),
   }),
   adminTemplateTranslate: z.strictObject({ language: siteLanguage }),
+  adminTemplateListing: z.strictObject({ listed: z.boolean() }),
   adminTemplateTranslationSave: z.strictObject({
     language: siteLanguage,
     updatedAt: z.string().max(40),
@@ -120,7 +121,7 @@ export const adminResponseSchemas = {
           filename: z.string(),
           bytes: z.number().int().positive(),
           createdAt: z.iso.datetime({ offset: true }),
-          status: z.enum(["draft", "ready", "published"]),
+          status: z.enum(["draft", "ready", "published", "archived"]),
           revision: z.string().nullable(),
           preparationError: z.string().nullable(),
           categorySlug: z.string(),
@@ -129,6 +130,12 @@ export const adminResponseSchemas = {
         }),
       )
       .max(20),
+    counts: z.strictObject({
+      draft: z.number().int().min(0),
+      ready: z.number().int().min(0),
+      published: z.number().int().min(0),
+      archived: z.number().int().min(0),
+    }),
     categories: z.array(z.strictObject({ id: z.uuid(), name: z.string() })),
     page: z.number().int().min(1).max(10000),
     hasMore: z.boolean(),

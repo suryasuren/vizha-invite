@@ -168,6 +168,8 @@ try {
   for (const fn of [
     "finalize_admin_template(uuid,text)",
     "publish_admin_template(uuid,text)",
+    "delete_admin_template(uuid,text)",
+    "list_admin_template(uuid,text,boolean)",
   ]) {
     await client.query(
       `REVOKE ALL ON FUNCTION ${fn} FROM PUBLIC; GRANT EXECUTE ON FUNCTION ${fn} TO ${quoted}`,

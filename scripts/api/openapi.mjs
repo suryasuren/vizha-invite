@@ -119,6 +119,16 @@ for (const [
         description:
           "Optional category ID; omit or use an empty value for all categories.",
       },
+      {
+        name: "status",
+        in: "query",
+        schema: {
+          type: "string",
+          enum: ["", "draft", "ready", "published", "archived"],
+        },
+        description:
+          "Optional review status; omit or use an empty value for all. counts in the response cover every status for the same search and category.",
+      },
     );
   if (operationId === "storefront")
     parameters.push(
