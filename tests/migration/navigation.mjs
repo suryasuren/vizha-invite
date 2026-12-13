@@ -168,7 +168,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           true,
         );
         for (let i = 0; i < 3; i++) {
-          await page.locator(".vz-nav a").first().click();
+          await page.locator(".vh-invite-primary").click();
           await page.waitForURL("**/e-invitations/");
           await ready();
           assert.equal(new URL(page.url()).pathname, "/e-invitations/");

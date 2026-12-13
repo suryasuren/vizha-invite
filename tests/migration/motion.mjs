@@ -298,7 +298,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
               .filter((a) => a.id === "vizha-view").length;
           });
           expectMotion(count);
-          await page.locator('.vz-nav [data-info="printed"]').click();
+          await page.locator('footer [data-info="printed"]').click();
           const toast = page.locator('.app-notification[data-tone="info"]', {
             hasText: /Printed cards are coming soon/,
           });
@@ -438,7 +438,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             window.documentMarker = "same-document";
             window.motionStarts = [];
           });
-          await page.locator(".vz-nav a").first().click();
+          await page.locator(".vh-invite-primary").click();
           await page.waitForURL("**/e-invitations/");
           await page.locator('[data-ready="true"]').waitFor();
           assert.equal(

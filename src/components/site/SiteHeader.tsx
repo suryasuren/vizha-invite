@@ -30,28 +30,6 @@ export async function SiteHeader({ active }: { active: string }) {
             </span>
           </Link>
 
-          <nav
-            className="studio-nav vz-nav"
-            aria-label="Main navigation"
-            lang={language}
-          >
-            <Link
-              href="/e-invitations/"
-              aria-current={active === "/e-invitations/" ? "page" : undefined}
-            >
-              {t.nav.eInvitations}
-            </Link>
-            <a href="#collection" data-info="printed">
-              {t.nav.printedCards}
-            </a>
-            <a href="#collection" data-info="videos">
-              {t.nav.videoInvites}
-            </a>
-            <a href="#collection" data-info="web-invites">
-              {t.nav.weddingWebsites}
-            </a>
-          </nav>
-
           <div className="header-actions vz-actions">
             <button
               className="icon-button saved-trigger"
