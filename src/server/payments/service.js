@@ -13,6 +13,12 @@ import { authenticateWebhook, supportedWebhook } from "./webhook.js";
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
 const idPattern = /^order_[A-Za-z0-9]+$/;
+// A claim whose Orders POST failed is re-attempted only after this grace
+// period and only when Razorpay reports no order with its receipt, so an
+// accepted-but-unanswered POST is recovered by receipt instead of repeated.
+// Creating an order moves no money; attempts per checkout are bounded.
+const claimGraceMs = 2 * 60 * 1000;
+const claimAttempts = 3;
 const paymentPattern = /^pay_[A-Za-z0-9]+$/;
 const recordObject = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -181,6 +187,7 @@ export function paymentService({
   loadProducts = async () => {
     throw new PaymentError("The product catalogue is unavailable.", 503);
   },
+  now = Date.now,
 }) {
   async function owned(orderId, owner) {
     if (typeof orderId !== "string" || !idPattern.test(orderId))
@@ -208,19 +215,63 @@ export function paymentService({
       },
     };
   }
-  async function findClaimedOrder(receipt) {
+  const pendingCreation = (receipt) =>
+    new PaymentError(
+      `Order creation is pending. Please retry shortly; if it persists, contact support with reference ${receipt}.`,
+      409,
+    );
+  async function receiptOrders(receipt) {
     const existing = await api(
       `orders?receipt=${encodeURIComponent(receipt)}&count=100`,
     );
-    const matches = providerItems(existing).filter(
+    return providerItems(existing).filter(
       (entry) => recordObject(entry) && entry.receipt === receipt,
     );
-    if (matches.length !== 1)
-      throw new PaymentError(
-        `Order creation is pending. Please retry shortly; if it persists, contact support with reference ${receipt}.`,
-        409,
-      );
+  }
+  async function findClaimedOrder(receipt) {
+    const matches = await receiptOrders(receipt);
+    if (matches.length !== 1) throw pendingCreation(receipt);
     return matches[0];
+  }
+  function createProviderOrder(prepared, receipt) {
+    return api("orders", {
+      amount: prepared.totals.total,
+      currency: prepared.currency,
+      receipt,
+      partial_payment: false,
+      notes: { integration: "vizha-test", reference: receipt },
+    });
+  }
+  /**
+   * Resume an existing claim: recover its provider order by receipt or, when
+   * Razorpay has none and the latest attempt is older than the grace period,
+   * win a create-only attempt record and create the order once more.
+   */
+  async function resumeClaim(fingerprint, receipt, prepared) {
+    const matches = await receiptOrders(receipt);
+    if (matches.length === 1) return matches[0];
+    if (matches.length === 0) {
+      let latest = await store.get(`claim-${fingerprint}`);
+      let attempts = 1;
+      while (attempts < claimAttempts) {
+        const next = await store.get(`attempt-${fingerprint}-${attempts + 1}`);
+        if (!next) break;
+        latest = next;
+        attempts++;
+      }
+      const started = Date.parse(latest?.createdAt);
+      if (
+        attempts < claimAttempts &&
+        Number.isFinite(started) &&
+        now() - started >= claimGraceMs &&
+        (await store.insert(`attempt-${fingerprint}-${attempts + 1}`, {
+          receipt,
+          createdAt: new Date(now()).toISOString(),
+        }))
+      )
+        return createProviderOrder(prepared, receipt);
+    }
+    throw pendingCreation(receipt);
   }
   async function persistOrder(fingerprint, prepared, owner, userId, order) {
     const receipt = `vzt_${fingerprint.slice(0, 32)}`;
@@ -385,17 +436,11 @@ export function paymentService({
         receipt,
         prepared,
         owner: digest(owner),
-        createdAt: new Date().toISOString(),
+        createdAt: new Date(now()).toISOString(),
       });
       const order = claimed
-        ? await api("orders", {
-            amount: prepared.totals.total,
-            currency: prepared.currency,
-            receipt,
-            partial_payment: false,
-            notes: { integration: "vizha-test", reference: receipt },
-          })
-        : await findClaimedOrder(receipt);
+        ? await createProviderOrder(prepared, receipt)
+        : await resumeClaim(fingerprint, receipt, prepared);
       const record = await persistOrder(
         fingerprint,
         prepared,

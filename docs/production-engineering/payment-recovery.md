@@ -1,6 +1,6 @@
 # Recovering an uncertain staging payment order
 
-Keep the immutable claim when an Orders request times out or its acknowledgement is lost. Never delete it to retry creation. The receipt is derived from the claim fingerprint and binds the verified account to authoritative purchase content.
+Keep the immutable claim when an Orders request times out or its acknowledgement is lost. Never delete it to retry creation. The checkout itself re-attempts creation at most twice, each after a two-minute grace period and only while the receipt matches no provider order (ADR 018); this runbook covers what remains pending after that. The receipt is derived from the claim fingerprint and binds the verified account to authoritative purchase content.
 
 An authorized operator supplies the isolated staging configuration privately through the process environment. Do not put credentials in command arguments, repository files, tickets or CI logs. Use the claim fingerprint and the verified account's actual authentication ID; authentication IDs are opaque strings, not necessarily UUIDs.
 

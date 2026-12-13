@@ -761,3 +761,108 @@ test("concurrent persistence cannot attach a provider ID already owned by differ
   await assert.rejects(f.service.create(changed, "owner"), { status: 409 });
   assert.deepEqual(await f.store.get("order_fixture"), before);
 });
+
+function stuckClaimFixture(f, { failures = Infinity, matches } = {}) {
+  let time = Date.parse("2026-12-13T10:00:00Z");
+  let posts = 0;
+  const service = paymentService({
+    config,
+    store: f.store,
+    now: () => time,
+    api: async (path, body) => {
+      if (matches && path.startsWith("orders?receipt="))
+        return {
+          items: matches(
+            decodeURIComponent(path.split("receipt=")[1].split("&")[0]),
+          ),
+        };
+      if (path === "orders") {
+        posts++;
+        if (posts <= failures) throw Error("provider rejected order");
+      }
+      return f.api(path, body);
+    },
+  });
+  return {
+    service,
+    posts: () => posts,
+    advance: (ms) => (time += ms),
+  };
+}
+
+test("a rejected order creation is re-attempted once after the grace period", async (t) => {
+  const f = await setup(t);
+  const s = stuckClaimFixture(f, { failures: 1 });
+  await assert.rejects(() => s.service.create(payload(), "owner"), /rejected/);
+  // Immediate retries stay pending: the first POST may still be in flight.
+  await assert.rejects(() => s.service.create(payload(), "owner"), /pending/);
+  assert.equal(s.posts(), 1);
+  s.advance(2 * 60 * 1000);
+  const order = await s.service.create(payload(), "owner");
+  assert.equal(order.orderId, "order_fixture");
+  assert.equal(s.posts(), 2);
+  // The recovered order is persisted: repeating checkout reuses it.
+  assert.equal(
+    (await s.service.create(payload(), "owner")).orderId,
+    "order_fixture",
+  );
+  assert.equal(s.posts(), 2);
+});
+
+test("concurrent retries after the grace period create at most one order", async (t) => {
+  const f = await setup(t);
+  const s = stuckClaimFixture(f, { failures: 1 });
+  await assert.rejects(() => s.service.create(payload(), "owner"));
+  s.advance(3 * 60 * 1000);
+  const results = await Promise.allSettled(
+    Array.from({ length: 8 }, () => s.service.create(payload(), "owner")),
+  );
+  assert(results.some((r) => r.status === "fulfilled"));
+  assert.equal(s.posts(), 2);
+});
+
+test("an order Razorpay accepted is recovered by receipt, never created again", async (t) => {
+  const f = await setup(t);
+  let lost = false;
+  const service = paymentService({
+    config,
+    store: f.store,
+    now: () => Date.parse("2026-12-13T10:00:00Z") + (lost ? 600000 : 0),
+    api: async (path, body) => {
+      const result = await f.api(path, body);
+      if (path === "orders" && !lost) {
+        lost = true;
+        throw Error("lost response");
+      }
+      return result;
+    },
+  });
+  await assert.rejects(() => service.create(payload(), "owner"), /lost/);
+  assert.equal(
+    (await service.create(payload(), "owner")).orderId,
+    "order_fixture",
+  );
+  assert.equal(f.posts(), 1);
+});
+
+test("creation attempts are bounded and ambiguous receipts never create", async (t) => {
+  const f = await setup(t);
+  const s = stuckClaimFixture(f);
+  await assert.rejects(() => s.service.create(payload(), "owner"));
+  for (let i = 0; i < 5; i++) {
+    s.advance(5 * 60 * 1000);
+    await assert.rejects(() => s.service.create(payload(), "owner"));
+  }
+  assert.equal(s.posts(), 3);
+  await assert.rejects(() => s.service.create(payload(), "owner"), /pending/);
+
+  const g = await setup(t);
+  const a = stuckClaimFixture(g, {
+    failures: 1,
+    matches: (receipt) => [{ receipt }, { receipt }],
+  });
+  await assert.rejects(() => a.service.create(payload(), "owner"));
+  a.advance(10 * 60 * 1000);
+  await assert.rejects(() => a.service.create(payload(), "owner"), /pending/);
+  assert.equal(a.posts(), 1);
+});
