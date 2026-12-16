@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { heroSlideCookie, slides } from "./hero-slides";
 import { catalogueCount as countProducts, type Invitation } from "./cards";
 import { LiveLink } from "@/components/LiveLink";
 import { IntentLink } from "@/components/IntentLink";
@@ -20,6 +22,11 @@ const homeOccasions: HomeOccasion[] = [
 
 export async function HomeView({ products }: { products: Invitation[] }) {
   const { language, t } = await requestSiteLanguage();
+  const nextHero = (await cookies()).get(heroSlideCookie)?.value;
+  const initialSlide = Math.max(
+    0,
+    slides.findIndex(([id]) => id === nextHero),
+  );
   const catalogueCount = (occasion = "all") =>
     countProducts(products, occasion);
   return (
@@ -30,103 +37,87 @@ export async function HomeView({ products }: { products: Invitation[] }) {
           {" "}
           <div className="vh-invite-frame">
             {" "}
-            <HeroSlideshow />{" "}
-            <div className="vh-invite-scene">
-              {" "}
-              <div className="vh-invite-copy">
+            <HeroSlideshow initialSlide={initialSlide}>
+              <p className="vh-invite-lead">
+                {
+                  "Start with a digital invitation, personalised in the language your family loves. More ways to invite are on their way."
+                }
+              </p>{" "}
+              <ul className="vh-invite-formats" aria-label="Invitation formats">
                 {" "}
-                <p className="vh-invite-eyebrow">
-                  Digital invitations &amp; more
-                </p>{" "}
-                <h1 id="hero-title">
-                  Beautiful invitations
-                  <br />
-                  <em>for every celebration.</em>
-                </h1>{" "}
-                <p className="vh-invite-lead">
-                  {
-                    "Start with a digital invitation, personalised in the language your family loves. More ways to invite are on their way."
-                  }
-                </p>{" "}
-                <ul
-                  className="vh-invite-formats"
-                  aria-label="Invitation formats"
-                >
-                  {" "}
-                  <li>
-                    <Link
-                      className="vh-invite-format is-available"
-                      href="/e-invitations/"
-                    >
-                      <svg aria-hidden="true">
-                        <use href="#i-card"></use>
-                      </svg>
-                      <strong>
-                        Digital
-                        <br />
-                        E-invite
-                      </strong>
-                      <span>Available now</span>
-                    </Link>
-                  </li>{" "}
-                  <li>
-                    <div className="vh-invite-format">
-                      <svg aria-hidden="true">
-                        <use href="#i-print"></use>
-                      </svg>
-                      <strong>
-                        Printed
-                        <br />
-                        card
-                      </strong>
-                      <span>Coming soon</span>
-                    </div>
-                  </li>{" "}
-                  <li>
-                    <div className="vh-invite-format">
-                      <svg aria-hidden="true">
-                        <use href="#i-video"></use>
-                      </svg>
-                      <strong>
-                        Video
-                        <br />
-                        invitation
-                      </strong>
-                      <span>Coming soon</span>
-                    </div>
-                  </li>{" "}
-                  <li>
-                    <div className="vh-invite-format">
-                      <svg aria-hidden="true">
-                        <use href="#i-globe"></use>
-                      </svg>
-                      <strong>
-                        Web
-                        <br />
-                        invitation
-                      </strong>
-                      <span>Coming soon</span>
-                    </div>
-                  </li>{" "}
-                </ul>{" "}
-                <div className="vh-invite-actions">
-                  {" "}
-                  <Link className="vh-invite-primary" href="/e-invitations/">
-                    Explore designs{" "}
+                <li>
+                  <Link
+                    className="vh-invite-format is-available"
+                    href="/e-invitations/"
+                  >
                     <svg aria-hidden="true">
-                      <use href="#i-arrow"></use>
+                      <use href="#i-card"></use>
                     </svg>
-                  </Link>{" "}
-                  <a className="vh-invite-secondary" href="#invitation-steps">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <circle cx="12" cy="12" r="9"></circle>
-                      <path d="m10 8 6 4-6 4Z"></path>
+                    <strong>
+                      Digital
+                      <br />
+                      E-invite
+                    </strong>
+                    <span>Available now</span>
+                  </Link>
+                </li>{" "}
+                <li>
+                  <div className="vh-invite-format">
+                    <svg aria-hidden="true">
+                      <use href="#i-print"></use>
                     </svg>
-                    See how it works
-                  </a>{" "}
-                </div>{" "}
+                    <strong>
+                      Printed
+                      <br />
+                      card
+                    </strong>
+                    <span>Coming soon</span>
+                  </div>
+                </li>{" "}
+                <li>
+                  <div className="vh-invite-format">
+                    <svg aria-hidden="true">
+                      <use href="#i-video"></use>
+                    </svg>
+                    <strong>
+                      Video
+                      <br />
+                      invitation
+                    </strong>
+                    <span>Coming soon</span>
+                  </div>
+                </li>{" "}
+                <li>
+                  <div className="vh-invite-format">
+                    <svg aria-hidden="true">
+                      <use href="#i-globe"></use>
+                    </svg>
+                    <strong>
+                      Web
+                      <br />
+                      invitation
+                    </strong>
+                    <span>Coming soon</span>
+                  </div>
+                </li>{" "}
+              </ul>{" "}
+              <div className="vh-invite-actions">
+                {" "}
+                <Link className="vh-invite-primary" href="/e-invitations/">
+                  Explore designs{" "}
+                  <svg aria-hidden="true">
+                    <use href="#i-arrow"></use>
+                  </svg>
+                </Link>{" "}
+                <a className="vh-invite-secondary" href="#invitation-steps">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="m10 8 6 4-6 4Z"></path>
+                  </svg>
+                  See how it works
+                </a>{" "}
               </div>{" "}
-            </div>{" "}
+            </HeroSlideshow>
           </div>{" "}
         </section>{" "}
         <section

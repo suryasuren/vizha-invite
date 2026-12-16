@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+
+import { heroSlideCookie, slides } from "./hero-slides";
 
 const artworkWidth = 1536;
 const artworkHeight = 1024;
@@ -48,31 +50,39 @@ function BackdropFilters() {
   );
 }
 
-// Match the visible artwork height, accounting for the padding in each image.
-const slides = [
-  ["mandap", "Wedding mandap on a phone", "peach", 1],
-  [
-    "first-birthday",
-    "Family celebrating a first birthday on a pop-up invitation",
-    "coral",
-    0.846,
-  ],
-  ["oonjal", "Couple on a flower-decorated oonjal", "coral", 0.91],
-  ["housewarming", "Housewarming invitation", "peach", 0.87],
-  ["peacock-fan", "Peacock invitation fan", "peach", 0.89],
-  ["cradle", "Moonlit baby shower", "peach", 0.95],
-  ["procession", "Wedding procession", "blush", 0.9],
-  [
-    "bharatanatyam",
-    "Bharatanatyam dancer on a lotus invitation",
-    "coral",
-    0.86,
-  ],
-] as const;
+function HeroHeadline({ active, fading }: { active: number; fading: boolean }) {
+  return (
+    <>
+      <p className="vh-invite-eyebrow">Digital invitations &amp; more</p>
+      <h1
+        id="hero-title"
+        aria-label="Beautiful invitations for every celebration."
+      >
+        Beautiful invitations
+        <span className="vh-invite-phrases" aria-hidden="true">
+          {slides.map(([id, , , , phrase], index) => (
+            <em
+              key={id}
+              className={index === active && !fading ? "is-visible" : ""}
+            >
+              {phrase}
+            </em>
+          ))}
+        </span>
+      </h1>
+    </>
+  );
+}
 
-export function HeroSlideshow() {
+export function HeroSlideshow({
+  children,
+  initialSlide,
+}: {
+  children: ReactNode;
+  initialSlide: number;
+}) {
   const artwork = useRef<HTMLButtonElement>(null);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState<number>(initialSlide);
   const [requested, setRequested] = useState<number | null>(null);
   const [loaded, setLoaded] = useState<Record<number, boolean>>({});
   const [paused, setPaused] = useState(false);
@@ -86,6 +96,12 @@ export function HeroSlideshow() {
   const switching = requested !== null || loaded[active] === false;
   const preloadNext = !paused && !reduced;
   const fading = requested !== null && loaded[target] && !reduced;
+
+  // Advance once per visit, never on autoplay or a prefetched request.
+  useEffect(() => {
+    const [nextId] = slides[(initialSlide + 1) % slides.length];
+    document.cookie = `${heroSlideCookie}=${nextId}; Path=/; SameSite=Lax`;
+  }, [initialSlide]);
 
   useEffect(() => {
     // Zoom and moving between displays can change the pixel ratio without a resize.
@@ -115,8 +131,8 @@ export function HeroSlideshow() {
   useEffect(() => {
     if (!activeLoaded || !preloadNext || switching || upcoming === active)
       return;
-    // Half a second to fade in, then eight seconds at full opacity.
-    const timer = window.setTimeout(() => setRequested(upcoming), 8500);
+    // Half a second to fade in, then five seconds at full opacity.
+    const timer = window.setTimeout(() => setRequested(upcoming), 5500);
     return () => window.clearTimeout(timer);
   }, [active, activeLoaded, preloadNext, switching, upcoming]);
 
@@ -134,57 +150,65 @@ export function HeroSlideshow() {
   }, [active, loaded, reduced, switching, target]);
 
   return (
-    <div
-      className="vh-invite-visual"
-      role="group"
-      aria-label="Invitation slideshow"
-    >
-      <BackdropFilters />
-      <button
-        className="vh-invite-art"
-        ref={artwork}
-        type="button"
-        disabled={reduced}
-        aria-label={
-          reduced
-            ? slides[active][1]
-            : paused
-              ? "Resume invitation slideshow"
-              : "Pause invitation slideshow"
-        }
-        onClick={() => setPaused((value) => !value)}
+    <>
+      <div
+        className="vh-invite-visual"
+        role="group"
+        aria-label="Invitation slideshow"
       >
-        {slides.map(([slide, label, backdrop, scale], index) => {
-          const current = index === active;
-          const needed = index === target && (switching || preloadNext);
-          if (!current && !needed && !loaded[index]) return null;
-          return (
-            <Image
-              key={slide}
-              className={current && !fading ? "is-visible" : ""}
-              src={`/assets/hero-${slide}.webp`}
-              style={{
-                filter: `url(#hero-${backdrop})`,
-                scale: scale * heroScale,
-                maxWidth: `min(100%, calc(var(--native-width, 104%) / ${scale * heroScale}))`,
-              }}
-              width={artworkWidth}
-              height={artworkHeight}
-              unoptimized
-              alt={current ? label : ""}
-              loading="eager"
-              fetchPriority={current ? "high" : "low"}
-              onLoad={() =>
-                setLoaded((previous) => ({ ...previous, [index]: true }))
-              }
-              onError={() => {
-                setLoaded((previous) => ({ ...previous, [index]: false }));
-                setRequested(null);
-              }}
-            />
-          );
-        })}
-      </button>
-    </div>
+        <BackdropFilters />
+        <button
+          className="vh-invite-art"
+          ref={artwork}
+          type="button"
+          disabled={reduced}
+          aria-label={
+            reduced
+              ? slides[active][1]
+              : paused
+                ? "Resume invitation slideshow"
+                : "Pause invitation slideshow"
+          }
+          onClick={() => setPaused((value) => !value)}
+        >
+          {slides.map(([slide, label, backdrop, scale], index) => {
+            const current = index === active;
+            const needed = index === target && (switching || preloadNext);
+            if (!current && !needed && !loaded[index]) return null;
+            return (
+              <Image
+                key={slide}
+                className={current && !fading ? "is-visible" : ""}
+                src={`/assets/hero-${slide}.webp`}
+                style={{
+                  filter: `url(#hero-${backdrop})`,
+                  scale: scale * heroScale,
+                  maxWidth: `min(100%, calc(var(--native-width, 104%) / ${scale * heroScale}))`,
+                }}
+                width={artworkWidth}
+                height={artworkHeight}
+                unoptimized
+                alt={current ? label : ""}
+                loading="eager"
+                fetchPriority={current ? "high" : "low"}
+                onLoad={() =>
+                  setLoaded((previous) => ({ ...previous, [index]: true }))
+                }
+                onError={() => {
+                  setLoaded((previous) => ({ ...previous, [index]: false }));
+                  setRequested(null);
+                }}
+              />
+            );
+          })}
+        </button>
+      </div>
+      <div className="vh-invite-scene">
+        <div className="vh-invite-copy">
+          <HeroHeadline active={active} fading={Boolean(fading)} />
+          {children}
+        </div>
+      </div>
+    </>
   );
 }
