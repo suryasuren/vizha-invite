@@ -1,3 +1,4 @@
+import { finishEditorSteps } from "../helpers/editor-steps.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdir } from "node:fs/promises";
@@ -48,6 +49,7 @@ const flip = async (index) => {
   );
 };
 const visitCart = async () => {
+  await finishEditorSteps(page);
   await page.locator("[data-quick-add]").click();
   await page.locator('[data-quick-add][data-cart-state="saved"]').waitFor();
   assert(await page.locator("#content-dialog").isVisible());
@@ -89,7 +91,9 @@ try {
 
   await page.locator("[data-personalize]").first().click();
   await page.locator("#quick-date-p2-layer-27").fill("2026-11-20");
+  await finishEditorSteps(page);
   await field("p2-layer-33").fill("javascript:alert(1)");
+  await finishEditorSteps(page);
   await page.locator("[data-quick-add]").click();
   assert.equal(
     await page.locator('[data-quick-add][data-cart-state="saved"]').count(),

@@ -71,11 +71,11 @@ const templateLoads = new WeakMap();
 export function cancelTemplateLoad(scope) {
   templateLoads.get(scope)?.pending?.controller.abort();
 }
-export function ensureTemplate(scope, product) {
-  let state = templateLoads.get(scope);
+export function ensureTemplate(scope, product, lane = scope) {
+  let state = templateLoads.get(lane);
   if (!state) {
     state = { cache: new Map(), pending: null };
-    templateLoads.set(scope, state);
+    templateLoads.set(lane, state);
     scope.onDispose?.(() => {
       state.pending?.controller.abort();
       state.cache.clear();

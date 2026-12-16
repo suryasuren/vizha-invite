@@ -1,3 +1,4 @@
+import { finishEditorSteps } from "../helpers/editor-steps.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir } from "node:fs/promises";
@@ -24,6 +25,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await page.locator("[data-ready=true]").waitFor();
     await page.locator('[data-preview="1"]').first().click();
     await page.locator("[data-personalize]").first().click();
+    await finishEditorSteps(page);
     await page.locator("[data-quick-add]").click();
     await page.locator('[data-cart-state="saved"]').waitFor();
     await page.locator(".dialog-close").click();

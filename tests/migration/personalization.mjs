@@ -1,3 +1,4 @@
+import { finishEditorSteps } from "../helpers/editor-steps.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -65,6 +66,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   const cartItems = () => page.locator("[data-cart-item]");
   const addAndVisitCart = async () => {
     const currentUrl = page.url();
+    await finishEditorSteps(page);
     await page.locator("[data-quick-add]").click();
     await page.locator('[data-quick-add][data-cart-state="saved"]').waitFor();
     assert.equal(page.url(), currentUrl);
@@ -320,7 +322,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await open("en");
           const bounds = await page.locator("#content-dialog").boundingBox();
           assert(bounds.x >= 0 && bounds.x + bounds.width <= width + 1);
-          assert(await page.locator("[data-quick-add]").isVisible());
+          assert(await page.locator("[data-quick-next]").isVisible());
+          assert(await page.locator("[data-quick-add]").isHidden());
           assert(await page.locator("#editor-art").isVisible());
           await page
             .locator("#quick-template-p1-layer-14")
@@ -417,10 +420,16 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page
           .locator("#quick-template-p1-layer-14")
           .fill("Keep this wording");
+        await finishEditorSteps(page);
         await page.locator("[data-quick-add]").click();
         await page
           .locator("#personalization-status")
           .filter({ hasText: "could not be saved" })
+          .waitFor();
+        await page.locator('[data-step-index="0"]').click();
+        await page
+          .locator('#editor-art [data-layer="p1-layer-14"]')
+          .filter({ hasText: "Keep this wording" })
           .waitFor();
         assert.equal(
           await page
@@ -571,6 +580,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page
           .locator("#quick-template-p1-layer-14")
           .fill("Saved after dismissal");
+        await finishEditorSteps(page);
         await page.locator("[data-quick-add]").click();
         await page.locator('[data-cart-state="saved"]').waitFor();
         const id = await page
@@ -635,6 +645,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page
           .locator("#quick-template-p1-layer-14")
           .fill("Confirmed in place");
+        await finishEditorSteps(page);
         await page.locator("[data-quick-add]").click();
         const button = page.locator("[data-quick-add]");
         await page.locator('[data-cart-state="saved"]').waitFor();
@@ -690,9 +701,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             path: `performance-results/cart-confirm-${name}-${width}.png`,
           });
         }
+        await page.locator('[data-step-index="0"]').click();
         await page
           .locator("#quick-template-p1-layer-14")
           .fill("Updated in place");
+        await finishEditorSteps(page);
         assert.equal(await button.getAttribute("aria-disabled"), null);
         assert.match(await button.innerText(), /Update cart/);
         assert.equal(
@@ -718,6 +731,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           "Updated in place",
         );
         assert.equal(page.url(), initialUrl);
+        await page.locator('[data-step-index="0"]').click();
         await page.locator("[data-quick-back]").click();
         assert.match(
           await page.locator("#preview-invitation").innerText(),

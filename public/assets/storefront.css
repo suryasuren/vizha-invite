@@ -285,60 +285,92 @@ body[data-page=login] .brand-story::after {background:linear-gradient(0deg,#4f1c
 .studio-object>img {display:block;width:100%;height:100%;max-height:none!important;object-fit:fill;pointer-events:none}
 .studio-card>.invitation-watermark {z-index:2;background-size:35% auto}
 @media(max-width:760px){.preview-art .studio-card{max-width:34vh}}
-body[data-page] .preview-copy .preview-eyebrow {display:inline-flex;align-items:center;width:fit-content;padding:6px 12px;border-radius:999px;background:#f6e9ec;color:var(--maroon);font-size:10px;font-weight:700;letter-spacing:1.3px;line-height:1.4;text-transform:uppercase}
-body[data-page] .content-dialog .preview-copy #dialog-title {margin:14px 0 0;font:600 36px/1.15 'Playfair Display','Cormorant Garamond',Georgia,serif;letter-spacing:-.4px;color:#4f1c2d;text-wrap:balance}
-body[data-page] .preview-copy .preview-description {display:-webkit-box;flex:none;margin-top:10px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:13px;line-height:1.7;color:var(--muted)}
-body[data-page] .preview-copy .preview-language {margin:22px 0 0;padding:0;border:0}
-body[data-page] .preview-copy .preview-language-label {margin-bottom:10px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
-body[data-page] .preview-copy .preview-language-tabs {display:flex;flex-wrap:wrap;gap:8px}
-body[data-page] .preview-copy .preview-language-tabs button {flex-direction:row;gap:8px;min-height:40px;padding:0 16px;border:1px solid #e2d3cd;border-radius:999px;background:#fff;color:var(--ink);font-size:15px}
-body[data-page] .preview-copy .preview-language-tabs button small {font-size:11px;color:var(--muted)}
-body[data-page] .preview-copy .preview-language-tabs button:hover {border-color:#b98d97;background:#fbf4f2}
-body[data-page] .preview-copy .preview-language-tabs button[aria-selected=true] {border-color:var(--maroon);background:#f6e9ec;color:var(--maroon);box-shadow:inset 0 0 0 1px var(--maroon)}
-body[data-page] .preview-copy .preview-language-tabs button[aria-selected=true] small {color:var(--maroon)}
-body[data-page] .preview-copy .preview-language p {margin-top:8px;font-size:11px}
-body[data-page] .preview-details {margin:22px 0 0;padding:0;border-top:1px solid #eee2dc}
-body[data-page] .preview-details>div {display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:11px 0;border-bottom:1px solid #f1e7e2}
-body[data-page] .preview-details dt {flex:none;font-size:12px;font-weight:600;color:var(--muted)}
-body[data-page] .preview-details dd {margin:0;font-size:13px;font-weight:600;color:var(--ink);text-align:right}
-body[data-page] .preview-buy {margin-top:26px}
-@media(min-width:701px) {
-  body[data-page] #content-dialog .invitation-dialog-panel.preview-copy {padding-bottom:26px}
-  body[data-page] #content-dialog .invitation-dialog-shell:has(.invitation-page-controls:not([hidden])) .invitation-dialog-panel.preview-copy {padding-bottom:76px}
-  body[data-page] #content-dialog .preview-copy .preview-buy {margin-top:auto;padding-top:26px}
+/* Keep the artwork in place when switching between preview and editing. */
+#content-dialog:is([data-view=preview],[data-view=personalize]):has(.invitation-dialog-shell) {width:min(1080px,max(690px,90vw),135dvh,calc(100vw - 28px));border:0;border-radius:22px;background:white}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-shell {grid-template-columns:52.5% 47.5%;grid-template-rows:100%;padding:0;gap:0;height:min(740px,max(530px,62vw),calc(100dvh - 40px))}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-preview {position:relative;background:#fae9d9 url('/assets/preview-sunlight.webp') left top/cover;padding:6px 0 5%;gap:8px}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-frame {background:none;border-radius:0;padding:10% 12% 3%;overflow:visible}
+#content-dialog[data-view=personalize] .invitation-preview-frame {padding:4% 6% 1%}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-frame .live-invitation {box-shadow:6px 12px 22px #5f382945,1px 3px 6px #5f382921}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-frame .imported-invitation {width:min(100cqw,calc(100cqh * var(--art-ratio,.75)))}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-frame>img {max-width:100%;max-height:100%;object-fit:contain}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-caption {display:flex;align-items:center;justify-content:center;gap:8px;font:500 13px/1.5 'Manrope',sans-serif;color:#453535}
+#content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-caption::before {content:"";width:20px;height:20px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23731b33' stroke-width='1.6'%3E%3Cpath d='M2 12Q12 -3 22 12Q12 27 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+#content-dialog .preview-expand:not([hidden]) {position:absolute;top:16px;right:16px;z-index:2;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:white;box-shadow:0 3px 10px #47291d33;color:var(--ink);cursor:pointer}
+.preview-expand svg,.preview-benefits svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#content-dialog[data-view=preview] .preview-copy {padding:40px clamp(24px,3vw,40px);font-family:var(--text);justify-content:safe center;gap:clamp(8px,1.7vh,16px)}
+#content-dialog .preview-copy>* {flex:none}
+.preview-heading {padding-right:30px}
+#content-dialog .preview-copy .preview-eyebrow {display:inline-flex;padding:4px 13px;border-radius:999px;background:#f7e4e7;color:#76192e;font:800 10px/1.4 'Manrope',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+#content-dialog .preview-copy #dialog-title {margin:10px 0 0;font:500 clamp(30px,2.8vw,36px)/1.15 'Playfair Display',Georgia,serif;letter-spacing:-.025em;color:#70172c;overflow-wrap:anywhere}
+#content-dialog .preview-code {display:block;margin-top:5px;font:500 12px/1.4 'Manrope',sans-serif;color:var(--muted)}
+#content-dialog .preview-code span {margin-inline:3px}
+#content-dialog .preview-code b {color:var(--ink);font-weight:700;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.preview-price {display:flex;align-items:center;gap:10px;margin-top:8px;font-size:29px;font-weight:800;line-height:1.25;color:var(--ink)}
+.preview-price small {font:600 12px/1.4 var(--text);color:var(--muted)}
+#content-dialog .preview-copy .preview-language,#content-dialog .preview-benefits {border:0;border-top:1px solid #e3d5ce;margin:18px 0 0;padding:16px 0 0}
+#content-dialog .preview-language-label {display:block;margin-bottom:11px;font:700 15px/1.4 var(--text);color:var(--ink);letter-spacing:0;text-transform:none}
+#content-dialog .preview-language-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#content-dialog .preview-language-tabs button {font-family:var(--text);position:relative;-webkit-user-select:none;user-select:none;flex-direction:column;gap:2px;min-height:64px;padding:7px 2px;border:1px solid #dfcfc7;border-radius:11px;background:white;color:var(--ink);font-size:16px;line-height:1.4}
+#content-dialog .preview-language-tabs button span[lang] {font-family:inherit}
+#content-dialog .preview-language-tabs button small {font:500 12px/1.4 var(--text);color:inherit}
+#content-dialog .preview-language-tabs button[aria-selected=true] {background:#fae9eb;border-color:#881631;color:#74152e;box-shadow:inset 0 0 0 .5px}
+#content-dialog .preview-language-tabs button[aria-selected=true]::after {content:"✓";position:absolute;right:5px;top:5px;width:15px;height:15px;border-radius:50%;font:700 10px/15px sans-serif;text-align:center;background:#781631;color:white}
+#preview-language-note {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#content-dialog .preview-benefits {display:grid;gap:10px;list-style:none;font-family:var(--text);font-size:13px;font-weight:500;line-height:1.45}
+.preview-benefits li {display:flex;align-items:center;gap:12px}
+.preview-benefits svg {color:#831730;flex:none;width:18px;height:18px}
+#content-dialog .preview-buy {display:flex;gap:12px;position:sticky;bottom:0;background:white;padding-top:20px;z-index:1}
+#content-dialog .preview-buy .personalize-button {display:flex;flex:1;align-items:center;justify-content:center;min-width:0;min-height:48px;margin:0;padding:0 10px;gap:10px;border:0;border-radius:16px;background:#71142b;color:white;font:700 15px/1.3 var(--text);box-shadow:none}
+#content-dialog .preview-buy .personalize-button:hover {background:#570e21}
+.preview-buy .personalize-button svg {width:18px;height:18px}
+#content-dialog .preview-save {flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #dfcfc7;border-radius:14px;background:white;color:var(--maroon);cursor:pointer}
+#content-dialog .preview-save:hover,#content-dialog .preview-save[aria-pressed=true] {background:#fae9eb;border-color:var(--maroon)}
+.preview-save[aria-pressed=true] svg {fill:currentColor}
+#content-dialog[data-expanded-preview][data-view=preview] .invitation-dialog-shell {grid-template-columns:100%;height:calc(100dvh - 36px)}
+#content-dialog[data-expanded-preview] .preview-copy {display:none}
+#content-dialog[data-expanded-preview] .invitation-dialog-preview {padding:10px}
+#content-dialog[data-expanded-preview] .invitation-preview-frame {padding:0}
+#content-dialog[data-expanded-preview] .preview-expand:not([hidden]) {right:auto;left:16px}
+#content-dialog .preview-expand[aria-expanded=false] path:last-child,#content-dialog .preview-expand[aria-expanded=true] path:first-child {display:none}
+#content-dialog[data-view=preview] .preview-copy:not(:has(.preview-language)) {justify-content:safe center;gap:clamp(10px,3vh,32px)}
+@media(min-width:701px) and (max-width:960px) {
+ #content-dialog .preview-expand:not([hidden]) {top:10px;right:10px;width:34px;height:34px}
 }
-body[data-page] .preview-buy-actions {display:flex;gap:10px}
-body[data-page] .preview-buy .personalize-button {position:relative;isolation:isolate;overflow:hidden;display:flex;flex:1;align-items:center;justify-content:center;min-width:0;min-height:50px;margin:0;padding:0 22px;gap:10px;border:0;border-radius:999px;background:linear-gradient(115deg,#4a0d20 0%,#6e1a35 48%,#9a3552 100%);font-size:14px;white-space:nowrap;box-shadow:0 10px 22px -12px #5b1126aa,inset 0 1px 0 #ffffff26;transition:box-shadow .2s,filter .2s}
-body[data-page] .preview-buy .personalize-button::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,#fff0 15%,#ffffff0d 32%,#ffffff2e 46%,#ffffff40 50%,#ffffff2e 54%,#ffffff0d 68%,#fff0 85%);transform:translateX(-110%);animation:vz-cta-flare 2.4s .6s cubic-bezier(.45,0,.2,1) both;pointer-events:none}
-body[data-page] .preview-buy .personalize-button:hover::after {animation:vz-cta-flare-again 1.8s cubic-bezier(.45,0,.2,1) both}
-@keyframes vz-cta-flare {to {transform:translateX(110%)}}
-@keyframes vz-cta-flare-again {from {transform:translateX(-110%)} to {transform:translateX(110%)}}
-body[data-page] .preview-buy .personalize-button:hover {filter:brightness(1.08);box-shadow:0 14px 26px -12px #5b1126cc,inset 0 1px 0 #ffffff33}
-body[data-page] .preview-cta-price {padding-left:12px;border-left:1px solid #ffffff4d;font-weight:700}
-body[data-page] .preview-cta-price small {font-size:11px;font-weight:600;opacity:.8}
-body[data-page] .preview-buy .personalize-button svg {width:17px;height:17px;transition:transform .2s}
-body[data-page] .preview-buy .personalize-button:hover svg {transform:translateX(3px)}
-body[data-page] .preview-save {flex:none;display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid #e2d3cd;border-radius:50%;background:#fff;color:var(--maroon);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
-body[data-page] .preview-save svg {width:19px;height:19px}
-body[data-page] .preview-save:hover {background:#fbf4f2;border-color:#b98d97}
-body[data-page] .preview-save[aria-pressed=true] {background:#f6e9ec;border-color:var(--maroon)}
-body[data-page] .preview-save[aria-pressed=true] svg {fill:currentColor}
-body[data-page] .preview-save:active {transform:scale(.94)}
-body[data-page] .preview-assurance {display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font-size:11px;color:var(--muted)}
-body[data-page] .preview-assurance svg {width:14px;height:14px;color:#8a6a3d}
-@media(max-width:760px) {
-  body[data-page] .content-dialog .preview-copy #dialog-title {font-size:28px}
+@media(max-height:735px),(max-width:1100px) {
+ #content-dialog[data-view=preview] .preview-copy {padding:26px;gap:5px}
+ #content-dialog .preview-language-tabs button[aria-selected=true]::after {top:3px;right:3px;width:12px;height:12px;font-size:9px;line-height:12px}
+ #content-dialog .preview-copy .preview-eyebrow {font-size:9px;padding:3px 11px}
+ #content-dialog .preview-copy #dialog-title {font-size:29px;margin-top:7px}
+ #content-dialog .preview-code {margin-top:3px}
+ .preview-price {font-size:24px;margin-top:6px}
+ #content-dialog .preview-copy .preview-language,#content-dialog .preview-benefits {margin-top:13px;padding-top:11px}
+ #content-dialog .preview-language-label {font-size:14px;margin-bottom:9px}
+ #content-dialog .preview-language-tabs {gap:7px}
+ #content-dialog .preview-language-tabs button {min-height:50px;font-size:15px;padding:4px 0}
+ #content-dialog .preview-language-tabs button small {font-size:11px}
+ #content-dialog .preview-benefits {gap:8px}
+ #content-dialog .preview-buy {padding-top:14px}
+ #content-dialog .preview-buy .personalize-button {font-size:14px;min-height:44px;border-radius:12px}
+ #content-dialog .preview-save {width:44px;height:44px;border-radius:12px}
 }
-@media(max-width:480px) {
-  body[data-page] .preview-details>div {padding:10px 0;gap:16px}
-  body[data-page] .preview-details dd {font-size:12px}
-  body[data-page] .preview-buy .personalize-button {padding:0 16px;gap:10px;font-size:14px}
-  body[data-page] .preview-cta-price {padding-left:10px}
-}
-@media(prefers-reduced-motion:reduce) {
-  body[data-page] .preview-save,body[data-page] .preview-buy .personalize-button,body[data-page] .preview-buy .personalize-button svg {transition:none}
-  body[data-page] .preview-buy .personalize-button::after,body[data-page] .preview-buy .personalize-button:hover::after {animation:none;display:none}
-  body[data-page] .preview-buy .personalize-button:hover,body[data-page] .preview-buy .personalize-button:hover svg {transform:none}
+@media(max-width:700px) {
+ #content-dialog:is([data-view=preview],[data-view=personalize]):has(.invitation-dialog-shell) {width:calc(100vw - 16px);border-radius:16px}
+ #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-shell {height:calc(100dvh - 20px);grid-template-columns:100%;grid-template-rows:38% minmax(0,1fr)}
+ #content-dialog[data-view=personalize] .invitation-dialog-shell {grid-template-rows:42% minmax(0,1fr)}
+ #content-dialog[data-view=personalize] .invitation-preview-frame .live-invitation {max-width:calc(100cqw - 112px)}
+ #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-preview {padding:12px 0 6px;gap:4px}
+ #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-frame {padding:0 12px;overflow:hidden}
+ #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-caption {font-size:11px}
+ #content-dialog[data-view=preview] .preview-copy {padding:16px 18px 12px}
+ #content-dialog .preview-expand:not([hidden]) {right:auto;left:12px;top:12px}
+ #content-dialog[data-expanded-preview] .invitation-dialog-shell {grid-template-rows:100%}
+ #content-dialog[data-expanded-preview] .invitation-dialog-preview {padding-top:64px}
+ #content-dialog .preview-language-tabs button {font-size:14px}
+ #content-dialog .preview-language-tabs button[aria-selected=true]::after {top:2px;right:2px;width:12px;height:12px;font-size:9px;line-height:12px}
+ #content-dialog .preview-copy #dialog-title {font-size:26px}
+ #content-dialog .preview-copy .preview-eyebrow {font-size:9px}
+ .preview-heading {padding:0}
 }
 .invitation-editor {padding:40px 32px 28px}
 .editor-heading {padding-right:28px;margin-bottom:24px}

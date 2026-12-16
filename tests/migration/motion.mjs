@@ -287,7 +287,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       );
 
       await check(
-        "home tabs and dialogs use bounded motion; unchanged preview language is stable",
+        "home tabs use bounded motion and preview language switches keep the panel stable",
         async () => {
           await visit("/");
           const count = await page.evaluate(() => {
@@ -302,12 +302,17 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page
             .locator('#content-dialog[open][data-view="preview"]')
             .waitFor();
-          const preview = await page.evaluate(() => {
-            for (const language of ["ta", "ta", "ta"])
-              document
-                .querySelector(`[data-preview-language="${language}"]`)
-                ?.click();
+          const preview = await page.evaluate(async () => {
+            const tab = document.querySelector(
+              '[data-preview-language][aria-selected="false"]',
+            );
+            if (!tab) throw new Error("Expected a multilingual design");
+            tab.click();
+            await new Promise(requestAnimationFrame);
+            tab.click();
             return {
+              expected: tab.dataset.previewLanguage,
+              retainedFocus: tab === document.activeElement,
               language:
                 document.querySelector("#content-dialog").dataset
                   .invitationLanguage,
@@ -318,7 +323,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
                 .length,
             };
           });
-          assert.equal(preview.language, "ta");
+          assert.equal(preview.language, preview.expected);
+          assert.equal(preview.retainedFocus, true);
           assert.equal(preview.animations, 0);
           await page.keyboard.press("Escape");
         },

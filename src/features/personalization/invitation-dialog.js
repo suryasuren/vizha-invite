@@ -28,6 +28,9 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       (image) => !image.complete,
     );
     if (!pending.length) return;
+    // Reveal imported layers together so the editor never shows a partial illustration.
+    const card = frame.querySelector(".imported-invitation");
+    card?.classList.add("artwork-pending");
     const busy = setTimeout(() => {
       if (revision === artworkWait && !scope.disposed)
         frame.setAttribute("aria-busy", "true");
@@ -40,6 +43,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       new Promise((done) => setTimeout(done, 15000)),
     ]).then(() => {
       clearTimeout(busy);
+      card?.classList.remove("artwork-pending");
       if (revision !== artworkWait || scope.disposed) return;
       frame.removeAttribute("aria-busy");
     });
@@ -121,7 +125,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       .forEach((button, i) =>
         button.setAttribute("aria-pressed", String(i === pageIndex)),
       );
-    current.onPage?.(pageIndex);
+    if (focus) current.onPage?.(pageIndex);
     if (pageIndex !== previousIndex)
       scope.motion.enter($("#personalize-form"), "invitation-fields");
     if (focus)
@@ -129,11 +133,31 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
         .querySelectorAll("button")
         [pageIndex]?.focus({ preventScroll: true });
   }
+  function expandPreview(expanded) {
+    dialog.toggleAttribute("data-expanded-preview", expanded);
+    const toggle = dialog.querySelector(".preview-expand");
+    toggle?.setAttribute("aria-expanded", String(expanded));
+    toggle?.setAttribute(
+      "aria-label",
+      expanded ? "Restore preview" : "Expand preview",
+    );
+  }
+  scope.listen(dialog, "cancel", (event) => {
+    if (!dialog.hasAttribute("data-expanded-preview")) return;
+    event.preventDefault();
+    expandPreview(false);
+    $(".preview-expand")?.focus();
+  });
   scope.listen(dialog, "click", (event) => {
+    if (event.target.closest(".preview-expand")) {
+      expandPreview(!dialog.hasAttribute("data-expanded-preview"));
+      return;
+    }
     const button = event.target.closest("button[data-invitation-page]");
     if (button) selectPage(Number(button.dataset.invitationPage), true);
   });
   scope.listen(dialog, "close", () => {
+    expandPreview(false);
     scope.motion.cancel("invitation-panel");
     if (!invitationOpen || dialog.open) return;
     artworkRevision++;
@@ -153,6 +177,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
 
   return {
     refreshArtwork,
+    selectPage,
     get pageIndex() {
       return pageIndex;
     },
@@ -163,6 +188,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       panel,
       view,
       focusTab = false,
+      languageMessage,
       renderPage,
       onPage,
     }) {
@@ -171,10 +197,17 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       let shell = $(".invitation-dialog-shell");
       if (!shell) {
         $("#dialog-content").innerHTML =
-          `<section class="invitation-dialog-shell"><button type="button" class="invitation-dialog-back" data-quick-back aria-label="Back to design details" title="Back to design details" hidden>←</button><div class="invitation-dialog-preview"><div class="preview-art invitation-preview-frame"></div><div class="invitation-page-controls" role="group" aria-label="Invitation pages" hidden></div><p class="invitation-preview-caption"></p><p id="editor-fit" role="status"></p></div><div class="invitation-dialog-panel"></div></section>`;
+          `<section class="invitation-dialog-shell"><button type="button" class="invitation-dialog-back" data-quick-back aria-label="Back to design details" title="Back to design details" hidden>←</button><div class="invitation-dialog-preview"><button class="preview-expand" type="button" aria-label="Expand preview" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M4 20 20 4"/><path d="M20 10h-6V4m0 6 7-7M4 14h6v6m0-6-7 7"/></svg></button><div class="preview-art invitation-preview-frame"></div><div class="invitation-page-controls" role="group" aria-label="Invitation pages" hidden></div><p class="invitation-preview-caption"></p><p id="editor-fit" role="status"></p></div><div class="invitation-dialog-panel"></div></section>`;
         shell = $(".invitation-dialog-shell");
       }
       const frame = $(".invitation-preview-frame");
+      const languageSwitch =
+        wasOpen &&
+        focusTab &&
+        view === "preview" &&
+        dialog.dataset.view === "preview" &&
+        dialog.dataset.productId === String(product.id) &&
+        !!$(`#preview-tab-${language}`);
       const identity = `${product.id}:${language}`;
       const changedArt = shell.dataset.invitation !== identity;
       current = { product, renderPage, onPage };
@@ -202,6 +235,8 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       dialog.dataset.productId = product.id;
       dialog.dataset.invitationLanguage = language;
       const editing = view === "personalize";
+      expandPreview(false);
+      $(".preview-expand").hidden = editing;
       frame.id = editing ? "editor-art" : "preview-invitation";
       if (editing) {
         frame.removeAttribute("role");
@@ -216,8 +251,19 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
         `Live preview · ${languageLabel(language)}`;
       const right = $(".invitation-dialog-panel");
       const scrollTop = focusTab ? right.scrollTop : 0;
-      right.className = `invitation-dialog-panel ${editing ? "quick-details" : "preview-copy"}`;
-      right.innerHTML = panel;
+      if (languageSwitch) {
+        // Keep the focused controls and scroll position stable between languages.
+        for (const tab of right.querySelectorAll("[data-preview-language]")) {
+          const selected = tab.dataset.previewLanguage === language;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        }
+        $("#preview-language-note").textContent =
+          languageMessage || languageLabel(language);
+      } else {
+        right.className = `invitation-dialog-panel ${editing ? "quick-details" : "preview-copy"}`;
+        right.innerHTML = panel;
+      }
       if (!editing && !$(`#preview-tab-${language}`)) {
         frame.setAttribute("role", "region");
         frame.removeAttribute("aria-labelledby");
@@ -229,11 +275,13 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       dialog.scrollTop = 0;
       if (!wasOpen) dialog.showModal();
       document.body.classList.add("dialog-open");
-      scope.motion.cancel("dialog");
-      scope.motion.enter(
-        wasOpen ? right : $("#dialog-content"),
-        wasOpen ? "invitation-panel" : "dialog",
-      );
+      if (!languageSwitch) {
+        scope.motion.cancel("dialog");
+        scope.motion.enter(
+          wasOpen ? right : $("#dialog-content"),
+          wasOpen ? "invitation-panel" : "dialog",
+        );
+      }
       const focus = focusTab
         ? $(`#preview-tab-${language}`)
         : editing

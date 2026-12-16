@@ -1,3 +1,5 @@
+import { editorSteps } from "./editor-steps.js";
+import { editorSection, editorLabel } from "./editor-sections.js";
 import { notify, dismissNotification } from "@/lib/notifications";
 import {
   isImportedTemplate,
@@ -21,7 +23,15 @@ import {
 export function initializeQuickEditor(
   scope,
   services,
-  { products, escapeHTML: esc, formatPrice, fit, invitationDialog, onBack },
+  {
+    products,
+    escapeHTML: esc,
+    formatPrice,
+    fit,
+    invitationDialog,
+    onBack,
+    initialWording,
+  },
 ) {
   const $ = (selector) => scope.querySelector(selector);
   const core = services.VizhaStudio;
@@ -35,6 +45,7 @@ export function initializeQuickEditor(
   let previewItem = null;
   let cartConfirmed = false;
   let committing = false;
+  let steps;
   const drafts = new Map();
   let openRequest = 0;
   scope.listen(dialog, "close", () => {
@@ -94,7 +105,7 @@ export function initializeQuickEditor(
     unsaved = false;
   }
   function field(key, label, value, limit = 500) {
-    return `<label class="editor-field" for="quick-${key}"><span>${label}</span><textarea id="quick-${key}" data-wording="${key}" rows="${key === "closing" ? 2 : 1}" maxlength="${limit}" lang="${active.language}" dir="auto">${esc(value)}</textarea></label>`;
+    return `<label class="editor-field" for="quick-${key}"><span>${esc(label)}</span><textarea id="quick-${key}" data-wording="${key}" rows="${key === "closing" ? 2 : 1}" maxlength="${limit}" lang="${active.language}" dir="auto">${esc(value)}</textarea></label>`;
   }
   function resetCartConfirmation() {
     if (!cartConfirmed) return;
@@ -145,49 +156,78 @@ export function initializeQuickEditor(
       .replaceWith(next.querySelector(".invitation-wording"));
     fit(art);
   }
-  function dateLayers() {
-    return importedTextLayers(product, dialog.dataset.invitationLanguage).map(
-      (layer) => ({
-        ...layer,
-        text: content.templateValues?.[layer.id] ?? layer.text,
-      }),
-    );
+  function dateLayers(language = dialog.dataset.invitationLanguage) {
+    return importedTextLayers(product, language).map((layer) => ({
+      ...layer,
+      text: content.templateValues?.[layer.id] ?? layer.text,
+    }));
   }
   function dateField(id, label, group, model) {
     return `<label class="editor-field editor-date" for="quick-date-${id}"><span>${esc(label)}</span><input type="date" id="quick-date-${id}" data-date-group="${group}" value="${isoDate(model.groups[group]?.date)}"></label>`;
   }
-  function importedForm(pageIndex) {
-    const language = dialog.dataset.invitationLanguage;
-    const items = importedFields(pageIndex, product, language);
-    const model = templateDateModel(dateLayers(), language);
-    const placements = templateDatePlacements(
-      model,
-      items.map((item) => item.id),
-    );
-    $("#personalize-form").innerHTML = items
-      .map((item) => {
-        const value = content.templateValues[item.id];
-        const text = field(
-          `template-${item.id}`,
-          item.label,
-          value,
-          item.link ? 1000 : 500,
-        );
+  function section(title, fields, paired = false, page = 0) {
+    const step = ["Names", "Date and time", "Venue"].includes(title)
+      ? "Details"
+      : title;
+    const pageLabel =
+      product.pageCount > 1 ? `<small>Page ${page + 1}</small>` : "";
+    return fields
+      ? `<fieldset class="quick-section" data-step="${step}" data-editor-page="${page}"><legend>${title}${pageLabel}</legend><div class="quick-fields${paired ? " paired" : ""}">${fields}</div></fieldset>`
+      : "";
+  }
+  let datePlacements = new Map();
+  function importedForm(language) {
+    datePlacements = new Map();
+    const model = templateDateModel(dateLayers(language), language);
+    return Array.from({ length: product.pageCount || 1 }, (_, pageIndex) => {
+      const items = importedFields(pageIndex, product, language);
+      const placements = templateDatePlacements(
+        model,
+        items.map((item) => item.id),
+      );
+      const groups = {
+        Names: [],
+        "Date and time": [],
+        Venue: [],
+        Wording: [],
+        Monogram: [],
+        Links: [],
+      };
+      for (const item of items) {
         const place = placements.get(item.id);
-        if (!place) return text;
-        if (place.mode === "hidden") return "";
-        const name = place.group === "reception" ? "Reception date" : "Date";
-        if (place.mode === "before")
-          return dateField(item.id, name, place.group, model) + text;
-        const label = /^\s*\d{1,2}\s*$/.test(value || "")
-          ? name
-          : String(item.label || name)
-              .split(/[|·]/)[0]
-              .trim();
-        return dateField(item.id, label, place.group, model);
-      })
-      .join("");
-    $("#personalize-form").scrollTop = 0;
+        if (place) datePlacements.set(item.id, place);
+        if (place?.mode === "hidden") continue;
+        const value = content.templateValues[item.id];
+        const label = editorLabel(item.label || "Text");
+        if (place) {
+          const name = place.group === "reception" ? "Reception date" : "Date";
+          const dateLabel =
+            place.mode === "before" || /^\s*\d{1,2}\s*$/.test(value || "")
+              ? name
+              : label.split(/[|·]/)[0].trim();
+          groups["Date and time"].push(
+            dateField(item.id, dateLabel, place.group, model),
+          );
+          if (place.mode !== "before") continue;
+        }
+        const group = item.link ? "Links" : editorSection(item.label);
+        groups[group].push(
+          field(`template-${item.id}`, label, value, item.link ? 1000 : 500),
+        );
+      }
+      return Object.entries(groups)
+        .map(([title, fields]) =>
+          section(
+            title,
+            fields.join(""),
+            title === "Monogram" ||
+              (title === "Names" && fields.length === 2) ||
+              (title === "Date and time" && fields.length === 2),
+            pageIndex,
+          ),
+        )
+        .join("");
+    }).join("");
   }
   async function open(p, language, item) {
     if (!p) return;
@@ -219,7 +259,10 @@ export function initializeQuickEditor(
     item ||= remembered;
     previewItem = null;
     product = p;
-    content = wording(sample(p, language), item?.basic);
+    content = wording(
+      sample(p, language),
+      item ? item.basic : initialWording?.(p),
+    );
     active = item || createInvitation(p.id, language, textSnapshot(content));
     dialog.dataset.invitationEditId = active.id;
     drafts.set(`${p.id}:${language}`, active);
@@ -239,12 +282,18 @@ export function initializeQuickEditor(
         ? `<div class="quick-field-row${hasAge && content.people.length === 1 ? " quick-name-age" : ""}">${names}${hasAge ? field("age", "Age", content.age, 12) : ""}</div>`
         : names;
     const fields =
-      field("kicker", "Opening line", content.kicker) +
-      field("heading", "Invitation heading", content.heading) +
-      people +
-      `<div class="quick-field-row">${field("date", "Date", content.date)}${field("time", "Time", content.time)}</div>` +
-      field("place", "Venue", content.place) +
-      field("closing", "Closing message", content.closing);
+      section("Names", people) +
+      section(
+        "Date and time",
+        `<div class="quick-field-row">${field("date", "Date", content.date)}${field("time", "Time", content.time)}</div>`,
+      ) +
+      section("Venue", field("place", "Venue", content.place)) +
+      section(
+        "Wording",
+        field("kicker", "Opening line", content.kicker) +
+          field("heading", "Invitation heading", content.heading) +
+          field("closing", "Closing message", content.closing),
+      );
     if (!dialog.open) opener = document.activeElement;
     invitationDialog.show({
       product: p,
@@ -254,8 +303,31 @@ export function initializeQuickEditor(
       renderPage: isImportedTemplate(p)
         ? (index) => core.template(p, language, content, index)
         : undefined,
-      onPage: isImportedTemplate(p) ? importedForm : undefined,
-      panel: `<span id="dialog-title" hidden>Personalize invitation</span><form id="personalize-form">${fields}<details class="quick-labels"><summary>Edit date, time &amp; venue labels</summary>${["date", "time", "place"].map((key) => field(`label-${key}`, `${{ date: "Date", time: "Time", place: "Venue" }[key]} label`, content.detailLabels[key], 60)).join("")}</details></form><footer class="quick-actions"><p id="personalization-status" role="status" aria-live="polite"></p><div class="quick-action-buttons"><button type="button" class="button button-outline" data-advanced aria-label="Advanced personalization in the studio"><span>Open studio</span><span aria-hidden="true">→</span></button><button type="submit" form="personalize-form" class="button button-primary" data-quick-add aria-live="polite" aria-atomic="true"><span>${active.cartRevision ? "Update cart" : "Add to cart"}</span><span class="quick-cart-price">${formatPrice(p.price)}</span></button></div><small>Fine-tune every detail in the studio.</small></footer>`,
+      onPage: (page) => {
+        try {
+          steps.page(page);
+        } catch (e) {
+          error(e.message);
+        }
+      },
+      panel: `<header class="quick-heading">
+        <h2 id="dialog-title">Personalize invitation</h2>
+        <p>${isImportedTemplate(p) ? "Select text on the invitation to edit it here." : "See your changes as you type."}</p>
+        <nav class="quick-steps" aria-label="Personalization steps"></nav>
+      </header>
+      <form id="personalize-form" aria-labelledby="dialog-title">${isImportedTemplate(p) ? importedForm(language) : `${fields}<details class="quick-labels" data-step="Wording"><summary>Edit date, time &amp; venue labels</summary>${["date", "time", "place"].map((key) => field(`label-${key}`, `${{ date: "Date", time: "Time", place: "Venue" }[key]} label`, content.detailLabels[key], 60)).join("")}</details>`}</form>
+      <footer class="quick-actions">
+        <p id="personalization-status" role="status" aria-live="polite"></p>
+        <div class="quick-action-buttons">
+          <button type="button" class="button button-outline" data-advanced aria-label="Advanced personalization in the studio"><span>Open studio</span><span aria-hidden="true">→</span></button>
+          <button type="submit" form="personalize-form" class="button button-primary" data-quick-next>Save &amp; next <span aria-hidden="true">→</span></button>
+          <button hidden type="submit" form="personalize-form" class="button button-primary" data-quick-add aria-live="polite" aria-atomic="true"><span>${active.cartRevision ? "Update cart" : "Add to cart"}</span><span class="quick-cart-price">${formatPrice(p.price)}</span></button>
+        </div>
+      </footer>`,
+    });
+    steps = editorSteps(dialog, invitationDialog, () => {
+      save();
+      error("");
     });
     renderWording();
     document.fonts.ready.then(() => {
@@ -279,6 +351,31 @@ export function initializeQuickEditor(
     } else scope.navigate("/cart/", replace);
   }
   scope.listen(dialog, "click", (event) => {
+    const layer = event.target.closest(
+      "#editor-art .studio-object[data-layer]",
+    );
+    if (layer && !layer.closest(".invitation-page-outgoing")) {
+      const id = layer.dataset.layer;
+      const date = datePlacements.get(id);
+      const input =
+        $(`#quick-template-${CSS.escape(id)}`) ||
+        (date &&
+          $(`#personalize-form [data-date-group="${CSS.escape(date.group)}"]`));
+      if (input) {
+        try {
+          steps.reveal(input.closest(".quick-section"));
+        } catch (e) {
+          error(e.message);
+          return;
+        }
+        input.focus({ preventScroll: true });
+        input
+          .closest(".editor-field")
+          .scrollIntoView({ block: "center", behavior: "instant" });
+        if (input.tagName === "TEXTAREA") input.select();
+      }
+      return;
+    }
     const picker = event.target
       .closest(".editor-date")
       ?.querySelector('input[type="date"]');
@@ -286,6 +383,10 @@ export function initializeQuickEditor(
     try {
       picker.showPicker?.();
     } catch {}
+  });
+  scope.listen(dialog, "focusin", (event) => {
+    if (event.target.closest("#personalize-form"))
+      steps?.preview(event.target.closest(".quick-section"));
   });
   scope.listen(dialog, "input", (event) => {
     const group = event.target.dataset.dateGroup;
@@ -335,7 +436,16 @@ export function initializeQuickEditor(
   scope.listen(dialog, "submit", async (event) => {
     if (event.target.id !== "personalize-form") return;
     event.preventDefault();
-    if (cartConfirmed || committing) return;
+    if (committing) return;
+    if (!steps.final) {
+      try {
+        steps.advance();
+      } catch (e) {
+        error(e.message);
+      }
+      return;
+    }
+    if (cartConfirmed || event.submitter !== $("[data-quick-add]")) return;
     committing = true;
     const button = $("[data-quick-add]");
     button.disabled = true;
@@ -367,7 +477,15 @@ export function initializeQuickEditor(
     const button = event.target.closest("button");
     if (!button) return;
     try {
+      if (button.hasAttribute("data-step-index")) {
+        steps.navigate(Number(button.dataset.stepIndex));
+        return;
+      }
       if (button.hasAttribute("data-quick-back")) {
+        if (steps.index) {
+          steps.navigate(steps.index - 1);
+          return;
+        }
         save();
         previewItem = active;
         onBack(product, active.language);

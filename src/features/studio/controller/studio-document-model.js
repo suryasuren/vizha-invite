@@ -394,7 +394,7 @@ export function createDocumentModel() {
       .join("");
   }
   function markup(doc, editable = false, options = {}) {
-    return `<div class="studio-card${doc.dark ? " live-invitation-dark" : ""}" lang="${doc.language}" style="aspect-ratio:${doc.width}/${doc.height};background:${background(doc)}">${doc.fonts?.length ? `<style>${customFonts(doc)}</style>` : ""}${doc.layers.map((l) => layerMarkup(l, doc, editable, options)).join("")}<span class="invitation-watermark" aria-hidden="true"></span></div>`;
+    return `<div class="studio-card${doc.dark ? " live-invitation-dark" : ""}" lang="${doc.language}" style="--art-ratio:${doc.width / doc.height};aspect-ratio:${doc.width}/${doc.height};background:${background(doc)}">${doc.fonts?.length ? `<style>${customFonts(doc)}</style>` : ""}${doc.layers.map((l) => layerMarkup(l, doc, editable, options)).join("")}<span class="invitation-watermark" aria-hidden="true"></span></div>`;
   }
 
   return { validate, markup, layerMarkup, safeImage, background, customFonts };

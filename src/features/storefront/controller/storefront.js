@@ -1,3 +1,5 @@
+import { designsInLanguage } from "../featured-designs";
+import { initializeFeaturedPreviews } from "../featured-previews";
 import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import { notify as showNotification } from "@/lib/notifications";
 import { comingSoonMessage } from "@/lib/coming-soon";
@@ -93,6 +95,7 @@ export default function initialize(scope, services) {
   const normalizeProducts = (records) =>
     records.map((product) => ({
       ...product,
+      originalImage: product.image,
       image: assetURL(localizedImage(product, siteLanguage)),
     }));
   const featured = normalizeProducts(catalogue.products);
@@ -277,7 +280,13 @@ export default function initialize(scope, services) {
       )
       .join(
         "",
-      )}</div><p id="preview-language-note" role="status">${escapeHTML(message || `Previewing in ${locale.labels[language]}. Same design, your preferred language.`)}</p>${product?.languages?.length === 1 ? "" : `<button class="text-link" data-info="language">Suggest a language from my state ${icon("pin")}</button>`}</div>`;
+      )}</div><span id="preview-language-note" class="vz-sr-only" role="status">${escapeHTML(message || locale.labels[language])}</span></div>`;
+  }
+  let featuredPreviewId = null;
+  function featuredWording(p) {
+    return featuredPreviewId === p.id
+      ? featuredPreviews?.wording(p)
+      : undefined;
   }
   function invitationMarkup(p, language, pageIndex = 0) {
     const sample = services.InvitationPreview.content(p, language);
@@ -285,7 +294,10 @@ export default function initialize(scope, services) {
       ? services.VizhaStudio.template(
           p,
           language,
-          wording(sample, quickEditor.previewDraft(p.id, language)),
+          wording(
+            sample,
+            quickEditor.previewDraft(p.id, language) || featuredWording(p),
+          ),
           pageIndex,
         )
       : `<img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}">`;
@@ -315,6 +327,14 @@ export default function initialize(scope, services) {
   }
   scope.listen(dialog, "close", cancelPreview);
   scope.onDispose(() => clearPreviewLoading());
+  // Use artwork titles only while these catalogue names repeat the product code.
+  const previewTitles = new Map([
+    ["VI-01-0008", "Silk & Gold"],
+    ["VI-01-0009", "Murugan & Valli"],
+    ["VI-01-0010", "Temple Courtyard"],
+    ["VI-01-0011", "Lakeside Blush"],
+    ["VI-01-0012", "Saffron & Ivory"],
+  ]);
   async function showPreview(
     p,
     message,
@@ -341,17 +361,37 @@ export default function initialize(scope, services) {
       p.languages && !p.languages.includes(requested)
         ? p.languages[0]
         : requested;
+    if (source || !dialog.open)
+      featuredPreviewId = source?.hasAttribute("data-rail-open") ? p.id : null;
     if (p.id) previewLanguages.set(p.id, language);
     const occasion = occasionLabels[p.categories?.[0]];
-    const languageName = locale.labels[language] || "Tamil";
-    const pageLabel = p.pageCount
-      ? `${p.pageCount} ${p.pageCount === 1 ? "page" : "pages"}`
-      : "";
     const priceText =
       typeof p.price === "number" && Number.isFinite(p.price) && p.price >= 0
         ? priceFormatter.format(p.price).replace(/\.00$/, "")
         : "";
-    const copy = `<span class="eyebrow preview-eyebrow">${occasion ? `${escapeHTML(occasion)} · ` : ""}E-invitation</span><h2 id="dialog-title">${escapeHTML(p.name)}</h2><p class="preview-description">${escapeHTML(p.description || `A ${pageLabel ? `${p.pageCount}-page ` : ""}${languageName} ${occasion ? `${occasion.toLowerCase()} ` : ""}e-invitation you can personalize and preview before you pay.`)}</p>${p.id ? `${p.languages && p.languages.length < 2 ? "" : previewLanguageMarkup(language, message, p)}<dl class="preview-details">${occasion ? `<div><dt>Occasion</dt><dd>${escapeHTML(occasion)}</dd></div>` : ""}<div><dt>Language</dt><dd>${escapeHTML(languageName)}</dd></div>${pageLabel ? `<div><dt>Pages</dt><dd>${pageLabel}</dd></div>` : ""}<div><dt>Editing</dt><dd>Names, date, time, venue and wording</dd></div><div><dt>Preview</dt><dd>Free, before you pay</dd></div><div><dt>Delivery</dt><dd>Emailed right after payment</dd></div></dl><div class="preview-buy"><div class="preview-buy-actions"><button type="button" class="button button-primary personalize-button" data-personalize="${p.id}"><span>Personalize</span>${priceText ? `<span class="preview-cta-price">${priceText} <small>+ GST</small></span>` : ""}${icon("arrow")}</button><button type="button" class="preview-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(p.name)}" title="Save to favourites">${icon("heart")}<span class="vz-sr-only">${saved.has(p.id) ? "Saved" : "Save"}</span></button></div><p class="preview-assurance">${icon("shield")}<span>Secure Razorpay checkout</span></p></div>` : ""}`;
+    const title =
+      p.name && p.name !== p.code
+        ? p.name
+        : previewTitles.get(p.code) || `${occasion || "Digital"} Invitation`;
+    const header = `<header class="preview-heading">
+      <span class="eyebrow preview-eyebrow">${occasion ? `${escapeHTML(occasion)} · ` : ""}E-invitation</span>
+      <h2 id="dialog-title">${escapeHTML(title)}</h2>
+      ${p.code ? `<small class="preview-code">Invitation ID <span aria-hidden="true">·</span> <b>${escapeHTML(p.code)}</b></small>` : ""}
+      ${priceText ? `<div class="preview-price">${priceText} <small>+ GST</small></div>` : ""}
+    </header>`;
+    const copy = !p.id
+      ? header
+      : `${header}
+      ${p.languages && p.languages.length < 2 ? "" : previewLanguageMarkup(language, message, p)}
+      <ul class="preview-benefits">
+        <li>${icon("edit")}Edit names, dates and wording</li>
+        <li>${icon("eye")}Preview free before you pay</li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 6 9-6"/></svg>Email delivery after payment</li>
+      </ul>
+      <div class="preview-buy">
+        <button type="button" class="button button-primary personalize-button" data-personalize="${p.id}">Personalize invitation ${icon("arrow")}</button>
+        <button type="button" class="preview-save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id) ? "Unsave" : "Save"} ${escapeHTML(title)}" title="Save to favourites">${icon("heart")}<span class="vz-sr-only">${saved.has(p.id) ? "Saved" : "Save"}</span></button>
+      </div>`;
     if (p.id) {
       invitationDialog.show({
         product: p,
@@ -360,6 +400,7 @@ export default function initialize(scope, services) {
         panel: copy,
         view: "preview",
         focusTab,
+        languageMessage: message,
         renderPage:
           p.pageCount > 1
             ? (index) => invitationMarkup(p, language, index)
@@ -433,6 +474,7 @@ export default function initialize(scope, services) {
     formatPrice: (amount) => formatPrice({ price: amount }),
     fit: fitEditorWording,
     readDraft: readInvitationDraft,
+    initialWording: featuredWording,
     invitationDialog,
     onBack: (product, language) => showPreview(product, undefined, language),
   });
@@ -871,6 +913,14 @@ export default function initialize(scope, services) {
     railHref = "/e-invitations/",
     railLabel = "";
   let railRendered = false;
+  const featuredPreviews =
+    isHome && $("#featured-rail")
+      ? initializeFeaturedPreviews(scope, services, {
+          icon,
+          siteLanguage,
+          refresh: renderFeaturedRail,
+        })
+      : null;
   function matchesOccasion(p, occasion) {
     if (occasion === "all") return true;
     if (occasion === "celebrations")
@@ -880,8 +930,15 @@ export default function initialize(scope, services) {
   function renderFeaturedRail() {
     const rail = $("#featured-rail");
     if (!rail) return;
-    const matching = products.filter((p) => matchesOccasion(p, homeOccasion));
-    railItems = matching.slice(0, 10);
+    const occasionProducts = products.filter((p) =>
+      matchesOccasion(p, homeOccasion),
+    );
+    const selectedLanguage = featuredPreviews?.selectedLanguage;
+    const matching =
+      featuredPreviews?.order(occasionProducts, homeOccasion) ??
+      occasionProducts;
+    const available = designsInLanguage(products, selectedLanguage);
+    railItems = selectedLanguage ? matching : matching.slice(0, 10);
     railTotal = matching.length;
     railLabel = featuredText.designs(railTotal, homeOccasion);
     railHref = `/e-invitations/${homeOccasion === "all" ? "" : `?occasion=${homeOccasion}`}`;
@@ -898,11 +955,12 @@ export default function initialize(scope, services) {
       .querySelectorAll("[data-occasion-total]")
       .forEach(
         (label) =>
-          (label.textContent = products.filter((p) =>
+          (label.textContent = available.filter((p) =>
             matchesOccasion(p, label.dataset.occasionTotal),
           ).length),
       );
     const seeAll = $("#featured-see-all");
+    seeAll.style.display = selectedLanguage ? "none" : "";
     seeAll.href = railHref;
     seeAll.querySelector("span").innerHTML =
       `${escapeHTML(featuredText.seeAll)}<span class="fs-see-all-more">${escapeHTML(featuredText.seeAllCount(railLabel))}</span>`;
@@ -917,28 +975,35 @@ export default function initialize(scope, services) {
     if (!matching.length) {
       replaceChangedMarkup(
         rail,
-        `<li class="fs-slide">${emptyCatalogueMarkup}</li>`,
+        selectedLanguage
+          ? ""
+          : `<li class="fs-slide">${emptyCatalogueMarkup}</li>`,
       );
       $("[data-rail-prev]").disabled = true;
       $("[data-rail-next]").disabled = true;
       $("#featured-position").textContent = featuredText.noInvitations;
       $("#home-results").textContent = featuredText.noInvitations;
+      featuredPreviews?.update([]);
       railRendered = true;
       return;
     }
-    const markup =
-      railItems
-        .map(
-          (p, i) =>
-            `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" aria-label="${formatPrice(p)} ${escapeHTML(featuredText.preview)} ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(p.image, 600, 900, "(max-width: 560px) 70vw, 280px", true)} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span></button></li>`,
-        )
-        .join("") +
-      `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px", true)} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${escapeHTML(railLabel)}</strong><span>${escapeHTML(featuredText.endHint)}</span><span class="fs-end-cta">${escapeHTML(featuredText.explore)} ${icon("arrow")}</span></a></li>`;
+    let markup = railItems
+      .map((p, i) => {
+        const language = featuredPreviews?.language(p) || p.language || "ta";
+        const image = assetURL(
+          p.images?.[language] || p.originalImage || p.image,
+        );
+        return `<li class="fs-slide" data-index="${i}"><button type="button" class="fs-card" data-rail-open="${p.id}" data-card-language="${escapeHTML(language)}" aria-label="${formatPrice(p)} ${escapeHTML(featuredText.preview)} ${escapeHTML(p.name)}, ${escapeHTML(occasionLabels[p.categories?.[0]] || "Celebration")}, ${escapeHTML(locale.labels[language] || p.languageLabel)}"><span class="fs-artwork"><img ${responsiveImageAttributes(image, 600, 900, "(max-width: 560px) 70vw, 280px", true)} alt="" width="600" height="900" loading="lazy" fetchpriority="low" decoding="async"></span></button></li>`;
+      })
+      .join("");
+    if (!selectedLanguage)
+      markup += `<li class="fs-slide fs-slide-end" data-index="${railItems.length}"><a class="fs-card fs-card-end" href="${railHref}"><span class="fs-end-stack" aria-hidden="true">${extras.map((p) => `<img ${responsiveImageAttributes(p.image, 600, 900, "120px", true)} alt="" loading="lazy" fetchpriority="low" decoding="async">`).join("")}</span><strong>${escapeHTML(railLabel)}</strong><span>${escapeHTML(featuredText.endHint)}</span><span class="fs-end-cta">${escapeHTML(featuredText.explore)} ${icon("arrow")}</span></a></li>`;
     if (replaceChangedMarkup(rail, markup)) {
       railActive = -1;
       goToSlide(0, true);
       if (railRendered) scope.motion.enter(rail);
     }
+    featuredPreviews?.update(railItems);
     railRendered = true;
   }
   function slideOffset(index) {
@@ -1069,7 +1134,7 @@ export default function initialize(scope, services) {
           showPreview(
             products.find((p) => p.id === Number(card.dataset.railOpen)),
             undefined,
-            undefined,
+            card.dataset.cardLanguage,
             false,
             card,
           );
@@ -1500,6 +1565,7 @@ export default function initialize(scope, services) {
     (event) => {
       if (
         event.key === "Escape" &&
+        !dialog.hasAttribute("data-expanded-preview") &&
         !scope.querySelector(".vz-pick.is-open") &&
         (dialog.open || menu.open)
       ) {

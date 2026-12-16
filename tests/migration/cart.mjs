@@ -1,3 +1,4 @@
+import { finishEditorSteps } from "../helpers/editor-steps.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { installAxe } from "../helpers/accessibility.mjs";
@@ -66,6 +67,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page
           .locator('[data-wording="template-p1-layer-14"]')
           .fill("Ananya");
+        await finishEditorSteps(page);
         await page.locator("[data-quick-add]").click();
         await page.locator('[data-cart-state="saved"]').waitFor();
         assert.equal(new URL(page.url()).pathname, "/e-invitations/");
@@ -417,6 +419,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page
           .locator('[data-wording="template-p1-layer-14"]')
           .fill("Anika");
+        await finishEditorSteps(page);
         await page.locator("[data-quick-add]").click();
         await page.locator('[data-cart-state="saved"]').waitFor();
         assert(await page.locator("#content-dialog").isVisible());
