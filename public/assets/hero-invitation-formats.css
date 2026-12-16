@@ -1,8 +1,7 @@
 /* Reference-led storefront hero. The illustration is decorative; navigation is real HTML. */
 .vh-invite {padding:0;background:#fffaf6}
-/* One continuous scene keeps the ribbon and peach backdrop flush to the viewport. */
-.vh-invite-frame {position:relative;isolation:isolate;width:100%;margin:auto;overflow:hidden;background:#fce5dd}
-.vh-invite-scene {width:min(1440px,76%);margin-inline:auto;min-width:0;display:flex;align-items:center;position:relative;z-index:1;min-height:max(660px,calc(40vw + 60px));padding-top:var(--nav-space)}
+.vh-invite-frame {position:relative;isolation:isolate;width:100%;margin:auto;overflow:hidden;background:#fcd8cd}
+.vh-invite-scene {width:min(1440px,76%);margin-inline:auto;min-width:0;display:flex;align-items:center;position:relative;z-index:1;min-height:clamp(660px,calc(40vw + 60px),828px);padding-top:var(--nav-space)}
 .vh-invite-copy {position:relative;width:40%;margin-left:clamp(16px,1.7vw,32px);padding:24px 0;min-width:0;max-width:560px}
 .vh-invite-eyebrow {display:flex;align-items:center;gap:18px;margin:0 0 20px;color:#871e3a;font:800 10px/1.5 'Manrope',sans-serif;letter-spacing:.18em;text-transform:uppercase}
 .vh-invite-eyebrow::before,.vh-invite-eyebrow::after {content:'';height:1px;max-width:48px;flex:1;background:#d8aa73}
@@ -23,18 +22,19 @@ body[data-page] .vh-invite h1 em {display:inline-block;font-style:italic;font-we
 .vh-invite-secondary {background:#fff9f54d;color:#8c193b;border:1px solid #a84962}
 .vh-invite-secondary:hover {background:#fce9e3}
 .vh-invite-actions svg {width:19px;height:19px}
-/* The desktop artwork fills the hero; mobile gets its own uncropped product composition. */
-.vh-invite-visual {position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;pointer-events:none}
-.vh-invite-visual img {display:block;width:100%;height:100%;object-fit:inherit;object-position:inherit}
-.vh-invite :is(a,button):focus-visible {outline:3px solid #8c193b;outline-offset:4px}
-@media(min-width:1400px) {
- /* Retain the left backdrop while giving the invitation display more breathing room. */
- .vh-invite-frame::before {content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:url('hero-invitation-reference.webp') center/cover no-repeat;mask-image:linear-gradient(to right,#000 32%,transparent 48%)}
- .vh-invite-visual {inset:auto 0 0 auto;width:90%;height:auto;aspect-ratio:1983/793;object-fit:contain;mask-image:linear-gradient(to bottom,transparent,#000 12%),linear-gradient(to right,transparent 14%,#000 28%);mask-composite:intersect}
+.vh-invite-visual {position:absolute;top:calc(50% + var(--nav-space)/2);left:50%;width:min(50%,960px);transform:translateY(-50%);z-index:2}
+.vh-invite-art {display:block;position:relative;width:100%;aspect-ratio:3/2;border:0;padding:0;background:transparent;opacity:1}
+.vh-invite-art:enabled {cursor:pointer}
+.vh-invite-art img {position:absolute;inset:0;margin:auto;width:min(100%,var(--native-width,100%));height:auto;object-fit:contain;opacity:0;mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(to bottom,transparent,#000 .7%,#000 99%,transparent);mask-composite:intersect}
+.vh-invite-art img.is-visible {opacity:1}
+.vh-invite :is(a,button):focus-visible {outline:3px solid #8c193b;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference) {
+ .vh-invite-art img {transition:opacity .5s ease-in-out}
 }
-@media(min-width:1000px) and (max-width:1399px) {
- .vh-invite-visual {top:auto;bottom:0;height:auto;aspect-ratio:1983/793;object-fit:contain;mask-image:linear-gradient(to bottom,transparent,#000 12%),linear-gradient(to right,transparent 8%,#000 16%);mask-composite:intersect}
-}
+/* Conservative first-paint caps until the exact display density is available. */
+@media(min-resolution:1.6dppx) { .vh-invite-art {--native-width:768px} }
+@media(min-resolution:2.01dppx) { .vh-invite-art {--native-width:512px} }
+@media(min-resolution:3.01dppx) { .vh-invite-art {--native-width:384px} }
 @media(min-width:1000px) and (max-width:1300px) {
  .vh-invite-scene {width:calc(100% - 96px)}
  .vh-invite-copy {width:42%;margin-left:0}
@@ -46,17 +46,16 @@ body[data-page] .vh-invite h1 em {display:inline-block;font-style:italic;font-we
 @media(max-width:999px) {
  .vh-invite-frame {display:flex;flex-direction:column;padding-top:calc(var(--nav-space) + 12px)}
  .vh-invite-scene {order:1;width:100%;display:block;min-height:0;padding-top:0}
- .vh-invite-copy {width:100%;max-width:610px;margin:0 auto;padding:32px 28px 40px}
+ .vh-invite-copy {width:100%;max-width:610px;margin:0 auto;padding:12px 28px 40px}
  body[data-page] .vh-invite h1 {font-size:clamp(32px,5.8vw,44px)}
  .vh-invite-formats {max-width:none}
  .vh-invite-format {height:105px}
- /* Cropping only the empty left half retains the phone, card, laptop and both plinths. */
- .vh-invite-visual {order:0;position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1.38;object-fit:cover;object-position:right center;mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 94%,transparent);margin:0}
+ .vh-invite-visual {position:relative;inset:auto;transform:none;width:100%;margin:auto}
 }
 @media(min-width:561px) and (max-width:999px) {
  /* A compact, centred tablet composition keeps the message in the first screen. */
  .vh-invite-frame {padding-top:calc(var(--nav-space) + 4px)}
- .vh-invite-visual {width:100%;height:clamp(280px,33.5vw,335px);aspect-ratio:auto;object-position:center;mask-image:linear-gradient(to bottom,transparent,#000 8%,#000 94%,transparent)}
+ .vh-invite-visual {width:clamp(420px,50vw,502px)}
  .vh-invite-copy {max-width:680px;padding:12px 28px 32px;text-align:center}
  .vh-invite-eyebrow {justify-content:center;margin-bottom:12px}
  body[data-page] .vh-invite h1 {font-size:clamp(32px,4.3vw,38px)}
@@ -66,7 +65,7 @@ body[data-page] .vh-invite h1 em {display:inline-block;font-style:italic;font-we
  .vh-invite-actions {justify-content:center;margin-top:18px}
 }
 @media(max-width:480px) {
- .vh-invite-copy {padding:28px 20px 32px}
+ .vh-invite-copy {padding:8px 20px 32px}
  .vh-invite-eyebrow {font-size:8px;gap:9px;margin-bottom:20px;letter-spacing:.12em}
  body[data-page] .vh-invite h1 {font-size:clamp(27px,7.9vw,36px)}
  .vh-invite-lead {font-size:12.5px;line-height:1.75;margin-top:19px}
@@ -78,7 +77,6 @@ body[data-page] .vh-invite h1 em {display:inline-block;font-style:italic;font-we
  .vh-invite-actions {gap:9px;margin-top:22px}
  .vh-invite-actions a {padding-inline:13px;font-size:10px;gap:6px}
  .vh-invite-actions svg {width:16px;height:16px}
- .vh-invite-visual {margin-top:0}
 }
 @media(max-width:359px) {
  .vh-invite-copy {padding-inline:14px}

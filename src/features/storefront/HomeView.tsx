@@ -2,7 +2,7 @@ import { catalogueCount as countProducts, type Invitation } from "./cards";
 import { LiveLink } from "@/components/LiveLink";
 import { IntentLink } from "@/components/IntentLink";
 import Link from "next/link";
-import { getImageProps } from "next/image";
+import { HeroSlideshow } from "./HeroSlideshow";
 import { SiteShell } from "@/components/site/SiteShell";
 import { requestSiteLanguage } from "@/server/site-language";
 import type { HomeOccasion } from "@/lib/site-language";
@@ -20,39 +20,6 @@ const homeOccasions: HomeOccasion[] = [
 
 export async function HomeView({ products }: { products: Invitation[] }) {
   const { language, t } = await requestSiteLanguage();
-  const heroImage = (
-    src: string,
-    width: number,
-    height: number,
-    sizes: string,
-  ) =>
-    getImageProps({
-      src,
-      width,
-      height,
-      sizes,
-      alt: "",
-      loading: "eager",
-      fetchPriority: "high",
-    }).props;
-  const desktopHero = heroImage(
-    "/assets/hero-invitation-raised.webp",
-    1983,
-    793,
-    "100vw",
-  );
-  const tabletHero = heroImage(
-    "/assets/hero-tablet-ribbon.webp",
-    2172,
-    724,
-    "100vw",
-  );
-  const mainHero = heroImage(
-    "/assets/hero-invitation-reference.webp",
-    1983,
-    793,
-    "(max-width: 560px) 182vw, 90vw",
-  );
   const catalogueCount = (occasion = "all") =>
     countProducts(products, occasion);
   return (
@@ -63,27 +30,7 @@ export async function HomeView({ products }: { products: Invitation[] }) {
           {" "}
           <div className="vh-invite-frame">
             {" "}
-            <picture className="vh-invite-visual">
-              {" "}
-              <source
-                media="(min-width:1000px) and (max-width:1399px)"
-                srcSet={desktopHero.srcSet}
-                sizes={desktopHero.sizes}
-                width={1983}
-                height={793}
-              />{" "}
-              <source
-                media="(min-width:561px) and (max-width:999px)"
-                srcSet={tabletHero.srcSet}
-                sizes={tabletHero.sizes}
-                width={2172}
-                height={724}
-              />{" "}
-              <img
-                {...mainHero}
-                alt="A pink birthday invitation on a phone, a floral Tamil wedding card, a burgundy envelope and a garden wedding invitation on a laptop, arranged on ivory plinths with jasmine flowers."
-              />{" "}
-            </picture>{" "}
+            <HeroSlideshow />{" "}
             <div className="vh-invite-scene">
               {" "}
               <div className="vh-invite-copy">

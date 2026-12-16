@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { headers } from "next/headers";
-import { getImageProps } from "next/image";
 import { bundledStyles } from "@/lib/bundled-styles";
 import {
   initialRouteFonts,
@@ -40,23 +39,8 @@ export default async function RootLayout({
   await connection();
   const requestHeaders = await headers();
   const pathname = requestHeaders.get("x-vizha-pathname") || "/";
-  const hero = getImageProps({
-    src: "/assets/hero-invitation-reference.webp",
-    alt: "",
-    width: 1983,
-    height: 793,
-    sizes: "(max-width: 560px) 182vw, 90vw",
-  }).props;
   for (const font of initialRouteFonts(pathname))
     preload(font, { as: "font", type: "font/woff2", crossOrigin: "" });
-  if (pathname === "/")
-    preload(hero.src, {
-      as: "image",
-      imageSrcSet: hero.srcSet,
-      imageSizes: hero.sizes,
-      fetchPriority: "high",
-      media: "(max-width:560px), (min-width:1400px)",
-    });
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
