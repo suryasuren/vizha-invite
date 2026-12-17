@@ -21,7 +21,7 @@ body[data-page=home] .fs-heading #collection-title {margin:0;font:800 clamp(25px
 .fs-arrow {display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #e1d6d5;border-radius:50%;background:white;color:var(--maroon);cursor:pointer;transition:background .18s,color .18s}
 .fs-arrow svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
 .fs-prev svg {transform:rotate(180deg)}
-.fs-arrow:hover:not(:disabled) {background:var(--maroon);color:white;border-color:var(--maroon)}
+.fs-arrow:hover:not(:disabled) {background:var(--maroon);color:white}
 .fs-arrow:disabled {opacity:.35;cursor:default}
 .fs-stage {position:relative;min-width:0}
 .fs-rail {display:flex;gap:var(--fs-gap);align-items:stretch;margin:0;padding:6px 0 10px;list-style:none;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -121,7 +121,8 @@ html body[data-page] .fs-save[aria-pressed=true] svg {fill:currentColor}
 .fs-language-trigger {font-weight:700;justify-content:center}
 .fs-language-trigger::after {content:"";width:6px;height:6px;margin:-3px 2px 0 4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .fs-language-trigger[aria-expanded=true]::after {transform:rotate(225deg);margin-top:3px}
-.fs-language-trigger:hover,.fs-language-trigger[aria-expanded=true] {background:#fff8f5;border-color:#bc939e}
+.fs-language-trigger:hover,.fs-language-trigger[aria-expanded=true] {background:#fff8f5}
+.fs-language-trigger[aria-expanded=true] {border-color:#bc939e}
 .fs-language-panel {position:absolute;z-index:12;top:calc(100% + 8px);right:0;width:min(308px,100vw - 32px);max-height:75dvh;overflow:auto;padding:8px;border:1px solid #eadedd;border-radius:16px;background:white;box-shadow:0 12px 36px #48202d1c,0 2px 6px #48202d0a}
 .fs-language-heading {display:flex;justify-content:space-between;padding:6px 12px 10px;font-size:11px;font-weight:700}
 #fs-options button {display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:none;border-radius:9px;background:transparent;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}

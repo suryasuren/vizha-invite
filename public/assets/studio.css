@@ -46,7 +46,6 @@
 #canvas-wrap>.studio-card {width:600px;transform-origin:top left;max-width:none}
 .studio-card .studio-object {user-select:none;touch-action:none;cursor:move}
 .studio-card .studio-object.is-locked {cursor:default}
-#canvas-wrap .studio-object:hover:not(.is-locked) {outline:1px solid #681f3580}
 #canvas-wrap .studio-object.is-selected {outline:2px solid #681f35;outline-offset:2px}
 .studio-page .resize-handle {position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;min-height:14px;padding:0;border:2px solid #681f35;border-radius:2px;background:white;cursor:nwse-resize;z-index:3}
 .canvas-footer {min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px;background:#f9f7f3;color:#75676b;font-size:11px;border-top:1px solid var(--studio-line)}

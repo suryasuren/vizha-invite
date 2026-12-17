@@ -187,8 +187,6 @@
 }
 @media (hover: hover) {
   #content-dialog #editor-art .studio-object:has(.studio-text-frame):hover {
-    outline: 1px solid var(--maroon);
-    outline-offset: 2px;
     border-radius: 3px;
     background: #8c1e3920;
   }

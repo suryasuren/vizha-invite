@@ -71,7 +71,7 @@ body[data-page=home] .invitation-studio .studio-note {position:absolute;left:7%;
 .home-browse-actions svg {width:17px;height:17px}
 body[data-page] #product-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:42px 24px}
 body[data-page] :is(#product-grid,.dialog-products) .product-card {padding:0;background:none;border:0;border-radius:0;box-shadow:none;transform:none}
-body[data-page] :is(#product-grid,.dialog-products) .product-card:hover {border:0;box-shadow:none;transform:none}
+body[data-page] :is(#product-grid,.dialog-products) .product-card:hover {box-shadow:none;transform:none}
 body[data-page] :is(#product-grid,.dialog-products) .product-art {border:0;border-radius:3px;background:#f3e9df;overflow:hidden}
 body[data-page] :is(#product-grid,.dialog-products) .product-card:nth-child(4n+2) .product-art {background:#f3e8d3}
 body[data-page] :is(#product-grid,.dialog-products) .product-card:nth-child(4n+3) .product-art {background:#f0ded8}
@@ -259,7 +259,6 @@ body[data-page] .button-primary:hover,body[data-page=login] .submit-button:hover
 body[data-page] :is(#product-grid,.dialog-products) .product-card {padding:10px;background:#f5edde;border:1px solid #e8dbc7;border-radius:18px;overflow:hidden}
 body[data-page] :is(#product-grid,.dialog-products) .product-card:nth-child(4n+2) {background:#f7eae6;border-color:#ead6d0}
 body[data-page] :is(#product-grid,.dialog-products) .product-card:nth-child(4n+3) {background:#efefe5;border-color:#e1dfce}
-body[data-page] :is(#product-grid,.dialog-products) .product-card:hover {border:1px solid #d4b4be}
 body[data-page] :is(#product-grid,.dialog-products) .product-card .product-art {background:transparent}
 body[data-page] :is(#product-grid,.dialog-products) .product-details {padding:13px 7px 7px}
 body[data-page] :is(#product-grid,.dialog-products) .product-bottom {padding-top:7px;gap:8px}
@@ -325,7 +324,8 @@ body[data-page=login] .brand-story::after {background:linear-gradient(0deg,#4f1c
 #content-dialog .preview-buy .personalize-button:hover {background:#570e21}
 .preview-buy .personalize-button svg {width:18px;height:18px}
 #content-dialog .preview-save {flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #dfcfc7;border-radius:14px;background:white;color:var(--maroon);cursor:pointer}
-#content-dialog .preview-save:hover,#content-dialog .preview-save[aria-pressed=true] {background:#fae9eb;border-color:var(--maroon)}
+#content-dialog .preview-save:hover,#content-dialog .preview-save[aria-pressed=true] {background:#fae9eb}
+#content-dialog .preview-save[aria-pressed=true] {border-color:var(--maroon)}
 .preview-save[aria-pressed=true] svg {fill:currentColor}
 #content-dialog[data-expanded-preview][data-view=preview] .invitation-dialog-shell {grid-template-columns:100%;height:calc(100dvh - 36px)}
 #content-dialog[data-expanded-preview] .preview-copy {display:none}

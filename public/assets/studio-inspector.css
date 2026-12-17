@@ -111,14 +111,12 @@
 
 /* Hover, pressed, selected and focus are deliberately different. No layout motion. */
 @media(hover:hover) {
- #properties button:not(:disabled):hover {background:var(--inspector-hover);border-color:#cfbbc2;color:#681f35}
+ #properties button:not(:disabled):hover {background:var(--inspector-hover);color:#681f35}
  #properties .inspector-section>summary:hover {color:#681f35;background:#f8f3f3}
- #properties :is(input,select,textarea):not(:disabled):not([type=range]):hover {border-color:#bba7af}
- #properties input[type=range]:hover::-webkit-slider-thumb {box-shadow:0 0 0 3px #681f3512}
 }
 #properties button:not(:disabled):active {background:#e6d6dd;border-color:#a77a8b;color:#4d1428;box-shadow:inset 0 1px 2px #681f3515}
 #properties button[aria-pressed=true] {background:#681f35;border-color:#681f35;color:white;font-weight:600;box-shadow:none}
-#properties button[aria-pressed=true]:not(:disabled):hover {background:#7c3048;border-color:#7c3048;color:white}
+#properties button[aria-pressed=true]:not(:disabled):hover {background:#7c3048;color:white}
 #properties button[aria-pressed=true]:not(:disabled):active {background:#4e1528;border-color:#4e1528}
 #properties :is(button,input,select,textarea,summary):focus-visible {outline:2px solid #681f35;outline-offset:2px}
 #properties :is(input,select,textarea):focus-visible {background:#fff;border-color:#9a6377}

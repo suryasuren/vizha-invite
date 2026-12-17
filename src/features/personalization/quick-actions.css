@@ -41,7 +41,6 @@
 }
 
 #content-dialog .quick-action-buttons > [data-advanced]:hover {
-  border-color: rgb(104 31 53 / 30%);
   background: #fff;
 }
 

@@ -36,9 +36,9 @@ body[data-page] .ip-body h3 {margin:0;font:800 16px/1.3 var(--heading);letter-sp
 .ip-btn-light {background:var(--cream);color:var(--maroon-dark)}
 .ip-btn-light:hover {background:var(--white);gap:12px}
 .ip-btn-ghost {border:1px solid var(--line-strong);background:var(--white);color:var(--ink)}
-.ip-btn-ghost:hover {border-color:var(--maroon);color:var(--maroon)}
+.ip-btn-ghost:hover {color:var(--maroon)}
 .ip-end .ip-btn-ghost {border-color:rgba(255,247,233,.35);background:transparent;color:var(--cream)}
-.ip-end .ip-btn-ghost:hover {border-color:var(--cream);color:var(--white)}
+.ip-end .ip-btn-ghost:hover {color:var(--white)}
 .ip-btn:focus-visible,.ip-chips button:focus-visible,.ip-q summary:focus-visible,.ip-format:focus-visible {outline:3px solid var(--maroon);outline-offset:3px}
 .ip-end .ip-btn:focus-visible {outline-color:var(--gold-soft)}
 
@@ -47,7 +47,7 @@ body[data-page] .ip-body h3 {margin:0;font:800 16px/1.3 var(--heading);letter-sp
 .ip-chips {display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .ip-chips::-webkit-scrollbar {display:none}
 .ip-chips button {flex:none;min-height:38px;padding:0 16px;border:1px solid var(--line-strong);border-radius:999px;background:var(--white);color:var(--body);font:600 13.5px/1 var(--text);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.ip-chips button:hover {border-color:var(--maroon);color:var(--maroon)}
+.ip-chips button:hover {color:var(--maroon)}
 .ip-chips button[aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:var(--white)}
 .ip-faq-group + .ip-faq-group {margin-top:36px}
 body[data-page] .ip-faq-group h2 {margin-bottom:12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
@@ -139,7 +139,7 @@ body[data-page] .ip-prose h2:first-child {margin-top:0}
 .ip-clear-status {margin:0 !important;font-size:14px !important;color:#2f7d55 !important}
 .ip-clear .ip-btn-clear {min-height:48px;max-width:100%;gap:10px;padding:12px 18px;border:1px solid var(--maroon);border-radius:10px;background:var(--maroon);color:var(--white);text-align:left;box-shadow:0 2px 4px rgba(79,28,45,.12);transition:background .15s ease-out,border-color .15s ease-out}
 .ip-clear .ip-btn-clear svg {width:20px;height:20px;flex:none;stroke-width:1.8}
-.ip-clear .ip-btn-clear:hover {background:var(--maroon-dark);border-color:var(--maroon-dark)}
+.ip-clear .ip-btn-clear:hover {background:var(--maroon-dark)}
 .ip-clear .ip-btn-clear:active {box-shadow:none}
 .ip-clear .ip-btn-clear:focus-visible {outline:3px solid var(--maroon);outline-offset:4px}
 @media (prefers-reduced-motion:reduce) {
@@ -288,7 +288,6 @@ body[data-page] .ip-faq-group .ip-faq-head h2 {font:700 12px/1 var(--text);lette
 .ip-faq-list .ip-q summary i,.ip-faq-list .ip-q[open] summary i {width:10px;height:10px;margin-right:4px;border-radius:0;background:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px)}
 .ip-faq-list .ip-q summary i::before,.ip-faq-list .ip-q summary i::after {display:none}
 .ip-faq-list .ip-q[open] summary i {border-color:var(--maroon);transform:rotate(-135deg) translate(-2px,-2px)}
-.ip-faq-list .ip-q summary:hover i {border-color:var(--maroon)}
 .ip-faq-list .ip-q[open] {background:#fdfaf6;box-shadow:none}
 .ip-faq-list .ip-q[open] summary {color:var(--maroon)}
 .ip-faq-list .ip-a {padding:0 48px 20px 22px}
@@ -324,7 +323,7 @@ body[data-page] .ip-body .fq-side h2 {margin:0;font:800 21px/1.2 var(--heading);
 .fq-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fq-card {position:relative;padding:22px 22px 20px;border-radius:18px;background:var(--white);box-shadow:0 0 0 .5px var(--line);transition:transform .2s,box-shadow .2s}
 .fq-card::before {content:"\201C";position:absolute;top:10px;right:18px;font:800 46px/1 var(--heading);color:rgba(184,137,63,.25)}
-.fq-card:hover {transform:translateY(-2px);box-shadow:0 0 0 .5px var(--line-strong),0 18px 34px -24px rgba(43,32,38,.5)}
+.fq-card:hover {transform:translateY(-2px);box-shadow:0 0 0 .5px var(--line),0 18px 34px -24px rgba(43,32,38,.5)}
 body[data-page] .ip-body .fq-card h3 {margin:0 28px 8px 0;font:800 16.5px/1.35 var(--heading);letter-spacing:-.01em;color:var(--ink)}
 .fq-card p {margin:0 !important;font-size:15px !important;line-height:1.6;color:var(--body)}
 .fq-cards .fq-card:only-child,.fq-cards .fq-card:last-child:nth-child(odd) {grid-column:1 / -1}
@@ -379,7 +378,7 @@ body[data-page] [data-info-page="about"] #who-we-are > h2 {font-size:24px;color:
 [data-info-page="about"] .ip-document-copy [id] {scroll-margin-top:24px}
 .ip-about-actions {display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:20px}
 .ip-about-browse {display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 20px;border:1px solid var(--maroon);border-radius:10px;background:var(--maroon);color:var(--white);font:700 14px/1.5 var(--text);text-decoration:none}
-.ip-about-browse:hover {background:var(--maroon-dark);border-color:var(--maroon-dark)}
+.ip-about-browse:hover {background:var(--maroon-dark)}
 .ip-about-help {display:inline-flex;align-items:center;min-height:44px;color:var(--maroon);font-size:14px;font-weight:600;text-decoration:none;}
 .ip-about-actions a:focus-visible {outline:3px solid var(--maroon);outline-offset:4px}
 @media (max-width:620px) {

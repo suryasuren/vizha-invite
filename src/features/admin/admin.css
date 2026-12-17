@@ -1366,7 +1366,6 @@ body[data-page="admin"] {
     box-shadow 0.15s;
 }
 .admin-card:hover {
-  border-color: #dcd2d7;
   box-shadow: 0 8px 24px #29141e14;
 }
 .admin-card-art {
