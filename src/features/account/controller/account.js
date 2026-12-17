@@ -10,7 +10,7 @@ const price = new Intl.NumberFormat("en-IN", {
   currency: "INR",
   maximumFractionDigits: 2,
 });
-export default function initialize(scope) {
+export default function initialize(scope, onCatalogue) {
   const $ = (selector) => scope.querySelector(selector);
   const icon = (name) =>
     `<svg aria-hidden="true"><use href="#account-${name}"/></svg>`;
@@ -28,16 +28,13 @@ export default function initialize(scope) {
     );
   const savedKey = "vow-and-bloom-saved-v1";
   const views = {
-    profile: ["The details that make this space yours.", "Your profile"],
-    saved: ["A few favourites. One perfect invitation.", "Saved designs"],
-    orders: [
-      "Your celebrations, with every detail accounted for.",
-      "Order history",
-    ],
+    profile: "Your profile",
+    saved: "Saved designs",
+    orders: "Order history",
   };
   let saved = readSaved();
   let products = [];
-  let loaded = false;
+  let catalogueFailed = false;
   let loading = false;
   let removedId = null;
   let undoTimer;
@@ -80,37 +77,22 @@ export default function initialize(scope) {
       : key === "invitations"
         ? "orders"
         : "profile";
-    scope.querySelectorAll("[data-view]").forEach((link) => {
-      if (link.dataset.view === view) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    });
-    const tabs = $(".account-tabs");
-    const active = tabs.querySelector('[aria-current="page"]');
-    if (tabs.scrollWidth > tabs.clientWidth) {
-      const bounds = tabs.getBoundingClientRect();
-      const selected = active.getBoundingClientRect();
-      if (selected.left < bounds.left)
-        tabs.scrollLeft += selected.left - bounds.left - 4;
-      else if (selected.right > bounds.right)
-        tabs.scrollLeft += selected.right - bounds.right + 4;
-    }
-    scope
-      .querySelectorAll("[data-panel]")
-      .forEach((panel) => (panel.hidden = panel.dataset.panel !== view));
-    $("#page-eyebrow").textContent = views[view][0];
-    $("#page-title").textContent = views[view][1];
-    document.title = `${views[view][1].replace(/\.$/, "")} — Vizha Invites`;
+    const dashboard = view === "profile";
+    $("#dashboard-greeting").hidden = !dashboard;
+    $("#page-eyebrow").hidden = !dashboard;
+    $('[data-view="profile"]').hidden = dashboard;
+    $("#account-section-title").hidden = dashboard;
+    $("#account-section-title").textContent = views[view];
+    for (const panel of scope.querySelectorAll("[data-panel]"))
+      panel.hidden = panel.dataset.panel !== view;
+    document.title = views[view] + " — Vizha Invites";
     if (currentView && currentView !== view)
       scope.motion.enter($(`[data-panel="${view}"]`));
     currentView = view;
     if (focus) {
-      $("#page-title").focus({
-        preventScroll: true,
-      });
+      $("#page-title").focus({ preventScroll: true });
+      $("#page-title").scrollIntoView({ block: "nearest" });
     }
-  }
-  function emptyShortlist() {
-    return `<div class="shortlist-empty"><img class="account-empty-art" ${responsiveImageAttributes("/assets/catalogue-lotus.png", 1536, 1024, "150px")} width="150" height="105" loading="lazy" decoding="async" alt=""><h3>Keep a little inspiration.</h3><p>Save the invitations you love with a tap of the heart. They’ll be waiting here when you’re ready.</p><a class="button button-primary" href="/e-invitations/">Explore invitations ${icon("arrow")}</a></div>`;
   }
   function card(p) {
     const name = escapeHTML(p.name);
@@ -119,33 +101,53 @@ export default function initialize(scope) {
       assetURL(p.image),
       600,
       900,
-      "(max-width: 700px) 40vw, (max-width: 1000px) 30vw, 260px",
+      "(max-width: 600px) 64px, 96px",
     );
-    return `<article class="saved-design"><a class="saved-art" href="${link}" aria-label="View ${name}"><img ${image} alt="${name}" width="600" height="900" loading="lazy" decoding="async"></a><h3><a href="${link}">${name}</a></h3><small>${escapeHTML(p.languageLabel)} · ${escapeHTML(price.format(p.price).replace(/\.00$/, ""))}</small><div class="saved-actions"><a href="${link}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a><button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs">${icon("heart")}</button></div></article>`;
+    return `<article class="saved-design">
+      <a class="saved-art" href="${link}" aria-label="View ${name}"><img ${image} alt="" width="600" height="900" loading="lazy" decoding="async"></a>
+      <div class="saved-info">
+        <h3><a href="${link}">${name}</a></h3>
+        <small>${escapeHTML(p.languageLabel)} · ${escapeHTML(price.format(p.price).replace(/\.00$/, ""))}</small>
+      </div>
+      <div class="saved-actions">
+        <a class="saved-primary" href="${link}" aria-label="Preview ${name}">Preview ${icon("arrow")}</a>
+        <button type="button" data-remove="${p.id}" aria-label="Remove ${name} from saved designs" title="Remove from favourites">${icon("heart")}</button>
+      </div>
+    </article>`;
   }
   function render() {
-    scope
-      .querySelectorAll("[data-saved-count]")
-      .forEach((el) => (el.textContent = saved.size));
+    const badge = $(".saved-count");
+    badge.textContent = saved.size;
+    badge.hidden = !saved.size;
+    $(".shortlist-empty").hidden = saved.size > 0;
+    $("#saved-collection").hidden = !saved.size;
+    const list = $("#saved-designs");
+    if (!saved.size) {
+      list.innerHTML = "";
+      return;
+    }
     $("#saved-summary").textContent =
-      `${saved.size} saved design${saved.size === 1 ? "" : "s"}`;
-    if (!loaded) return;
+      `${saved.size} favourite${saved.size === 1 ? "" : "s"}`;
+    if (loading) {
+      list.innerHTML = skeletonMarkup("saved", Math.min(6, saved.size));
+      return;
+    }
+    if (catalogueFailed) {
+      list.innerHTML =
+        '<div class="notice">We couldn’t load the designs. Your saved list is still here.<button type="button" class="button button-outline" data-retry>Try again</button></div>';
+      return;
+    }
     const selected = products.filter((p) => saved.has(p.id));
     const missing = saved.size - selected.length;
     const missingNotice = missing
       ? `<p class="notice">${missing} saved design${missing === 1 ? " is" : "s are"} no longer listed in the current collection. Your saved list has been kept.</p>`
       : "";
-    $("#saved-designs").innerHTML = saved.size
-      ? missingNotice + selected.map(card).join("")
-      : emptyShortlist();
+    list.innerHTML = missingNotice + selected.map(card).join("");
   }
   async function loadCatalogue() {
     if (loading) return;
     loading = true;
-    for (const container of ["#saved-designs"])
-      $(container).innerHTML = saved.size
-        ? skeletonMarkup("saved", Math.min(6, saved.size))
-        : emptyShortlist();
+    render();
     try {
       const data = await fetchCatalogue(scope);
       if (scope.disposed) return;
@@ -157,17 +159,15 @@ export default function initialize(scope) {
           typeof p.languageLabel === "string" &&
           typeof p.image === "string",
       );
-      loaded = true;
-      render();
+      catalogueFailed = false;
+      onCatalogue?.(products);
     } catch {
       if (scope.disposed) return;
-      notify("We couldn’t load the designs. Please try again.");
-      loaded = false;
-      for (const container of ["#saved-designs"])
-        $(container).innerHTML =
-          '<div class="notice">We couldn’t load the designs. Your saved list is still here.<button type="button" class="button button-outline" data-retry>Try again</button></div>';
+      if (saved.size) notify("We couldn’t load the designs. Please try again.");
+      catalogueFailed = true;
     } finally {
       loading = false;
+      if (!scope.disposed) render();
     }
   }
   scope.listen(document, "click", (event) => {
@@ -213,6 +213,46 @@ export default function initialize(scope) {
       preventScroll: true,
     });
   });
+  // The account uses its own saved-design panel, without mounting the storefront editor.
+  const menu = $("#menu-dialog");
+  const toggle = $(".menu-toggle");
+  scope.listen(toggle, "click", () => {
+    menu.showModal();
+    toggle.setAttribute("aria-expanded", "true");
+    document.body.classList.add("dialog-open");
+  });
+  scope.listen(menu, "close", () => {
+    toggle.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("dialog-open");
+  });
+  scope.listen(menu, "click", (event) => {
+    if (event.target.closest("a, [data-close]") || event.target === menu)
+      menu.close();
+  });
+  scope.listen($(".saved-trigger"), "click", () => {
+    if (location.hash === "#saved") route(true);
+    else location.hash = "saved";
+  });
+  for (const link of scope.querySelectorAll(
+    'a[href="/account/"], a[href="/account/#saved"]',
+  )) {
+    scope.listen(link, "click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      const hash = link.hash || "#profile";
+      if (location.hash === hash) route(true);
+      else location.hash = hash;
+    });
+  }
+  for (const link of scope.querySelectorAll("a[data-info]")) {
+    scope.listen(link, "click", (event) => {
+      event.preventDefault();
+      scope.navigate(
+        link.dataset.info === "language" ? "/#languages" : "/#invitation-steps",
+      );
+    });
+  }
   scope.listen(window, "hashchange", () => route(true));
   scope.listen(window, "storage", (event) => {
     if (event.key === savedKey || event.key === null) {
@@ -235,14 +275,12 @@ export default function initialize(scope) {
         return;
       event.target.hidden = true;
       const fallback = document.createElement("span");
-      fallback.textContent =
-        "Artwork unavailable. Open the design to try again.";
+      fallback.textContent = "No preview";
       fallback.className = "art-fallback";
       event.target.parentElement.append(fallback);
     },
     true,
   );
   route();
-  render();
   loadCatalogue();
 }

@@ -1,3 +1,7 @@
+import { IconLibrary } from "@/components/site/IconLibrary";
+import { MenuDialog } from "@/components/site/MenuDialog";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import Link from "next/link";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { checkoutStates } from "@/features/cart/checkout-options.js";
@@ -7,17 +11,7 @@ const symbols: Record<string, React.ReactNode> = {
   heart: (
     <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
   ),
-  user: (
-    <>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-    </>
-  ),
-  bag: (
-    <>
-      <path d="M5 7h14l2 14H3ZM8 8V6a4 4 0 0 1 8 0v2" />
-    </>
-  ),
+  chevron: <path d="m9 5 7 7-7 7" />,
   receipt: (
     <>
       <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
@@ -41,11 +35,6 @@ const symbols: Record<string, React.ReactNode> = {
   download: (
     <>
       <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
-    </>
-  ),
-  logout: (
-    <>
-      <path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4" />
     </>
   ),
 };
@@ -82,127 +71,138 @@ export function AccountView({
     ? user.image
     : "";
   return (
-    <div className="account-page">
-      <a className="skip-link" href="#page-title">
+    <>
+      <IconLibrary />
+      <a className="skip-link" href="#main">
         Skip to account content
       </a>
-      <svg className="symbols" aria-hidden="true">
-        <defs>
-          {Object.entries(symbols).map(([name, paths]) => (
-            <symbol key={name} id={`account-${name}`} viewBox="0 0 24 24">
-              {paths}
-            </symbol>
-          ))}
-        </defs>
-      </svg>
-      <header className="account-header">
-        <Link
-          className="account-brand"
-          href="/"
-          aria-label="Vizha Invites home"
-        >
-          <img
-            src="/assets/vizha-p7-emblem.png"
-            alt=""
-            width={32}
-            height={36}
-          />
-          <span>
-            Vizha <strong>Invites</strong>
-          </span>
-        </Link>
-        <nav className="account-header-links" aria-label="Main navigation">
-          <Link href="/e-invitations/">Explore invitations</Link>
-          <Link href="/cart/" aria-label="Your shopping bag">
-            <Icon name="bag" />
-            <span>Your bag</span>
-          </Link>
-        </nav>
-        <span className="account-header-current">
-          <Icon name="user" /> My account
-        </span>
-      </header>
-      <div className="account-hero">
-        <div className="account-hero-inner">
-          <p className="account-breadcrumb">
-            <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span> My account
-          </p>
-          <h1>Your celebration space.</h1>
-          <p>
-            A little home for your details, invitations and happy occasions.
-          </p>
-          <img
-            src="/assets/catalogue-lotus.png"
-            alt=""
-            width={320}
-            height={213}
-          />
-        </div>
-      </div>
-      <div className="account-layout">
-        <aside className="account-sidebar" aria-label="Account navigation">
-          <div className="account-identity">
-            <div className="account-avatar" data-avatar>
-              <span data-avatar-initials>{initials}</span>
-              <img
-                data-avatar-image
-                src={photo || undefined}
-                alt="Your profile"
-                hidden={!photo}
-                width={80}
-                height={80}
-              />
-            </div>
-            <h2 data-profile-name>{profile.name}</h2>
-            <p className="account-identity-email">{user.email}</p>
-            <span className="account-verified">
-              <Icon name="check" /> Email verified
-            </span>
-          </div>
-          <nav className="account-tabs" aria-label="Your account">
-            <a href="#profile" data-view="profile" aria-current="page">
-              <Icon name="user" />
-              <span>Profile</span>
-              <Icon name="arrow" />
+      <SiteHeader active="/account/" />
+      <main id="main" className="account-page">
+        <svg className="symbols" aria-hidden="true">
+          <defs>
+            {Object.entries(symbols).map(([name, paths]) => (
+              <symbol key={name} id={`account-${name}`} viewBox="0 0 24 24">
+                {paths}
+              </symbol>
+            ))}
+          </defs>
+        </svg>
+        <div className="account-layout">
+          <header className="dashboard-heading">
+            <p id="page-eyebrow">Your profile</p>
+            <a
+              className="dashboard-link"
+              data-view="profile"
+              href="#profile"
+              hidden
+            >
+              <Icon name="arrow" /> Back to profile
             </a>
-            <a href="#orders" data-view="orders">
-              <Icon name="receipt" />
-              <span>Order history</span>
-              <Icon name="arrow" />
-            </a>
-            <a href="#saved" data-view="saved">
-              <Icon name="heart" />
-              <span>Saved designs</span>
-              <span className="saved-badge" data-saved-count>
-                0
+            <h1 id="page-title" tabIndex={-1}>
+              <span id="dashboard-greeting">
+                Welcome back,{" "}
+                <strong data-first-name>
+                  {profile.name.trim().split(/\s+/)[0]}
+                </strong>
               </span>
-            </a>
-          </nav>
-          <div className="account-sidebar-bottom">
-            <Link href="/help/">A little help?</Link>
-            <button type="button" data-account-logout>
-              <Icon name="logout" /> Sign out
-            </button>
-          </div>
-        </aside>
-        <main id="main" className="account-main">
-          <header className="page-heading">
-            <div>
-              <h2 id="page-title" tabIndex={-1}>
-                Your profile
-              </h2>
-              <p id="page-eyebrow">The details that make this space yours.</p>
-            </div>
-            <span className="account-private">
-              <Icon name="lock" /> Just for you
-            </span>
+              <span id="account-section-title" hidden />
+            </h1>
           </header>
           <section
             data-panel="profile"
             id="panel-profile"
             aria-labelledby="page-title"
           >
+            <section
+              className="dashboard-card dashboard-personal"
+              aria-labelledby="personal-heading"
+            >
+              <div className="dashboard-card-heading">
+                <h2 id="personal-heading">Personal details</h2>
+                <button
+                  className="dashboard-link"
+                  type="button"
+                  id="profile-edit"
+                  aria-haspopup="dialog"
+                  aria-controls="profile-dialog"
+                >
+                  <svg aria-hidden="true">
+                    <use href="#i-edit" />
+                  </svg>{" "}
+                  Edit
+                </button>
+              </div>
+              <dl>
+                <div>
+                  <dt>Full name</dt>
+                  <dd data-profile-name>{profile.name}</dd>
+                </div>
+                <div>
+                  <dt>Mobile number</dt>
+                  <dd data-profile-mobile>
+                    {profile.mobile.replace(/^(\+91)(\d{10})$/, "$1 $2")}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Email address</dt>
+                  <dd>{user.email}</dd>
+                </div>
+                <div>
+                  <dt>Delivery address</dt>
+                  <dd data-profile-state>{profile.state}</dd>
+                </div>
+              </dl>
+            </section>
+            <section
+              className="dashboard-card dashboard-recent"
+              aria-labelledby="recent-heading"
+            >
+              <div className="dashboard-card-heading">
+                <h2 id="recent-heading">Recent order</h2>
+                <a className="dashboard-link" data-view="orders" href="#orders">
+                  All orders <Icon name="arrow" />
+                </a>
+              </div>
+              <div id="recent-order" aria-live="polite" aria-busy="true">
+                <div className="recent-row" aria-hidden="true">
+                  <span className="recent-thumbnail vz-skeleton-block" />
+                  <div className="recent-info">
+                    <span className="vz-skeleton-block" />
+                    <span className="vz-skeleton-block" />
+                  </div>
+                  <div className="recent-actions">
+                    <span className="vz-skeleton-block" />
+                    <span className="vz-skeleton-block" />
+                  </div>
+                </div>
+              </div>
+            </section>
+            <a
+              className="dashboard-card dashboard-favourites"
+              href="#saved"
+              data-view="saved"
+            >
+              <img
+                src="/assets/favourites-envelope.webp"
+                alt=""
+                width="576"
+                height="576"
+              />
+              <span>Favourites</span>
+              <Icon name="chevron" />
+            </a>
+          </section>
+          <dialog id="profile-dialog" aria-labelledby="edit-heading">
+            <div className="profile-dialog-heading">
+              <h2 id="edit-heading">Edit personal details</h2>
+              <button
+                type="button"
+                id="profile-close"
+                aria-label="Close editor"
+              >
+                <Icon name="close" />
+              </button>
+            </div>
             <form id="account-profile-form" className="profile-card">
               <div className="profile-photo-row">
                 <div
@@ -332,11 +332,7 @@ export function AccountView({
                 </button>
               </div>
             </form>
-            <p className="account-footnote">
-              <Icon name="lock" /> Signed in securely with email. No password to
-              remember.
-            </p>
-          </section>
+          </dialog>
           <section
             data-panel="orders"
             id="panel-orders"
@@ -364,48 +360,60 @@ export function AccountView({
           <section
             data-panel="saved"
             id="panel-saved"
+            className="dashboard-card"
             aria-labelledby="page-title"
             hidden
           >
-            <div className="saved-toolbar">
-              <span id="saved-summary">Your shortlist</span>
-              <Link href="/e-invitations/">
-                Find another favourite <Icon name="arrow" />
+            <div className="shortlist-empty" hidden>
+              <img
+                src="/assets/favourites-envelope.webp"
+                alt=""
+                width="576"
+                height="576"
+              />
+              <div>
+                <h2>No favourites yet</h2>
+                <p>
+                  Tap the heart on an invitation to save it here in this
+                  browser.
+                </p>
+              </div>
+              <Link className="saved-primary" href="/e-invitations/">
+                Explore invitations <Icon name="arrow" />
               </Link>
             </div>
-            <div id="saved-designs" className="saved-grid" aria-live="polite">
-              <LoadingSkeleton kind="saved" />
+            <div id="saved-collection">
+              <div className="dashboard-card-heading">
+                <h2 id="saved-summary">Favourites</h2>
+                <Link className="dashboard-link" href="/e-invitations/">
+                  Explore invitations <Icon name="arrow" />
+                </Link>
+              </div>
+              <div id="saved-designs" aria-live="polite">
+                <LoadingSkeleton kind="saved" />
+              </div>
+              <p className="account-footnote">
+                <Icon name="heart" /> Your favourites are saved in this browser.
+              </p>
             </div>
-            <p className="account-footnote">
-              <Icon name="heart" /> Your shortlist is saved in this browser.
-            </p>
           </section>
-        </main>
-      </div>
-      <footer className="account-footer">
-        <Link className="account-brand" href="/">
-          Vizha <strong>Invites</strong>
-        </Link>
-        <p>Made for your beautiful beginnings.</p>
-        <nav aria-label="Account footer">
-          <Link href="/help/">Help</Link>
-          <Link href="/privacy/">Privacy</Link>
-          <Link href="/terms/">Terms</Link>
-        </nav>
-      </footer>
-      <div className="undo-toast" id="undo-toast" hidden>
-        <span id="undo-message" role="status" />
-        <button id="undo-remove" type="button">
-          Undo
-        </button>
-        <button
-          id="dismiss-undo"
-          type="button"
-          aria-label="Dismiss notification"
-        >
-          <Icon name="close" />
-        </button>
-      </div>
-    </div>
+        </div>
+        <div className="undo-toast" id="undo-toast" hidden>
+          <span id="undo-message" role="status" />
+          <button id="undo-remove" type="button">
+            Undo
+          </button>
+          <button
+            id="dismiss-undo"
+            type="button"
+            aria-label="Dismiss notification"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+      </main>
+      <SiteFooter account />
+      <MenuDialog active="/account/" />
+    </>
   );
 }

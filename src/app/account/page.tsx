@@ -6,7 +6,7 @@ import type { Metadata, Viewport } from "next";
 import { PageSurface } from "@/components/PageSurface";
 import { AccountView } from "@/features/account/AccountView";
 export const metadata: Metadata = {
-  title: "Your celebration space — Vizha Invites",
+  title: "Your profile — Vizha Invites",
   description:
     "Your Vizha Invites profile, purchase history, and saved invitation designs.",
   robots: { index: false, follow: false },
@@ -22,7 +22,15 @@ export default async function Page() {
     throw error;
   }
   return (
-    <PageSurface feature="account" styles={["/account/account.css"]}>
+    <PageSurface
+      feature="account"
+      styles={[
+        "/styles.css",
+        "/assets/storefront.css",
+        "/assets/premium.css",
+        "/account/account.css",
+      ]}
+    >
       <AccountView
         user={account.user}
         profile={account.profile}
@@ -32,4 +40,4 @@ export default async function Page() {
   );
 }
 
-export const viewport: Viewport = { themeColor: "#FAF7F2" };
+export const viewport: Viewport = { themeColor: "#FFE6DF" };

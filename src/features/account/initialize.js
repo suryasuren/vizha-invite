@@ -6,7 +6,7 @@ import mountAccount from "@/features/account/controller/account.js";
 export function initialize(scope) {
   const services = {};
   initializeNetwork(scope, services);
-  mountAccount(scope, services);
-  initializeAccountData(scope);
+  const onCatalogue = initializeAccountData(scope);
+  mountAccount(scope, onCatalogue);
   initializeProfile(scope);
 }

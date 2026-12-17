@@ -780,7 +780,7 @@ await withIsolatedTestDatabase(async (env) => {
       await page.locator("#panel-profile").waitFor();
       assert.equal(
         await page.locator("#page-title").innerText(),
-        "Your profile",
+        "Welcome back, Staging",
       );
       assert.equal(
         await page.locator('#account-profile-form [name="email"]').inputValue(),

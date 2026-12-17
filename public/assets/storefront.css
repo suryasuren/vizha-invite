@@ -148,8 +148,7 @@ body[data-page=login] .brand-story .brand {color:#fff}
 body[data-page=login] .brand-story .brand small {color:#f4e5d9}
 body[data-page=account] .preview-banner {background:#f1e4dd;border-color:var(--line)}
 body[data-page=account] .account-sidebar nav a.active,body[data-page=account] .account-sidebar nav a[aria-current=page] {background:#f1e4dd;color:var(--maroon)}
-body[data-page=account] :is(.welcome-card,.settings-card,.empty-panel,.shortlist-empty,.overview-shortcuts>a) {background:#f7efe7;border-color:var(--line);box-shadow:none;border-radius:5px}
-body[data-page=account] .saved-art {background:#f3e9df;border-radius:3px}
+body[data-page=account] :is(.welcome-card,.settings-card,.empty-panel,.overview-shortcuts>a) {background:#f7efe7;border-color:var(--line);box-shadow:none;border-radius:5px}
 body[data-page=account] :is(.account-identity,.sidebar-help) {background:#f7efe7;border-color:var(--line)}
 
 @media(max-width:1100px) {

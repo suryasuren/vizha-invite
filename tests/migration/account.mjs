@@ -68,10 +68,19 @@ try {
     data: profile,
   });
   assert.equal(profileResponse.status(), 200);
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${base}/account/`);
+  await page.locator("#recent-order .recent-empty").waitFor();
+  assert.match(
+    await page.locator("#recent-order").innerText(),
+    /No orders yet/,
+  );
   const records = [];
   for (const [status, name, age] of [
-    ["paid", "VI-01-0001", 0],
     ["pending", "VI-01-0001", 1],
+    ["paid", "VI-01-0001", 0],
   ]) {
     const providerId = `order_${randomUUID().replaceAll("-", "")}`;
     const order = (
@@ -106,19 +115,47 @@ try {
         "INSERT INTO payments(order_id,provider_payment_id,amount,currency,method,status) VALUES($1,$2,29382,'INR','card','captured')",
         [order.id, `pay_${randomUUID().replaceAll("-", "")}`],
       );
-    records.push({ ...order, status });
+    records.unshift({ ...order, status });
+    if (status === "pending") {
+      await page.reload();
+      await page.locator("#recent-order .recent-view").waitFor();
+      assert.equal(
+        await page.locator(".recent-info h3").innerText(),
+        providerId,
+      );
+      assert.match(await page.locator(".recent-info").innerText(), /Pending/);
+      assert.equal(await page.locator("#recent-order [download]").count(), 0);
+    }
   }
-  const page = await context.newPage();
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(`${base}/account/`);
+  await page.reload();
   await page.locator("[data-ready=true]").waitFor();
+  const dashboard = async () => {
+    if (await page.locator('[data-view="profile"]').isVisible())
+      await page.locator('[data-view="profile"]').click();
+    await page.locator("#panel-profile").waitFor();
+  };
   assert.equal(await page.locator("[data-view]").count(), 3);
+  await page.locator("#recent-order .recent-view").waitFor();
+  assert.equal(await page.locator(".vz-header .saved-trigger").count(), 1);
+  assert.equal(
+    await page.locator(".vz-footer [data-account-logout]").count(),
+    1,
+  );
+  assert.equal(await page.locator("[data-first-name]").textContent(), "Ananya");
+  assert.equal(
+    await page.locator(".recent-download").getAttribute("href"),
+    `/downloads/invoices/${records[0].id}/`,
+  );
+  await page.locator(".recent-view").click();
+  await page.locator("#panel-orders details[open]").waitFor();
+  await dashboard();
   assert.equal(await page.locator("#profile-name").inputValue(), profile.name);
   await page.screenshot({
     path: `${directory}/profile-desktop.png`,
     fullPage: true,
   });
+  await page.locator("#profile-edit").click();
+  await page.screenshot({ path: `${directory}/edit-desktop.png` });
   await page.locator("#profile-name").fill("Ananya Raman Kumar");
   await page.locator("#profile-save").click();
   await page.waitForFunction(() =>
@@ -135,6 +172,7 @@ try {
   })
     .png()
     .toBuffer();
+  await page.locator("#profile-edit").click();
   await page.locator("#profile-photo").setInputFiles({
     name: "profile.png",
     mimeType: "image/png",
@@ -165,6 +203,7 @@ try {
     data: profile,
   });
   assert.equal(badOrigin.status(), 403);
+  await page.locator("#profile-edit").click();
   await page.locator("#profile-photo-remove").click();
   await page.locator("#profile-save").click();
   await page.waitForFunction(() =>
@@ -226,12 +265,31 @@ try {
     path: `${directory}/orders-desktop.png`,
     fullPage: true,
   });
-  await page.locator("[data-view=saved]").click();
+  await page.locator(".saved-trigger").click();
   await page.locator(".shortlist-empty").waitFor();
+  assert.equal(await page.locator("#saved-collection").isVisible(), false);
+  assert.equal(
+    await page.locator(".shortlist-empty a").getAttribute("href"),
+    "/e-invitations/",
+  );
   await page.screenshot({
     path: `${directory}/saved-empty-desktop.png`,
     fullPage: true,
   });
+  const originalViewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 850 });
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+    false,
+    "Empty favourites overflow on a narrow phone",
+  );
+  await page.screenshot({
+    path: `${directory}/saved-empty-mobile.png`,
+    fullPage: true,
+  });
+  await page.setViewportSize(originalViewport);
   await page.evaluate(() => {
     localStorage.setItem("vow-and-bloom-saved-v1", "[1]");
     window.dispatchEvent(
@@ -243,14 +301,21 @@ try {
   await page.locator(".shortlist-empty").waitFor();
   await page.locator("#undo-remove").click();
   await page.locator(".saved-design").waitFor();
+  assert.equal(await page.locator(".shortlist-empty").isVisible(), false);
+  assert.equal(await page.locator("#saved-summary").innerText(), "1 favourite");
+  assert.equal(
+    await page.locator(".saved-actions a").getAttribute("href"),
+    "/?design=1#collection",
+  );
   await page.screenshot({
     path: `${directory}/saved-desktop.png`,
     fullPage: true,
   });
-  for (const width of [1440, 768, 390, 320]) {
+  for (const width of [1920, 1440, 1280, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const view of ["profile", "orders", "saved"]) {
-      await page.locator(`[data-view=${view}]`).click();
+      await dashboard();
+      if (view !== "profile") await page.locator(`[data-view=${view}]`).click();
       await page.waitForTimeout(250);
       assert.equal(
         await page.evaluate(
@@ -265,10 +330,24 @@ try {
       });
     }
   }
+  await dashboard();
+  await page.locator(".menu-toggle").click();
+  await page.locator("#menu-dialog[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("#profile-edit").click();
+  await page.screenshot({ path: `${directory}/edit-mobile.png` });
+  await page.keyboard.press("Escape");
+  assert.equal(
+    await page
+      .locator("#profile-edit")
+      .evaluate((el) => el === document.activeElement),
+    true,
+  );
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
   for (const view of ["profile", "orders", "saved"]) {
-    await page.locator(`[data-view=${view}]`).click();
+    await dashboard();
+    if (view !== "profile") await page.locator(`[data-view=${view}]`).click();
     await page.waitForTimeout(250);
     const violations = await page.evaluate(async () =>
       (
@@ -289,6 +368,12 @@ try {
       `${view} accessibility: ${JSON.stringify(violations)}`,
     );
   }
+  await page.locator(".vz-footer a[href='/account/']").click();
+  await page.locator("#panel-profile").waitFor();
+  await page.locator(".vz-footer a[href='/account/#saved']").click();
+  await page.locator("#panel-saved").waitFor();
+  await page.locator("[data-account-logout]").click();
+  await page.waitForURL(`${base}/login/`);
   assert.deepEqual(errors, []);
   await writeFile(
     `${directory}/result.json`,

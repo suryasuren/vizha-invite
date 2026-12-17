@@ -35,5 +35,10 @@
     "/assets/studio-inspector.css"
   ],
   "login": ["/assets/storefront.css", "/login/login.css"],
-  "account": ["/account/account.css"]
+  "account": [
+    "/styles.css",
+    "/assets/storefront.css",
+    "/assets/premium.css",
+    "/account/account.css"
+  ]
 }

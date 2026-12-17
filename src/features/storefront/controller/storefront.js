@@ -1359,7 +1359,9 @@ export default function initialize(scope, services) {
       `${shown.length} design${shown.length === 1 ? "" : "s"}`;
   }
   function savedCard(p) {
-    const name = escapeHTML(p.name);
+    const name = escapeHTML(
+      p.name === p.code ? previewTitles.get(p.code) || p.name : p.name,
+    );
     const occasion = escapeHTML(
       occasionLabels[p.categories?.[0]] || "Celebration",
     );
@@ -1385,7 +1387,27 @@ export default function initialize(scope, services) {
       readInvitationDraft(p.id, language),
     );
     const language = draftLanguage || order[0];
-    return `<li class="sv-card"><button type="button" class="sv-art" data-preview="${p.id}" aria-label="Preview ${name}"><img src="${escapeHTML(p.image)}" alt="" width="600" height="900" loading="lazy" decoding="async"></button><div class="sv-info"><div class="sv-top"><h3>${name}</h3><button type="button" class="sv-remove" data-save="${p.id}" aria-pressed="true" aria-label="Remove ${name} from your shortlist" title="Remove">${icon("close")}</button></div><p class="sv-meta">${occasion} · ${escapeHTML(p.languageLabel)}</p><div class="sv-tags">${draftLanguage ? `<span class="is-draft">Draft saved</span>` : ""}<b class="sv-price">${price}</b></div><div class="sv-bottom"><div class="sv-actions"><button type="button" class="sv-ghost" data-preview="${p.id}">Preview</button><button type="button" class="sv-primary" data-personalize="${p.id}" data-personalize-language="${language}">${draftLanguage ? "Continue" : "Personalise"} ${icon("arrow")}</button></div></div></div></li>`;
+    const image = responsiveImageAttributes(
+      p.image,
+      600,
+      900,
+      "(max-width: 680px) 64px, 96px",
+    );
+    return `<li class="sv-card">
+      <button type="button" class="sv-art" data-preview="${p.id}" aria-label="Preview ${name}">
+        <img ${image} alt="" loading="lazy" decoding="async">
+      </button>
+      <div class="sv-info">
+        <h3>${name}</h3>
+        <p class="sv-meta">${occasion} · ${escapeHTML(p.languageLabel)} · ${price}</p>
+        ${draftLanguage ? '<span class="is-draft">Draft saved</span>' : ""}
+      </div>
+      <div class="sv-actions">
+        <button type="button" class="sv-ghost" data-preview="${p.id}">Preview</button>
+        <button type="button" class="sv-primary" data-personalize="${p.id}" data-personalize-language="${escapeHTML(language)}">${draftLanguage ? "Continue" : "Personalise"} ${icon("arrow")}</button>
+        <button type="button" class="sv-remove" data-save="${p.id}" aria-pressed="true" aria-label="Remove ${name} from your shortlist" title="Remove from favourites">${icon("heart")}</button>
+      </div>
+    </li>`;
   }
   async function shareShortlist() {
     const list = products.filter((p) => saved.has(p.id));
@@ -1416,13 +1438,33 @@ export default function initialize(scope, services) {
   function renderSaved() {
     const selected = products.filter((p) => saved.has(p.id));
     if (!saved.size) {
-      $("#dialog-content").innerHTML =
-        `<div class="dialog-empty">${icon("heart")}<h2 id="dialog-title">Keep a little inspiration.</h2><p>Tap the heart on an invitation to save it here. Your favourites stay in this browser for your next visit.</p><a class="button button-primary" href="#collection" data-close>Find your favourites ${icon("arrow")}</a></div>`;
+      $("#dialog-content").innerHTML = `
+        <div class="sv-empty">
+          <img class="sv-empty-art" src="/assets/favourites-envelope.webp" width="576" height="576" alt="">
+          <div>
+            <h2 id="dialog-title">No favourites yet</h2>
+            <p>Tap the heart on an invitation to save it here in this browser.</p>
+          </div>
+          <a class="sv-primary" href="#collection" data-close>Explore invitations ${icon("arrow")}</a>
+        </div>`;
       return;
     }
     const missing = saved.size - selected.length;
-    $("#dialog-content").innerHTML =
-      `<div class="dialog-content-panel sx-panel sv-panel"><div class="sv-head"><div><h2 id="dialog-title">Your shortlist <span class="sv-count">${selected.length}</span></h2></div>${selected.length ? `<button type="button" class="sv-share" data-share-shortlist>${icon("up-right")} Share shortlist</button>` : ""}</div>${missing ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}<ul class="sv-grid" role="list">${selected.map(savedCard).join("")}</ul><div class="sv-foot"><a class="sv-browse" href="/e-invitations/">Browse more designs ${icon("arrow")}</a></div></div>`;
+    $("#dialog-content").innerHTML = `
+      <div class="sv-panel">
+        <div class="sv-head">
+          <h2 id="dialog-title">Your shortlist <span class="sv-count">${selected.length}</span></h2>
+          ${selected.length ? `<button type="button" class="sv-share" data-share-shortlist aria-label="Share shortlist">${icon("up-right")} <span>Share shortlist</span></button>` : ""}
+        </div>
+        <div class="sv-list">
+          ${missing ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}
+          <ul class="sv-grid" role="list">${selected.map(savedCard).join("")}</ul>
+        </div>
+        <div class="sv-foot">
+          <small>${icon("heart")} Your favourites are saved in this browser.</small>
+          <a class="sv-browse" href="/e-invitations/">Explore invitations ${icon("arrow")}</a>
+        </div>
+      </div>`;
   }
   // Every home-page occasion has its own tab. Any other occasion reached by
   // link (e.g. ?occasion=celebrations from the home rail) gets one extra tab
@@ -1690,8 +1732,19 @@ export default function initialize(scope, services) {
         persisted ? "info" : "error",
       );
       if (dialog.open && dialog.dataset.view === "saved") {
+        const index = [...dialog.querySelectorAll(".sv-remove")].indexOf(
+          target,
+        );
+        const scrollTop = $(".sv-list")?.scrollTop || 0;
         renderSaved();
-        $(".dialog-close").focus();
+        const list = $(".sv-list");
+        if (list) list.scrollTop = scrollTop;
+        const buttons = dialog.querySelectorAll(".sv-remove");
+        (
+          buttons[Math.min(index, buttons.length - 1)] ||
+          $(".sv-empty a") ||
+          $(".dialog-close")
+        ).focus();
       }
     }
   });

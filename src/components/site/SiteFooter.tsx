@@ -9,7 +9,7 @@ const business = {
   address: "",
 };
 
-export function SiteFooter() {
+export function SiteFooter({ account = false }: { account?: boolean } = {}) {
   return (
     <>
       <div className="vz-footer-wrap">
@@ -53,9 +53,15 @@ export function SiteFooter() {
               <Link prefetch={false} href="/account/#saved">
                 Saved favourites
               </Link>
-              <Link prefetch={false} href="/login/">
-                Log in
-              </Link>
+              {account ? (
+                <button type="button" data-account-logout>
+                  Sign out
+                </button>
+              ) : (
+                <Link prefetch={false} href="/login/">
+                  Log in
+                </Link>
+              )}
               <a href="#collection" data-info="how-it-works">
                 How it works
               </a>

@@ -7,6 +7,16 @@ export function initializeProfile(scope) {
   const file = $("#profile-photo");
   const status = $("#profile-status");
   const save = $("#profile-save");
+  const dialog = $("#profile-dialog");
+  const edit = $("#profile-edit");
+  scope.listen(edit, "click", () => {
+    dialog.showModal();
+    $("#profile-name").focus();
+  });
+  scope.listen($("#profile-close"), "click", () => dialog.close());
+  scope.listen(dialog, "cancel", (event) => {
+    if (saving) event.preventDefault();
+  });
   let photo;
   let processing = false;
   let saving = false;
@@ -129,6 +139,7 @@ export function initializeProfile(scope) {
     controls.forEach((control) => {
       control.disabled = true;
     });
+    $("#profile-close").disabled = true;
     save.textContent = "Saving…";
     try {
       const result = await requestJSON(
@@ -147,6 +158,14 @@ export function initializeProfile(scope) {
       scope.querySelectorAll("[data-profile-name]").forEach((el) => {
         el.textContent = result.profile.name;
       });
+      $("[data-first-name]").textContent = result.profile.name
+        .trim()
+        .split(/\s+/)[0];
+      $("[data-profile-mobile]").textContent = result.profile.mobile.replace(
+        /^(\+91)(\d{10})$/,
+        "$1 $2",
+      );
+      $("[data-profile-state]").textContent = result.profile.state;
       const initials = result.profile.name
         .trim()
         .split(/\s+/)
@@ -161,6 +180,7 @@ export function initializeProfile(scope) {
         showPhoto(result.profile.photo);
       photo = undefined;
       feedback("Your profile has been updated.");
+      dialog.close();
       notify("Profile saved.", "success");
     } catch (error) {
       if (!scope.disposed) {
@@ -174,6 +194,7 @@ export function initializeProfile(scope) {
         controls.forEach((control) => {
           control.disabled = false;
         });
+        $("#profile-close").disabled = false;
         save.innerHTML = original;
       }
     }

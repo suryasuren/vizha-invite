@@ -12,7 +12,7 @@ export function initialRouteStyles(pathname: string) {
     ];
   if (section === "login")
     return ["/assets/storefront.css", "/login/login.css"];
-  if (section === "account") return ["/account/account.css"];
+  if (section === "account") return [...common, "/account/account.css"];
   if (section === "cart") return [...common, "/assets/cart.css"];
   if (section === "e-invitations")
     return [...common, "/assets/catalogue-gallery.css"];
@@ -41,7 +41,7 @@ export function initialRouteFonts(pathname: string) {
       : section === "login"
         ? ["latin-font-5", ...text]
         : section === "account"
-          ? []
+          ? [...text, ...brand]
           : section === "cart"
             ? ["latin-font-4", "latin-font-8", ...brand]
             : section === "e-invitations"
