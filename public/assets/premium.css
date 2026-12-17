@@ -60,7 +60,7 @@ body[data-page] .vz-nav a:hover {background:rgba(255,255,255,.75);color:var(--ma
 body[data-page] .vz-nav a[aria-current] {color:var(--maroon);background:rgba(255,255,255,.8);box-shadow:0 1px 2px rgba(43,32,38,.06)}
 body[data-page] .vz-header .header-actions.vz-actions {display:flex;align-items:center;gap:2px;margin-left:auto}
 body[data-page] .vz-actions .icon-button {position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--ink);background:none;transition:background-color .15s ease-out,color .15s ease-out}
-body[data-page] .vz-actions .icon-button:hover {background:var(--ivory);color:var(--maroon)}
+body[data-page] .vz-actions .icon-button:hover {background:transparent;color:var(--maroon)}
 body[data-page] .vz-actions .icon-button svg {width:18px;height:18px}
 body[data-page] .vz-actions .saved-count {position:absolute;top:4px;right:2px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--maroon);color:var(--white);font:700 11px/1 var(--text)}
 body[data-page] .vz-header .menu-toggle {display:none}
