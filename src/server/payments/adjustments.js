@@ -77,7 +77,13 @@ export async function adjustments(api, payment, event) {
   }
   if (!target?.startsWith("disp_")) return { refunds };
   const d = await api("disputes/" + target);
+  return { refunds, dispute: verifiedDispute(d, payment, target) };
+}
+
+export function verifiedDispute(d, payment, target) {
   if (
+    typeof target !== "string" ||
+    !/^disp_[A-Za-z0-9]{1,80}$/.test(target) ||
     d?.id !== target ||
     d.payment_id !== payment.id ||
     d.currency !== payment.currency ||
@@ -89,12 +95,9 @@ export async function adjustments(api, payment, event) {
   )
     invalid();
   return {
-    refunds,
-    dispute: {
-      id: d.id,
-      status: d.status,
-      amount: d.amount,
-      respondBy: Number.isSafeInteger(d.respond_by) ? d.respond_by : null,
-    },
+    id: d.id,
+    status: d.status,
+    amount: d.amount,
+    respondBy: Number.isSafeInteger(d.respond_by) ? d.respond_by : null,
   };
 }

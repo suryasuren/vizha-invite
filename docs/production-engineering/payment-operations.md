@@ -28,3 +28,11 @@ Local checks cover delayed authorisation, verification outage, account ownership
 The payments owner must review the production-specific key, account and storage separation, access controls, capture settings, worker capacity, dispute evidence, financial reconciliation, recovery and alert ownership. Verify refund receipts, settlement availability, actual customer notifications, delivery and bank reconciliation before launch. This release does not activate live processing.
 
 See Razorpay’s [late authorisations](https://razorpay.com/docs/payments/payments/late-authorisation/), [refund events](https://razorpay.com/docs/webhooks/refunds/), [dispute events](https://razorpay.com/docs/webhooks/disputes/) and [settlement reconciliation](https://razorpay.com/docs/api/settlements/fetch-recon/).
+
+## Staging reconciliation after migration 017
+
+The test worker checks the [Razorpay dispute list](https://razorpay.com/docs/api/disputes/fetch-all/) every 15 minutes while the service is running. It matches each dispute against the recorded capture, currency and amount. A failed or interrupted scan can retry after two minutes. Check the provider directly if a scan fails, exceeds five pages or is over 20 minutes old. Open and lost disputes still require staff review. The worker never accepts or contests a dispute. A sleeping host needs independent monitoring.
+
+On 18 December 2026 an encrypted backup passed a restore rehearsal before the staging repair. Ten missing encrypted records were reconstructed from immutable order snapshots after matching checkout fingerprints, verified owners, receipts and Razorpay test data. Two exhausted callbacks were verified again with their original attempt counts and payload hashes retained. An unpaid synthetic delivery fixture had its scheduled check archived and retired. Audit evidence is in the private staging object store under `staging-recovery-017`.
+
+One processed test refund from before migration 017 had no review receipt. Its provider payment, refund amount and settlement were independently matched. The review queue requires both the recorded verification digest and a matching settlement for this historical exception. A mismatch reopens review. No refund approval was created. This exception cannot apply to live orders.

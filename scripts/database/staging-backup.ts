@@ -51,6 +51,10 @@ try {
     );
   } else {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    // Keep the exported snapshot alive for the bounded 120s pg_dump/age pipeline.
+    await client.query(
+      "SET LOCAL idle_in_transaction_session_timeout = '135s'",
+    );
     const exported = (await client.query("SELECT pg_export_snapshot() AS id"))
       .rows[0].id;
     const snapshot = await databaseSnapshot(client);

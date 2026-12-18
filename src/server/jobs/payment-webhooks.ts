@@ -1,3 +1,4 @@
+import { scanDisputes } from "../payments/disputes";
 import { reconcileDue, dailySettlement } from "../payments/recovery";
 import { backendConfig } from "../environment";
 import { createPool, assertDatabaseIdentity } from "../database/pool";
@@ -28,13 +29,16 @@ export default async function paymentWebhooks() {
       api,
       ...commerceHooks(pool),
     });
-    const [result, checked, report] = await Promise.all([
+    const [result, checked, report, disputes] = await Promise.all([
       processWebhookBatch(
         pool,
         (event) => service.processWebhook(event),
         signal,
       ),
       reconcileDue(pool, "test", service.recheck, signal),
+      scanDisputes(pool, (path) => api(path, undefined), signal).catch(
+        () => "review",
+      ),
       dailySettlement(pool, "test", (path) => api(path, undefined)).then(
         () => "ok",
         () => "review",
@@ -47,6 +51,7 @@ export default async function paymentWebhooks() {
         ...result,
         checked,
         report,
+        disputes,
         queue,
       }),
     );

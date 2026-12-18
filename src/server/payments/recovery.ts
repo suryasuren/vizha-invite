@@ -100,8 +100,15 @@ export async function reconcileSettlement(
   for (let skip = 0; skip < 2000; skip += 100) {
     const result = (await api(
       `settlements/recon/combined?year=${year}&month=${month}&day=${date}&count=100&skip=${skip}`,
-    )) as { items: Entry[] };
-    if (!Array.isArray(result?.items) || result.items.length > 100)
+    )) as { items: Entry[]; count?: number | string; has_more?: boolean };
+    if (
+      !Array.isArray(result?.items) ||
+      result.items.length > 100 ||
+      (result.count !== undefined &&
+        String(result.count) !== String(result.items.length)) ||
+      (result.has_more !== undefined && typeof result.has_more !== "boolean") ||
+      (result.has_more && result.items.length < 100)
+    )
       throw Error("Missing settlement page.");
     for (const item of result.items) {
       const entry = parseEntry(item);
@@ -109,7 +116,7 @@ export async function reconcileSettlement(
       entries.push(entry);
       seen.add(entry.entity_id);
     }
-    if (result.items.length < 100) break;
+    if (result.items.length < 100 || result.has_more === false) break;
     if (skip === 1900)
       throw Error("Settlement requires manual reconciliation.");
   }

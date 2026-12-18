@@ -1,8 +1,9 @@
+import { scanDisputes } from "../../src/server/payments/disputes";
 import { deliveryHeld } from "../../src/server/delivery/jobs";
 import { enqueueWebhook } from "../../src/server/payments/inbox";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
@@ -190,6 +191,71 @@ test("manual refund decisions, reconciliation, settlement and customer protectio
       ).rows[0].count,
       "0",
     );
+    await t.test(
+      "missed disputes are verified, leased and escalated without changing payment totals",
+      async () => {
+        const expire = () =>
+          pool.query(
+            "UPDATE object_store SET updated_at=now()-interval '21 minutes' WHERE store='payment-operations' AND key='disputes-test'",
+          );
+        const collection = { entity: "collection", has_more: false };
+        const scan = async (items: unknown[]) => {
+          await expire();
+          return scanDisputes(pool, async () => ({
+            ...collection,
+            count: String(items.length),
+            items,
+          }));
+        };
+        const d = {
+          id: "disp_test",
+          payment_id: p.id,
+          amount: 100,
+          currency: "INR",
+          status: "action_required",
+          respond_by: 1800000000,
+        };
+        const results = await Promise.all(
+          [1, 2].map(() => scanDisputes(pool, async () => collection)),
+        );
+        assert.deepEqual(results.sort(), ["ok", "skipped"]);
+        await assert.rejects(scan([{ ...d, payment_id: "pay_unmatched" }]));
+        assert((await issues(pool)).some((x) => x.issue === "Dispute scan"));
+        await assert.rejects(scan([{ ...d, amount: 20001 }]));
+        await assert.rejects(scan([{ ...d, currency: "USD" }]));
+        await assert.rejects(scan([d, d]));
+        await scan([d]);
+        assert(
+          (await issues(pool)).some(
+            (x) =>
+              x.reference === d.id &&
+              x.issue === "Dispute · action_required" &&
+              x.due,
+          ),
+        );
+        await scan([{ ...d, status: "under_review" }]);
+        await scan([{ ...d, status: "won" }]);
+        await scan([d]);
+        assert(
+          !(await issues(pool)).some(
+            (x) => x.reference === d.id || x.issue === "Dispute scan",
+          ),
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT refunded_amount FROM payments WHERE provider_payment_id=$1",
+              [p.id],
+            )
+          ).rows[0].refunded_amount,
+          10000,
+        );
+        await expire();
+        assert((await issues(pool)).some((x) => x.issue === "Dispute scan"));
+        await scan([{ ...d, id: "disp_other", status: "lost" }]);
+        assert((await issues(pool)).some((x) => x.issue === "Dispute · lost"));
+      },
+    );
     const ac = new AbortController();
     await pool.query(
       "UPDATE orders SET check_after=now()-interval '100 days' WHERE id=$1",
@@ -243,6 +309,71 @@ test("manual refund decisions, reconciliation, settlement and customer protectio
       reconcileSettlement(pool, "test", date, async () => ({
         items: [entry, entry],
       })),
+    );
+    await t.test(
+      "truncated settlement pages preserve the last verified report",
+      async () => {
+        for (const page of [
+          { items: [], count: 1 },
+          { items: [], has_more: true },
+        ]) {
+          await assert.rejects(
+            reconcileSettlement(pool, "test", date, async () => page),
+          );
+        }
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT issue FROM settlement_entries WHERE mode='test' AND day=$1 AND entity_id=$2",
+              [date, p.id],
+            )
+          ).rows[0].issue,
+          null,
+        );
+      },
+    );
+    await t.test(
+      "historical test refunds require both the exact audit proof and a matched settlement",
+      async () => {
+        const hash = (v: string) =>
+          createHash("sha256").update(v).digest("hex");
+        const flagged = async () =>
+          (await issues(pool)).some((x) => x.reference === r.id);
+        await pool.query(
+          "UPDATE payment_refunds SET review_id=NULL WHERE id=$1",
+          [r.id],
+        );
+        const refund = {
+          ...entry,
+          entity_id: r.id,
+          type: "refund",
+          credit: 0,
+          debit: r.amount,
+          amount: r.amount,
+          fee: 0,
+          payment_id: p.id,
+        };
+        const report = async (settlement_id: string) =>
+          reconcileSettlement(pool, "test", date, async () => ({
+            items: [entry, { ...refund, settlement_id }],
+          }));
+        await report(entry.settlement_id);
+        assert(await flagged());
+        await pool.query(
+          "INSERT INTO object_store(store,key,value) VALUES('staging-recovery-017',$1,$2)",
+          [
+            "refund/" + hash(r.id),
+            hash([p.id, r.amount, entry.settlement_id].join("/")),
+          ],
+        );
+        assert(!(await flagged()));
+        await report("setl_changed");
+        assert(await flagged());
+        await pool.query(
+          "UPDATE payment_refunds SET review_id=$2 WHERE id=$1",
+          [r.id, review],
+        );
+      },
     );
     await t.test(
       "only the refunded line loses access and uncertain email sends are fenced",

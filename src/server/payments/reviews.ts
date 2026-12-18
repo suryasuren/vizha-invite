@@ -140,7 +140,22 @@ export async function issues(db: Pool | PoolClient) {
       WHERE check_failures>=3 OR check_after<now()-interval '15 minutes' OR (status='pending' AND created_at<now()-interval '15 minutes')
     UNION ALL SELECT 'Webhook delivery',event_id,received_at::text FROM payment_webhook_inbox WHERE state='dead' OR (state<>'processed' AND received_at<now()-interval '5 minutes')
     UNION ALL SELECT 'Dispute · '||status,id,respond_by::text FROM payment_disputes WHERE status NOT IN ('won','closed')
-    UNION ALL SELECT 'Refund · '||status,id,updated_at::text FROM payment_refunds WHERE status='failed' OR review_id IS NULL OR (status='pending' AND initiated_at<now()-interval '1 day')
+    UNION ALL SELECT 'Dispute scan',key,updated_at::text FROM object_store
+      WHERE store='payment-operations' AND key='disputes-test' AND (value='failed' OR updated_at<now()-CASE WHEN value='ok' THEN interval '20 minutes' ELSE interval '2 minutes' END)
+    UNION ALL SELECT 'Refund · '||status,id,updated_at::text FROM payment_refunds f
+      WHERE status='failed' OR (status='pending' AND initiated_at<now()-interval '1 day')
+      OR (review_id IS NULL AND NOT EXISTS (
+        -- A pre-ledger test refund has no review UUID. Require the audited provider
+        -- verification AND its still-matching settlement. This never grants approval.
+        SELECT 1 FROM payments p JOIN orders o ON o.id=p.order_id
+        JOIN settlement_entries e ON e.mode=o.mode AND e.entity_id=f.id
+        JOIN object_store a ON a.store='staging-recovery-017'
+          AND a.key='refund/'||encode(sha256(convert_to(f.id,'UTF8')),'hex')
+          AND a.value=encode(sha256(convert_to(f.payment_id||'/'||f.amount||'/'||e.settlement_id,'UTF8')),'hex')
+        WHERE p.provider_payment_id=f.payment_id AND o.mode='test' AND f.status='processed'
+          AND f.initiated_at<'2026-12-18T17:47:46Z' AND p.refunded_amount>=f.amount
+          AND e.kind='refund' AND e.issue IS NULL AND e.amount=f.amount
+      ))
     UNION ALL SELECT 'Approved refund awaiting verification',id::text,decided_at::text FROM refund_reviews v WHERE decision='approved' AND decided_at<now()-interval '1 hour' AND NOT EXISTS(SELECT 1 FROM payment_refunds WHERE review_id=v.id)
     UNION ALL SELECT 'Email · '||kind,reference,created_at::text FROM payment_notices WHERE state='uncertain' OR (state IN ('sending','queued') AND created_at<now()-interval '15 minutes')
     UNION ALL SELECT 'Settlement · '||issue,entity_id,day::text FROM settlement_entries WHERE issue IS NOT NULL
