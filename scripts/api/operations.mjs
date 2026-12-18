@@ -88,7 +88,7 @@ export const operations = [
     "adminTemplateStart",
     "adminUpload",
     "admin-session-origin",
-    "240 per minute per admin account.",
+    "720 per minute per admin account.",
     "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
   ],
   [
@@ -98,8 +98,18 @@ export const operations = [
     null,
     "auth",
     "admin-session-origin",
-    "240 per minute per admin account.",
-    "Discards an unfinished upload, or deletes a saved template that was never published together with its PSD and previews. A published template is refused (409): remove it from the catalogue instead.",
+    "720 per minute per admin account.",
+    "Only discards the caller's pending upload. Completed drafts are refused.",
+  ],
+  [
+    "/admin/templates/{id}/draft/",
+    "delete",
+    "adminTemplateDelete",
+    null,
+    "auth",
+    "admin-session-origin",
+    "720 per minute per admin account.",
+    "Explicitly delete a saved draft. Previously published templates cannot be deleted.",
   ],
   [
     "/admin/templates/{id}/listing/",
@@ -108,7 +118,7 @@ export const operations = [
     "adminTemplateListing",
     "auth",
     "admin-session-origin",
-    "240 per minute per admin account.",
+    "720 per minute per admin account.",
     "Removes a published template from the catalogue (listed: false) or restores it (listed: true). Customers who already have it keep it. Repeating either is a no-op.",
   ],
   [
@@ -128,7 +138,7 @@ export const operations = [
     "adminTemplateChunk",
     "adminUpload",
     "admin-session-origin",
-    "240 per minute per admin account.",
+    "720 per minute per admin account.",
     "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
   ],
   [
@@ -138,8 +148,8 @@ export const operations = [
     null,
     "adminUpload",
     "admin-session-origin",
-    "240 per minute per admin account.",
-    "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+    "10 verifications per minute per admin account.",
+    "Rechecks stored bytes, scans and validates the PSD before atomic draft creation. Idempotent.",
   ],
   [
     "/photo-uploads/",

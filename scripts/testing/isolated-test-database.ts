@@ -152,6 +152,12 @@ export async function withIsolatedTestDatabase<T>(
     VIZHA_BACKEND_TEST: "true",
     STAGING_DATABASE_ID: identity,
     STAGING_APP_ORIGIN: "http://127.0.0.1:5173",
+    STAGING_ADMIN_STORAGE_BUCKET: "",
+    VIZHA_SCHEDULER: "false",
+    PATH:
+      env.VIZHA_REAL_CLAMAV === "true"
+        ? env.PATH
+        : resolve("scripts/testing/scanner") + ":" + env.PATH,
     STAGING_RESEND_API_KEY: "",
     STAGING_EMAIL_ALLOWLIST: "",
   });

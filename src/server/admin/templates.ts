@@ -3,6 +3,8 @@ import { z } from "zod";
 import { transaction } from "../database/pool";
 import { assertDatabaseSchema } from "../database/schema";
 import { BackendError } from "../environment";
+import { verifyPSD } from "./source-verification";
+import { cleanTemplateFiles } from "./template-cleanup";
 import { adminRequestSchemas } from "./contracts.js";
 import { digest, type TemplateStorage } from "./storage";
 import { TEMPLATE_CHUNK_BYTES } from "../../features/admin/contracts";
@@ -16,6 +18,7 @@ type Upload = {
   filename: string;
   bytes: number;
   storage_scope: string;
+  source_sha256: string | null;
   state: "uploading" | "complete" | "deleting";
   parts: Record<string, { sha256: string; bytes: number }>;
   product_id: string | null;
@@ -43,7 +46,7 @@ export function priceInPaise(price: string) {
 export function validatePSD(bytes: Buffer) {
   if (
     bytes.length < 30 ||
-    bytes.toString("ascii", 0, 4) !== "8BPS" ||
+    bytes.toString("latin1", 0, 4) !== "8BPS" ||
     bytes.readUInt16BE(4) !== 1 ||
     bytes.subarray(6, 12).some(Boolean) ||
     bytes.readUInt16BE(12) < 1 ||
@@ -110,6 +113,7 @@ export async function startTemplate(
         existing.unit_amount !== amount ||
         existing.filename !== input.filename ||
         existing.bytes !== input.bytes ||
+        existing.source_sha256 !== input.sha256 ||
         existing.state === "deleting"
       )
         throw new BackendError(
@@ -118,6 +122,18 @@ export async function startTemplate(
         );
       return dto(existing);
     }
+    await rejectDuplicate(db, input.sha256);
+    if (
+      (
+        await db.query("SELECT 1 FROM admin_template_cleanup WHERE id=$1", [
+          input.id,
+        ])
+      ).rowCount
+    )
+      throw new BackendError(
+        "This upload was discarded. Start a new upload.",
+        409,
+      );
     const active = await db.query(
       "SELECT 1 FROM product_categories WHERE id=$1 AND status='active'",
       [input.categoryId],
@@ -134,7 +150,7 @@ export async function startTemplate(
         409,
       );
     const result = await db.query<Upload>(
-      "INSERT INTO admin_template_uploads(id,created_by,name,category_id,unit_amount,filename,bytes,storage_scope) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *",
+      "INSERT INTO admin_template_uploads(id,created_by,name,category_id,unit_amount,filename,bytes,storage_scope,source_sha256) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",
       [
         input.id,
         userId,
@@ -144,6 +160,7 @@ export async function startTemplate(
         input.filename,
         input.bytes,
         storage.scope,
+        input.sha256,
       ],
     );
     return dto(result.rows[0]);
@@ -171,7 +188,7 @@ export async function putTemplatePart(
   return transaction(pool, async (db) => {
     const upload = await row(db, id, true);
     owner(upload, userId, storage);
-    if (upload.state !== "uploading")
+    if (upload.state !== "uploading" || !upload.source_sha256)
       throw new BackendError(
         "This upload is no longer accepting file parts.",
         409,
@@ -195,6 +212,9 @@ export async function putTemplatePart(
         "This file differs from the original upload.",
         409,
       );
+    // A slow link can exceed the default 15s idle-in-transaction guard.
+    // Keep the per-upload lock through put + possible conflict read + readback.
+    await db.query("SET LOCAL idle_in_transaction_session_timeout='190s'");
     await storage.put(id, part, bytes);
     if (digest(await storage.read(id, part)) !== parsed.data.sha256)
       throw Error("Stored template integrity mismatch");
@@ -202,46 +222,92 @@ export async function putTemplatePart(
       sha256: parsed.data.sha256,
       bytes: bytes.length,
     };
-    await db.query("UPDATE admin_template_uploads SET parts=$2 WHERE id=$1", [
-      id,
-      JSON.stringify(upload.parts),
-    ]);
+    await db.query(
+      "UPDATE admin_template_uploads SET parts=$2,last_activity=now() WHERE id=$1",
+      [id, JSON.stringify(upload.parts)],
+    );
     return dto(upload);
   });
 }
+async function rejectDuplicate(
+  db: PoolClient,
+  sha256: string,
+  upload?: Upload,
+) {
+  const match = await db.query(
+    `SELECT p.code FROM products p JOIN admin_template_uploads u ON u.product_id=p.id
+    WHERE u.state='complete' AND (u.source_sha256=$1 OR u.preparation->>'sourceSha256'=$1 OR (u.bytes=$2 AND u.parts=$3::jsonb))
+    UNION ALL SELECT p.code FROM products p JOIN product_template_revisions r ON r.product_id=p.id
+    WHERE r.source_archive->>'sourceSha256'=$1 LIMIT 1`,
+    [sha256, upload?.bytes ?? null, upload?.parts ?? null],
+  );
+  if (match.rowCount)
+    throw new BackendError(
+      "This PSD already exists as " +
+        match.rows[0].code +
+        ". Check the library before uploading another copy.",
+      409,
+    );
+}
+
+// Coalesce a repeated request on the same server. Across instances the
+// locked recheck and unique index remain authoritative.
+let checking: { id: string; hash: string; task: Promise<void> } | undefined;
 export async function completeTemplate(
   pool: Pool,
   userId: string,
   storage: TemplateStorage,
   id: string,
 ) {
+  const upload = await row(pool, id);
+  owner(upload, userId, storage);
+  if (upload.state === "complete") return dto(upload);
+  const hash = upload.source_sha256;
+  if (
+    !hash ||
+    upload.state !== "uploading" ||
+    Object.keys(upload.parts).length !==
+      Math.ceil(upload.bytes / TEMPLATE_CHUNK_BYTES)
+  )
+    throw new BackendError(
+      "The PSD upload is incomplete. Retry the upload.",
+      409,
+    );
+  if (checking && (checking.id !== id || checking.hash !== hash))
+    throw new BackendError("Another PSD is being checked. Retry shortly.", 503);
+  if (!checking) {
+    const task = verifyPSD(storage, { ...upload, source_sha256: hash }).finally(
+      () => {
+        checking = undefined;
+      },
+    );
+    checking = { id, hash, task };
+  }
+  await checking.task;
   return transaction(pool, async (db) => {
-    const upload = await row(db, id, true);
-    owner(upload, userId, storage);
-    if (upload.state === "complete") return dto(upload);
-    const count = Math.ceil(upload.bytes / TEMPLATE_CHUNK_BYTES);
+    const current = await row(db, id, true);
+    owner(current, userId, storage);
+    if (current.state === "complete") return dto(current);
     if (
-      upload.state !== "uploading" ||
-      Object.keys(upload.parts).length !== count ||
-      Array.from({ length: count }, (_, i) => i).some(
-        (i) =>
-          upload.parts[String(i)]?.bytes !==
-          Math.min(
-            TEMPLATE_CHUNK_BYTES,
-            upload.bytes - i * TEMPLATE_CHUNK_BYTES,
-          ),
-      )
+      current.state !== "uploading" ||
+      current.source_sha256 !== hash ||
+      current.bytes !== upload.bytes ||
+      JSON.stringify(current.parts) !== JSON.stringify(upload.parts)
     )
       throw new BackendError(
-        "The PSD upload is incomplete. Retry the upload.",
+        "Upload changed during verification. Refresh and retry.",
         409,
       );
-    await db.query("SELECT finalize_admin_template($1,$2)", [id, userId]);
-    const result = await db.query<Upload>(
-      "SELECT * FROM admin_template_uploads WHERE id=$1",
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+      "admin-source:" + hash,
+    ]);
+    await rejectDuplicate(db, hash, current);
+    await db.query(
+      "UPDATE admin_template_uploads SET verified_at=now() WHERE id=$1",
       [id],
     );
-    return dto(result.rows[0]);
+    await db.query("SELECT finalize_admin_template($1,$2)", [id, userId]);
+    return dto(await row(db, id));
   });
 }
 const TEMPLATE_STATUSES = ["draft", "ready", "published", "archived"] as const;
@@ -291,7 +357,7 @@ export async function listTemplates(
       "SELECT id,name FROM product_categories WHERE status='active' ORDER BY sort_order,name",
     ),
     pool.query(
-      "SELECT id,name,state FROM admin_template_uploads WHERE created_by=$1 AND state<>'complete' ORDER BY created_at DESC LIMIT 3",
+      `SELECT id,name,state,source_sha256 AS sha256,filename,unit_amount AS "unitAmount",category_id AS "categoryId" FROM admin_template_uploads WHERE created_by=$1 AND state<>'complete' ORDER BY created_at DESC LIMIT 3`,
       [userId],
     ),
   ]);
@@ -343,15 +409,11 @@ export async function discardTemplate(
     if (upload.state === "complete")
       throw new BackendError("Saved templates cannot be discarded.", 409);
     await db.query(
-      "UPDATE admin_template_uploads SET state='deleting' WHERE id=$1",
+      "DELETE FROM admin_template_uploads WHERE id=$1 AND state<>'complete'",
       [id],
     );
   });
-  await storage.remove(id);
-  await pool.query(
-    "DELETE FROM admin_template_uploads WHERE id=$1 AND state='deleting'",
-    [id],
-  );
+  await cleanTemplateFiles(pool, storage, id);
   return { ok: true };
 }
 
@@ -393,18 +455,7 @@ export async function deleteTemplate(
   await pool
     .query("SELECT delete_admin_template($1,$2)", [id, actorId])
     .catch(lifecycleError);
-  try {
-    await storage.remove(id);
-  } catch (error) {
-    // The template is gone; only private files are left behind.
-    console.error(
-      JSON.stringify({
-        event: "admin.template.cleanup_failed",
-        id,
-        message: error instanceof Error ? error.message : String(error),
-      }),
-    );
-  }
+  await cleanTemplateFiles(pool, storage, id);
   return { ok: true };
 }
 

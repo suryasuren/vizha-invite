@@ -88,6 +88,7 @@ function wait(milliseconds, signal) {
 function longestWait(method, path) {
   const template = "^/api/admin/templates/[a-f0-9-]{36}/";
   const is = (pattern) => new RegExp(template + pattern + "$").test(path);
+  if (method === "POST" && is("complete/")) return 245000;
   if (method === "POST" && is("prepare/")) return 180000;
   if (method === "PUT" && is("chunks/(?:0|[1-9][0-9]{0,2})/")) return 90000;
   if (method !== "POST" && is("translations/")) return 120000;

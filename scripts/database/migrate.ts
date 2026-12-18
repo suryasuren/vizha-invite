@@ -117,6 +117,7 @@ try {
     "settlement_entries",
     "customer_photo_uploads",
     "admin_template_uploads",
+    "admin_template_cleanup",
     "object_store",
     "admin_translation_jobs",
     "admin_template_events",
@@ -171,6 +172,13 @@ try {
   await client.query(
     `REVOKE INSERT,UPDATE,DELETE ON deployment_identity,product_types,product_categories,products,product_category_links,product_variants,product_template_revisions,catalogue_asset_aliases FROM ${quoted}; REVOKE UPDATE,DELETE ON order_items,order_item_financials,admin_template_events FROM ${quoted}; REVOKE DELETE ON refund_reviews,payment_refunds,payment_disputes,payment_notices,settlement_entries,settlement_days FROM ${quoted}; REVOKE UPDATE ON refund_reviews FROM ${quoted}; GRANT UPDATE(decision,reviewer,decided_at) ON refund_reviews TO ${quoted}`,
   );
+  await client.query(
+    `REVOKE INSERT,DELETE,UPDATE ON admin_template_cleanup FROM ${quoted}; GRANT UPDATE(attempts,retry_at,cleaned_at) ON admin_template_cleanup TO ${quoted}; REVOKE ALL ON admin_template_codes FROM ${quoted}`,
+  );
+  for (const row of publicRoles.rows)
+    await client.query(
+      `REVOKE ALL ON admin_template_codes FROM "${row.rolname}"`,
+    );
   for (const fn of [
     "finalize_admin_template(uuid,text)",
     "publish_admin_template(uuid,text)",

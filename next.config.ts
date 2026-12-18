@@ -44,6 +44,12 @@ const config: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
+    "/api/admin/templates/*/complete": [
+      "./src/server/admin/validate-psd.mjs",
+      "./node_modules/ag-psd/**/*",
+      "./node_modules/pako/**/*",
+      "./node_modules/base64-js/**/*",
+    ],
     "/api/admin/templates/*/prepare": [
       "./src/server/admin/convert-psd.mjs",
       "./src/server/admin/psd-fonts.json",
@@ -69,7 +75,7 @@ const config: NextConfig = {
       "ui-checks/**",
       ".taste-skill/**",
       ".payment-data/**",
-      ".local/private-template-files/**",
+      ".local/**",
       ".next-backend-test/**",
       ".next-quality-test/**",
       ".git/**",

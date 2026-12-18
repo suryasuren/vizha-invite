@@ -1,3 +1,4 @@
+import { psdFixture } from "../../scripts/testing/psd-fixture";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -71,15 +72,7 @@ async function upload() {
   const categoryId = (
     await pool.query("SELECT id FROM product_categories WHERE slug='wedding'")
   ).rows[0].id;
-  const bytes = Buffer.alloc(42);
-  bytes.write("8BPS");
-  bytes.writeUInt16BE(1, 4);
-  bytes.writeUInt16BE(3, 12);
-  bytes.writeUInt32BE(600, 14);
-  bytes.writeUInt32BE(900, 18);
-  bytes.writeUInt16BE(8, 22);
-  bytes.writeUInt16BE(3, 24);
-  bytes.writeUInt32BE(ids.length, 38);
+  const bytes = psdFixture();
   await startTemplate(pool, userId, storage, {
     id,
     name: "Publication wedding " + id,
@@ -87,6 +80,7 @@ async function upload() {
     categoryId,
     filename: "source.psd",
     bytes: bytes.length,
+    sha256: digest(bytes),
   });
   await putTemplatePart(pool, userId, storage, id, 0, {
     base64: bytes.toString("base64"),

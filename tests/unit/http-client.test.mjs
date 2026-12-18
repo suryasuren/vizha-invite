@@ -523,6 +523,7 @@ test("admin uploads, translation review and publishing have their own longer dea
   };
   const template = "/api/admin/templates/11111111-1111-4111-8111-111111111111";
   for (const [path, method, timeoutMs] of [
+    [`${template}/complete/`, "POST", 245000],
     [`${template}/chunks/7/`, "PUT", 90000],
     [`${template}/translations/`, "GET", 120000],
     [`${template}/translations/`, "PUT", 120000],

@@ -40,7 +40,14 @@ const validators = {
         pattern1.test(item1["id"]) &&
         typeof item1["name"] === "string" &&
         ["uploading", "deleting"].includes(item1["state"]) &&
-        typeof item1["state"] === "string",
+        typeof item1["state"] === "string" &&
+        (typeof item1["sha256"] === "string" || item1["sha256"] === null) &&
+        typeof item1["filename"] === "string" &&
+        Number.isSafeInteger(item1["unitAmount"]) &&
+        item1["unitAmount"] <= 9007199254740991 &&
+        item1["unitAmount"] > 0 &&
+        typeof item1["categoryId"] === "string" &&
+        pattern1.test(item1["categoryId"]),
     ) &&
     Array.isArray(value["templates"]) &&
     value["templates"].length <= 20 &&
@@ -224,6 +231,11 @@ export function validateAPIResponse(path, method, data) {
   if (
     method === "DELETE" &&
     new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/$").test(path)
+  )
+    return validators.auth(data);
+  if (
+    method === "DELETE" &&
+    new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/draft/$").test(path)
   )
     return validators.auth(data);
   if (

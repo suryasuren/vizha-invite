@@ -84,6 +84,20 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
     secretAccessKey = env("SECRET_ACCESS_KEY");
   if (!endpoint.startsWith("https://") || !accessKeyId || !secretAccessKey)
     throw new BackendError("Private template storage is not configured.");
+  const url = new URL(endpoint);
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash ||
+    !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket) ||
+    (config.environment === "production" &&
+      endpoint === process.env.STAGING_ADMIN_STORAGE_ENDPOINT &&
+      bucket === process.env.STAGING_ADMIN_STORAGE_BUCKET)
+  )
+    throw new BackendError("Invalid private storage configuration.");
   const client = new S3Client({
     endpoint,
     region: env("REGION") || "auto",

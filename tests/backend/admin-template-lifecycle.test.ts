@@ -1,3 +1,4 @@
+import { psdFixture } from "../../scripts/testing/psd-fixture";
 // Deleting and archiving templates on an isolated database: a template can be
 // deleted only until it is published; after that it is archived, which takes
 // it out of the catalogue but keeps it for customers who already have it.
@@ -70,15 +71,7 @@ async function prepared() {
   const categoryId = (
     await pool.query("SELECT id FROM product_categories WHERE slug='wedding'")
   ).rows[0].id;
-  const bytes = Buffer.alloc(42);
-  bytes.write("8BPS");
-  bytes.writeUInt16BE(1, 4);
-  bytes.writeUInt16BE(3, 12);
-  bytes.writeUInt32BE(600, 14);
-  bytes.writeUInt32BE(900, 18);
-  bytes.writeUInt16BE(8, 22);
-  bytes.writeUInt16BE(3, 24);
-  bytes.writeUInt32BE(ids.length + 2000, 38);
+  const bytes = psdFixture();
   await startTemplate(pool, userId, storage, {
     id,
     name: "Lifecycle wedding " + id,
@@ -86,6 +79,7 @@ async function prepared() {
     categoryId,
     filename: "source.psd",
     bytes: bytes.length,
+    sha256: digest(bytes),
   });
   await putTemplatePart(pool, userId, storage, id, 0, {
     base64: bytes.toString("base64"),

@@ -254,7 +254,7 @@ for (const [
     "x-idempotency-policy": replay,
     "x-body-limit-bytes": input ? bodyBytes : 0,
     "x-timeout-policy": path.startsWith("/admin/")
-      ? "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+      ? "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       : path.startsWith("/photo-uploads/")
         ? "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
         : "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",

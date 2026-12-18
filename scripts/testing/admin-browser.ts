@@ -1,3 +1,4 @@
+import { psdFixture } from "./psd-fixture";
 import sharp from "sharp";
 import { digest } from "../../src/server/admin/storage";
 import nextEnv from "@next/env";
@@ -284,11 +285,46 @@ await withIsolatedTestDatabase(async (env) => {
       .getByRole("button", { name: "Retry upload" })
       .waitFor({ timeout: 60000 });
     assert.equal(failures, 5);
-    await page.getByRole("button", { name: "Retry upload" }).click();
+    await page.reload();
+    await page.getByText(/To resume, choose Add template/).waitFor();
+    await page
+      .getByRole("button", { name: "Add template", exact: true })
+      .click();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "Lotus.psd",
+      mimeType: "image/vnd.adobe.photoshop",
+      buffer: bytes,
+    });
+    const resume = page.getByRole("button", { name: "Resume upload" });
+    await resume.waitFor();
+    assert.equal(
+      await page.getByLabel("Template name").inputValue(),
+      "Lotus Wedding · browser test",
+    );
+    let replayed = false,
+      committed = false;
+    await page.route("**/api/admin/templates/*/chunks/0/", async (route) => {
+      if (route.request().method() === "PUT") replayed = true;
+      await route.continue();
+    });
+    await page.route(
+      "**/api/admin/templates/*/complete/",
+      async (route) => {
+        const response = await route.fetch({ timeout: 120000 });
+        committed = response.ok();
+        await route.abort("failed");
+      },
+      { times: 1 },
+    );
+    await resume.click();
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     await page
       .getByText("Lotus Wedding · browser test", { exact: true })
       .waitFor();
+    assert(
+      committed && !replayed,
+      "Recovered a lost completion without re-uploading the first chunk",
+    );
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 960 });
       await check(page, `library-${width}`);
@@ -625,8 +661,13 @@ await withIsolatedTestDatabase(async (env) => {
           )
         ).json()
       ).products.some((p: { code: string }) => p.code === published.code);
-    const removal = await context.request.delete(
+    const staleCancel = await context.request.delete(
       `${config.origin}/api/admin/templates/${uploadId}/`,
+      { headers: { Origin: config.origin } },
+    );
+    assert.equal(staleCancel.status(), 409);
+    const removal = await context.request.delete(
+      `${config.origin}/api/admin/templates/${uploadId}/draft/`,
       { headers: { Origin: config.origin } },
     );
     assert.equal(removal.status(), 409, "A published template is not deleted");
@@ -676,14 +717,7 @@ await withIsolatedTestDatabase(async (env) => {
     // A saved template that was never published can be deleted.
     const draftId = randomUUID(),
       draftName = "Delete me · browser test",
-      draft = Buffer.alloc(42);
-    draft.write("8BPS");
-    draft.writeUInt16BE(1, 4);
-    draft.writeUInt16BE(3, 12);
-    draft.writeUInt32BE(600, 14);
-    draft.writeUInt32BE(900, 18);
-    draft.writeUInt16BE(8, 22);
-    draft.writeUInt16BE(3, 24);
+      draft = psdFixture();
     const write = { headers: { Origin: config.origin } };
     const base = `${config.origin}/api/admin/templates/`;
     for (const [url, method, body] of [
@@ -697,6 +731,7 @@ await withIsolatedTestDatabase(async (env) => {
           categoryId: data.categories[0].id,
           filename: "delete-me.psd",
           bytes: draft.length,
+          sha256: digest(draft),
         },
       ],
       [
@@ -712,6 +747,15 @@ await withIsolatedTestDatabase(async (env) => {
       });
       assert(response.ok(), `${method} ${url}: ${response.status()}`);
     }
+    const lateCancel = await context.request.delete(
+      `${base}${draftId}/`,
+      write,
+    );
+    assert.equal(
+      lateCancel.status(),
+      409,
+      "Cancel must never delete a private draft",
+    );
     await page.getByRole("button", { name: "Refresh", exact: true }).click();
     await page
       .getByRole("button", {
@@ -756,7 +800,8 @@ await withIsolatedTestDatabase(async (env) => {
             "OTP login and wrong code",
             "guest denial",
             "modal focus/Escape",
-            "automatic upload retry, then manual retry",
+            "automatic retries and resume after refresh",
+            "lost completion response and stale cancellation",
             "12-chunk PSD integrity",
             "search/category filters",
             "private download bytes",

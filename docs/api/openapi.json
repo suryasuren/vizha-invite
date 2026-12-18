@@ -131,7 +131,7 @@
         "x-rate-policy": "6 per minute per admin account.",
         "x-idempotency-policy": "Integrity-checked PSD preparation; only one conversion per database. Safe to retry.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/{id}/publish/": {
@@ -264,7 +264,7 @@
         "x-rate-policy": "720 per minute per admin account.",
         "x-idempotency-policy": "Publish the reviewed immutable revision atomically; repeat requests are idempotent.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/{id}/translations/": {
@@ -377,7 +377,7 @@
         "x-rate-policy": "240 per minute per admin account.",
         "x-idempotency-policy": "The prepared template and the review state of each translated language.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       },
       "post": {
         "operationId": "adminTemplateTranslate",
@@ -508,7 +508,7 @@
         "x-rate-policy": "20 per 5 minutes per admin account; a daily limit for the whole site.",
         "x-idempotency-policy": "Queues one language for background translation (fixed rules, then AI with meaning checks) and returns the job. A language already queued or running returns that job.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       },
       "put": {
         "operationId": "adminTemplateTranslationSave",
@@ -639,7 +639,7 @@
         "x-rate-policy": "720 per minute per admin account.",
         "x-idempotency-policy": "Saves one language's reviewed wording over the version it was based on (updatedAt), records approvals; approval is refused while a line breaks a rule and requires the language's card image.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/{id}/translations/status/": {
@@ -752,7 +752,7 @@
         "x-rate-policy": "240 per minute per admin account.",
         "x-idempotency-policy": "Review state and latest translation job of each language, without the template document; polled while jobs run.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/session/": {
@@ -856,7 +856,7 @@
         "x-rate-policy": "240 per minute per admin account.",
         "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/": {
@@ -1004,7 +1004,7 @@
         "x-rate-policy": "240 per minute per admin account.",
         "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       },
       "post": {
         "operationId": "adminTemplateStart",
@@ -1123,10 +1123,10 @@
           }
         },
         "x-auth-policy": "admin-session-origin",
-        "x-rate-policy": "240 per minute per admin account.",
+        "x-rate-policy": "720 per minute per admin account.",
         "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/{id}/": {
@@ -1246,10 +1246,133 @@
           }
         },
         "x-auth-policy": "admin-session-origin",
-        "x-rate-policy": "240 per minute per admin account.",
-        "x-idempotency-policy": "Discards an unfinished upload, or deletes a saved template that was never published together with its PSD and previews. A published template is refused (409): remove it from the catalogue instead.",
+        "x-rate-policy": "720 per minute per admin account.",
+        "x-idempotency-policy": "Only discards the caller's pending upload. Completed drafts are refused.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
+      }
+    },
+    "/api/admin/templates/{id}/draft/": {
+      "delete": {
+        "operationId": "adminTemplateDelete",
+        "summary": "admin Template Delete",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{1,80}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/authResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "admin-session-origin",
+        "x-rate-policy": "720 per minute per admin account.",
+        "x-idempotency-policy": "Explicitly delete a saved draft. Previously published templates cannot be deleted.",
+        "x-body-limit-bytes": 0,
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/{id}/listing/": {
@@ -1379,10 +1502,10 @@
           }
         },
         "x-auth-policy": "admin-session-origin",
-        "x-rate-policy": "240 per minute per admin account.",
+        "x-rate-policy": "720 per minute per admin account.",
         "x-idempotency-policy": "Removes a published template from the catalogue (listed: false) or restores it (listed: true). Customers who already have it keep it. Repeating either is a no-op.",
         "x-body-limit-bytes": 16384,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/{id}/chunks/{part}/": {
@@ -1505,7 +1628,7 @@
         "x-rate-policy": "240 per minute per admin account.",
         "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       },
       "put": {
         "operationId": "adminTemplatePut",
@@ -1643,10 +1766,10 @@
           }
         },
         "x-auth-policy": "admin-session-origin",
-        "x-rate-policy": "240 per minute per admin account.",
+        "x-rate-policy": "720 per minute per admin account.",
         "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
         "x-body-limit-bytes": 701000,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/admin/templates/{id}/complete/": {
@@ -1766,10 +1889,10 @@
           }
         },
         "x-auth-policy": "admin-session-origin",
-        "x-rate-policy": "240 per minute per admin account.",
-        "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+        "x-rate-policy": "10 verifications per minute per admin account.",
+        "x-idempotency-policy": "Rechecks stored bytes, scans and validates the PSD before atomic draft creation. Idempotent.",
         "x-body-limit-bytes": 0,
-        "x-timeout-policy": "Browser deadline 30 seconds; request body 15 seconds; database connection 5 seconds and statement 15 seconds; each private storage call 12 seconds. Writes are retried explicitly with an immutable upload identity; completion is atomic and idempotent."
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
     "/api/photo-uploads/": {
@@ -5247,6 +5370,10 @@
             "maxLength": 180,
             "pattern": "^[^/\\\\\\x00-\\x1f<>]+\\.psd$"
           },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
           "bytes": {
             "type": "integer",
             "minimum": 30,
@@ -5259,6 +5386,7 @@
           "categoryId",
           "price",
           "filename",
+          "sha256",
           "bytes"
         ],
         "additionalProperties": false
@@ -5965,12 +6093,35 @@
                     "uploading",
                     "deleting"
                   ]
+                },
+                "sha256": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": "string"
+                },
+                "unitAmount": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "categoryId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               },
               "required": [
                 "id",
                 "name",
-                "state"
+                "state",
+                "sha256",
+                "filename",
+                "unitAmount",
+                "categoryId"
               ],
               "additionalProperties": false
             }

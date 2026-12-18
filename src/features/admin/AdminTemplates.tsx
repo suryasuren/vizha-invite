@@ -115,7 +115,7 @@ export function AdminTemplates({ email }: { email: string }) {
     setRemovalError("");
     try {
       if (kind === "delete")
-        await adminAPI(`/api/admin/templates/${template.id}/`, "DELETE");
+        await adminAPI(`/api/admin/templates/${template.id}/draft/`, "DELETE");
       else
         await adminAPI(`/api/admin/templates/${template.id}/listing/`, "POST", {
           listed: false,
@@ -391,7 +391,10 @@ export function AdminTemplates({ email }: { email: string }) {
           {data?.pending.map((p) => (
             <div className="admin-pending" key={p.id}>
               <span>
-                <strong>{p.name}</strong> · Unfinished upload
+                <strong>{p.name}</strong> ·{" "}
+                {p.sha256
+                  ? "To resume, choose Add template and select the same PSD."
+                  : "Unfinished upload"}
               </span>
               <button
                 disabled={Boolean(discarding)}
@@ -532,7 +535,11 @@ export function AdminTemplates({ email }: { email: string }) {
       {modal && (
         <AddTemplateDialog
           categories={data?.categories || []}
-          onClose={closeModal}
+          pending={data?.pending || []}
+          onClose={() => {
+            closeModal();
+            setRefresh((n) => n + 1);
+          }}
           onSaved={() => {
             closeModal();
             setPage(1);

@@ -10,6 +10,7 @@ import { adminRequestSchemas } from "./contracts.js";
 import { BackendError } from "../environment";
 import { z } from "zod";
 import { requireAdmin } from "./authorization";
+import { requireScanner } from "./source-verification";
 import { templateStorage } from "./storage";
 import {
   startTemplate,
@@ -34,6 +35,7 @@ export async function adminRoute(
     | "put"
     | "complete"
     | "read"
+    | "delete"
     | "discard"
     | "listing"
     | "prepare"
@@ -53,6 +55,7 @@ export async function adminRoute(
       "start",
       "put",
       "complete",
+      "delete",
       "discard",
       "listing",
       "prepare",
@@ -75,11 +78,13 @@ export async function adminRoute(
         await listTemplates(pool, new URL(request.url).searchParams, user.id),
       );
     storage = templateStorage(config);
-    if (action === "start")
+    if (action === "start") {
+      await requireScanner();
       return contractJSON(
         "adminUpload",
         await startTemplate(pool, user.id, storage, await readJSON(request)),
       );
+    }
     const { id, part } = await context!.params;
     const actor = { id: user.id, email: user.email };
     if (!z.uuid().safeParse(id).success)
@@ -187,27 +192,26 @@ export async function adminRoute(
           await readJSON(request, 701000),
         ),
       );
-    if (action === "complete")
+    if (action === "complete") {
+      await limitOperation(pool, config, "admin:verify", user.id);
       return contractJSON(
         "adminUpload",
         await completeTemplate(pool, user.id, storage, id),
       );
+    }
     if (action === "read")
       return contractJSON(
         "adminTemplatePart",
         await readTemplatePart(pool, storage, id, number),
       );
-    // One DELETE for both: an unfinished upload is discarded, a saved
-    // template that was never published is deleted.
-    const pending = await pool.query(
-      "SELECT 1 FROM admin_template_uploads WHERE id=$1 AND state<>'complete'",
-      [id],
-    );
+    if (action === "delete")
+      return contractJSON(
+        "auth",
+        await deleteTemplate(pool, storage, id, user.id),
+      );
     return contractJSON(
       "auth",
-      pending.rowCount
-        ? await discardTemplate(pool, user.id, storage, id)
-        : await deleteTemplate(pool, storage, id, user.id),
+      await discardTemplate(pool, user.id, storage, id),
     );
   } catch (error) {
     return apiError(error);

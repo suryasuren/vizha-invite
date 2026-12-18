@@ -1,3 +1,12 @@
+import {
+  requireScanner,
+  scanPSD,
+} from "../../src/server/admin/source-verification";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { cleanupTemplates } from "../../src/server/admin/template-cleanup";
+import { psdFixture } from "../../scripts/testing/psd-fixture";
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { randomUUID } from "node:crypto";
@@ -17,6 +26,7 @@ import {
   listTemplates,
   readTemplatePart,
   discardTemplate,
+  deleteTemplate,
   priceInPaise,
   validatePSD,
 } from "../../src/server/admin/templates";
@@ -72,7 +82,7 @@ async function fixture() {
     },
     close() {},
   };
-  const bytes = psd(TEMPLATE_CHUNK_BYTES + 43);
+  const bytes = psdFixture(512, 512);
   const input = {
     id: randomUUID(),
     name: "Lotus Wedding",
@@ -80,6 +90,7 @@ async function fixture() {
     categoryId,
     filename: "Lotus.psd",
     bytes: bytes.length,
+    sha256: digest(bytes),
   };
   const part = (n: number) => {
     const chunk = bytes.subarray(
@@ -260,6 +271,201 @@ test("admin API rejects guests, regular accounts, revoked admins and cross-origi
       .status,
     403,
   );
+  const path = process.env.PATH;
+  try {
+    process.env.PATH = "/nonexistent";
+    assert.equal((await adminRoute("start", request("POST"))).status, 503);
+  } finally {
+    process.env.PATH = path;
+  }
   delete process.env.STAGING_ADMIN_EMAILS;
   assert.equal((await adminRoute("list", request())).status, 403);
+});
+
+async function uploaded(bytes: Buffer, expected = digest(bytes)) {
+  const f = await fixture();
+  const input = { ...f.input, bytes: bytes.length, sha256: expected };
+  await startTemplate(pool, f.userId, f.storage, input);
+  for (let i = 0; i < Math.ceil(bytes.length / TEMPLATE_CHUNK_BYTES); i++) {
+    const part = bytes.subarray(
+      i * TEMPLATE_CHUNK_BYTES,
+      (i + 1) * TEMPLATE_CHUNK_BYTES,
+    );
+    await putTemplatePart(pool, f.userId, f.storage, input.id, i, {
+      sha256: digest(part),
+      base64: part.toString("base64"),
+    });
+  }
+  const complete = () => completeTemplate(pool, f.userId, f.storage, input.id);
+  const pending = async () => {
+    const r = (
+      await pool.query(
+        "SELECT state,verified_at,product_id FROM admin_template_uploads WHERE id=$1",
+        [input.id],
+      )
+    ).rows[0];
+    assert.deepEqual(r, {
+      state: "uploading",
+      verified_at: null,
+      product_id: null,
+    });
+  };
+  return { ...f, input, complete, pending };
+}
+test("malformed PSDs, forged signatures, missing hashes and oversized originals are denied", async () => {
+  const f = await fixture();
+  for (const bad of [
+    { bytes: 314572801 },
+    { sha256: undefined },
+    { filename: "../art.psd" },
+    { filename: "art.psd.exe" },
+  ]) {
+    await assert.rejects(
+      startTemplate(pool, f.userId, f.storage, { ...f.input, ...bad }),
+      { status: 400 },
+    );
+  }
+  const header = psd();
+  header[0] |= 128;
+  assert.throws(() => validatePSD(header));
+  const rle = psd();
+  rle.writeUInt16BE(1, 38);
+  for (const invalid of [psd(40), rle, psdFixture().subarray(0, -1)]) {
+    const u = await uploaded(invalid);
+    await assert.rejects(u.complete(), /damaged or unsupported/);
+    await u.pending();
+  }
+});
+test("stored corruption and incorrect client digest prevent draft creation, even with complete part metadata", async () => {
+  const a = await uploaded(psdFixture(512, 512));
+  a.files.get(a.input.id + "/1")![0] ^= 1;
+  await assert.rejects(a.complete(), /integrity check/);
+  await a.pending();
+  const b = await uploaded(psdFixture(), "a".repeat(64));
+  await assert.rejects(b.complete(), /differs from/);
+  await b.pending();
+  await assert.rejects(
+    pool.query("SELECT finalize_admin_template($1,$2)", [b.input.id, b.userId]),
+    /Upload incomplete/,
+  );
+});
+test("identical sources cannot get separate drafts, and retired codes and file keys stay reserved", async () => {
+  const bytes = psdFixture(),
+    a = await uploaded(bytes),
+    b = await uploaded(bytes);
+  const product = await a.complete();
+  const code = async (id: string | null) =>
+    (await pool.query("SELECT code FROM products WHERE id=$1", [id])).rows[0]
+      .code;
+  const old = await code(product.productId);
+  await assert.rejects(b.complete(), /already exists/);
+  await b.pending();
+  await assert.rejects(
+    startTemplate(pool, a.userId, a.storage, { ...a.input, id: randomUUID() }),
+    /already exists/,
+  );
+  await assert.rejects(discardTemplate(pool, a.userId, a.storage, a.input.id), {
+    status: 409,
+  });
+  assert.equal((await a.complete()).productId, product.productId);
+  await deleteTemplate(pool, a.storage, a.input.id, a.userId);
+  await assert.rejects(
+    startTemplate(pool, a.userId, a.storage, a.input),
+    /discarded/,
+  );
+  const next = await code((await b.complete()).productId);
+  assert(next > old);
+  await assert.rejects(
+    pool.query("DELETE FROM admin_template_codes"),
+    /permission denied/,
+  );
+});
+test("cleanup retries storage failure and retains recent uploads and completed drafts", async () => {
+  const a = await uploaded(psdFixture()),
+    b = await uploaded(psdFixture()),
+    c = await uploaded(psdFixture());
+  await c.complete();
+  await pool.query(
+    "UPDATE admin_template_uploads SET last_activity=now()-interval '8 days' WHERE id=ANY($1::uuid[])",
+    [[a.input.id, c.input.id]],
+  );
+  assert.equal(
+    await cleanupTemplates(pool, {
+      ...a.storage,
+      async remove() {
+        throw Error("test offline");
+      },
+    }),
+    1,
+  );
+  const state = async () =>
+    (
+      await pool.query(
+        "SELECT attempts,cleaned_at FROM admin_template_cleanup WHERE id=$1",
+        [a.input.id],
+      )
+    ).rows[0];
+  assert.deepEqual(await state(), { attempts: 1, cleaned_at: null });
+  await pool.query(
+    "UPDATE admin_template_cleanup SET retry_at=now() WHERE id=$1",
+    [a.input.id],
+  );
+  await cleanupTemplates(pool, a.storage);
+  assert((await state()).cleaned_at);
+  assert.equal(a.files.size, 0);
+  await b.pending();
+  assert((await readTemplatePart(pool, c.storage, c.input.id, 0)).sha256);
+});
+test("no scanner means no draft", async () => {
+  const f = await uploaded(psdFixture());
+  const old = process.env.PATH;
+  try {
+    process.env.PATH = "/nonexistent";
+    await assert.rejects(requireScanner(), { status: 503 });
+    await assert.rejects(f.complete(), { status: 503 });
+    await f.pending();
+  } finally {
+    process.env.PATH = old;
+  }
+});
+test("a cancellation during final verification cannot orphan a product", async () => {
+  const f = await uploaded(psdFixture());
+  const read = f.storage.read;
+  f.storage.read = async (id, part) => {
+    const bytes = await read(id, part);
+    await discardTemplate(pool, f.userId, f.storage, id);
+    return bytes;
+  };
+  await assert.rejects(f.complete(), { status: 404 });
+  assert.equal(
+    (
+      await pool.query("SELECT id FROM admin_template_uploads WHERE id=$1", [
+        f.input.id,
+      ])
+    ).rowCount,
+    0,
+  );
+});
+test("security scanner blocks a detection before any product is created", async () => {
+  const bytes = psdFixture();
+  bytes.write("EICAR-STANDARD-ANTIVIRUS-TEST-FILE", 80);
+  // Simulate the scanner's exit code for the isolated harness. A real scanner
+  // is tested separately with the standard harmless test file.
+  const f = await uploaded(bytes);
+  if (process.env.VIZHA_REAL_CLAMAV === "true") {
+    await requireScanner();
+    const path = await mkdtemp(join(tmpdir(), "vizha-av-"));
+    try {
+      const target = join(path, "source.psd");
+      const sample = Buffer.from(
+        "WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNULUZJTEUhJEgrSCo=",
+        "base64",
+      );
+      await writeFile(target, sample, { mode: 0o600 });
+      await assert.rejects(scanPSD(target, 30000), { status: 400 });
+    } finally {
+      await rm(path, { recursive: true, force: true });
+    }
+  } else await assert.rejects(f.complete(), { status: 400 });
+  await f.pending();
 });

@@ -5,6 +5,7 @@ import {
   TEMPLATE_CHUNK_BYTES,
   TEMPLATE_MAX_BYTES,
   type Category,
+  type TemplateList,
 } from "./contracts";
 
 type Upload = { id: string; state: string; parts: number[] };
@@ -26,10 +27,12 @@ function pause(ms: number, signal: AbortSignal) {
 }
 export function AddTemplateDialog({
   categories,
+  pending,
   onClose,
   onSaved,
 }: {
   categories: Category[];
+  pending: TemplateList["pending"];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -40,6 +43,7 @@ export function AddTemplateDialog({
     [category, setCategory] = useState("");
   const [file, setFile] = useState<File | null>(null),
     [error, setError] = useState("");
+  const [resuming, setResuming] = useState(false);
   const [busy, setBusy] = useState(false),
     [progress, setProgress] = useState(0),
     [started, setStarted] = useState(false),
@@ -62,7 +66,8 @@ export function AddTemplateDialog({
       previous?.focus();
     };
   }, []);
-  function choose(next: File | undefined) {
+  const fingerprint = useRef("");
+  async function choose(next: File | undefined) {
     setError("");
     if (!next) return;
     if (
@@ -75,23 +80,65 @@ export function AddTemplateDialog({
       return;
     }
     setFile(next);
-  }
-  async function close() {
-    if (busy) return;
-    if (started) {
-      setBusy(true);
-      setError("");
-      try {
-        await adminAPI(`/api/admin/templates/${id.current}/`, "DELETE");
-      } catch (e) {
-        if ((e as { status?: number }).status !== 404) {
-          setError(errorMessage(e));
-          setBusy(false);
-          return;
-        }
+    setBusy(true);
+    setProgress(0);
+    const abort = new AbortController();
+    controller.current = abort;
+    try {
+      // Keep only a slice in memory, even for a 300 MiB file.
+      const { sha256 } = await import("@noble/hashes/sha2.js");
+      const hash = sha256.create();
+      for (let offset = 0; offset < next.size; offset += TEMPLATE_CHUNK_BYTES) {
+        abort.signal.throwIfAborted();
+        hash.update(
+          new Uint8Array(
+            await next
+              .slice(offset, offset + TEMPLATE_CHUNK_BYTES)
+              .arrayBuffer(),
+          ),
+        );
+        setProgress(
+          Math.floor(
+            (100 * Math.min(next.size, offset + TEMPLATE_CHUNK_BYTES)) /
+              next.size,
+          ),
+        );
       }
+      fingerprint.current = Array.from(hash.digest(), (n) =>
+        n.toString(16).padStart(2, "0"),
+      ).join("");
+      const match = pending.find(
+        (p) => p.state === "uploading" && p.sha256 === fingerprint.current,
+      );
+      if (match) {
+        id.current = match.id;
+        setName(match.name);
+        const originalPrice = (match.unitAmount / 100).toFixed(2);
+        setPrice(originalPrice);
+        setCategory(match.categoryId);
+        metadata.current = {
+          id: match.id,
+          name: match.name,
+          price: originalPrice,
+          categoryId: match.categoryId,
+          filename: match.filename,
+          bytes: next.size,
+          sha256: match.sha256,
+        };
+        setStarted(true);
+        setResuming(true);
+      }
+    } catch {
+      setFile(null);
+      setError("Unable to check this file. Choose the PSD again.");
+    } finally {
+      setProgress(0);
+      setBusy(false);
     }
-    onClose();
+  }
+  function close() {
+    // Closing a dialog never implies deleting an upload, even on timeout.
+    if (!busy) onClose();
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -114,6 +161,7 @@ export function AddTemplateDialog({
         categoryId: category,
         filename: file.name,
         bytes: file.size,
+        sha256: fingerprint.current,
       };
       setStarted(true);
       const upload = await adminAPI<Upload>(
@@ -166,19 +214,33 @@ export function AddTemplateDialog({
           }
           setProgress(Math.round(((part + 1) / parts) * 100));
         }
-        await adminAPI(
-          `/api/admin/templates/${id.current}/complete/`,
-          "POST",
-          undefined,
-          signal,
-        );
+        try {
+          await adminAPI(
+            `/api/admin/templates/${id.current}/complete/`,
+            "POST",
+            undefined,
+            signal,
+            245000,
+          );
+        } catch (e) {
+          // A response can be lost after the server committed the draft.
+          if (!retryable(e) || signal.aborted) throw e;
+          const saved = await adminAPI<Upload>(
+            "/api/admin/templates/",
+            "POST",
+            metadata.current,
+            signal,
+          ).catch(() => null);
+          if (saved?.state !== "complete") throw e;
+        }
       }
       onSaved();
     } catch (e) {
-      if (!created.current && (e as { status?: number }).status === 400) {
+      if (!created.current && !retryable(e)) {
         metadata.current = null;
         id.current = "";
         setStarted(false);
+        setResuming(false);
       }
       setRetrying(0);
       setError(errorMessage(e));
@@ -317,18 +379,19 @@ export function AddTemplateDialog({
                 aria-label="PSD upload progress"
               />
               <p role="status">
-                {progress === 100
-                  ? "Saving template…"
-                  : retrying
-                    ? `Uploading PSD · ${progress}% · Slow connection, retrying automatically (${retrying} of ${PART_ATTEMPTS - 1})`
-                    : `Uploading PSD · ${progress}%`}
+                {!started
+                  ? `Checking PSD · ${progress}%`
+                  : progress === 100
+                    ? "Verifying the stored PSD and scanning for threats…"
+                    : retrying
+                      ? `Uploading PSD · ${progress}% · Slow connection, retrying automatically (${retrying} of ${PART_ATTEMPTS - 1})`
+                      : `Uploading PSD · ${progress}%`}
               </p>
             </div>
           )}
           {error && (
             <p className="admin-error" role="alert">
               {error}
-              {started && " Retry to continue this upload."}
             </p>
           )}
         </div>
@@ -345,7 +408,13 @@ export function AddTemplateDialog({
             className="admin-primary"
             disabled={busy || categories.length === 0}
           >
-            {busy ? "Saving…" : started ? "Retry upload" : "Save template"}
+            {busy
+              ? "Saving…"
+              : resuming
+                ? "Resume upload"
+                : started
+                  ? "Retry upload"
+                  : "Save template"}
           </button>
         </footer>
       </form>

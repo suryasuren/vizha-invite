@@ -81,6 +81,7 @@ export const adminRequestSchemas = {
       .min(5)
       .max(180)
       .regex(/^[^/\\\x00-\x1f<>]+\.psd$/i),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
     bytes: z.number().int().min(30).max(314572800),
   }),
   adminTemplateChunk: z.strictObject({
@@ -107,6 +108,10 @@ export const adminResponseSchemas = {
           id: z.uuid(),
           name: z.string(),
           state: z.enum(["uploading", "deleting"]),
+          sha256: z.string().nullable(),
+          filename: z.string(),
+          unitAmount: z.number().int().positive(),
+          categoryId: z.uuid(),
         }),
       )
       .max(3),

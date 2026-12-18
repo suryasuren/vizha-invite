@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+// Deterministic subprocess fixture only on the disposable test harness PATH.
+import fs from "node:fs";
+const file = process.argv.at(-1);
+if (file === "--version") { console.log("ClamAV fixture/1/test");process.exit(0); }
+if (!file.endsWith("/source.psd")) process.exit(2);
+const body=fs.readFileSync(file);
+if(body.includes(Buffer.from("VIZHA_SCAN_UNAVAILABLE"))) process.exit(2);
+if(body.includes(Buffer.from("EICAR-STANDARD-ANTIVIRUS-TEST-FILE"))) process.exit(1);
+console.log(file+": OK");

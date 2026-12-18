@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
-import { mkdtemp, open, readFile, rm } from "node:fs/promises";
+import { assemblePSD } from "./source-verification";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execFile } from "node:child_process";
@@ -9,7 +9,7 @@ import { BackendError } from "../environment";
 import { digest, type TemplateStorage } from "./storage";
 import { createDocumentModel } from "../../features/studio/controller/studio-document-model.js";
 import { readWebsiteAsset } from "../website-assets.js";
-import { TEMPLATE_CHUNK_BYTES } from "../../features/admin/contracts";
+
 import { importedDocument } from "../../features/personalization/imported-template.js";
 import { approvedTranslations, recordEvent, type Actor } from "./translations";
 import { assertDatabaseSchema } from "../database/schema";
@@ -101,41 +101,14 @@ export async function prepareTemplate(
         409,
       );
     directory = await mkdtemp(join(tmpdir(), "vizha-prepare-"));
-    const file = await open(join(directory, "source.psd"), "wx", 0o600),
-      hash = createHash("sha256");
-    try {
-      const count = Math.ceil(source.bytes / TEMPLATE_CHUNK_BYTES);
-      for (let start = 0; start < count; start += 8) {
-        remaining();
-        const chunks = await Promise.all(
-          Array.from(
-            { length: Math.min(8, count - start) },
-            async (_, offset) => {
-              const part = start + offset,
-                bytes = await storage.read(id, part),
-                expected = source.parts[String(part)];
-              if (
-                !expected ||
-                bytes.length !== expected.bytes ||
-                digest(bytes) !== expected.sha256
-              )
-                throw new BackendError(
-                  "The stored PSD failed its integrity check.",
-                  409,
-                );
-              return bytes;
-            },
-          ),
-        );
-        for (const chunk of chunks) {
-          hash.update(chunk);
-          await file.writeFile(chunk);
-        }
-      }
-    } finally {
-      await file.close();
-    }
-    const sourceSha256 = hash.digest("hex");
+    const sourceSha256 = await assemblePSD(
+      storage,
+      source,
+      join(directory, "source.psd"),
+      remaining,
+    );
+    if (source.source_sha256 && source.source_sha256 !== sourceSha256)
+      throw new BackendError("The stored PSD failed its integrity check.", 409);
     const known = (
       await client.query(
         "SELECT r.document,r.assets,p.preview_image FROM product_template_revisions r JOIN products p ON p.id=r.product_id WHERE r.source_archive->>'sourceSha256'=$1 AND r.revision=p.metadata->>'templateRevision' AND p.status='active' ORDER BY r.created_at DESC LIMIT 1",

@@ -18,7 +18,15 @@ export type TemplateRow = {
   previewImage: string | null;
 };
 export type TemplateList = {
-  pending: { id: string; name: string; state: string }[];
+  pending: {
+    id: string;
+    name: string;
+    state: string;
+    sha256: string | null;
+    filename: string;
+    unitAmount: number;
+    categoryId: string;
+  }[];
   templates: TemplateRow[];
   counts: Record<TemplateRow["status"], number>;
   categories: Category[];
