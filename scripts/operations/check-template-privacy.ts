@@ -41,11 +41,18 @@ try {
   if (!key) throw Error("No stored PSD available to check.");
   const path = "/" + bucket + "/" + key;
   const denied = await fetch(new URL(path, endpoint), {
-    method: "HEAD",
+    headers: { Range: "bytes=0-0" },
     redirect: "error",
     signal: AbortSignal.timeout(30000),
   });
-  if (![401, 403].includes(denied.status))
+  // R2 may reject an unsigned GET at the Authorization header check.
+  // A generic 400 (e.g. malformed request) proves nothing about access.
+  const error = denied.status === 400 ? await denied.text() : "";
+  if (!denied.bodyUsed) await denied.body?.cancel();
+  const missingAuthorization =
+    error.includes("<Code>InvalidArgument</Code>") &&
+    error.includes("<Message>Authorization</Message>");
+  if (![401, 403].includes(denied.status) && !missingAuthorization)
     throw Error("Anonymous access denial could not be verified.");
   console.log("Anonymous R2 API read denied.");
   if (!token)
