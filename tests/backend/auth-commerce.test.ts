@@ -354,11 +354,17 @@ test("order snapshots are immutable; duplicate confirmations produce one purchas
       status: "captured",
     },
   };
-  await hooks.onReconciled(record, state);
-  await hooks.onReconciled(record, state);
+  const receipt = await hooks.onReconciled(record, state);
+  assert.deepEqual(await hooks.onReconciled(record, state), receipt);
   await hooks.onReconciled(record, { status: "failed" });
   const history = await purchaseHistory(pool, userId);
   assert.equal(history.orders.length, 1);
+  assert.deepEqual(receipt, {
+    id: history.orders[0].id,
+    status: "paid",
+    paidAt: history.orders[0].paidAt,
+    itemCount: 1,
+  });
   assert.equal(history.orders[0].status, "paid");
   assert.equal(history.orders[0].payments.length, 1);
   assert.equal(history.orders[0].payments[0].method, "upi");

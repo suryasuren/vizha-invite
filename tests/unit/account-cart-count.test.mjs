@@ -62,6 +62,57 @@ test("guest cart reads avoid protected requests and refresh after sign-in", asyn
   }
 });
 
+test("checkout contact follows the signed-in profile and never crosses cart owners", async (t) => {
+  const previousWindow = globalThis.window;
+  globalThis.window = new EventTarget();
+  t.after(() => {
+    globalThis.window = previousWindow;
+  });
+  const profile = {
+    name: "Saved Name",
+    mobile: "+919876543210",
+    whatsapp_mobile: "+919123456789",
+    state: "Tamil Nadu",
+    onboarding_completed_at: "2026-01-01T00:00:00.000Z",
+  };
+  let userId = "account-a";
+  const scope = {
+    disposed: false,
+    onDispose() {},
+    listen() {},
+    async fetch(path) {
+      return Response.json(
+        path === "/api/session/"
+          ? { ...session({ id: "account-a" }), profile, needsOnboarding: false }
+          : { userId, items: [], products: [], revision: 0 },
+      );
+    },
+  };
+  const cart = createAccountCart(scope, () => {});
+  await cart.ready;
+  assert.deepEqual(cart.checkoutContact, {
+    userId,
+    name: profile.name,
+    email: "fixture@example.invalid",
+    phone: profile.whatsapp_mobile,
+    country: "IN",
+    state: profile.state,
+  });
+  profile.name = "Updated Name";
+  profile.whatsapp_mobile = "";
+  await cart.refresh();
+  assert.equal(cart.checkoutContact.name, profile.name);
+  assert.equal(cart.checkoutContact.phone, profile.mobile);
+
+  userId = "account-b";
+  await assert.rejects(cart.refresh(), { status: 401 });
+  assert.equal(cart.checkoutContact, null);
+  const mismatched = createAccountCart(scope, () => {});
+  await mismatched.ready;
+  assert.equal(mismatched.error.status, 401);
+  assert.equal(mismatched.checkoutContact, null);
+});
+
 test("account changes and revoked mutations invalidate private state; disposed queues cannot write", async (t) => {
   const previousWindow = globalThis.window;
   globalThis.window = new EventTarget();

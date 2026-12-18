@@ -1,9 +1,16 @@
 import { initialize as initializeStorefront } from "../storefront/initialize";
 import { wording } from "../personalization/storage";
 import { fitInvitationWording } from "../personalization/fit-wording";
-import { checkoutConfig, quote, findCoupon, deliveryFor } from "./checkout";
+import {
+  checkoutConfig,
+  money,
+  quote,
+  findCoupon,
+  deliveryFor,
+  validateCheckout,
+} from "./checkout";
+import { checkoutStates } from "./checkout-options";
 import { assetURL } from "../storefront/catalogue-client";
-import { initializeCheckoutDetails } from "./checkout-details-dialog";
 import { notify, dismissNotification } from "@/lib/notifications";
 import { initializeRazorpay } from "./razorpay-checkout";
 import { initializeCartPreview } from "./invitation-preview";
@@ -16,12 +23,6 @@ const esc = (value) =>
         c
       ],
   );
-const money = (paise) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    minimumFractionDigits: 2,
-  }).format(paise / 100);
 
 export async function initialize(scope) {
   const services = await initializeStorefront(scope);
@@ -31,21 +32,19 @@ export async function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
   let productIndex = new Map();
   const find = (id) => productIndex.get(Number(id));
-  const states = services.InvitationLocale.states;
   let items = [];
   let coupon = null;
   let totals = null;
-  let delivery = deliveryFor([]);
-  let confirmedPayment = null;
+  let checkoutDetails = null;
+  const receipt = $("#payment-receipt");
   const payments = initializeRazorpay(scope, {
     prepare: preparePayment,
+    onPriceChange: renderTotals,
     async onPaid(result) {
       if (scope.disposed) return;
-      confirmedPayment = result;
+      showReceipt(result);
       if (!(await render()))
         throw new Error("The updated cart could not load.");
-      if (!scope.disposed && !items.length)
-        $("#main").focus({ preventScroll: true });
     },
   });
   const invitationPreview = initializeCartPreview(scope, {
@@ -57,51 +56,74 @@ export async function initialize(scope) {
   const status = (message) => {
     $("#cart-status").textContent = message;
   };
-  const contactEditor = initializeCheckoutDetails(scope, {
-    states,
-    getDelivery: () => delivery,
-    canEdit: () => items.length > 0,
-    onSave: () => {
-      status("Your details have been saved.");
-    },
-  });
 
-  function renderDelivery() {
+  function showReceipt({ receipt: saved, amount, orderId, mode }) {
+    $("#receipt-reference").textContent = orderId;
+    $("#receipt-test").hidden = $("#receipt-notice").hidden = mode !== "test";
+    $("#receipt-amount").hidden = !Number.isSafeInteger(amount);
+    if (Number.isSafeInteger(amount))
+      $("#receipt-amount dd").textContent = money(amount);
+    $("#receipt-download").hidden = !saved;
+    if (saved) {
+      const id = encodeURIComponent(saved.id);
+      $("#receipt-download").href = `/downloads/invoices/${id}/`;
+      $("#receipt-order").href = `/account/?order=${id}#orders`;
+      const date = new Date(saved.paidAt).toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Asia/Kolkata",
+      });
+      $("#receipt-summary").textContent =
+        `${saved.itemCount} invitation${saved.itemCount === 1 ? "" : "s"} · ${date} IST`;
+    } else {
+      $("#receipt-order").href = "/account/#orders";
+      $("#receipt-summary").textContent =
+        "Your order is saved in order history.";
+    }
+    $(".cart-page-heading").hidden = true;
+    receipt.hidden = false;
+    $("#receipt-title").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function renderDelivery(delivery) {
     $("#cart-digital-delivery-row").hidden = !delivery.hasDigital;
     $("#cart-shipping-row").hidden = !delivery.requiresShipping;
     $("#cart-shipping-note").hidden = !delivery.requiresShipping;
     $("#cart-total-label").textContent = delivery.requiresShipping
-      ? "Estimated total"
-      : "Total";
-    $("#cart-delivery-title").textContent = delivery.requiresShipping
-      ? delivery.hasDigital
-        ? "Digital & printed delivery"
-        : "Printed card delivery"
-      : "Digital delivery";
-    $("#cart-delivery-badge").textContent = delivery.requiresShipping
-      ? "Shipping calculated at checkout"
-      : "Included";
-    $("#cart-delivery-description").textContent = delivery.requiresShipping
-      ? `${delivery.hasDigital ? "Digital delivery is included. " : ""}Add an address for your printed cards. Shipping will be added at checkout.`
-      : "Digital invitation delivery needs no shipping address. Test payments do not start live delivery.";
-    contactEditor.refresh();
+      ? "Estimated total including GST"
+      : "Total including GST";
+
+    const { details, errors } = validateCheckout(store.checkoutContact || {}, {
+      states: checkoutStates,
+    });
+    const digital =
+      delivery.hasDigital && !delivery.requiresShipping && !delivery.unknown;
+    checkoutDetails = digital && !Object.keys(errors).length ? details : null;
+    $("#cart-delivery-note").hidden = !checkoutDetails;
+    $("#cart-delivery-email").textContent = checkoutDetails?.email || "";
+    $("#cart-profile-required").hidden = !digital || Boolean(checkoutDetails);
+  }
+
+  function renderTotals(amounts) {
+    for (const key of ["subtotal", "discount", "tax", "total"])
+      $(`#cart-${key}`).textContent = amounts
+        ? `${key === "discount" ? "−" : ""}${money(amounts[key])}`
+        : "—";
+    $("#cart-discount-row").hidden = !coupon && !amounts?.discount;
   }
 
   function summarize() {
-    delivery = deliveryFor(items.map((item) => find(item.design)));
+    const delivery = deliveryFor(items.map((item) => find(item.design)));
     totals = delivery.unknown
       ? null
       : quote(
           items.map((item) => find(item.design).price),
           coupon,
         );
-    for (const key of ["subtotal", "discount", "tax", "total"])
-      $(`#cart-${key}`).textContent = totals
-        ? `${key === "discount" ? "−" : ""}${money(totals[key])}`
-        : "—";
+    renderTotals(totals);
     $("#cart-tax-label").textContent = `GST (${checkoutConfig.gstPercent}%)`;
-    $("#cart-discount-row").hidden = !coupon;
-    renderDelivery();
+    renderDelivery(delivery);
     if (delivery.unknown)
       status(
         "Delivery details are unavailable for a design in your cart. Please try again later.",
@@ -113,7 +135,9 @@ export async function initialize(scope) {
         "A design in your cart is unavailable for purchase. Your personalization is still saved.",
       );
     }
-    payments.setTotal(items.length ? totals?.total : null);
+    if (delivery.requiresShipping)
+      status("Checkout is currently available for digital invitations only.");
+    payments.setTotal(checkoutDetails ? totals?.total : null);
   }
 
   function itemMarkup(item) {
@@ -140,12 +164,7 @@ export async function initialize(scope) {
   let renderVersion = 0;
   async function render(message = "", reload = true) {
     const version = ++renderVersion;
-    status(
-      message ||
-        (confirmedPayment
-          ? "Test payment confirmed. Your purchase is saved in order history. No real money was charged and live delivery has not been started."
-          : ""),
-    );
+    status(message);
     try {
       if (reload) await store.refresh();
       if (scope.disposed || version !== renderVersion) return false;
@@ -154,7 +173,7 @@ export async function initialize(scope) {
       );
       items = store.list();
       $("#cart-layout").hidden = !items.length;
-      $("#cart-load-state").hidden = Boolean(items.length);
+      $("#cart-load-state").hidden = Boolean(items.length) || !receipt.hidden;
       $("#cart-items").innerHTML = items.map(itemMarkup).join("");
       $("#cart-item-count").textContent =
         `${items.length} ${items.length === 1 ? "design" : "designs"}`;
@@ -162,9 +181,9 @@ export async function initialize(scope) {
         coupon = null;
         $("#cart-coupon").value = "";
         $("#cart-coupon-status").textContent = "";
-        $("#cart-load-state").innerHTML = confirmedPayment
-          ? `<section class="cart-empty"><svg aria-hidden="true"><use href="#i-bag"/></svg><h2>Payment successful.</h2><p>Your purchased invitations are saved in your order history.</p><p>Order: ${esc(confirmedPayment.orderId)}</p><a href="/account/#orders" class="button button-primary">View your orders <span aria-hidden="true">→</span></a></section>`
-          : `<section class="cart-empty"><svg aria-hidden="true"><use href="#i-bag"/></svg><h2>Make something yours.</h2><p>Choose an invitation, add your words, and find it here.</p><a href="/e-invitations/" class="button button-primary">Explore invitations <span aria-hidden="true">→</span></a></section>`;
+        if (receipt.hidden)
+          $("#cart-load-state").innerHTML =
+            `<section class="cart-empty"><svg aria-hidden="true"><use href="#i-bag"/></svg><h2>Make something yours.</h2><p>Choose an invitation, add your words, and find it here.</p><a href="/e-invitations/" class="button button-primary">Explore invitations <span aria-hidden="true">→</span></a></section>`;
       }
       summarize();
       const fit = () =>
@@ -179,6 +198,8 @@ export async function initialize(scope) {
     } catch (error) {
       if (scope.disposed || version !== renderVersion) return false;
       totals = null;
+      checkoutDetails = null;
+      $("#cart-delivery-email").textContent = "";
       notify(error.message);
       $("#cart-layout").hidden = true;
       $("#cart-load-state").hidden = false;
@@ -283,14 +304,10 @@ export async function initialize(scope) {
   async function preparePayment() {
     if (!(await render()) || scope.disposed || !items.length || !totals)
       return null;
-    const saved = contactEditor.saved();
-    if (!saved || Object.keys(saved.errors).length) {
-      contactEditor.open($("#cart-pay"), Boolean(saved));
-      return null;
-    }
+    if (!checkoutDetails) return null;
     return {
       items,
-      details: saved.details,
+      details: checkoutDetails,
       coupon: coupon?.code || null,
       expectedTotal: totals.total,
     };

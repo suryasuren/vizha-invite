@@ -486,11 +486,14 @@ export default function initialize(scope, services) {
   services.VizhaPersonalization = quickEditor;
   scope.listen(document, "click", (event) => {
     const button = event.target.closest("[data-personalize]");
-    if (button)
-      showPersonalize(
-        products.find((p) => String(p.id) === button.dataset.personalize),
-        button.dataset.personalizeLanguage || dialog.dataset.invitationLanguage,
-      );
+    if (!button) return;
+    const id = Number(button.dataset.personalize);
+    // Cart previews use the authenticated item even when the catalogue is empty.
+    const preview = invitationDialog.product;
+    showPersonalize(
+      dialog.contains(button) && preview?.id === id ? preview : byId.get(id),
+      button.dataset.personalizeLanguage || dialog.dataset.invitationLanguage,
+    );
   });
   function switchPreviewLanguage(language) {
     if (dialog.dataset.invitationLanguage === language) return;
@@ -1668,6 +1671,7 @@ export default function initialize(scope, services) {
     document,
     "keydown",
     (event) => {
+      if (event.target.closest?.(".invitation-calendar")) return;
       if (
         event.key === "Escape" &&
         !dialog.hasAttribute("data-expanded-preview") &&

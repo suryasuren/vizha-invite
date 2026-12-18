@@ -386,15 +386,11 @@ await withIsolatedTestDatabase(async (env) => {
         0,
       );
       await page.locator("#cart-pay:not([disabled])").waitFor();
-      await page.locator("#cart-pay").click();
-      await page.locator("#cart-details-dialog").waitFor({ state: "visible" });
-      await page.locator("#cart-name").fill("Checkout test customer");
-      await page.locator("#cart-email").fill(email);
-      await page.locator("#cart-phone").fill("9876543210");
-      await page.locator("#cart-country").selectOption("IN");
-      await page.locator("#cart-state").selectOption("Tamil Nadu");
-      await page.locator("#cart-save-details").click();
-      await page.locator("#cart-details-dialog").waitFor({ state: "hidden" });
+      assert.equal(await page.locator("#cart-details-dialog").count(), 0);
+      assert.equal(
+        await page.locator("#cart-delivery-email").textContent(),
+        email,
+      );
       assert.equal(await page.locator("#cart-payment-status").innerText(), "");
       await page.locator(".cart-summary").screenshot({
         path: `performance-results/backend/single-pay-${width}.png`,
@@ -568,14 +564,10 @@ await withIsolatedTestDatabase(async (env) => {
       for (const frame of paymentFrames) {
         assert.equal(
           frame.background,
-          "rgb(234, 192, 128)",
+          "rgb(120, 18, 49)",
           "Payment surface flashed another colour",
         );
-        assert.match(
-          frame.image,
-          /^linear-gradient/,
-          "Gold gradient disappeared during transition",
-        );
+        assert.equal(frame.image, "none", "Payment surface must stay solid");
         assert.equal(
           frame.opacity,
           "1",
@@ -602,7 +594,7 @@ await withIsolatedTestDatabase(async (env) => {
       );
       assert.equal(
         await page
-          .getByRole("link", { name: "View your orders" })
+          .getByRole("link", { name: "View your order" })
           .getAttribute("href"),
         "/account/#orders",
       );
@@ -837,7 +829,7 @@ await withIsolatedTestDatabase(async (env) => {
       assert.deepEqual(errors, []);
       await page.close();
       console.log(
-        `PASS ${width}: OTP, onboarding resume, database cart, fresh-device personalization, removal, logout/login restoration, history, profile navigation, single-click checkout, duplicate-click protection, price changes, payment reconciliation, stable gold button states, and saved cart previews`,
+        `PASS ${width}: OTP, onboarding resume, database cart, fresh-device personalization, removal, logout/login restoration, history, profile navigation, single-click checkout, duplicate-click protection, price changes, payment reconciliation, stable burgundy button states, and saved cart previews`,
       );
     }
   } finally {

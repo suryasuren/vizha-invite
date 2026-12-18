@@ -22,33 +22,29 @@ export function initializeAccountData(scope) {
   const icon = (name) =>
     `<svg aria-hidden="true"><use href="#account-${name}" /></svg>`;
   const recent = scope.querySelector("#recent-order");
+  const selectedOrder = new URLSearchParams(location.search).get("order");
   const skeleton = recent.innerHTML;
-  let products = [];
-  function showThumbnail() {
-    const frame = recent.querySelector("[data-recent-product]");
-    if (!frame) return;
-    const product = products.find(
-      (item) => item.id === Number(frame.dataset.recentProduct),
-    );
-    if (!product) return;
-    frame.innerHTML = `<img ${responsiveImageAttributes(assetURL(product.image), 600, 900, "72px")} alt="" width="72" height="108">`;
+  let products = new Map();
+  function showThumbnail(frame) {
+    const product = products.get(Number(frame.dataset.orderProduct));
+    if (!product?.image) return;
+    const history = frame.classList.contains("order-art");
+    const width = history ? 56 : 72;
+    frame.innerHTML = `<img ${responsiveImageAttributes(assetURL(product.image), 600, 900, width + "px")} alt="" width="${width}" height="${width * 1.5}" ${history ? 'loading="lazy" decoding="async"' : ""}>`;
   }
-  scope.listen(
-    recent,
-    "error",
-    (event) => {
-      if (event.target instanceof HTMLImageElement)
-        event.target.parentElement.innerHTML = icon("receipt");
-    },
-    true,
-  );
-  function showRecent(order, date, canInvoice) {
-    const status =
-      order.status === "created"
-        ? "Awaiting payment"
-        : order.status.charAt(0).toUpperCase() + order.status.slice(1);
+  function thumbnailError(event) {
+    if (
+      event.target instanceof HTMLImageElement &&
+      event.target.parentElement?.hasAttribute("data-order-product")
+    )
+      event.target.parentElement.innerHTML = icon("receipt");
+  }
+  scope.listen(recent, "error", thumbnailError, true);
+  scope.listen(container, "error", thumbnailError, true);
+
+  function showRecent(order, date, canInvoice, status) {
     recent.innerHTML = `<div class="recent-row">
-      <div class="recent-thumbnail" data-recent-product="${escape(order.items[0]?.productId)}">${icon("receipt")}</div>
+      <div class="recent-thumbnail" data-order-product="${escape(order.items[0]?.productId)}">${icon("receipt")}</div>
       <div class="recent-info">
         <h3>${escape(order.orderId)}</h3>
         <p>${escape(status)} · ${escape(date)}${order.mode === "test" ? " · Test" : ""}</p>
@@ -58,7 +54,7 @@ export function initializeAccountData(scope) {
         <a class="recent-view" href="#orders" aria-label="View recent order">View</a>
       </div>
     </div>`;
-    showThumbnail();
+    showThumbnail(recent.querySelector("[data-order-product]"));
   }
   scope.listen(recent, "click", (event) => {
     if (event.target.closest("[data-order-retry]")) void load();
@@ -100,17 +96,64 @@ export function initializeAccountData(scope) {
           day: "numeric",
           timeZone: "Asia/Kolkata",
         });
-        const refundable = order.payments.reduce(
+        const refunded = order.payments.reduce(
           (sum, payment) => sum + (payment.refundedAmount || 0),
           0,
         );
         const canInvoice = ["paid", "refunded"].includes(order.status);
+        const status =
+          order.status === "created"
+            ? "Awaiting payment"
+            : order.status.charAt(0).toUpperCase() + order.status.slice(1);
         if (first && order === result.orders[0])
-          showRecent(order, date, canInvoice);
-        const name =
-          order.items.map((item) => item.name).join(", ") || "Invitation order";
-        card.innerHTML = `<div class="account-order-top"><time datetime="${escape(order.createdAt)}">${escape(date)}</time><span class="order-status" data-status="${escape(order.status)}">${escape(order.status === "created" ? "Awaiting payment" : order.status)}</span></div><div class="account-order-body"><div class="order-art">${icon("receipt")}</div><div class="account-order-description"><h3>${escape(name)}</h3><p>${order.items.length} invitation${order.items.length === 1 ? "" : "s"}${order.mode === "test" ? " · Test order" : ""}</p><details><summary>Payment details</summary><dl><dt>Order ID</dt><dd>${escape(order.orderId)}</dd>${order.payments.map((payment) => `<dt>Payment ID</dt><dd>${escape(payment.paymentId)}</dd><dt>Payment method</dt><dd>${escape(!payment.method || payment.method === "unknown" ? "Not provided" : payment.method.toUpperCase())}</dd>`).join("")}${refundable ? `<dt>Refunded</dt><dd>${escape(money(refundable, order.currency))}</dd>` : ""}</dl></details></div><div class="order-amount"><strong>${escape(money(order.amount, order.currency))}</strong><p>Including tax</p></div></div><div class="account-order-bottom"><span>${order.mode === "test" ? "Test payment · No money charged" : "Thank you for celebrating with us."}</span>${canInvoice ? `<a class="button button-outline" href="/downloads/invoices/${encodeURIComponent(order.id)}/" download aria-label="Download PDF invoice for ${escape(name)}">${icon("download")} Invoice PDF</a>` : '<span class="invoice-unavailable">Invoice available after payment</span>'}</div>`;
+          showRecent(order, date, canInvoice, status);
+        const count = order.items.length;
+        const name = order.items[0]?.name || "Invitation order";
+        const names = order.items.map((item) => item.name).join(", ") || name;
+        const field = (label, value) =>
+          `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`;
+        card.innerHTML = `
+          <details>
+            <summary class="account-order-body">
+              <span class="order-art" data-order-product="${escape(order.items[0]?.productId)}">${icon("receipt")}</span>
+              <span class="account-order-description">
+                <strong title="${escape(names)}">${escape(name)}${count > 1 ? ` +${count - 1} more` : ""}</strong>
+                <span><time datetime="${escape(order.createdAt)}">${escape(date)}</time> · ${count} invitation${count === 1 ? "" : "s"}</span>
+                ${order.mode === "test" ? "<small>Test order · No money charged</small>" : ""}
+              </span>
+              <span class="order-status" data-status="${escape(order.status)}">${escape(status)}</span>
+              <span class="order-amount"><strong>${escape(money(order.amount, order.currency))}</strong><small>Including tax</small></span>
+              <span class="order-disclosure"><span class="vz-sr-only">Payment details</span>${icon("chevron")}</span>
+            </summary>
+            <div class="order-details">
+              <dl>
+                ${field("Order ID", order.orderId)}
+                ${order.payments
+                  .map(
+                    (payment) =>
+                      field("Payment ID", payment.paymentId) +
+                      field(
+                        "Payment method",
+                        !payment.method || payment.method === "unknown"
+                          ? "Not provided"
+                          : payment.method.toUpperCase(),
+                      ),
+                  )
+                  .join("")}
+                ${refunded ? field("Refunded", money(refunded, order.currency)) : ""}
+                ${field(count > 1 ? "Invitations" : "Invitation", names)}
+              </dl>
+              ${canInvoice ? "" : "<p>Invoice available after payment</p>"}
+            </div>
+          </details>
+          ${canInvoice ? `<a class="order-invoice" href="/downloads/invoices/${encodeURIComponent(order.id)}/" download aria-label="Download PDF invoice for ${escape(names)}" title="Download PDF invoice">${icon("download")}<span>Invoice PDF</span></a>` : ""}`;
+        showThumbnail(card.querySelector(".order-art"));
         container.append(card);
+        if (location.hash === "#orders" && order.id === selectedOrder) {
+          card.querySelector("details").open = true;
+          card.querySelector("summary").focus({ preventScroll: true });
+          card.scrollIntoView({ block: "nearest" });
+        }
       }
       more.hidden = !result.hasMore;
       more.textContent = "Load more orders";
@@ -169,7 +212,7 @@ export function initializeAccountData(scope) {
   );
   void load();
   return (catalogue) => {
-    products = catalogue;
-    showThumbnail();
+    products = new Map(catalogue.map((product) => [product.id, product]));
+    scope.querySelectorAll("[data-order-product]").forEach(showThumbnail);
   };
 }

@@ -1,4 +1,6 @@
+import { editFieldText, fieldText } from "./field-text.js";
 import { editorSteps } from "./editor-steps.js";
+import { initializeInvitationCalendar } from "./invitation-calendar.js";
 import { editorSection, editorLabel } from "./editor-sections.js";
 import { notify, dismissNotification } from "@/lib/notifications";
 import {
@@ -37,6 +39,7 @@ export function initializeQuickEditor(
   const core = services.VizhaStudio;
   const store = services.cart;
   const dialog = $("#content-dialog");
+  initializeInvitationCalendar(scope, dialog);
   let active = null;
   let content = null;
   let product = null;
@@ -63,13 +66,15 @@ export function initializeQuickEditor(
     else dismissNotification("personalization");
   }
   function updateWording(key, value) {
+    const set = (fields, name) => {
+      fields[name] = editFieldText(fields[name], value);
+    };
     if (key.startsWith("template-") && content.templateValues)
-      content.templateValues[key.slice(9)] = value;
+      set(content.templateValues, key.slice(9));
     else if (key.startsWith("person-"))
-      content.people[Number(key.slice(7))] = value;
-    else if (key.startsWith("label-"))
-      content.detailLabels[key.slice(6)] = value;
-    else content[key] = value;
+      set(content.people, Number(key.slice(7)));
+    else if (key.startsWith("label-")) set(content.detailLabels, key.slice(6));
+    else set(content, key);
   }
   function ensureSession() {
     if (active && content && product) return;
@@ -106,7 +111,7 @@ export function initializeQuickEditor(
     unsaved = false;
   }
   function field(key, label, value, limit = 500) {
-    return `<label class="editor-field" for="quick-${key}"><span>${esc(label)}</span><textarea id="quick-${key}" data-wording="${key}" rows="${key === "closing" ? 2 : 1}" maxlength="${limit}" lang="${active.language}" dir="auto">${esc(value)}</textarea></label>`;
+    return `<label class="editor-field" for="quick-${key}"><span>${esc(label)}</span><input type="text" id="quick-${key}" data-wording="${key}" maxlength="${limit}" lang="${active.language}" dir="auto" value="${esc(fieldText(value))}"></label>`;
   }
   function resetCartConfirmation(force = false) {
     if (!cartConfirmed && !force) return;
@@ -155,7 +160,16 @@ export function initializeQuickEditor(
     }));
   }
   function dateField(id, label, group, model) {
-    return `<label class="editor-field editor-date" for="quick-date-${id}"><span>${esc(label)}</span><input type="date" id="quick-date-${id}" data-date-group="${group}" value="${isoDate(model.groups[group]?.date)}"></label>`;
+    const key = `quick-date-${esc(id)}`;
+    return `<div class="editor-field editor-date">
+      <span id="${key}-label">${esc(label)}</span>
+      <div class="editor-date-value">
+        <input type="date" id="${key}" aria-labelledby="${key}-label" data-date-group="${group}" value="${isoDate(model.groups[group]?.date)}">
+        <button type="button" aria-label="Choose ${esc(label)}" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>
+        </button>
+      </div>
+    </div>`;
   }
   function section(title, fields, paired = false, page = 0) {
     const step = ["Names", "Date and time", "Venue"].includes(title)
@@ -364,17 +378,10 @@ export function initializeQuickEditor(
         input
           .closest(".editor-field")
           .scrollIntoView({ block: "center", behavior: "instant" });
-        if (input.tagName === "TEXTAREA") input.select();
+        if (input.hasAttribute("data-wording")) input.select();
       }
       return;
     }
-    const picker = event.target
-      .closest(".editor-date")
-      ?.querySelector('input[type="date"]');
-    if (!picker || event.target === picker) return;
-    try {
-      picker.showPicker?.();
-    } catch {}
   });
   scope.listen(dialog, "focusin", (event) => {
     if (event.target.closest("#personalize-form"))
@@ -398,7 +405,7 @@ export function initializeQuickEditor(
           const input = dialog.querySelector(
             `[data-wording="template-${CSS.escape(id)}"]`,
           );
-          if (input) input.value = text;
+          if (input) input.value = fieldText(text);
         }
         dialog
           .querySelectorAll(`[data-date-group="${group}"]`)
@@ -539,7 +546,17 @@ export function initializeQuickEditor(
       opener.focus({ preventScroll: true });
   });
   scope.listen(dialog, "keydown", (event) => {
-    if (event.key !== "Tab" || dialog.dataset.view !== "personalize") return;
+    if (dialog.dataset.view !== "personalize") return;
+    // A text input must not implicitly submit the form or add an item to the cart.
+    if (
+      event.key === "Enter" &&
+      !event.isComposing &&
+      event.target.matches("input[data-wording]")
+    ) {
+      event.preventDefault();
+      return;
+    }
+    if (event.key !== "Tab") return;
     const controls = [
       ...dialog.querySelectorAll(
         "button,a[href],input,textarea,select,summary,[tabindex]",

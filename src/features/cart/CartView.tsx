@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { OrderSummary } from "./OrderSummary";
-import { DeliveryDetails } from "./CheckoutExtras";
-import { CheckoutDetailsDialog } from "./CheckoutDetailsDialog";
+import { PaymentReceipt } from "./PaymentReceipt";
 import "./checkout-details.css";
-import "./checkout-details-dialog.css";
 import "./invitation-preview.css";
 import { SiteShell } from "@/components/site/SiteShell";
 
@@ -20,6 +18,7 @@ export function CartView({ signedOut = false }: { signedOut?: boolean }) {
             Explore invitations <span aria-hidden="true">→</span>
           </Link>
         </header>
+        <PaymentReceipt />
         <p id="cart-status" role="status" aria-live="polite" />
         <div id="cart-load-state">
           {signedOut ? (
@@ -108,38 +107,29 @@ export function CartView({ signedOut = false }: { signedOut?: boolean }) {
                 )}
               </ul>
             </section>
-            <div className="cart-checkout-details">
-              <section
-                className="cart-contact"
-                aria-labelledby="cart-contact-title"
-              >
-                <div className="cart-section-heading">
-                  <h2 id="cart-contact-title">Your details</h2>
-                  <button
-                    type="button"
-                    id="cart-edit-details"
-                    className="cart-details-edit"
-                    aria-haspopup="dialog"
-                    aria-controls="cart-details-dialog"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <use href="#i-edit" />
-                    </svg>
-                    <span id="cart-edit-details-label">Add details</span>
-                  </button>
-                </div>
-                <p id="cart-contact-empty">
-                  Add your contact details and any invoice preferences for
-                  checkout.
-                </p>
-                <div id="cart-contact-summary" hidden />
-              </section>
-              <DeliveryDetails />
+            <div className="cart-checkout-details" id="cart-delivery-note">
+              <img
+                src="/assets/favourites-envelope.webp"
+                alt=""
+                width="52"
+                height="52"
+              />
+              <p>
+                We’ll email your invitation within an hour of payment.
+                <strong id="cart-delivery-email">
+                  <span className="vz-skeleton-block" aria-hidden="true">
+                    &nbsp;
+                  </span>
+                </strong>
+              </p>
             </div>
+            <p id="cart-profile-required" hidden>
+              <Link href="/account/">Complete your profile</Link> before
+              checkout.
+            </p>
           </div>
           <OrderSummary />
         </div>
-        <CheckoutDetailsDialog />
       </main>
     </SiteShell>
   );

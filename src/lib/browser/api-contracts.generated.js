@@ -559,7 +559,18 @@ const validators = {
     (!Object.hasOwn(value, "amount") ||
       (Number.isSafeInteger(value["amount"]) &&
         value["amount"] >= 0 &&
-        value["amount"] <= 9007199254740991)),
+        value["amount"] <= 9007199254740991)) &&
+    (!Object.hasOwn(value, "receipt") ||
+      (value["receipt"] !== null &&
+        typeof value["receipt"] === "object" &&
+        !Array.isArray(value["receipt"]) &&
+        typeof value["receipt"]["id"] === "string" &&
+        pattern0.test(value["receipt"]["id"]) &&
+        typeof value["receipt"]["paidAt"] === "string" &&
+        pattern2.test(value["receipt"]["paidAt"]) &&
+        Number.isSafeInteger(value["receipt"]["itemCount"]) &&
+        value["receipt"]["itemCount"] <= 9007199254740991 &&
+        value["receipt"]["itemCount"] > 0)),
   paymentOrder: (value) =>
     value !== null &&
     typeof value === "object" &&
@@ -578,6 +589,17 @@ const validators = {
     Number.isSafeInteger(value["amount"]) &&
     value["amount"] >= 0 &&
     value["amount"] <= 9007199254740991 &&
+    (!Object.hasOwn(value, "receipt") ||
+      (value["receipt"] !== null &&
+        typeof value["receipt"] === "object" &&
+        !Array.isArray(value["receipt"]) &&
+        typeof value["receipt"]["id"] === "string" &&
+        pattern0.test(value["receipt"]["id"]) &&
+        typeof value["receipt"]["paidAt"] === "string" &&
+        pattern2.test(value["receipt"]["paidAt"]) &&
+        Number.isSafeInteger(value["receipt"]["itemCount"]) &&
+        value["receipt"]["itemCount"] <= 9007199254740991 &&
+        value["receipt"]["itemCount"] > 0)) &&
     typeof value["keyId"] === "string" &&
     value["keyId"].length >= 1 &&
     value["currency"] === "INR" &&

@@ -4,3 +4,9 @@ TrueType avoids fontkit's composite glyph subsetting failure with these WOFF2
 files. The font outlines and names are unchanged. Original SIL Open Font
 Licenses are included alongside each font. These files are embedded in PDFs
 and explicitly included in Next.js server output tracing.
+
+The site footer fonts were converted from the following local assets with
+FontTools 4.60.2, removing WOFF2 compression without changing the outlines.
+Capriola-Regular.ttf: public/assets/fonts/reference-3.woff2
+BricolageGrotesque-ExtraBold.ttf: public/assets/fonts/reference-2.woff2
+The corresponding SIL Open Font Licenses are included in this directory.

@@ -19,6 +19,7 @@ import "./site-language.css";
 import "./notifications.css";
 import "@/features/personalization/quick-actions.css";
 import "@/features/personalization/invitation-dialog.css";
+import "@/features/personalization/invitation-calendar.css";
 import "@/features/personalization/imported-template.css";
 
 export const metadata: Metadata = {

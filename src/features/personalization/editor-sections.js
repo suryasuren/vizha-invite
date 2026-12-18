@@ -19,7 +19,8 @@ export function editorLabel(label) {
     .replace(/^\d+\s*·\s*/, "")
     .replace(/^(Groom|Bride)\s*—.*$/i, "$1 name")
     .replace(/\s*·\s*(original dark colour|maroon)$/i, "")
-    .replace(/\s*[|—]\s*(editable|sample|single line)$/i, "")
+    .replace(/\s*[|—]\s*(editable(?: sample)?|sample|single line)$/i, "")
+    .replace(/^Engagement day and time$/i, "Day and time")
     .replace(/^([a-z]) · burgundy relief$/i, "$1 · Shadow")
     .replace(/^([a-z]) · live gold letter$/i, "$1 · Gold")
     .replace(/^Reception · weekday and time$/i, "Reception day and time");

@@ -64,6 +64,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         );
         const after = await page.locator(".cart-summary").boundingBox();
         assert(Math.abs(before.width - after.width) < 0.5);
+        assert(Math.abs(before.height - after.height) < 0.5);
         assert(Math.abs(before.x - after.x) < 0.5);
         assert.equal(
           await page.locator("#cart-layout").evaluate((el) => el.inert),

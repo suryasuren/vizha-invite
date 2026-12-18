@@ -1,4 +1,5 @@
 import { requestJSON } from "../../lib/browser/http.js";
+import { money } from "./checkout.js";
 let checkoutScript;
 
 function loadRazorpay() {
@@ -30,7 +31,7 @@ function loadRazorpay() {
   return checkoutScript;
 }
 
-export function initializeRazorpay(scope, { prepare, onPaid }) {
+export function initializeRazorpay(scope, { prepare, onPaid, onPriceChange }) {
   const $ = (selector) => scope.querySelector(selector);
   let enabled = false;
   let busy = false;
@@ -60,10 +61,9 @@ export function initializeRazorpay(scope, { prepare, onPaid }) {
         : awaitingConfirmation
           ? "Awaiting confirmation"
           : available
-            ? `Pay ₹${(total / 100).toFixed(2)}`
+            ? `Pay ${money(total)}`
             : "Pay securely";
-    $("#cart-pay .vz-pending-bar").hidden = !value;
-    $("#cart-pay-arrow").hidden = value || completed || awaitingConfirmation;
+    $("#cart-pay-lock").hidden = value || completed || awaitingConfirmation;
     $("#cart-check-payment").disabled = value;
   };
   async function request(action, body) {
@@ -195,8 +195,9 @@ export function initializeRazorpay(scope, { prepare, onPaid }) {
       }
       if (order.amount !== snapshot.expectedTotal) {
         total = order.amount;
+        onPriceChange(order.totals);
         say(
-          `The server total has changed to ₹${(order.amount / 100).toFixed(2)} including GST. Review this amount and select Pay to continue.`,
+          `The server total has changed to ${money(order.amount)} including GST. Review this amount and select Pay to continue.`,
         );
         return;
       }
@@ -249,7 +250,7 @@ export function initializeRazorpay(scope, { prepare, onPaid }) {
           } finally {
             confirming = false;
             setBusy(false);
-            if (!scope.disposed)
+            if (!scope.disposed && $("#payment-receipt").hidden)
               ($("#cart-layout").hidden
                 ? $("#main")
                 : $("#cart-check-payment")

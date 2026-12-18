@@ -222,6 +222,9 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
     get pageIndex() {
       return pageIndex;
     },
+    get product() {
+      return current?.product;
+    },
     show({
       product,
       language,

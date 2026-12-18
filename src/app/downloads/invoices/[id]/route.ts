@@ -1,6 +1,10 @@
 import { observed } from "@/server/observability-next";
 import { requireUser } from "@/server/auth/authorization";
-import { invoiceOrder, invoicePDF } from "@/server/commerce/invoice";
+import {
+  invoiceNumber,
+  invoiceOrder,
+  invoicePDF,
+} from "@/server/commerce/invoice";
 import { apiError } from "@/server/http";
 
 export const runtime = "nodejs";
@@ -26,7 +30,7 @@ export const GET = observed(
         headers: {
           ...privateHeaders,
           "Content-Type": "application/pdf",
-          "Content-Disposition": `attachment; filename="Vizha-Invoice-${order.id}.pdf"`,
+          "Content-Disposition": `attachment; filename="Vizha-${invoiceNumber(order.id)}.pdf"`,
           "Content-Length": String(pdf.byteLength),
         },
       });

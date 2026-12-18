@@ -176,16 +176,6 @@ img[data-image-loading] {
   height: 36px;
   border-radius: 50%;
 }
-.vz-skeleton-invoice {
-  width: 120px;
-  height: 38px;
-}
-.vz-skeleton-payment-detail {
-  margin-top: 7px;
-  padding-top: 5px;
-  min-height: 30px;
-  font-size: 11px;
-}
 .artwork-add .vz-skeleton-artwork-image {
   width: 100%;
   height: 76px;

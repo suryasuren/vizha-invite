@@ -53,7 +53,10 @@ const config: NextConfig = {
       "./node_modules/sharp/**/*",
       "./node_modules/@img/**/*",
     ],
-    "/downloads/invoices/*": ["./src/server/commerce/invoice-fonts/**/*"],
+    "/downloads/invoices/*": [
+      "./src/server/commerce/invoice-fonts/**/*",
+      "./src/server/commerce/vizha-p7-emblem.png",
+    ],
   },
   outputFileTracingExcludes: {
     "*": [

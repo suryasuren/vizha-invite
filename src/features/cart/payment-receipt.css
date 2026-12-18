@@ -1,0 +1,235 @@
+.cart-page .payment-receipt {
+  --receipt-wine: #781231;
+  position: relative;
+  width: min(100%, 560px);
+  margin: clamp(0px, 2vh, 24px) auto 24px;
+  padding: 12px clamp(18px, 4vw, 38px) 26px;
+  border: 1px solid #ecdeda;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 5%, #fce3e7, transparent),
+    linear-gradient(#fffaf7, #fff 60%);
+  box-shadow:
+    0 12px 44px -16px #70233826,
+    0 3px 10px #3b1c2206;
+  color: #271d21;
+  font: 500 15px/1.5 var(--sans, system-ui);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.receipt-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-inline: -8px;
+}
+
+#receipt-test {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #f4e8e7;
+  color: #73444c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.payment-receipt a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+#receipt-order {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--receipt-wine);
+}
+
+.payment-receipt a svg {
+  width: 18px;
+  height: 18px;
+}
+#receipt-order:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.receipt-art {
+  position: relative;
+  width: min(100%, 232px);
+  aspect-ratio: 232 / 132;
+  margin: 0 auto 12px;
+}
+
+.receipt-art > svg:first-child {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: none;
+}
+
+.receipt-art img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: auto;
+  margin: auto;
+  filter: drop-shadow(0 6px 7px #76334221);
+}
+
+.receipt-art .receipt-check {
+  box-sizing: border-box;
+  position: absolute;
+  right: 20%;
+  bottom: 1%;
+  width: 18%;
+  height: auto;
+  border-radius: 50%;
+  color: white;
+  border: 3px solid #fffaf8;
+  background: #247552;
+  box-shadow: 0 3px 8px #29483a24;
+}
+
+#receipt-title {
+  margin: 0;
+  font: 800 clamp(23px, 4vw, 34px)/1.18 var(--heading, system-ui);
+  letter-spacing: -0.035em;
+  scroll-margin-top: calc(var(--nav-space) + 210px);
+}
+
+#receipt-summary,
+#receipt-notice {
+  margin: 8px 0 0;
+  color: #705a62;
+  font-size: 14px;
+}
+
+.payment-receipt dl {
+  margin: 24px 0;
+  border-block: 1px solid #efe3df;
+  padding-block: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.payment-receipt dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.payment-receipt dt {
+  color: #705a62;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.payment-receipt dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+#receipt-amount dd {
+  font: 800 23px/1.3 var(--heading, system-ui);
+  letter-spacing: -0.025em;
+}
+#receipt-download {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 99px;
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--receipt-wine);
+  color: white;
+}
+#receipt-download:hover {
+  background: #60102a;
+}
+#receipt-notice {
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+@media (min-width: 740px) {
+  .cart-page .payment-receipt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "links links"
+      "art details"
+      "title download"
+      "summary notice";
+    column-gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+    width: min(100%, 880px);
+    padding: 16px clamp(24px, 3vw, 40px) 38px;
+    background:
+      radial-gradient(ellipse 52% 110% at 18% 12%, #fce3e7, transparent),
+      linear-gradient(115deg, #fff9f6, white 65%);
+  }
+  .receipt-links {
+    grid-area: links;
+    margin: 0 0 12px;
+  }
+  .receipt-art {
+    grid-area: art;
+    margin: 0 auto 6px;
+  }
+  #receipt-title {
+    grid-area: title;
+    font-size: clamp(26px, 3.2vw, 32px);
+  }
+  #receipt-summary {
+    grid-area: summary;
+  }
+  .payment-receipt dl {
+    grid-area: details;
+    margin: 0 0 12px;
+    padding-block: 20px;
+    gap: 16px;
+  }
+  #receipt-download {
+    grid-area: download;
+  }
+  #receipt-notice {
+    grid-area: notice;
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 480px) {
+  .cart-page .payment-receipt {
+    margin-top: 0;
+    border-radius: 22px;
+    padding-bottom: 20px;
+    font-size: 13px;
+  }
+  .receipt-art {
+    width: 190px;
+  }
+  .receipt-links {
+    margin-inline: 0;
+  }
+  .payment-receipt dl {
+    margin: 18px 0;
+  }
+  #receipt-summary,
+  #receipt-order,
+  .payment-receipt dt {
+    font-size: 13px;
+  }
+  #receipt-amount dd {
+    font-size: 20px;
+  }
+  #receipt-notice {
+    font-size: 12px;
+  }
+}

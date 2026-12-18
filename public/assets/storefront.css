@@ -105,7 +105,7 @@ body[data-page=collection] .language-personalisation {background:#f3e9df;border:
 body[data-page=collection] .collection-toolbar {background:none;border:0;border-block:1px solid var(--line);border-radius:0;padding:14px 0;gap:20px;flex-wrap:wrap}
 body[data-page=collection] .filter-tabs {flex:1}
 body[data-page=collection] .theme-filter-bar {padding:0;margin:0;gap:10px;font-size:12px}
-body[data-page=collection] :is(select,#theme-filter-trigger) {border:1px solid #ccbcb2;border-radius:4px;background:var(--surface);min-height:44px;padding:10px 12px;color:var(--ink)}
+body[data-page=collection] :is(.collection-toolbar select,#theme-filter-trigger) {border:1px solid #ccbcb2;border-radius:4px;background:var(--surface);min-height:44px;padding:10px 12px;color:var(--ink)}
 body[data-page=collection] .collection-results {font-size:12px;margin:18px 0 28px;color:var(--muted)}
 body[data-page] .content-dialog {background:var(--canvas);border-radius:8px}
 body[data-page] .preview-copy h2 {font:500 32px/1.2 var(--serif);letter-spacing:-.6px;text-wrap:balance}
@@ -296,7 +296,7 @@ body[data-page=login] .brand-story::after {background:linear-gradient(0deg,#4f1c
 .preview-expand::before {content:"";position:absolute;z-index:-1;width:32px;height:32px;border-radius:50%;background:white;box-shadow:0 3px 10px #47291d33}
 .preview-expand svg,.preview-benefits svg {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .preview-expand svg {width:16px;height:16px}
-#content-dialog[data-view=preview] .preview-copy {padding:40px clamp(24px,3vw,40px);font-family:var(--text);justify-content:safe center;gap:clamp(8px,1.7vh,16px)}
+#content-dialog[data-view=preview] .preview-copy {padding:40px clamp(24px,3vw,40px);background:color-mix(in srgb,#fae9d9 34%,white);font-family:var(--text);justify-content:safe center;gap:clamp(8px,1.7vh,16px)}
 #content-dialog .preview-copy>* {flex:none}
 .preview-heading {padding-right:30px}
 #content-dialog .preview-copy .preview-eyebrow {display:inline-flex;padding:4px 13px;border-radius:999px;background:#f7e4e7;color:#76192e;font:800 10px/1.4 'Manrope',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
@@ -318,7 +318,7 @@ body[data-page=login] .brand-story::after {background:linear-gradient(0deg,#4f1c
 #content-dialog .preview-benefits {display:grid;gap:10px;list-style:none;font-family:var(--text);font-size:13px;font-weight:500;line-height:1.45}
 .preview-benefits li {display:flex;align-items:center;gap:12px}
 .preview-benefits svg {color:#831730;flex:none;width:18px;height:18px}
-#content-dialog .preview-buy {display:flex;gap:12px;position:sticky;bottom:0;background:white;padding-top:20px;z-index:1}
+#content-dialog .preview-buy {display:flex;gap:12px;position:sticky;bottom:0;background-color:inherit;padding-top:20px;z-index:1}
 #content-dialog .preview-buy .personalize-button {display:flex;flex:1;align-items:center;justify-content:center;min-width:0;min-height:48px;margin:0;padding:0 10px;gap:10px;border:0;border-radius:16px;background:#71142b;color:white;font:700 15px/1.3 var(--text);box-shadow:none}
 #content-dialog .preview-buy .personalize-button:hover {background:#570e21}
 .preview-buy .personalize-button svg {width:18px;height:18px}

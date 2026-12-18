@@ -17,6 +17,10 @@ test("Invitation fields group by purpose, including layered monograms", () => {
 test("Editor labels preserve meaningful wording and omit production suffixes", () => {
   assert.equal(editorLabel("Venue locality — SAMPLE"), "Venue locality");
   assert.equal(
+    editorLabel("Engagement day and time | editable sample"),
+    "Day and time",
+  );
+  assert.equal(
     editorLabel("Tamil verse line 1 | editable"),
     "Tamil verse line 1",
   );

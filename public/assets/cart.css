@@ -2,7 +2,7 @@
 .cart-page{width:80%;max-width:none;margin:0 auto;padding:calc(var(--nav-space) + 24px) 0 56px;box-sizing:border-box;color:var(--ink)}
 .cart-page [hidden]{display:none!important}
 .cart-contact>p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
-.cart-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,27vw,460px);gap:clamp(24px,2.4vw,40px);align-items:start}
+.cart-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,24vw,400px);gap:clamp(24px,2.4vw,40px);align-items:start}
 .cart-main-column{min-width:0}
 .cart-page h2{font:700 20px/1.3 var(--heading,var(--sans));margin:0}
 .cart-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -32,8 +32,6 @@
 .cart-totals{margin:26px 0 0;font-size:13px}
 .cart-totals>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0}
 .cart-totals dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cart-totals .cart-total{border-top:1px solid var(--line);padding-top:20px;margin-top:20px;font-size:20px;font-weight:700}
-.cart-tax-note{margin:0 0 24px}
 #cart-coupon-form{border-top:1px solid var(--line);padding-top:22px;margin-bottom:24px}
 #cart-coupon-form>label{display:block;font-size:12px;margin-bottom:10px}
 .cart-coupon-input{display:flex;gap:8px}
@@ -193,17 +191,6 @@
   .cart-page .cart-delivery-section h2 {font-size:15px}
   .cart-page .cart-delivery-section > p {font-size:11px;line-height:1.6;margin-top:5px}
 
-  .cart-page .cart-summary {width:100%;margin-top:0;padding:12px;border:1px solid #c7a15f;border-radius:18px}
-  .cart-page .cart-summary-crown,.cart-page .cart-summary-bell,.cart-page .cart-summary-flourish {display:none}
-  .cart-page .cart-summary-heading {flex-direction:row;justify-content:center;gap:8px;padding:4px 0 14px}
-  .cart-page .cart-summary-heading > svg {width:18px;height:18px}
-  .cart-page .cart-summary-heading h2 {font-size:22px}
-  .cart-page .cart-summary-paper {padding:16px;border-radius:12px}
-  .cart-page .cart-summary-paper .cart-totals > div {margin-bottom:10px}
-  .cart-page .cart-summary-paper .cart-total {padding-top:10px}
-  .cart-page .cart-summary-paper .cart-tax-note {font-size:10px}
-  .cart-page .cart-summary-paper .cart-coupon-disclosure {margin-bottom:12px}
-  .cart-page .cart-summary-paper .cart-payment-note {font-size:10px;line-height:1.5;margin-top:12px}
 }
 @media (max-width:360px) {
   .cart-page .cart-designs,.cart-page .cart-checkout-details {padding:12px}

@@ -341,6 +341,31 @@ test("verification binds server order, signature, owner, amount and currency", a
   );
   assert.equal((await f.store.get("paid-order_fixture")).mode, "test");
 });
+test("verified and recovered payments share the saved invoice reference", async (t) => {
+  const f = await setup(t);
+  const receipt = {
+    id: "8cfecb6e-ce64-4b8c-8fa9-97d212743184",
+    paidAt: new Date("2026-12-18T15:57:00Z"),
+    itemCount: 1,
+  };
+  let status = "paid";
+  const service = paymentService({
+    config,
+    api: f.api,
+    store: f.store,
+    onReconciled: async () => ({ status, ...receipt }),
+  });
+  await service.create(payload(), "owner");
+  f.setPayment();
+  const verified = await service.verify(verification(), "owner");
+  assert.deepEqual(verified.receipt, receipt);
+  assert.equal(verified.amount, 29382);
+  assert.deepEqual(await service.status("order_fixture", "owner"), verified);
+  status = "refunded";
+  const refunded = await service.status("order_fixture", "owner");
+  assert.equal(refunded.status, "refunded");
+  assert.equal(refunded.receipt, undefined);
+});
 test("authorization alone and inconsistent order states never confirm payment", async (t) => {
   const f = await setup(t);
   await f.service.create(payload(), "owner");

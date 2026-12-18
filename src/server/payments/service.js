@@ -176,7 +176,7 @@ export function prepareOrder(payload, products = []) {
 /** @type {ReturnType<typeof import("../commerce/orders").commerceHooks>["onOrder"]} */
 const ignoreOrder = async () => {};
 /** @type {ReturnType<typeof import("../commerce/orders").commerceHooks>["onReconciled"]} */
-const ignoreReconciliation = async () => {};
+const ignoreReconciliation = async () => undefined;
 
 export function paymentService({
   config,
@@ -367,13 +367,25 @@ export function paymentService({
         mode: "test",
         verifiedAt: new Date().toISOString(),
       });
-      await onReconciled(record, { status: "paid", payment: paid });
+      const saved = await onReconciled(record, {
+        status: "paid",
+        payment: paid,
+      });
+      if (saved?.status === "refunded")
+        return { status: "refunded", orderId: record.orderId, mode: "test" };
       return {
         status: "paid",
         orderId: record.orderId,
         paymentId: paid.id,
         amount: record.totals.total,
         mode: "test",
+        ...(saved?.status === "paid" && {
+          receipt: {
+            id: saved.id,
+            paidAt: saved.paidAt,
+            itemCount: saved.itemCount,
+          },
+        }),
       };
     }
     const status = payments.some(

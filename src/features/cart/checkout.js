@@ -2,6 +2,13 @@ import { checkoutCountries } from "./checkout-options.js";
 
 export const checkoutConfig = Object.freeze({ gstPercent: 18, coupons: [] });
 
+const inr = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+});
+export const money = (paise) => inr.format(paise / 100);
+
 export function deliveryFor(products) {
   return {
     hasDigital: products.some((product) => product?.format === "digital"),
@@ -11,21 +18,6 @@ export function deliveryFor(products) {
     ),
   };
 }
-
-export const checkoutTextFields = [
-  "name",
-  "email",
-  "phone",
-  "country",
-  "state",
-  "region",
-  "company",
-  "gstin",
-  "billingAddress",
-  "shippingAddress",
-  "shippingCity",
-  "shippingPostcode",
-];
 
 export function validateCheckout(
   values,

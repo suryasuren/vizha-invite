@@ -149,6 +149,8 @@ export async function handlePayment(request, action) {
         ...payload.details,
         email: user.email,
         name: profile.name,
+        country: "IN",
+        state: profile.state,
       };
       return contractJSON(
         "paymentOrder",

@@ -102,6 +102,29 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   }
   try {
     await check(
+      "calendar selection, leap days and Escape preserve the editor",
+      async () => {
+        await open();
+        const input = page.locator("#quick-date-p2-layer-27");
+        const trigger = input.locator("..").getByRole("button");
+        const calendar = page.locator("dialog.invitation-calendar");
+        await input.fill("2028-02-28");
+        await trigger.click();
+        await calendar.waitFor();
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("Enter");
+        assert.equal(await input.inputValue(), "2028-02-29");
+        assert(await trigger.evaluate((el) => el === document.activeElement));
+        await trigger.click();
+        await calendar.getByRole("button", { name: "Next month" }).click();
+        await page.keyboard.press("Escape");
+        await calendar.waitFor({ state: "hidden" });
+        assert(await page.locator("#content-dialog[open]").isVisible());
+        assert.equal(await input.inputValue(), "2028-02-29");
+        await page.locator(".dialog-close").click();
+      },
+    );
+    await check(
       "instant wording, basic cart editing, reload and independent copies",
       async () => {
         await open();
@@ -167,10 +190,12 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           0,
         );
         await page.locator("[data-personalize]").first().click();
+        await finishEditorSteps(page);
         assert.match(
           await page.locator("[data-quick-add]").innerText(),
           /Update cart/,
         );
+        await page.locator('[data-step-index="0"]').click();
         await page.locator("[data-quick-back]").click();
         assert.match(
           await page.locator("#preview-invitation").innerText(),
@@ -487,7 +512,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             await page
               .locator("#cart-pay")
               .evaluate((button) => getComputedStyle(button).backgroundColor),
-            "rgb(234, 192, 128)",
+            "rgb(120, 18, 49)",
           );
         } finally {
           releaseStyle();

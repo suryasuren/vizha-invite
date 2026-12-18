@@ -30,6 +30,7 @@ export function createAccountCart(scope, validateDocument) {
   let items = new Map(),
     revision = 0,
     products = [],
+    checkoutContact = null,
     owner = null;
   let reading = null,
     writeQueue = Promise.resolve(),
@@ -41,7 +42,10 @@ export function createAccountCart(scope, validateDocument) {
   const notifyCount = () => {
     for (const listener of countListeners) listener(cartCount());
   };
-  scope.onDispose(() => countListeners.clear());
+  scope.onDispose(() => {
+    countListeners.clear();
+    checkoutContact = null;
+  });
   async function request(path, method = "GET", body) {
     return requestJSON(
       scope,
@@ -65,15 +69,19 @@ export function createAccountCart(scope, validateDocument) {
   function rejectSession(error) {
     const hadOwner = Boolean(owner);
     owner = null;
+    checkoutContact = null;
     items.clear();
     products = [];
     failure = error;
     clearAccountCart();
     if (hadOwner) invalidateLocalSession();
   }
-  function accept(data) {
+  function accept(data, session) {
     if (scope.disposed) return;
-    if (owner && owner !== data.userId) {
+    if (
+      (owner && owner !== data.userId) ||
+      (session && session.user.id !== data.userId)
+    ) {
       const error = new Error("Your account changed. Reload to continue.");
       error.status = 401;
       rejectSession(error);
@@ -90,6 +98,19 @@ export function createAccountCart(scope, validateDocument) {
       workingOwner = data.userId;
     }
     owner = data.userId;
+    if (session) {
+      const { user, profile } = session;
+      checkoutContact = profile
+        ? {
+            userId: user.id,
+            name: profile.name,
+            email: user.email,
+            phone: profile.whatsapp_mobile || profile.mobile,
+            country: "IN",
+            state: profile.state,
+          }
+        : null;
+    }
     items = nextItems;
     revision = data.revision;
     products = data.products || [];
@@ -100,17 +121,15 @@ export function createAccountCart(scope, validateDocument) {
     if (reading) return reading;
     const started = generation;
     reading = request("/api/session/")
-      .then((session) => {
+      .then(async (session) => {
         if (!session.user) {
           const error = new Error("Sign in to view your saved cart.");
           error.status = 401;
           error.code = "UNAUTHENTICATED";
           throw error;
         }
-        return request("/api/cart/");
-      })
-      .then((data) => {
-        if (started === generation) accept(data);
+        const data = await request("/api/cart/");
+        if (started === generation) accept(data, session);
       })
       .catch((error) => {
         if (scope.disposed || started !== generation) return;
@@ -191,6 +210,9 @@ export function createAccountCart(scope, validateDocument) {
     },
     get userId() {
       return owner;
+    },
+    get checkoutContact() {
+      return checkoutContact;
     },
     list() {
       if (failure) throw failure;

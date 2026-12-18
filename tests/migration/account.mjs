@@ -5,16 +5,31 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { authenticateTestContext } from "../helpers/test-auth.ts";
 import { backendConfig } from "../../src/server/environment.ts";
-import { createPool } from "../../src/server/database/pool.ts";
-import { invoicePDF } from "../../src/server/commerce/invoice.ts";
+import { createPool, transaction } from "../../src/server/database/pool.ts";
+import {
+  invoiceNumber,
+  invoiceOrder,
+  invoicePDF,
+} from "../../src/server/commerce/invoice.ts";
+import { recordFinancials } from "../../src/server/commerce/financials.ts";
 
 const base = process.env.AUDIT_URL;
 assert(base && new URL(base).hostname === "127.0.0.1");
 assert.equal(process.env.VIZHA_BACKEND_TEST, "true");
 const directory = "performance-results/account";
 await mkdir(directory, { recursive: true });
-const multilingual = await invoicePDF({
-  id: "font-fixture",
+function assertSinglePage(pdf) {
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  const contents = pdf.toString("latin1");
+  assert.equal(contents.match(/\/Type\s*\/Page\b/g)?.length, 1);
+  assert.match(contents, /\/Subtype\s*\/Image\b/);
+  assert.match(contents, /Capriola-Regular/);
+  assert.match(contents, /BricolageGrotesque-ExtraBold/);
+  assert(contents.includes("https://vizhainvites.com/help/"));
+  assert(!contents.includes("mailto:"));
+}
+const invoiceFixture = {
+  id: "353a17b4-3b4e-4717-87ba-b6ddb2831bf6",
   orderId: "order_font_fixture",
   mode: "test",
   status: "paid",
@@ -39,9 +54,50 @@ const multilingual = await invoicePDF({
     unitAmount: 4980,
   })),
   payments: [],
-});
-assert.equal(multilingual.subarray(0, 5).toString(), "%PDF-");
+};
+// Lock the published numbering format for re-downloads of older orders.
+assert.equal(
+  invoiceNumber(invoiceFixture.id),
+  "INV-35FWN-CG1B0-STE6R-BSVK9-NW4XI",
+);
+assert.notEqual(
+  invoiceNumber(invoiceFixture.id),
+  invoiceNumber("353a17b4-3b4e-4717-87ba-b6ddb2831bf7"),
+);
+const multilingual = await invoicePDF(invoiceFixture);
+assertSinglePage(multilingual);
 await writeFile(`${directory}/invoice-languages.pdf`, multilingual);
+const detailed = await invoicePDF({
+  ...invoiceFixture,
+  items: invoiceFixture.items.map((item) => ({
+    ...item,
+    tax: 893,
+    discount: 20,
+    amount: 5853,
+  })),
+  discount: 100,
+  tax: 4465,
+  amount: 29265,
+  status: "refunded",
+  billing: {
+    name: "Ananya Raman ".repeat(7),
+    email: "a".repeat(60) + "@example.invalid",
+    phone: "+919876543210",
+    state: "Tamil Nadu",
+    invoice: {
+      company: "Example Events ".repeat(10),
+      gstin: "33AAAAA1234A1Z5",
+      billingAddress:
+        "Lotus Building, Second Street, Chennai, Tamil Nadu. ".repeat(9),
+    },
+  },
+  payments: Array.from({ length: 8 }, (_, i) => ({
+    paymentId: `pay_fixture${i}`,
+    method: "upi",
+    refundedAmount: i === 7 ? 29265 : 0,
+  })),
+});
+assertSinglePage(detailed);
 const pool = createPool(backendConfig());
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const context = await browser.newContext({
@@ -110,11 +166,16 @@ try {
         JSON.stringify({ productCode: name, quantity: 1, unitAmount: 24900 }),
       ],
     );
-    if (status === "paid")
+    if (status === "paid") {
+      await transaction(pool, (client) => recordFinancials(client, order.id));
       await pool.query(
         "INSERT INTO payments(order_id,provider_payment_id,amount,currency,method,status) VALUES($1,$2,29382,'INR','card','captured')",
         [order.id, `pay_${randomUUID().replaceAll("-", "")}`],
       );
+      const saved = await invoiceOrder(pool, userId, order.id);
+      assert.equal(saved.items[0].tax, 4482);
+      assert.equal(saved.items[0].amount, 29382);
+    }
     records.unshift({ ...order, status });
     if (status === "pending") {
       await page.reload();
@@ -218,6 +279,11 @@ try {
   await page.locator("[data-view=orders]").click();
   await page.locator(".account-order-card").first().waitFor();
   assert.equal(await page.locator(".account-order-card").count(), 2);
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#account-orders .order-art img")?.naturalWidth >
+      0,
+  );
   assert.equal(
     await page.locator(".account-order-card a[download]").count(),
     1,
@@ -225,6 +291,10 @@ try {
   const downloadEvent = page.waitForEvent("download");
   await page.locator(".account-order-card a[download]").click();
   const download = await downloadEvent;
+  const number = invoiceNumber(records[0].id);
+  assert.match(number, /^INV-[0-9A-Z]{5}(-[0-9A-Z]{5}){4}$/);
+  assert.equal(download.suggestedFilename(), `Vizha-${number}.pdf`);
+  assert.equal(await page.locator("#account-orders details[open]").count(), 0);
   assert.equal(await download.failure(), null);
   await download.saveAs(`${directory}/invoice.pdf`);
   const invoice = await context.request.get(
@@ -233,7 +303,7 @@ try {
   assert.equal(invoice.status(), 200);
   assert.equal(invoice.headers()["content-type"], "application/pdf");
   assert.match(invoice.headers()["cache-control"], /no-store/);
-  assert.equal((await invoice.body()).subarray(0, 5).toString(), "%PDF-");
+  assertSinglePage(await invoice.body());
   assert.equal(
     (
       await context.request.get(`${base}/downloads/invoices/${records[1].id}/`)
@@ -265,6 +335,53 @@ try {
     path: `${directory}/orders-desktop.png`,
     fullPage: true,
   });
+  // Simulate recovery for the persisted fixture, leaving invoice access and history real.
+  const history = await (
+    await context.request.get(`${base}/api/orders/`)
+  ).json();
+  const paidOrder = history.orders.find((order) => order.id === records[0].id);
+  await page.route("**/api/payments/config/", (route) =>
+    route.fulfill({
+      json: { enabled: true, mode: "test", pendingOrderId: paidOrder.orderId },
+    }),
+  );
+  await page.route("**/api/payments/status/", (route) =>
+    route.fulfill({
+      json: {
+        mode: "test",
+        status: paidOrder.status,
+        orderId: paidOrder.orderId,
+        paymentId: paidOrder.payments[0].paymentId,
+        amount: paidOrder.amount,
+        receipt: {
+          id: paidOrder.id,
+          paidAt: paidOrder.paidAt,
+          itemCount: paidOrder.items.length,
+        },
+      },
+    }),
+  );
+  await page.goto(`${base}/cart/`);
+  await page.locator("#receipt-download").waitFor();
+  assert.equal(
+    await page.locator("#receipt-reference").innerText(),
+    paidOrder.orderId,
+  );
+  const receiptDownload = page.waitForEvent("download");
+  await page.locator("#receipt-download").click();
+  const pdf = await receiptDownload;
+  assert.equal(await pdf.failure(), null);
+  assert.equal(pdf.url(), invoice.url());
+  assert.equal(pdf.suggestedFilename(), download.suggestedFilename());
+  await page.locator("#receipt-order").click();
+  await page.locator("#account-orders details[open]").waitFor();
+  assert(
+    (await page.locator("#account-orders details[open]").innerText()).includes(
+      paidOrder.orderId,
+    ),
+  );
+  await page.goto(`${base}/account/#orders`);
+  await page.locator(".account-order-card").first().waitFor();
   await page.locator(".saved-trigger").click();
   await page.locator(".shortlist-empty").waitFor();
   assert.equal(await page.locator("#saved-collection").isVisible(), false);
@@ -324,6 +441,36 @@ try {
         false,
         `${view} overflow at ${width}`,
       );
+      if (view === "orders") {
+        const paid = page.locator(".account-order-card").first();
+        const summary = paid.locator("summary");
+        assert.equal(
+          await summary.locator(".order-status").innerText(),
+          "Paid",
+        );
+        assert.match(await summary.innerText(), /No money charged/);
+        assert(
+          (await summary.boundingBox()).height <= (width <= 660 ? 175 : 130),
+        );
+        await summary.focus();
+        await page.keyboard.press("Enter");
+        assert(
+          await summary.evaluate(
+            (row) => parseFloat(getComputedStyle(row).outlineOffset) < 0,
+          ),
+        );
+        assert.match(await paid.innerText(), /Payment ID\s+pay_/);
+        assert.equal(
+          await paid.evaluate((card) => card.scrollWidth <= card.clientWidth),
+          true,
+        );
+        if (width === 390 || width === 1280)
+          await page.locator("#account-orders").screenshot({
+            path: `${directory}/order-details-${width}.png`,
+          });
+        await page.keyboard.press("Enter");
+        await summary.blur();
+      }
       await page.screenshot({
         path: `${directory}/${view}-${width}.png`,
         fullPage: true,

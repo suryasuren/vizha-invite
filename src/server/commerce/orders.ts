@@ -78,7 +78,7 @@ export function commerceHooks(pool: Pool) {
   ) {
     if (!record.userId) return;
     await onOrder(record);
-    await transaction(pool, async (client) => {
+    return transaction(pool, async (client) => {
       const { rows } = await client.query(
         "SELECT id,status,amount,currency,created_at FROM orders WHERE provider_order_id=$1 AND user_id=$2 FOR UPDATE",
         [record.orderId, record.userId],
@@ -123,9 +123,10 @@ export function commerceHooks(pool: Pool) {
         if (!paymentResult.rowCount)
           throw new BackendError("Payment belongs to a different order.", 409);
       }
-      await client.query(
+      const settled = await client.query(
         `UPDATE orders SET status=CASE WHEN status='refunded' THEN status WHEN status='paid' AND $2 NOT IN ('paid','refunded') THEN status ELSE $2 END,
-    paid_at=CASE WHEN $2 IN ('paid','refunded') THEN coalesce(paid_at,now()) ELSE paid_at END,updated_at=now() WHERE id=$1`,
+    paid_at=CASE WHEN $2 IN ('paid','refunded') THEN coalesce(paid_at,now()) ELSE paid_at END,updated_at=now() WHERE id=$1
+    RETURNING status,paid_at`,
         [order.id, state.status],
       );
       if (state.status === "paid" || state.status === "refunded") {
@@ -153,6 +154,12 @@ export function commerceHooks(pool: Pool) {
               [cart.id],
             );
         }
+        return {
+          status: settled.rows[0].status as string,
+          id: order.id as string,
+          paidAt: settled.rows[0].paid_at as Date,
+          itemCount: record.items.length,
+        };
       }
     });
   }

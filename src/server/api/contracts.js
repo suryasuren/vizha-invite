@@ -200,6 +200,11 @@ const paymentState = {
   mode: z.literal("test"),
   paymentId: id.optional(),
   amount: money.optional(),
+  receipt: object({
+    id: z.uuid(),
+    paidAt: timestamp,
+    itemCount: z.number().int().positive(),
+  }).optional(),
 };
 const cart = { revision: money, items: z.array(cartItemSchema).max(5) };
 const photoUpload = object({

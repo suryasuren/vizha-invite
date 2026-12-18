@@ -247,10 +247,31 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       },
     );
     await check(
-      "catalogue filters survive reload and back/forward navigation",
+      "catalogue filters preserve language controls and survive reload and back/forward navigation",
       async () => {
         await page.goto(base + "/e-invitations/");
         await ready();
+        for (const parent of [".vz-header", ".vz-menu"]) {
+          const switcher = page.locator(parent + " .vz-site-language");
+          const spacing = await switcher.evaluate((label) => {
+            const select = getComputedStyle(label.querySelector("select"));
+            const globe = getComputedStyle(label.querySelector("svg"));
+            const arrow = getComputedStyle(label, "::after");
+            return {
+              left:
+                parseFloat(select.paddingLeft) -
+                parseFloat(globe.left) -
+                parseFloat(globe.width),
+              right:
+                parseFloat(select.paddingRight) -
+                parseFloat(arrow.right) -
+                parseFloat(arrow.width),
+              border: select.borderLeftWidth,
+            };
+          });
+          assert(spacing.left >= 4 && spacing.right >= 4, parent);
+          assert.equal(spacing.border, "0px");
+        }
         await page.locator("[data-filter=engagement]").click();
         const count = await page.locator(".ec-card").count();
         assert.equal(count, 0);

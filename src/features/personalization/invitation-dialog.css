@@ -234,11 +234,11 @@
     sans-serif;
   overflow-wrap: anywhere;
 }
-#content-dialog .quick-details .editor-field textarea {
+#content-dialog .quick-details .editor-field input[data-wording] {
   display: block;
+  width: 100%;
+  min-width: 0;
   min-height: 24px;
-  max-height: 7.5em;
-  field-sizing: content;
   margin: 0;
   padding: 0;
   border: 0;
@@ -248,8 +248,11 @@
     600 15px/1.5 "Manrope",
     var(--text);
   color: var(--ink);
-  resize: none;
   box-shadow: none;
+}
+
+#content-dialog .quick-details input[data-wording]:not(:focus) {
+  text-overflow: ellipsis;
 }
 
 #content-dialog .quick-details .editor-field:focus-within {
@@ -395,20 +398,63 @@
     var(--text);
   color: var(--ink);
   box-shadow: none;
+  /* Keep keyboard entry and ISO form values. Pointer input opens the themed picker. */
+  pointer-events: none;
+  appearance: none;
+}
+
+#content-dialog .editor-date input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+#content-dialog .editor-date-value {
+  position: relative;
+  min-width: 0;
+}
+
+#content-dialog .editor-date-value button {
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: white;
+  color: var(--maroon);
   cursor: pointer;
 }
 
-#content-dialog
-  .quick-details
-  .editor-date
-  input[type="date"]::-webkit-calendar-picker-indicator {
-  opacity: 0.65;
-  cursor: pointer;
+#content-dialog .editor-date-value svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+/* Rose & Jasmine (VI-01-0004) pairs the calendar with a Tamil weekday and time. */
+#content-dialog[data-product-id="4"] .quick-fields.paired:has(> .editor-date) {
+  display: flex;
+  flex-wrap: wrap;
+
+  & > .editor-field {
+    flex: 2 0 148px;
+  }
+
+  & > .editor-date {
+    flex: 1 0 152px;
+  }
 }
 
 @media (max-width: 700px) {
   #content-dialog .quick-details .editor-date input[type="date"],
-  #content-dialog .quick-details .editor-field textarea {
+  #content-dialog .quick-details .editor-field input[data-wording] {
     font-size: 16px;
   }
 }

@@ -1,0 +1,180 @@
+dialog.invitation-calendar {
+  position: fixed;
+  inset: auto;
+  width: min(320px, calc(100vw - 20px));
+  max-width: none;
+  max-height: calc(100dvh - 20px);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #e8d8d1;
+  border-radius: 18px;
+  background: white;
+  color: var(--ink);
+  box-shadow:
+    0 14px 38px -12px #47132138,
+    0 2px 8px #4713210a;
+  font:
+    600 14px/1.4 "Manrope",
+    var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+dialog.invitation-calendar::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.invitation-calendar .calendar-sheet {
+  padding: 12px 14px 9px;
+}
+
+.invitation-calendar button {
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 10px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.invitation-calendar .calendar-heading,
+.invitation-calendar .calendar-footer {
+  display: flex;
+  align-items: center;
+  color: var(--maroon);
+}
+
+.invitation-calendar .calendar-heading button {
+  height: 36px;
+  width: 36px;
+}
+
+.invitation-calendar button[data-period] {
+  display: flex;
+  gap: 6px;
+  width: auto;
+  margin-right: auto;
+  padding: 0 8px;
+  font: 700 17px/1.3 var(--heading);
+}
+
+.invitation-calendar .calendar-heading svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.invitation-calendar [data-turn="-1"] svg {
+  transform: rotate(180deg);
+}
+
+.invitation-calendar [data-period] svg {
+  transform: rotate(90deg);
+}
+.invitation-calendar [data-period][aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+
+.invitation-calendar .calendar-options {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 30px repeat(6, 38px);
+  align-items: center;
+  margin-block: 6px 10px;
+}
+
+.invitation-calendar .calendar-options span {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.invitation-calendar .calendar-options button {
+  width: 36px;
+  height: 36px;
+  justify-self: center;
+  border-radius: 50%;
+}
+
+.invitation-calendar .calendar-months {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, 1fr);
+  height: 258px;
+}
+.invitation-calendar .calendar-months button {
+  width: 90%;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.invitation-calendar button[data-adjacent] {
+  color: #837176;
+  font-weight: 400;
+}
+
+.invitation-calendar button[aria-current="date"] {
+  color: var(--maroon);
+  box-shadow: inset 0 0 0 1px var(--selection-border);
+}
+
+@media (hover: hover) {
+  .invitation-calendar button:enabled:hover {
+    color: var(--maroon);
+    background: #fae9eb;
+  }
+}
+
+.invitation-calendar .calendar-options button[aria-pressed="true"] {
+  color: white;
+  background: #71142b;
+  box-shadow: none;
+  font-weight: 800;
+}
+
+.invitation-calendar .calendar-footer {
+  justify-content: space-between;
+  border-top: 1px solid #efe3dc;
+  padding-top: 7px;
+}
+.invitation-calendar .calendar-footer button {
+  height: 36px;
+  padding: 0 12px;
+  font-weight: 700;
+}
+
+.invitation-calendar button[data-cancel] {
+  color: var(--muted);
+}
+.invitation-calendar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 700px), (max-height: 540px) {
+  dialog.invitation-calendar::backdrop {
+    background: #28171c38;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.invitation-calendar[open] .calendar-sheet {
+    animation: calendar-appear 140ms ease-out;
+  }
+}
+
+@keyframes calendar-appear {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
