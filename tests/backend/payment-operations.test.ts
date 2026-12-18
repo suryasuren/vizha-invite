@@ -193,7 +193,7 @@ test("manual refund decisions, reconciliation, settlement and customer protectio
     );
     await t.test(
       "missed disputes are verified, leased and escalated without changing payment totals",
-      async () => {
+      async (context) => {
         const expire = () =>
           pool.query(
             "UPDATE object_store SET updated_at=now()-interval '21 minutes' WHERE store='payment-operations' AND key='disputes-test'",
@@ -254,6 +254,40 @@ test("manual refund decisions, reconciliation, settlement and customer protectio
         assert((await issues(pool)).some((x) => x.issue === "Dispute scan"));
         await scan([{ ...d, id: "disp_other", status: "lost" }]);
         assert((await issues(pool)).some((x) => x.issue === "Dispute · lost"));
+        await context.test(
+          "late dispute updates do not reopen closed cases or release a lost chargeback",
+          async () => {
+            const lost = { ...d, id: "disp_other" };
+            const closed = { ...d, id: "disp_closed", status: "closed" };
+            await scan([lost, closed]);
+            await scan([
+              { ...lost, status: "under_review" },
+              { ...closed, status: "open" },
+            ]);
+            const current = await issues(pool);
+            assert(
+              current.some(
+                (x) => x.reference === lost.id && x.issue === "Dispute · lost",
+              ),
+            );
+            assert(!current.some((x) => x.reference === closed.id));
+            await assert.rejects(
+              reviewRefund(pool, userId, {
+                ...ticket,
+                item: "",
+                paise: "1",
+                ticket: "afterLoss",
+              }),
+            );
+            const payment = await pool.query(
+              "SELECT status,refunded_amount FROM payments WHERE provider_payment_id=$1",
+              [p.id],
+            );
+            assert.deepEqual(payment.rows, [
+              { status: "captured", refunded_amount: 10000 },
+            ]);
+          },
+        );
       },
     );
     const ac = new AbortController();
@@ -309,6 +343,30 @@ test("manual refund decisions, reconciliation, settlement and customer protectio
       reconcileSettlement(pool, "test", date, async () => ({
         items: [entry, entry],
       })),
+    );
+    await t.test(
+      "missing, unsettled and mismatched credits stay visible until a complete report arrives",
+      async () => {
+        const report = async (items: unknown[]) =>
+          reconcileSettlement(pool, "test", date, async () => ({
+            items,
+            count: items.length,
+          }));
+        const warnings = async () =>
+          (await issues(pool))
+            .filter(
+              (x) => x.reference === p.id && x.issue.startsWith("Settlement"),
+            )
+            .map((x) => x.issue);
+        await report([]);
+        assert.deepEqual(await warnings(), ["Settlement · missing_on_recheck"]);
+        await report([{ ...entry, settled: false, settlement_id: null }]);
+        assert.deepEqual(await warnings(), ["Settlement · unsettled"]);
+        await report([{ ...entry, order_id: "order_wrong" }]);
+        assert.deepEqual(await warnings(), ["Settlement · payment_mismatch"]);
+        await report([entry]);
+        assert.deepEqual(await warnings(), []);
+      },
     );
     await t.test(
       "truncated settlement pages preserve the last verified report",
@@ -417,6 +475,113 @@ test("manual refund decisions, reconciliation, settlement and customer protectio
             )
           ).rows[0].state,
           "uncertain",
+        );
+      },
+    );
+    await t.test(
+      "late capture suppresses stale failure notices and simultaneous workers send once",
+      async (context) => {
+        const order = {
+          ...record,
+          mode: "live",
+          orderId: record.orderId + "Notice",
+          receipt: record.receipt + "n",
+        };
+        const payment = { ...p, id: p.id + "Notice" };
+        await hooks.onReconciled(order, {
+          status: "failed",
+          payment: { ...payment, status: "failed" },
+        });
+        await hooks.onReconciled(order, {
+          status: "pending",
+          payment: { ...payment, status: "authorized" },
+        });
+        const result = await hooks.onReconciled(order, {
+          status: "paid",
+          payment,
+        });
+        assert(result && "id" in result);
+        await hooks.onReconciled(order, { status: "paid", payment });
+        const sent: {
+          to: string;
+          subject: string;
+          text: string;
+          key: string;
+        }[] = [];
+        const run = () =>
+          sendNotice(
+            pool,
+            async (message, key) => {
+              sent.push({ ...message, key });
+              return { id: "fixture-accepted" };
+            },
+            "https://example.invalid",
+            ac.signal,
+          );
+        await Promise.all(Array.from({ length: 6 }, run));
+        assert.equal(sent.length, 1);
+        assert.equal(sent[0].to, record.details.email);
+        assert.match(sent[0].subject, /Payment confirmed/);
+        assert(sent[0].text.includes(order.orderId));
+        assert(sent[0].text.includes("INR 200.00"));
+        const notices = await pool.query(
+          "SELECT kind,state FROM payment_notices WHERE order_id=$1 ORDER BY kind",
+          [result.id],
+        );
+        assert.deepEqual(notices.rows, [
+          { kind: "failed", state: "superseded" },
+          { kind: "paid", state: "accepted" },
+          { kind: "pending", state: "superseded" },
+        ]);
+        await context.test(
+          "a rate-limited refund email reuses its key and never announces a failed refund as successful",
+          async () => {
+            const refund = {
+              ...r,
+              receipt: null,
+              id: r.id + "Notice",
+              status: "failed",
+            };
+            await hooks.onReconciled(order, {
+              status: "paid",
+              payment,
+              refunds: [refund],
+            });
+            const keys: string[] = [];
+            const subjects: string[] = [];
+            for (let i = 0; i < 3; i++) {
+              await sendNotice(
+                pool,
+                async (message, key) => {
+                  keys.push(key);
+                  subjects.push(message.subject);
+                  if (keys.length === 1)
+                    throw Object.assign(Error("rate limited"), { status: 429 });
+                  return { id: "refund-accepted" };
+                },
+                "https://example.invalid",
+                ac.signal,
+              );
+              if (i === 0)
+                await pool.query(
+                  "UPDATE payment_notices SET available_at=now() WHERE order_id=$1 AND kind='refund_failed' AND state='queued'",
+                  [result.id],
+                );
+            }
+            assert.equal(keys.length, 2);
+            assert.equal(keys[0], keys[1]);
+            assert(
+              subjects.every((subject) =>
+                subject.includes("could not be completed"),
+              ),
+            );
+            assert(
+              (await issues(pool)).some(
+                (x) =>
+                  x.reference === refund.id && x.issue === "Refund · failed",
+              ),
+            );
+          },
         );
       },
     );
