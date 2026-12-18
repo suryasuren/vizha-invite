@@ -45,9 +45,7 @@ function compile(schema, value = "value", depth = 0) {
   if (schema.enum)
     terms.push(`${JSON.stringify(schema.enum)}.includes(${value})`);
   if (schema.type === "object") {
-    terms.push(
-      `(${value} !== null && typeof ${value} === "object" && !Array.isArray(${value}))`,
-    );
+    terms.push(`isObject(${value})`);
     for (const [key, child] of Object.entries(schema.properties || {})) {
       const access = `${value}[${JSON.stringify(key)}]`;
       const check = compile(child, access, depth + 1);
@@ -144,6 +142,7 @@ for (const admin of [false, true]) {
   const output = await format(
     `// Generated from shared response schemas. Run npm run api:browser:write.
 ${[...patterns].map(([pattern, name]) => `const ${name} = new RegExp(${JSON.stringify(pattern)});`).join("\n")}
+const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const validators = {${validators.join(",\n")}};
 export function validateAPIResponse(path, method, data) {
  path = new URL(path, "https://first-party.invalid").pathname;

@@ -2,7 +2,31 @@ import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { transaction } from "../database/pool";
 
-export async function syncDeliveryJobs(client: PoolClient, orderId: string) {
+// An unallocated partial credit never revokes unrelated invitations.
+export const itemFullyRefunded = `EXISTS (
+ SELECT 1 FROM refund_reviews v JOIN payment_refunds r ON r.review_id=v.id
+ JOIN order_item_financials f ON f.order_item_id=v.item_id
+ WHERE v.item_id=i.id AND v.order_id=i.order_id AND r.status='processed'
+ GROUP BY f.amount HAVING sum(r.amount)>=f.amount)`;
+
+// Hold a cancellation or a fully reserved line until the outcome is verified.
+// A failed refund releases this hold. Only a processed refund cancels a job.
+export const deliveryHeld = `EXISTS (
+  SELECT 1 FROM refund_reviews v LEFT JOIN payment_refunds r ON r.review_id=v.id
+  LEFT JOIN order_item_financials f ON f.order_item_id=i.id
+  JOIN orders parent ON parent.id=v.order_id
+  WHERE v.order_id=i.order_id AND v.decision='approved' AND (v.item_id=i.id OR v.item_id IS NULL)
+    AND r.status IS DISTINCT FROM 'failed'
+  GROUP BY v.item_id,f.amount,parent.amount
+  HAVING bool_or(r.status IS DISTINCT FROM 'processed') AND
+    (bool_or(v.reason='cancellation') OR sum(v.amount)>=CASE WHEN v.item_id IS NULL THEN parent.amount ELSE f.amount END)
+)`;
+
+export async function syncDeliveryJobs(
+  client: PoolClient,
+  orderId: string,
+  ledger = true,
+) {
   await client.query(
     `INSERT INTO delivery_jobs(order_item_id)
      SELECT i.id FROM order_items i JOIN orders o ON o.id=i.order_id
@@ -14,7 +38,7 @@ export async function syncDeliveryJobs(client: PoolClient, orderId: string) {
     `UPDATE delivery_jobs j SET state=CASE WHEN j.state='sending' THEN 'uncertain' ELSE 'cancelled' END,
        lease_token=NULL,lease_until=NULL,failure_code='ORDER_REFUNDED',updated_at=now()
      FROM order_items i JOIN orders o ON o.id=i.order_id
-     WHERE j.order_item_id=i.id AND o.id=$1 AND o.status='refunded'
+     WHERE j.order_item_id=i.id AND o.id=$1 AND (o.status='refunded' ${ledger ? "OR " + itemFullyRefunded : ""})
        AND j.state IN ('queued','leased','sending')`,
     [orderId],
   );
@@ -44,7 +68,7 @@ export async function claimDeliveryJob(
        SELECT j.id,i.order_id FROM delivery_jobs j JOIN order_items i ON i.id=j.order_item_id
        JOIN orders o ON o.id=i.order_id
        WHERE j.state='queued' AND j.available_at<=now() AND j.attempts<5
-         AND o.mode='live' AND o.status='paid'
+         AND o.mode='live' AND o.status='paid' AND NOT ${deliveryHeld} AND NOT ${itemFullyRefunded}
        ORDER BY j.available_at,j.id FOR UPDATE OF j SKIP LOCKED LIMIT 1
      ) UPDATE delivery_jobs j SET state='leased',attempts=j.attempts+1,lease_token=$1,
          lease_until=now()+$2*interval '1 second',updated_at=now()
@@ -71,7 +95,7 @@ export async function beginDeliverySend(
     const result = await client.query(
       `UPDATE delivery_jobs j SET state='sending',payload_sha256=$3,updated_at=now()
        FROM order_items i WHERE j.id=$1 AND j.lease_token=$2 AND j.state='leased'
-         AND j.lease_until>now() AND i.id=j.order_item_id AND i.order_id=$4`,
+         AND j.lease_until>now() AND i.id=j.order_item_id AND i.order_id=$4 AND NOT ${deliveryHeld} AND NOT ${itemFullyRefunded}`,
       [lease.id, lease.token, payloadSha256, lease.orderId],
     );
     return result.rowCount === 1;

@@ -1,3 +1,4 @@
+import { issues } from "../payments/reviews";
 import type { Pool } from "pg";
 import { authenticationLifetimeStatus } from "../maintenance/authentication";
 import { webhookInboxStatus } from "../payments/inbox";
@@ -25,6 +26,7 @@ export async function inspectOperations(pool: Pool, store: Store) {
       await client.query("SET LOCAL statement_timeout='2000ms'");
       authentication = await authenticationLifetimeStatus(client);
       queue = await webhookInboxStatus(client);
+      if ((await issues(client)).length) failedChecks.push("payment_review");
     });
     if (
       authentication!.status !== "PASS" ||

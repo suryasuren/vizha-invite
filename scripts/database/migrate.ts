@@ -109,6 +109,12 @@ try {
     "catalogue_asset_aliases",
     "delivery_jobs",
     "payment_webhook_inbox",
+    "refund_reviews",
+    "payment_refunds",
+    "payment_disputes",
+    "payment_notices",
+    "settlement_days",
+    "settlement_entries",
     "customer_photo_uploads",
     "admin_template_uploads",
     "object_store",
@@ -163,7 +169,7 @@ try {
     }
   }
   await client.query(
-    `REVOKE INSERT,UPDATE,DELETE ON deployment_identity,product_types,product_categories,products,product_category_links,product_variants,product_template_revisions,catalogue_asset_aliases FROM ${quoted}; REVOKE UPDATE,DELETE ON order_items,order_item_financials,admin_template_events FROM ${quoted}`,
+    `REVOKE INSERT,UPDATE,DELETE ON deployment_identity,product_types,product_categories,products,product_category_links,product_variants,product_template_revisions,catalogue_asset_aliases FROM ${quoted}; REVOKE UPDATE,DELETE ON order_items,order_item_financials,admin_template_events FROM ${quoted}; REVOKE DELETE ON refund_reviews,payment_refunds,payment_disputes,payment_notices,settlement_entries,settlement_days FROM ${quoted}; REVOKE UPDATE ON refund_reviews FROM ${quoted}; GRANT UPDATE(decision,reviewer,decided_at) ON refund_reviews TO ${quoted}`,
   );
   for (const fn of [
     "finalize_admin_template(uuid,text)",

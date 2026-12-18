@@ -11,14 +11,12 @@ const pattern4 = new RegExp(
   "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
 );
 const pattern5 = new RegExp("^[a-zA-Z0-9-]{1,80}$");
+const isObject = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
 const validators = {
   photoUpload: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
-    value["upload"] !== null &&
-    typeof value["upload"] === "object" &&
-    !Array.isArray(value["upload"]) &&
+    isObject(value) &&
+    isObject(value["upload"]) &&
     typeof value["upload"]["id"] === "string" &&
     pattern0.test(value["upload"]["id"]) &&
     typeof value["upload"]["sha256"] === "string" &&
@@ -47,18 +45,14 @@ const validators = {
     typeof value["upload"]["expiresAt"] === "string" &&
     pattern2.test(value["upload"]["expiresAt"]),
   photoUploads: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["userId"] === "string" &&
     value["userId"].length >= 1 &&
     Array.isArray(value["uploads"]) &&
     value["uploads"].length <= 12 &&
     value["uploads"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern0.test(item1["id"]) &&
         typeof item1["sha256"] === "string" &&
@@ -86,9 +80,7 @@ const validators = {
         pattern2.test(item1["expiresAt"]),
     ),
   photoChunk: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["sha256"] === "string" &&
     pattern1.test(value["sha256"]) &&
     typeof value["base64"] === "string" &&
@@ -96,44 +88,29 @@ const validators = {
     value["base64"].length <= 699052 &&
     pattern3.test(value["base64"]),
   health: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     ["ready", "unavailable"].includes(value["status"]) &&
     typeof value["status"] === "string",
   webVitals: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     value["accepted"] === true &&
     typeof value["accepted"] === "boolean",
   auth: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     value["ok"] === true &&
     typeof value["ok"] === "boolean" &&
     (!Object.hasOwn(value, "expiresIn") ||
       (value["expiresIn"] === 300 && Number.isFinite(value["expiresIn"]))),
   session: (value) =>
-    (value !== null &&
-      typeof value === "object" &&
-      !Array.isArray(value) &&
-      value["user"] === null) ||
-    (value !== null &&
-      typeof value === "object" &&
-      !Array.isArray(value) &&
-      value["user"] !== null &&
-      typeof value["user"] === "object" &&
-      !Array.isArray(value["user"]) &&
+    (isObject(value) && value["user"] === null) ||
+    (isObject(value) &&
+      isObject(value["user"]) &&
       typeof value["user"]["id"] === "string" &&
       value["user"]["id"].length >= 1 &&
       typeof value["user"]["email"] === "string" &&
       pattern4.test(value["user"]["email"]) &&
       typeof value["user"]["name"] === "string" &&
-      ((value["profile"] !== null &&
-        typeof value["profile"] === "object" &&
-        !Array.isArray(value["profile"]) &&
+      ((isObject(value["profile"]) &&
         typeof value["profile"]["name"] === "string" &&
         typeof value["profile"]["mobile"] === "string" &&
         typeof value["profile"]["state"] === "string" &&
@@ -145,12 +122,8 @@ const validators = {
       ["staging", "production"].includes(value["environment"]) &&
       typeof value["environment"] === "string"),
   profile: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
-    value["profile"] !== null &&
-    typeof value["profile"] === "object" &&
-    !Array.isArray(value["profile"]) &&
+    isObject(value) &&
+    isObject(value["profile"]) &&
     typeof value["profile"]["name"] === "string" &&
     typeof value["profile"]["mobile"] === "string" &&
     typeof value["profile"]["state"] === "string" &&
@@ -159,9 +132,7 @@ const validators = {
       typeof value["profile"]["photo"] === "string" ||
       value["profile"]["photo"] === null),
   cart: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     Number.isSafeInteger(value["revision"]) &&
     value["revision"] >= 0 &&
     value["revision"] <= 9007199254740991 &&
@@ -169,9 +140,7 @@ const validators = {
     value["items"].length <= 5 &&
     value["items"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         item1["version"] === 1 &&
         Number.isFinite(item1["version"]) &&
         typeof item1["id"] === "string" &&
@@ -193,9 +162,7 @@ const validators = {
     Array.isArray(value["products"]) &&
     value["products"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         Number.isSafeInteger(item1["id"]) &&
         item1["id"] <= 9007199254740991 &&
         item1["id"] > 0 &&
@@ -207,9 +174,7 @@ const validators = {
         typeof item1["description"] === "string" &&
         typeof item1["image"] === "string" &&
         (!Object.hasOwn(item1, "images") ||
-          (item1["images"] !== null &&
-            typeof item1["images"] === "object" &&
-            !Array.isArray(item1["images"]) &&
+          (isObject(item1["images"]) &&
             (!Object.hasOwn(item1["images"], "en") ||
               typeof item1["images"]["en"] === "string") &&
             (!Object.hasOwn(item1["images"], "ta") ||
@@ -242,9 +207,7 @@ const validators = {
           (item3) => typeof item3 === "string" && item3.length >= 1,
         ) &&
         (typeof item1["template"] === "string" || item1["template"] === null) &&
-        ((item1["templateDocument"] !== null &&
-          typeof item1["templateDocument"] === "object" &&
-          !Array.isArray(item1["templateDocument"])) ||
+        (isObject(item1["templateDocument"]) ||
           item1["templateDocument"] === null) &&
         (typeof item1["templateRevision"] === "string" ||
           item1["templateRevision"] === null) &&
@@ -259,9 +222,7 @@ const validators = {
         typeof item1["url"] === "string",
     ),
   cartWrite: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     Number.isSafeInteger(value["revision"]) &&
     value["revision"] >= 0 &&
     value["revision"] <= 9007199254740991 &&
@@ -269,9 +230,7 @@ const validators = {
     value["items"].length <= 5 &&
     value["items"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         item1["version"] === 1 &&
         Number.isFinite(item1["version"]) &&
         typeof item1["id"] === "string" &&
@@ -289,9 +248,7 @@ const validators = {
         item1["updatedAt"] >= 0,
     ),
   catalogue: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     Number.isSafeInteger(value["page"]) &&
     value["page"] >= 1 &&
     value["page"] <= 10000 &&
@@ -300,9 +257,7 @@ const validators = {
     value["products"].length <= 50 &&
     value["products"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern0.test(item1["id"]) &&
         ((Number.isSafeInteger(item1["designId"]) &&
@@ -331,9 +286,7 @@ const validators = {
         Array.isArray(item1["categories"]) &&
         item1["categories"].every(
           (item3) =>
-            item3 !== null &&
-            typeof item3 === "object" &&
-            !Array.isArray(item3) &&
+            isObject(item3) &&
             typeof item3["slug"] === "string" &&
             item3["slug"].length >= 1 &&
             typeof item3["name"] === "string",
@@ -342,9 +295,7 @@ const validators = {
     Array.isArray(value["productTypes"]) &&
     value["productTypes"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern0.test(item1["id"]) &&
         typeof item1["code"] === "string" &&
@@ -357,9 +308,7 @@ const validators = {
     Array.isArray(value["categories"]) &&
     value["categories"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern0.test(item1["id"]) &&
         typeof item1["slug"] === "string" &&
@@ -368,16 +317,12 @@ const validators = {
         typeof item1["description"] === "string",
     ),
   storefront: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     Array.isArray(value["products"]) &&
     value["products"].length <= 50 &&
     value["products"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         Number.isSafeInteger(item1["id"]) &&
         item1["id"] <= 9007199254740991 &&
         item1["id"] > 0 &&
@@ -389,9 +334,7 @@ const validators = {
         typeof item1["description"] === "string" &&
         typeof item1["image"] === "string" &&
         (!Object.hasOwn(item1, "images") ||
-          (item1["images"] !== null &&
-            typeof item1["images"] === "object" &&
-            !Array.isArray(item1["images"]) &&
+          (isObject(item1["images"]) &&
             (!Object.hasOwn(item1["images"], "en") ||
               typeof item1["images"]["en"] === "string") &&
             (!Object.hasOwn(item1["images"], "ta") ||
@@ -424,9 +367,7 @@ const validators = {
           (item3) => typeof item3 === "string" && item3.length >= 1,
         ) &&
         (typeof item1["template"] === "string" || item1["template"] === null) &&
-        ((item1["templateDocument"] !== null &&
-          typeof item1["templateDocument"] === "object" &&
-          !Array.isArray(item1["templateDocument"])) ||
+        (isObject(item1["templateDocument"]) ||
           item1["templateDocument"] === null) &&
         (typeof item1["templateRevision"] === "string" ||
           item1["templateRevision"] === null) &&
@@ -457,9 +398,7 @@ const validators = {
         Number.isSafeInteger(item1) && item1 <= 9007199254740991 && item1 > 0,
     ),
   orders: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     Number.isSafeInteger(value["page"]) &&
     value["page"] >= 1 &&
     value["page"] <= 10000 &&
@@ -468,9 +407,7 @@ const validators = {
     value["orders"].length <= 20 &&
     value["orders"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern0.test(item1["id"]) &&
         typeof item1["orderId"] === "string" &&
@@ -498,12 +435,30 @@ const validators = {
         ((typeof item1["paidAt"] === "string" &&
           pattern2.test(item1["paidAt"])) ||
           item1["paidAt"] === null) &&
+        (!Object.hasOwn(item1, "refunds") ||
+          (Array.isArray(item1["refunds"]) &&
+            item1["refunds"].every(
+              (item3) =>
+                isObject(item3) &&
+                typeof item3["id"] === "string" &&
+                [
+                  "requested",
+                  "approved",
+                  "rejected",
+                  "pending",
+                  "failed",
+                  "processed",
+                ].includes(item3["status"]) &&
+                typeof item3["status"] === "string" &&
+                Number.isSafeInteger(item3["amount"]) &&
+                item3["amount"] >= 0 &&
+                item3["amount"] <= 9007199254740991 &&
+                (typeof item3["bank"] === "string" || item3["bank"] === null),
+            ))) &&
         Array.isArray(item1["payments"]) &&
         item1["payments"].every(
           (item3) =>
-            item3 !== null &&
-            typeof item3 === "object" &&
-            !Array.isArray(item3) &&
+            isObject(item3) &&
             typeof item3["paymentId"] === "string" &&
             item3["paymentId"].length >= 1 &&
             (typeof item3["method"] === "string" || item3["method"] === null) &&
@@ -521,9 +476,7 @@ const validators = {
         Array.isArray(item1["items"]) &&
         item1["items"].every(
           (item3) =>
-            item3 !== null &&
-            typeof item3 === "object" &&
-            !Array.isArray(item3) &&
+            isObject(item3) &&
             typeof item3["name"] === "string" &&
             Number.isSafeInteger(item3["productId"]) &&
             item3["productId"] <= 9007199254740991 &&
@@ -531,9 +484,7 @@ const validators = {
         ),
     ),
   paymentConfig: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     value["enabled"] === true &&
     typeof value["enabled"] === "boolean" &&
     value["mode"] === "test" &&
@@ -542,9 +493,7 @@ const validators = {
       value["pendingOrderId"].length >= 1) ||
       value["pendingOrderId"] === null),
   paymentStatus: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     ["created", "pending", "paid", "failed", "refunded"].includes(
       value["status"],
     ) &&
@@ -556,14 +505,18 @@ const validators = {
     (!Object.hasOwn(value, "paymentId") ||
       (typeof value["paymentId"] === "string" &&
         value["paymentId"].length >= 1)) &&
+    (!Object.hasOwn(value, "declined") ||
+      typeof value["declined"] === "boolean") &&
+    (!Object.hasOwn(value, "refundedAmount") ||
+      (Number.isSafeInteger(value["refundedAmount"]) &&
+        value["refundedAmount"] >= 0 &&
+        value["refundedAmount"] <= 9007199254740991)) &&
     (!Object.hasOwn(value, "amount") ||
       (Number.isSafeInteger(value["amount"]) &&
         value["amount"] >= 0 &&
         value["amount"] <= 9007199254740991)) &&
     (!Object.hasOwn(value, "receipt") ||
-      (value["receipt"] !== null &&
-        typeof value["receipt"] === "object" &&
-        !Array.isArray(value["receipt"]) &&
+      (isObject(value["receipt"]) &&
         typeof value["receipt"]["id"] === "string" &&
         pattern0.test(value["receipt"]["id"]) &&
         typeof value["receipt"]["paidAt"] === "string" &&
@@ -572,9 +525,7 @@ const validators = {
         value["receipt"]["itemCount"] <= 9007199254740991 &&
         value["receipt"]["itemCount"] > 0)),
   paymentOrder: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     ["created", "pending", "paid", "failed", "refunded"].includes(
       value["status"],
     ) &&
@@ -586,13 +537,17 @@ const validators = {
     (!Object.hasOwn(value, "paymentId") ||
       (typeof value["paymentId"] === "string" &&
         value["paymentId"].length >= 1)) &&
+    (!Object.hasOwn(value, "declined") ||
+      typeof value["declined"] === "boolean") &&
+    (!Object.hasOwn(value, "refundedAmount") ||
+      (Number.isSafeInteger(value["refundedAmount"]) &&
+        value["refundedAmount"] >= 0 &&
+        value["refundedAmount"] <= 9007199254740991)) &&
     Number.isSafeInteger(value["amount"]) &&
     value["amount"] >= 0 &&
     value["amount"] <= 9007199254740991 &&
     (!Object.hasOwn(value, "receipt") ||
-      (value["receipt"] !== null &&
-        typeof value["receipt"] === "object" &&
-        !Array.isArray(value["receipt"]) &&
+      (isObject(value["receipt"]) &&
         typeof value["receipt"]["id"] === "string" &&
         pattern0.test(value["receipt"]["id"]) &&
         typeof value["receipt"]["paidAt"] === "string" &&
@@ -604,9 +559,7 @@ const validators = {
     value["keyId"].length >= 1 &&
     value["currency"] === "INR" &&
     typeof value["currency"] === "string" &&
-    value["totals"] !== null &&
-    typeof value["totals"] === "object" &&
-    !Array.isArray(value["totals"]) &&
+    isObject(value["totals"]) &&
     Number.isSafeInteger(value["totals"]["subtotal"]) &&
     value["totals"]["subtotal"] >= 0 &&
     value["totals"]["subtotal"] <= 9007199254740991 &&
@@ -619,17 +572,13 @@ const validators = {
     Number.isSafeInteger(value["totals"]["total"]) &&
     value["totals"]["total"] >= 0 &&
     value["totals"]["total"] <= 9007199254740991 &&
-    value["prefill"] !== null &&
-    typeof value["prefill"] === "object" &&
-    !Array.isArray(value["prefill"]) &&
+    isObject(value["prefill"]) &&
     typeof value["prefill"]["name"] === "string" &&
     typeof value["prefill"]["email"] === "string" &&
     pattern4.test(value["prefill"]["email"]) &&
     typeof value["prefill"]["contact"] === "string",
   webhook: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     value["received"] === true &&
     typeof value["received"] === "boolean",
 };

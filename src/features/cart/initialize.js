@@ -57,7 +57,13 @@ export async function initialize(scope) {
     $("#cart-status").textContent = message;
   };
 
-  function showReceipt({ receipt: saved, amount, orderId, mode }) {
+  function showReceipt({
+    receipt: saved,
+    amount,
+    orderId,
+    mode,
+    refundedAmount,
+  }) {
     $("#receipt-reference").textContent = orderId;
     $("#receipt-test").hidden = $("#receipt-notice").hidden = mode !== "test";
     $("#receipt-amount").hidden = !Number.isSafeInteger(amount);
@@ -80,6 +86,9 @@ export async function initialize(scope) {
       $("#receipt-summary").textContent =
         "Your order is saved in order history.";
     }
+    if (refundedAmount)
+      $("#receipt-summary").textContent +=
+        " · " + money(refundedAmount) + " refunded";
     $(".cart-page-heading").hidden = true;
     receipt.hidden = false;
     $("#receipt-title").focus({ preventScroll: true });

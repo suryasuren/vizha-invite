@@ -137,3 +137,69 @@ test("worker cancellation interrupts a provider response stream with a safe erro
   );
   assert(performance.now() - started < 1000);
 });
+
+test("refund and dispute callbacks retain references only and require provider confirmation", async () => {
+  const { adjustments } =
+    await import("../../src/server/payments/adjustments.js");
+  const p = {
+    id: "pay_demo",
+    currency: "INR",
+    amount: 29382,
+    amount_refunded: 1000,
+    status: "captured",
+  };
+  const first = {
+    id: "rfnd_demo",
+    payment_id: p.id,
+    amount: 1000,
+    currency: "INR",
+    status: "processed",
+    created_at: 1700000000,
+  };
+  const failed = { ...first, id: "rfnd_failed", status: "failed" };
+  for (const type of [
+    "refund.created",
+    "refund.failed",
+    "refund.processed",
+    "payment.dispute.created",
+    "payment.dispute.lost",
+    "payment.authorized",
+  ]) {
+    const raw = Buffer.from(
+      JSON.stringify({
+        event: type,
+        payload: {
+          payment: { entity: { order_id: "order_demo" } },
+          refund: {
+            entity: { id: type === "refund.failed" ? failed.id : first.id },
+          },
+          dispute: { entity: { id: "disp_demo" } },
+        },
+      }),
+    );
+    const signature = createHmac("sha256", "secret").update(raw).digest("hex");
+    const event = authenticateWebhook(raw, signature, "evt_demo", ["secret"]);
+    assert(supportedWebhook(event));
+    const api = async (path) =>
+      path.startsWith("disputes/")
+        ? { ...first, id: "disp_demo", status: "open" }
+        : { items: [first, failed] };
+    const details = await adjustments(api, p, event);
+    assert.equal(details.refunds.length, 2);
+    if (type.includes("dispute")) assert.equal(details.dispute.id, "disp_demo");
+  }
+  for (const items of [
+    [first, first],
+    [],
+    [{ ...first, currency: "USD" }],
+    [{ ...first, payment_id: "pay_wrong" }],
+    [{ ...first, amount: 999 }],
+    [{ ...first, status: "failed" }],
+    [first, { ...failed, status: "pending", amount: 29382 }],
+  ]) {
+    await assert.rejects(
+      adjustments(async () => ({ items }), p),
+      /verified/,
+    );
+  }
+});

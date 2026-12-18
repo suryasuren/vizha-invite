@@ -9,17 +9,15 @@ const pattern2 = new RegExp(
   "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
 );
 const pattern3 = new RegExp("^[a-f0-9]{64}$");
+const isObject = (value) =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
 const validators = {
   adminSession: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["email"] === "string" &&
     pattern0.test(value["email"]),
   adminUpload: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["id"] === "string" &&
     pattern1.test(value["id"]) &&
     ["uploading", "complete", "deleting"].includes(value["state"]) &&
@@ -32,16 +30,12 @@ const validators = {
       pattern1.test(value["productId"])) ||
       value["productId"] === null),
   adminTemplates: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     Array.isArray(value["pending"]) &&
     value["pending"].length <= 3 &&
     value["pending"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern1.test(item1["id"]) &&
         typeof item1["name"] === "string" &&
@@ -52,9 +46,7 @@ const validators = {
     value["templates"].length <= 20 &&
     value["templates"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern1.test(item1["id"]) &&
         typeof item1["code"] === "string" &&
@@ -82,9 +74,7 @@ const validators = {
         (typeof item1["previewImage"] === "string" ||
           item1["previewImage"] === null),
     ) &&
-    value["counts"] !== null &&
-    typeof value["counts"] === "object" &&
-    !Array.isArray(value["counts"]) &&
+    isObject(value["counts"]) &&
     Number.isSafeInteger(value["counts"]["draft"]) &&
     value["counts"]["draft"] >= 0 &&
     value["counts"]["draft"] <= 9007199254740991 &&
@@ -100,9 +90,7 @@ const validators = {
     Array.isArray(value["categories"]) &&
     value["categories"].every(
       (item1) =>
-        item1 !== null &&
-        typeof item1 === "object" &&
-        !Array.isArray(item1) &&
+        isObject(item1) &&
         typeof item1["id"] === "string" &&
         pattern1.test(item1["id"]) &&
         typeof item1["name"] === "string",
@@ -112,37 +100,21 @@ const validators = {
     value["page"] <= 10000 &&
     typeof value["hasMore"] === "boolean",
   adminTemplateTranslations: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["revision"] === "string" &&
     ["ta", "en", "hi", "kn", "te", "ml"].includes(value["from"]) &&
     typeof value["from"] === "string" &&
     typeof value["occasion"] === "string" &&
-    value["document"] !== null &&
-    typeof value["document"] === "object" &&
-    !Array.isArray(value["document"]) &&
-    value["languages"] !== null &&
-    typeof value["languages"] === "object" &&
-    !Array.isArray(value["languages"]) &&
-    value["jobs"] !== null &&
-    typeof value["jobs"] === "object" &&
-    !Array.isArray(value["jobs"]),
+    isObject(value["document"]) &&
+    isObject(value["languages"]) &&
+    isObject(value["jobs"]),
   adminTemplateTranslationStatus: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["revision"] === "string" &&
-    value["languages"] !== null &&
-    typeof value["languages"] === "object" &&
-    !Array.isArray(value["languages"]) &&
-    value["jobs"] !== null &&
-    typeof value["jobs"] === "object" &&
-    !Array.isArray(value["jobs"]),
+    isObject(value["languages"]) &&
+    isObject(value["jobs"]),
   adminTemplateTranslationJob: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["id"] === "string" &&
     pattern1.test(value["id"]) &&
     ["ta", "en", "hi", "kn", "te", "ml"].includes(value["language"]) &&
@@ -156,22 +128,16 @@ const validators = {
     typeof value["createdAt"] === "string" &&
     (typeof value["finishedAt"] === "string" || value["finishedAt"] === null),
   adminTemplateTranslation: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     ["ta", "en", "hi", "kn", "te", "ml"].includes(value["language"]) &&
     typeof value["language"] === "string" &&
-    value["state"] !== null &&
-    typeof value["state"] === "object" &&
-    !Array.isArray(value["state"]) &&
+    isObject(value["state"]) &&
     typeof value["state"]["base"] === "string" &&
     Array.isArray(value["state"]["rows"]) &&
     value["state"]["rows"].length <= 400 &&
     value["state"]["rows"].every(
       (item2) =>
-        item2 !== null &&
-        typeof item2 === "object" &&
-        !Array.isArray(item2) &&
+        isObject(item2) &&
         typeof item2["id"] === "string" &&
         typeof item2["label"] === "string" &&
         typeof item2["role"] === "string" &&
@@ -184,13 +150,9 @@ const validators = {
         Array.isArray(item2["flags"]) &&
         item2["flags"].every((item4) => typeof item4 === "string"),
     ) &&
-    value["state"]["layers"] !== null &&
-    typeof value["state"]["layers"] === "object" &&
-    !Array.isArray(value["state"]["layers"]) &&
+    isObject(value["state"]["layers"]) &&
     typeof value["state"]["approved"] === "boolean" &&
-    ((value["state"]["approvedBy"] !== null &&
-      typeof value["state"]["approvedBy"] === "object" &&
-      !Array.isArray(value["state"]["approvedBy"]) &&
+    ((isObject(value["state"]["approvedBy"]) &&
       typeof value["state"]["approvedBy"]["id"] === "string" &&
       typeof value["state"]["approvedBy"]["email"] === "string") ||
       value["state"]["approvedBy"] === null) &&
@@ -201,17 +163,13 @@ const validators = {
     typeof value["state"]["translatedAt"] === "string" &&
     typeof value["state"]["updatedAt"] === "string",
   adminTemplatePart: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     typeof value["base64"] === "string" &&
     value["base64"].length <= 699052 &&
     typeof value["sha256"] === "string" &&
     pattern3.test(value["sha256"]),
   auth: (value) =>
-    value !== null &&
-    typeof value === "object" &&
-    !Array.isArray(value) &&
+    isObject(value) &&
     value["ok"] === true &&
     typeof value["ok"] === "boolean" &&
     (!Object.hasOwn(value, "expiresIn") ||

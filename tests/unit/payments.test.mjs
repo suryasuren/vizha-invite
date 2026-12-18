@@ -80,6 +80,19 @@ async function setup(t) {
     if (path === "orders/order_fixture") return structuredClone(order);
     if (path === "orders/order_fixture/payments")
       return { items: structuredClone(payments) };
+    if (path.startsWith("payments/pay_fixture/refunds?"))
+      return {
+        items: payments
+          .filter((p) => p.amount_refunded)
+          .map((p) => ({
+            id: "rfnd_fixture",
+            payment_id: p.id,
+            currency: "INR",
+            amount: p.amount_refunded,
+            status: "processed",
+            created_at: 1700000000,
+          })),
+      };
     if (path.startsWith("payments/"))
       return structuredClone(payments.find((p) => p.id === path.split("/")[1]));
     throw Error("Unexpected API path");
@@ -394,7 +407,7 @@ test("lost callbacks recover, failed retries reuse orders, refunds are not paid"
     (await f.service.status("order_fixture", "owner")).status,
     "paid",
   );
-  f.setPayment("refunded", { amount_refunded: 29382 });
+  f.setPayment("refunded", { captured: true, amount_refunded: 29382 });
   assert.equal(
     (await f.service.status("order_fixture", "owner")).status,
     "refunded",
@@ -890,4 +903,31 @@ test("creation attempts are bounded and ambiguous receipts never create", async 
   a.advance(10 * 60 * 1000);
   await assert.rejects(() => a.service.create(payload(), "owner"), /pending/);
   assert.equal(a.posts(), 1);
+});
+
+test("delayed authorization, capture and partial refunds never look like a full refund", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment("failed", { error_source: "bank" });
+  assert.equal(
+    (await f.service.status("order_fixture", "owner")).declined,
+    true,
+  );
+  f.setPayment("authorized");
+  assert.equal((await f.service.recheck("order_fixture")).status, "pending");
+  f.setPayment();
+  assert.equal((await f.service.recheck("order_fixture")).status, "paid");
+  f.setPayment("captured", { amount_refunded: 1000 });
+  const result = await f.service.recheck("order_fixture");
+  assert.equal(result.status, "paid");
+  assert.equal(result.refundedAmount, 1000);
+});
+
+test("automatic reversal without capture never creates a purchase or a paid receipt", async (t) => {
+  const f = await setup(t);
+  await f.service.create(payload(), "owner");
+  f.setPayment("refunded", { amount_refunded: 29382, captured: false });
+  const result = await f.service.status("order_fixture", "owner");
+  assert.equal(result.status, "failed");
+  assert.equal(await f.store.get("paid-order_fixture"), null);
 });

@@ -10,6 +10,8 @@ import { supportedWebhook } from "./webhook.js";
 
 type WebhookEvent = {
   eventId: string;
+  resourceId?: string | null;
+  paymentId?: string;
   type: string;
   orderId: string | null;
   requiresRecord: boolean;
@@ -22,10 +24,20 @@ export async function enqueueWebhook(
   raw: Uint8Array,
   config: BackendConfig,
 ) {
+  if (event.resourceId && !event.orderId) {
+    await assertDatabaseIdentity(pool, config);
+    const match = await pool.query(
+      "SELECT o.provider_order_id FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.provider_payment_id=$1 AND o.mode='test'",
+      [event.paymentId],
+    );
+    if (!match.rowCount)
+      throw new BackendError("Awaiting payment reference.", 503);
+    event = { ...event, orderId: match.rows[0].provider_order_id };
+  }
   if (!supportedWebhook(event)) return { received: true };
   const result = await pool.query(
-    `INSERT INTO payment_webhook_inbox(event_id,payload_sha256,event_type,provider_order_id,requires_record)
-     SELECT $4,$5,$6,$7,$8 FROM (${databaseIdentitySQL}) identity ON CONFLICT(event_id) DO UPDATE SET event_id=excluded.event_id
+    `INSERT INTO payment_webhook_inbox(event_id,payload_sha256,event_type,provider_order_id,requires_record${event.resourceId ? ",resource_id" : ""})
+     SELECT $4,$5,$6,$7,$8${event.resourceId ? ",$9" : ""} FROM (${databaseIdentitySQL}) identity ON CONFLICT(event_id) DO UPDATE SET event_id=excluded.event_id
      WHERE payment_webhook_inbox.payload_sha256=excluded.payload_sha256 RETURNING event_id`,
     [
       ...databaseIdentityValues(config),
@@ -34,6 +46,7 @@ export async function enqueueWebhook(
       event.type,
       event.orderId,
       event.requiresRecord,
+      ...(event.resourceId ? [event.resourceId] : []),
     ],
   );
   if (!result.rowCount) {
@@ -60,7 +73,7 @@ export async function claimWebhook(pool: Pool): Promise<WebhookLease | null> {
       lease_until=now()+interval '2 minutes'
       FROM candidate WHERE q.event_id=candidate.event_id
       RETURNING q.event_id AS "eventId",q.event_type AS type,q.provider_order_id AS "orderId",
-      q.requires_record AS "requiresRecord",q.lease_token AS token,q.attempts`,
+      q.resource_id AS "resourceId",q.requires_record AS "requiresRecord",q.lease_token AS token,q.attempts`,
     [randomUUID()],
   );
   return rows[0] ?? null;

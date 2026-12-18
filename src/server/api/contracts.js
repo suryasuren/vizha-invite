@@ -199,6 +199,8 @@ const paymentState = {
   orderId: id,
   mode: z.literal("test"),
   paymentId: id.optional(),
+  declined: z.boolean().optional(),
+  refundedAmount: money.optional(),
   amount: money.optional(),
   receipt: object({
     id: z.uuid(),
@@ -315,6 +317,23 @@ export const responseSchemas = {
           tax: money,
           createdAt: timestamp,
           paidAt: timestamp.nullable(),
+          refunds: z
+            .array(
+              object({
+                id: text,
+                status: z.enum([
+                  "requested",
+                  "approved",
+                  "rejected",
+                  "pending",
+                  "failed",
+                  "processed",
+                ]),
+                amount: money,
+                bank: text.nullable(),
+              }),
+            )
+            .optional(),
           payments: z.array(
             object({
               paymentId: id,

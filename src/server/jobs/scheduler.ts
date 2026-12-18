@@ -7,6 +7,11 @@ const jobs: Job[] = [
     run: async () => (await import("./payment-webhooks")).default(),
   },
   {
+    name: "payment.notices",
+    everyMs: 60000,
+    run: async () => (await import("./payment-notices")).default(),
+  },
+  {
     name: "operations.monitor",
     everyMs: 5 * 60_000,
     run: async () => (await import("./operations-monitor")).default(),

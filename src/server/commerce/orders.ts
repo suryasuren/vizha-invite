@@ -1,3 +1,8 @@
+import {
+  notice,
+  recordAdjustments,
+  type Adjustments,
+} from "../payments/ledger";
 import type { Pool } from "pg";
 import { transaction } from "../database/pool";
 import { BackendError } from "../environment";
@@ -74,13 +79,13 @@ export function commerceHooks(pool: Pool) {
   }
   async function onReconciled(
     record: OrderRecord,
-    state: { status: string; payment?: ProviderPayment },
+    state: { status: string; payment?: ProviderPayment } & Adjustments,
   ) {
     if (!record.userId) return;
     await onOrder(record);
     return transaction(pool, async (client) => {
       const { rows } = await client.query(
-        "SELECT id,status,amount,currency,created_at FROM orders WHERE provider_order_id=$1 AND user_id=$2 FOR UPDATE",
+        "SELECT id,status,amount,currency,created_at,mode,to_jsonb(orders) ? 'check_after' AS ledger FROM orders WHERE provider_order_id=$1 AND user_id=$2 FOR UPDATE",
         [record.orderId, record.userId],
       );
       const order = rows[0];
@@ -97,7 +102,44 @@ export function commerceHooks(pool: Pool) {
           !["captured", "refunded"].includes(p.status))
       )
         throw new BackendError("A verified refund is required.", 409);
-      if (p) {
+      if (order.mode !== record.mode)
+        throw new BackendError("Payment environment mismatch.", 409);
+      for (const reversal of state.reversals ?? []) {
+        const saved = await client.query(
+          `INSERT INTO payments(order_id,provider_payment_id,amount,currency,method,status)
+          VALUES($1,$2,$3,$4,'unknown','failed') ON CONFLICT(provider_payment_id) DO UPDATE SET status='failed'
+          WHERE payments.order_id=excluded.order_id AND payments.status IN ('authorized','failed')`,
+          [order.id, reversal.paymentId, order.amount, order.currency],
+        );
+        if (!saved.rowCount || !order.ledger)
+          throw new BackendError("Reversal needs verification.", 409);
+        await recordAdjustments(
+          client,
+          order.id,
+          reversal.paymentId,
+          order.amount,
+          { refunds: reversal.refunds },
+        );
+      }
+      const final = state.status === "paid" || state.status === "refunded";
+      let status = final
+        ? p?.amount_refunded === order.amount
+          ? "refunded"
+          : "paid"
+        : state.status;
+      let refundedAmount = 0;
+      if (final) {
+        const other = await client.query(
+          "SELECT 1 FROM payments WHERE order_id=$1 AND provider_payment_id<>$2 AND status IN ('captured','refunded')",
+          [order.id, p!.id],
+        );
+        if (other.rowCount)
+          throw new BackendError(
+            "Another payment is recorded. Review required.",
+            409,
+          );
+      }
+      if (p && (final || ["authorized", "failed"].includes(p.status))) {
         const method =
           typeof p.method === "string" && /^[a-z_]{1,40}$/.test(p.method)
             ? p.method
@@ -106,31 +148,72 @@ export function commerceHooks(pool: Pool) {
         const paymentResult = await client.query(
           `INSERT INTO payments(order_id,provider_payment_id,amount,currency,method,status,refunded_amount,provider_created_at)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(provider_payment_id) DO UPDATE SET
-     status=CASE WHEN payments.status='refunded' THEN payments.status WHEN payments.status='captured' AND excluded.status NOT IN ('captured','refunded') THEN payments.status ELSE excluded.status END,
+     status=CASE WHEN payments.refunded_amount=payments.amount THEN 'refunded' WHEN payments.status IN ('captured','refunded') AND excluded.status NOT IN ('captured','refunded') THEN payments.status ELSE excluded.status END,
      refunded_amount=greatest(payments.refunded_amount,excluded.refunded_amount),verified_at=now()
-     WHERE payments.order_id=excluded.order_id`,
+     WHERE payments.order_id=excluded.order_id RETURNING refunded_amount`,
           [
             order.id,
             p.id,
             p.amount,
             p.currency,
             method,
-            refunded > 0 ? "refunded" : p.status,
+            final
+              ? status === "refunded"
+                ? "refunded"
+                : "captured"
+              : p.status,
             refunded,
             p.created_at ? new Date(p.created_at * 1000) : null,
           ],
         );
         if (!paymentResult.rowCount)
           throw new BackendError("Payment belongs to a different order.", 409);
+        refundedAmount = paymentResult.rows[0].refunded_amount;
+        if (refundedAmount === order.amount) status = "refunded";
+        if (order.ledger && final)
+          await recordAdjustments(
+            client,
+            order.id,
+            p.id,
+            refundedAmount,
+            state,
+          );
       }
       const settled = await client.query(
-        `UPDATE orders SET status=CASE WHEN status='refunded' THEN status WHEN status='paid' AND $2 NOT IN ('paid','refunded') THEN status ELSE $2 END,
+        `UPDATE orders SET status=CASE WHEN status='refunded' AND NOT ($2='paid' AND $3::integer>0 AND $3<amount) THEN status WHEN status='pending' AND $2='created' THEN status WHEN status='paid' AND $2 NOT IN ('paid','refunded') THEN status ELSE $2 END,
     paid_at=CASE WHEN $2 IN ('paid','refunded') THEN coalesce(paid_at,now()) ELSE paid_at END,updated_at=now() WHERE id=$1
     RETURNING status,paid_at`,
-        [order.id, state.status],
+        [order.id, status, refundedAmount],
       );
-      if (state.status === "paid" || state.status === "refunded") {
-        await syncDeliveryJobs(client, order.id);
+      const committed = settled.rows[0].status;
+      if (
+        order.ledger &&
+        ((committed !== order.status &&
+          ["pending", "failed"].includes(committed)) ||
+          state.refunds?.some((r) => r.status === "pending"))
+      ) {
+        await client.query(
+          "UPDATE orders SET check_after=now()+interval '1 minute' WHERE id=$1 AND (check_after IS NULL OR check_after>now()+interval '2 minutes')",
+          [order.id],
+        );
+      }
+      if (
+        order.ledger &&
+        committed !== order.status &&
+        committed !== "created" &&
+        committed !== "refunded" &&
+        !(committed === "failed" && state.reversals?.length)
+      ) {
+        await notice(
+          client,
+          order.id,
+          committed,
+          p?.id ?? record.orderId,
+          order.amount,
+        );
+      }
+      if (final) {
+        await syncDeliveryJobs(client, order.id, order.ledger);
         const cart = (
           await client.query(
             "SELECT id FROM carts WHERE user_id=$1 FOR UPDATE",
@@ -159,8 +242,10 @@ export function commerceHooks(pool: Pool) {
           id: order.id as string,
           paidAt: settled.rows[0].paid_at as Date,
           itemCount: record.items.length,
+          ...(refundedAmount ? { refundedAmount } : {}),
         };
       }
+      return { status: committed as string, refundedAmount };
     });
   }
   return { onOrder, onReconciled };
@@ -190,8 +275,19 @@ export async function checkoutRecoveryOrder(pool: Pool, userId: string) {
 }
 
 export async function purchaseHistory(pool: Pool, userId: string, page = 1) {
+  const ledger = (
+    await pool.query(
+      "SELECT to_regclass('public.payment_refunds') IS NOT NULL AS ready",
+    )
+  ).rows[0].ready;
   const { rows } = await pool.query(
-    `SELECT o.id,o.provider_order_id AS "orderId",o.mode,o.status,o.currency,o.amount,o.subtotal,o.discount,o.tax,o.created_at AS "createdAt",o.paid_at AS "paidAt",
+    `SELECT ${
+      ledger
+        ? `coalesce((SELECT jsonb_agg(jsonb_build_object('id',r.id,'amount',r.amount,'status',r.status,'bank',r.bank) ORDER BY r.created DESC)
+      FROM (SELECT f.id,f.amount,f.status,f.bank_reference AS bank,f.initiated_at AS created FROM payment_refunds f JOIN payments p ON p.provider_payment_id=f.payment_id WHERE p.order_id=o.id
+      UNION ALL SELECT v.id::text,v.amount,coalesce(v.decision,'requested'),null,v.requested_at FROM refund_reviews v WHERE v.order_id=o.id AND NOT EXISTS (SELECT 1 FROM payment_refunds f WHERE f.review_id=v.id)) r),'[]'::jsonb) AS refunds,`
+        : ""
+    } o.id,o.provider_order_id AS "orderId",o.mode,o.status,o.currency,o.amount,o.subtotal,o.discount,o.tax,o.created_at AS "createdAt",o.paid_at AS "paidAt",
   coalesce((SELECT jsonb_agg(jsonb_build_object('paymentId',p.provider_payment_id,'method',p.method,'amount',p.amount,'status',p.status,'refundedAmount',p.refunded_amount,'verifiedAt',p.verified_at) ORDER BY p.verified_at DESC) FROM payments p WHERE p.order_id=o.id),'[]'::jsonb) AS payments,
   coalesce((SELECT jsonb_agg(jsonb_build_object('name',i.product_name,'productId',i.product_id)) FROM order_items i WHERE i.order_id=o.id),'[]'::jsonb) AS items
   FROM orders o WHERE o.user_id=$1 ORDER BY o.created_at DESC,o.id DESC LIMIT 21 OFFSET $2`,

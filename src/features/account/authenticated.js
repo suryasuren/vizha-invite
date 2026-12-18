@@ -102,9 +102,11 @@ export function initializeAccountData(scope) {
         );
         const canInvoice = ["paid", "refunded"].includes(order.status);
         const status =
-          order.status === "created"
-            ? "Awaiting payment"
-            : order.status.charAt(0).toUpperCase() + order.status.slice(1);
+          refunded > 0 && refunded < order.amount
+            ? "Partially refunded"
+            : order.status === "created"
+              ? "Awaiting payment"
+              : order.status.charAt(0).toUpperCase() + order.status.slice(1);
         if (first && order === result.orders[0])
           showRecent(order, date, canInvoice, status);
         const count = order.items.length;
@@ -128,6 +130,8 @@ export function initializeAccountData(scope) {
             <div class="order-details">
               <dl>
                 ${field("Order ID", order.orderId)}
+                ${order.status === "pending" ? field("Payment", "We’re confirming your payment. Please don’t pay again.") : ""}
+                ${order.status === "failed" ? field("Payment", "If your account was debited, check the status in your cart before retrying.") : ""}
                 ${order.payments
                   .map(
                     (payment) =>
@@ -141,6 +145,7 @@ export function initializeAccountData(scope) {
                   )
                   .join("")}
                 ${refunded ? field("Refunded", money(refunded, order.currency)) : ""}
+                ${(order.refunds || []).map((r) => field("Refund · " + r.status, [money(r.amount, order.currency), r.id, r.bank && "Bank reference " + r.bank].filter(Boolean).join(" · "))).join("")}
                 ${field(count > 1 ? "Invitations" : "Invitation", names)}
               </dl>
               ${canInvoice ? "" : "<p>Invoice available after payment</p>"}

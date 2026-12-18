@@ -44,6 +44,7 @@ await withIsolatedTestDatabase(async (env) => {
       "tests/backend/admin-templates.test.ts",
       "tests/backend/admin-translations.test.ts",
       "tests/backend/admin-template-lifecycle.test.ts",
+      "tests/backend/payment-operations.test.ts",
     ],
     { env, stdio: "inherit" },
   );

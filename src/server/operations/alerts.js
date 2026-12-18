@@ -5,6 +5,7 @@ import { decodeJSONBody, readRequestBody } from "../request-body.js";
 const checkName = z.enum([
   "credential_lifetimes",
   "webhook_backlog",
+  "payment_review",
   "api_failures",
   "log_retention",
   "inspection_available",
@@ -14,7 +15,7 @@ const observationSchema = z
   .strictObject({
     observedAt: z.iso.datetime(),
     status: z.enum(["PASS", "FAIL"]),
-    failedChecks: z.array(checkName).max(6),
+    failedChecks: z.array(checkName).max(7),
   })
   .refine(
     (value) => (value.status === "PASS") === (value.failedChecks.length === 0),

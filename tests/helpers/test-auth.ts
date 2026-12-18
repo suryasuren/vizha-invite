@@ -14,6 +14,7 @@ import { handleAuth } from "../../src/server/auth/handler";
 export async function authenticateTestContext(
   context: BrowserContext,
   origin: string,
+  paymentAdmin = false,
 ) {
   const base = backendConfig();
   const database = new URL(base.databaseURL);
@@ -27,7 +28,11 @@ export async function authenticateTestContext(
     runId,
     /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/,
   );
-  const email = `quality-${runId}-${randomUUID()}@example.invalid`;
+  const email = paymentAdmin
+    ? process.env.STAGING_ADMIN_EMAILS!
+    : `quality-${runId}-${randomUUID()}@example.invalid`;
+  if (paymentAdmin)
+    assert.match(email, /^payments-[a-f0-9-]{36}@example[.]invalid$/);
   const config = {
     ...base,
     emailAllowlist: [email],

@@ -1,3 +1,4 @@
+import { adjustments } from "./adjustments.js";
 import { createHash } from "node:crypto";
 import { checkoutStates } from "../../features/cart/checkout-options.js";
 import {
@@ -315,7 +316,7 @@ export function paymentService({
     await onOrder(record);
     return record;
   }
-  async function reconcile(record, paymentId) {
+  async function reconcile(record, paymentId, event) {
     await onOrder(record);
     const order = await api(`orders/${record.orderId}`);
     if (
@@ -343,22 +344,41 @@ export function paymentService({
     else
       payments = providerItems(await api(`orders/${record.orderId}/payments`));
     validatePayments(payments, record, paymentId);
-    const paid = payments.find(
-      (p) =>
-        paymentPattern.test(p.id) &&
-        p.order_id === record.orderId &&
-        p.amount === record.totals.total &&
-        p.currency === record.currency &&
-        p.status === "captured" &&
-        p.captured === true &&
-        !p.amount_refunded,
+    // An automatic reversal of an uncaptured attempt can coexist with a
+    // different, successful attempt on the same order.
+    const reversed = payments.filter(
+      (p) => p.status === "refunded" && !p.captured,
     );
+    if (reversed.length > 5)
+      throw new PaymentError("Payment history requires review.", 409);
+    const reversals = [];
+    for (const attempt of reversed) {
+      const result = await adjustments(api, attempt);
+      reversals.push({ paymentId: attempt.id, refunds: result.refunds });
+      if (result.refunds.some((r) => r.id === event?.resourceId))
+        event = undefined;
+    }
+    const captures = payments.filter(
+      (p) =>
+        (p.status === "captured" && p.captured) ||
+        (p.status === "refunded" &&
+          p.captured &&
+          p.amount_refunded === p.amount),
+    );
+    if (captures.length > 1)
+      throw new PaymentError(
+        "Multiple payments require review. Do not pay again.",
+        409,
+      );
+    const paid = captures[0];
     if (
       paid &&
       order.status === "paid" &&
       order.amount_paid === record.totals.total &&
       order.amount_due === 0
     ) {
+      const details = await adjustments(api, paid, event);
+      const full = paid.amount_refunded === paid.amount;
       await store.insert(`paid-${record.orderId}`, {
         orderId: record.orderId,
         paymentId: paid.id,
@@ -368,10 +388,12 @@ export function paymentService({
         verifiedAt: new Date().toISOString(),
       });
       const saved = await onReconciled(record, {
-        status: "paid",
+        status: full ? "refunded" : "paid",
         payment: paid,
+        ...details,
+        reversals,
       });
-      if (saved?.status === "refunded")
+      if (full || saved?.status === "refunded")
         return { status: "refunded", orderId: record.orderId, mode: "test" };
       return {
         status: "paid",
@@ -379,6 +401,9 @@ export function paymentService({
         paymentId: paid.id,
         amount: record.totals.total,
         mode: "test",
+        ...((saved?.refundedAmount || paid.amount_refunded) && {
+          refundedAmount: saved?.refundedAmount || paid.amount_refunded,
+        }),
         ...(saved?.status === "paid" && {
           receipt: {
             id: saved.id,
@@ -388,23 +413,44 @@ export function paymentService({
         }),
       };
     }
-    const status = payments.some(
-      (p) => p.status === "refunded" || p.amount_refunded > 0,
+    if (
+      event?.resourceId ||
+      event?.type === "order.paid" ||
+      event?.type === "payment.captured"
     )
-      ? "refunded"
-      : payments.some((p) => ["authorized", "captured"].includes(p.status)) ||
-          order.status === "paid"
+      throw new PaymentError("Payment update is awaiting verification.", 503);
+    const observed =
+      payments.find((p) => p.status === "authorized") ||
+      payments.find((p) => p.status === "captured") ||
+      payments
+        .filter((p) => p.status === "failed")
+        .sort((a, b) => (b.created_at ?? 0) - (a.created_at ?? 0))[0];
+    const status =
+      order.status === "paid" ||
+      payments.some((p) => !["failed", "refunded"].includes(p.status))
         ? "pending"
-        : payments.length && payments.every((p) => p.status === "failed")
+        : payments.length
           ? "failed"
           : "created";
-    const observed =
-      payments.find((p) => p.amount_refunded > 0 || p.status === "refunded") ||
-      payments.find((p) =>
-        ["authorized", "captured", "failed"].includes(p.status),
+    const saved = await onReconciled(record, {
+      status,
+      payment: observed,
+      reversals,
+    });
+    if (saved?.status === "refunded")
+      return { status: "refunded", orderId: record.orderId, mode: "test" };
+    if (saved?.status === "paid")
+      throw new PaymentError(
+        "A payment is already recorded. Check order history before retrying.",
+        409,
       );
-    await onReconciled(record, { status, payment: observed });
-    return { status, orderId: record.orderId, mode: "test" };
+    return {
+      status: saved?.status ?? status,
+      orderId: record.orderId,
+      mode: "test",
+      ...(status === "failed" &&
+        observed?.error_source === "bank" && { declined: true }),
+    };
   }
   async function processWebhook(event) {
     const eventKey = `event-${event.eventId}`;
@@ -417,7 +463,7 @@ export function paymentService({
         throw new PaymentError("Order is not persisted yet. Retry event.", 503);
       return { received: true };
     }
-    const result = await reconcile(record);
+    const result = await reconcile(record, undefined, event);
     await store.insert(eventKey, {
       type: event.type,
       orderId,
@@ -517,6 +563,12 @@ export function paymentService({
       return processWebhook(
         authenticateWebhook(raw, signature, eventId, config.webhookSecrets),
       );
+    },
+    async recheck(orderId, checkRefunds = false) {
+      const record = await store.get(orderId);
+      if (!record || record.orderId !== orderId || record.mode !== "test")
+        throw new PaymentError("Missing recovery record.", 503);
+      return reconcile(record, undefined, { checkRefunds });
     },
     processWebhook,
   };

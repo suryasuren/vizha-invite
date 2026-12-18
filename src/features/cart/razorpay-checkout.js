@@ -119,19 +119,27 @@ export function initializeRazorpay(scope, { prepare, onPaid, onPriceChange }) {
       );
     } else if (result.status === "failed") {
       say(
-        "The payment attempt failed. You can retry securely using the same order.",
+        result.declined
+          ? "Your bank declined this payment. Check with your bank or choose another payment method. If debited, check the status before retrying."
+          : "The payment attempt failed. If debited, check the status before retrying. Your cart is saved.",
       );
     } else {
       say("No completed payment was found. You can resume secure checkout.");
     }
     return result.status;
   }
-  async function check() {
-    if (!pending || busy) return;
+  async function check(closed = false) {
+    if (!pending || busy || completed || scope.disposed) return;
     setBusy(true, "Checking payment…");
     say("Checking payment status…");
     try {
-      await display(await request("status", { orderId: pending }));
+      const status = await display(
+        await request("status", { orderId: pending }),
+      );
+      if (closed === true && status === "created")
+        say(
+          "Checkout closed. Your cart is saved. If you were debited, check the status again before paying.",
+        );
     } catch (error) {
       awaitingConfirmation = true;
       say(
@@ -139,6 +147,8 @@ export function initializeRazorpay(scope, { prepare, onPaid, onPriceChange }) {
       );
     } finally {
       setBusy(false);
+      if (closed === true && !scope.disposed && !completed)
+        $(awaitingConfirmation ? "#cart-check-payment" : "#cart-pay").focus();
     }
   }
   const ready = request("config")
@@ -216,11 +226,9 @@ export function initializeRazorpay(scope, { prepare, onPaid, onPriceChange }) {
           confirm_close: true,
           ondismiss: () => {
             if (finished || confirming || scope.disposed) return;
+            awaitingConfirmation = true;
             setBusy(false);
-            say(
-              "Checkout closed. Your cart is saved. Check payment status before retrying if you completed a payment.",
-            );
-            $("#cart-pay").focus();
+            return check(true);
           },
         },
         handler: async (response) => {
@@ -258,11 +266,14 @@ export function initializeRazorpay(scope, { prepare, onPaid, onPriceChange }) {
           }
         },
       });
-      active.on("payment.failed", () =>
+      active.on("payment.failed", (response) => {
+        if (finished || confirming || scope.disposed) return;
         say(
-          "The payment attempt failed. Retry in Razorpay or close checkout; your cart is saved.",
-        ),
-      );
+          response?.error?.source === "bank"
+            ? "Your bank declined the payment. Check with your bank or try another method. If debited, check the status first."
+            : "The payment attempt failed. Your cart is saved. If debited, check payment status before retrying.",
+        );
+      });
       active.open();
       handedOff = true;
       setBusy(true, "Complete in Razorpay…");

@@ -1,3 +1,4 @@
+import { reconcileDue, dailySettlement } from "../payments/recovery";
 import { backendConfig } from "../environment";
 import { createPool, assertDatabaseIdentity } from "../database/pool";
 import { assertDatabaseSchema } from "../database/schema";
@@ -20,20 +21,34 @@ export default async function paymentWebhooks() {
     await assertDatabaseIdentity(pool, environment);
     await assertDatabaseSchema(pool);
     const signal = AbortSignal.timeout(24000);
+    const api = razorpayClient(payments, fetch, { signal });
     const service = paymentService({
       config: payments,
       store: paymentStore(payments, undefined, { signal }),
-      api: razorpayClient(payments, fetch, { signal }),
+      api,
       ...commerceHooks(pool),
     });
-    const result = await processWebhookBatch(
-      pool,
-      (event) => service.processWebhook(event),
-      signal,
-    );
+    const [result, checked, report] = await Promise.all([
+      processWebhookBatch(
+        pool,
+        (event) => service.processWebhook(event),
+        signal,
+      ),
+      reconcileDue(pool, "test", service.recheck, signal),
+      dailySettlement(pool, "test", (path) => api(path, undefined)).then(
+        () => "ok",
+        () => "review",
+      ),
+    ]);
     const queue = await webhookInboxStatus(pool);
     console.log(
-      JSON.stringify({ event: "payment.webhook.worker", ...result, queue }),
+      JSON.stringify({
+        event: "payment.webhook.worker",
+        ...result,
+        checked,
+        report,
+        queue,
+      }),
     );
   } catch {
     console.error(

@@ -145,6 +145,28 @@ export async function handlePayment(request, action) {
         user.id,
         payload.items,
       );
+      // A changed basket or coupon has a different fingerprint. Resolve any
+      // overlapping in-flight purchase before allowing another checkout.
+      const overlap = await runtime.pool.query(
+        `SELECT o.provider_order_id FROM orders o
+        WHERE o.user_id=$1 AND o.mode='test' AND o.status='pending'
+        AND EXISTS(SELECT 1 FROM order_items i WHERE i.order_id=o.id AND i.source_item_id=ANY($2::text[]))
+        ORDER BY o.created_at DESC LIMIT 1`,
+        [user.id, payload.items.map((item) => item.id)],
+      );
+      if (overlap.rowCount) {
+        const latest = await service.status(
+          overlap.rows[0].provider_order_id,
+          owner,
+        );
+        if (latest.status !== "failed")
+          throw new PaymentError(
+            latest.status === "paid" || latest.status === "refunded"
+              ? "This invitation already has a payment. Refresh your cart and check order history."
+              : "A payment for this invitation is being confirmed. Do not pay again. Check your order history.",
+            409,
+          );
+      }
       payload.details = {
         ...payload.details,
         email: user.email,
