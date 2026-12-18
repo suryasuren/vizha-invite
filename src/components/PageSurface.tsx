@@ -66,7 +66,8 @@ function Surface({ feature, styles, children, initializer }: Props) {
       const link = (event.target as Element).closest<HTMLAnchorElement>(
         "a[href]",
       );
-      if (!link || link.dataset.info || link.hasAttribute("download")) return;
+      if (!link || link.matches("[data-preview],[data-info],[download]"))
+        return;
       const url = new URL(link.href);
       if (url.origin !== location.origin || url.pathname === location.pathname)
         return;
@@ -199,15 +200,61 @@ function Surface({ feature, styles, children, initializer }: Props) {
         }),
       ];
     });
+    // A server-rendered preview link points to Studio as a no-JS fallback.
+    // Once hydrated, keep the latest local action while its controller loads.
+    let earlyAction: HTMLElement | null = null;
+    let startStorefront: () => void;
+    const intent = new Promise<void>((resolve) => {
+      startStorefront = resolve;
+    });
+    const capture = (event: MouseEvent) => {
+      earlyAction = null;
+      if (
+        event.button ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey
+      )
+        return;
+      const action = (event.target as Element).closest<HTMLElement>(
+        "[data-preview],[data-open],[data-filter],[data-home-occasion],.menu-toggle",
+      );
+      if (!action) return;
+      event.preventDefault();
+      event.stopPropagation();
+      earlyAction = action;
+      startStorefront();
+    };
+    const cancelAction = (event: KeyboardEvent) => {
+      if (event.key === "Escape") earlyAction = null;
+    };
+    const surface = root.current;
+    const stopCapture = () => {
+      surface.removeEventListener("click", capture, true);
+      window.removeEventListener("keydown", cancelAction);
+    };
+    if (feature === "storefront") {
+      surface.addEventListener("click", capture, true);
+      window.addEventListener("keydown", cancelAction);
+      scope.onDispose(stopCapture);
+    }
     initializePage({
       scope,
       load: initializer
         ? () => Promise.resolve({ initialize: initializer })
-        : () => afterInitialPaint().then(features[feature]),
+        : () =>
+            (feature === "storefront"
+              ? Promise.race([afterInitialPaint(), intent])
+              : afterInitialPaint()
+            ).then(features[feature]),
       styles: Promise.all(pendingStyles),
       onReady: () => {
         if (root.current) root.current.dataset.ready = "true";
         setFailed(false);
+        stopCapture();
+        if (earlyAction && surface.contains(earlyAction)) earlyAction.click();
+        earlyAction = null;
       },
       onError: (error) => {
         if (root.current) {

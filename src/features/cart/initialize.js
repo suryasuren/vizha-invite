@@ -296,7 +296,10 @@ export async function initialize(scope) {
     };
   }
   scope.listen(window, "vizha:cart-change", (event) =>
-    render(event.detail?.message || "Your cart has been updated."),
+    render(
+      event.detail?.message || "Your cart has been updated.",
+      !event.detail?.committed,
+    ),
   );
   scope.listen(window, "vizha:cart-loaded", () => render("", false));
   scope.listen(window, "pageshow", (event) => {

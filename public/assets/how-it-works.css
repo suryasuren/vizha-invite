@@ -4,7 +4,7 @@ body[data-page] .hw-head h2 {margin:0;font:800 clamp(24px,2.4vw,30px)/1.15 var(-
 .hw-head p {margin:8px 0 0;font-size:15px;color:var(--body)}
 .hw-cta {flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--maroon);color:var(--white);font:700 14px/1 var(--text);text-decoration:none;white-space:nowrap;transition:background .2s,gap .2s}
 .hw-cta:hover {background:var(--maroon-dark);gap:12px}
-.hw-cta:focus-visible {outline:3px solid var(--gold);outline-offset:3px}
+.hw-cta:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
 .hw-cta svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
 
 .hw-steps {position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}

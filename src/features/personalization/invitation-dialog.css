@@ -42,16 +42,11 @@
   max-width: none;
 }
 
-#content-dialog .invitation-preview-caption,
 #content-dialog .invitation-dialog-preview #editor-fit {
   margin: 0;
   text-align: center;
   font-size: 12px;
   line-height: 1.5;
-  color: var(--muted);
-}
-
-#content-dialog .invitation-dialog-preview #editor-fit {
   color: var(--maroon);
 }
 
@@ -258,8 +253,7 @@
 }
 
 #content-dialog .quick-details .editor-field:focus-within {
-  border-color: var(--maroon);
-  box-shadow: 0 0 0 1px var(--maroon);
+  border-color: var(--selection-border);
 }
 #content-dialog .quick-details .editor-field:focus-within > span {
   color: var(--maroon);
@@ -348,10 +342,6 @@
 
   #content-dialog .invitation-preview-frame {
     padding: 8px;
-  }
-
-  #content-dialog .invitation-preview-caption {
-    font-size: 10px;
   }
 
   #content-dialog .invitation-dialog-panel.preview-copy {

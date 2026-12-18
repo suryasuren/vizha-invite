@@ -40,8 +40,7 @@
 
 .cart-page .cart-field select:focus,
 .cart-page .cart-field textarea:focus {
-  border-color: rgb(104 31 53 / 32%);
-  box-shadow: 0 0 0 3px rgb(104 31 53 / 6%);
+  border-color: var(--selection-border);
 }
 
 .cart-page .cart-field [aria-invalid="true"] {

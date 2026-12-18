@@ -201,3 +201,39 @@ test("catalogue rejects duplicate products, malformed continuations and unbounde
   await assert.rejects(loadCatalogue(endless), /temporarily unavailable/);
   assert.equal(endless.requests.length, 50);
 });
+
+test("initial browse releases the first page immediately and a retry bypasses stale markup", async () => {
+  const first = { page: 1, products: [{ id: 1 }], hasMore: true };
+  const scope = fixture(first, [
+    { page: 1, products: [{ id: 2 }], hasMore: false },
+  ]);
+  const initial = await loadCatalogue(scope, undefined, {
+    firstPageOnly: true,
+  });
+  assert.equal(initial.products[0].id, 1);
+  assert.equal(initial.hasMore, true);
+  assert.deepEqual(scope.requests, []);
+  const current = await loadCatalogue(scope, undefined, { fresh: true });
+  assert.equal(current.products[0].id, 2);
+  assert.deepEqual(scope.requests, [
+    "/api/storefront/catalogue/?page=1&summary=true",
+  ]);
+});
+
+test("500 design summaries load without pulling individual template documents", async () => {
+  const pages = Array.from({ length: 10 }, (_, i) => ({
+    page: i + 1,
+    hasMore: i < 9,
+    products: Array.from({ length: 50 }, (_, j) => ({
+      id: 50 * i + j + 1,
+      template: "imported",
+      templateRevision: "v1",
+    })),
+  }));
+  const scope = fixture(pages.shift(), pages);
+  const data = await loadCatalogue(scope);
+  assert.equal(data.products.length, 500);
+  assert.equal(scope.requests.length, 9);
+  assert(scope.requests.every((request) => request.endsWith("&summary=true")));
+  assert(data.products.every((product) => product.templateDocument === null));
+});

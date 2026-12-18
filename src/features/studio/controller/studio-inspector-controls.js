@@ -371,29 +371,34 @@ export default function initialize(scope, services) {
     toolbar.innerHTML = `<button type="button" data-inspector-command="edit" aria-label="Edit selected element" title="Edit">${svg(icons.edit)}</button><button type="button" data-action="duplicate" aria-label="Duplicate selected element" title="Duplicate">${svg(icons.copy)}</button><button type="button" data-tool="align" data-align="center" aria-label="Centre on page" title="Centre on page">${svg(icons.center)}</button><button type="button" data-tool="align" data-align="middle" aria-label="Middle of page" title="Middle of page">${svg(icons.middle)}</button><button type="button" data-action="front" aria-label="Bring forward" title="Bring forward">${svg(icons.front)}</button><button type="button" data-action="back" aria-label="Send backward" title="Send backward">${svg(icons.back)}</button><button type="button" data-action="delete" aria-label="Delete selected element" title="Delete">${svg(icons.trash)}</button>`;
     $(".canvas-panel").append(toolbar);
     function positionToolbar() {
-      scope.cancelAnimationFrame(frame);
+      if (frame) return;
       frame = scope.requestAnimationFrame(() => {
+        frame = 0;
+        if (innerWidth <= 800) {
+          toolbar.hidden = true;
+          return;
+        }
         const l = api.current(),
-          node = l && $(`#canvas-wrap [data-layer="${l.id}"]`),
-          stage = $("#stage").getBoundingClientRect();
+          node = l && $(`#canvas-wrap [data-layer="${l.id}"]`);
         if (
           !node ||
           l.locked ||
           api.selectedLayers().length !== 1 ||
           scope.querySelector("dialog[open]") ||
-          node.querySelector("[contenteditable=true]") ||
-          innerWidth <= 800
+          node.querySelector("[contenteditable=true]")
         ) {
           toolbar.hidden = true;
           return;
         }
+        const stage = $("#stage").getBoundingClientRect();
         const r = node.getBoundingClientRect();
-        toolbar.hidden =
+        const outside =
           r.right < stage.left ||
           r.left > stage.right ||
           r.bottom < stage.top ||
           r.top > stage.bottom;
-        if (toolbar.hidden) return;
+        if (toolbar.hidden !== outside) toolbar.hidden = outside;
+        if (outside) return;
         const width = toolbar.getBoundingClientRect().width;
         toolbar.style.left =
           Math.max(
@@ -404,7 +409,8 @@ export default function initialize(scope, services) {
           Math.max(stage.top + 8, Math.min(stage.bottom - 44, r.top - 44)) +
           "px";
         for (const n of toolbar.querySelectorAll("[data-tool=align]"))
-          n.disabled = !!l.positionLocked;
+          if (n.disabled !== !!l.positionLocked)
+            n.disabled = !!l.positionLocked;
       });
     }
     function sync(panel, l) {

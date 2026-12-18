@@ -3,5 +3,5 @@ import mountInformation from "./controller/info-pages";
 
 export async function initialize(scope) {
   await initializeStorefront(scope);
-  mountInformation(scope);
+  if (!scope.disposed) mountInformation(scope);
 }

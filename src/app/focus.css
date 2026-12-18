@@ -1,3 +1,19 @@
+:root {
+  --selection-border: #ad7585;
+}
+
+/* Firefox can retain pointer focus styling when arrow keys move between tabs. */
+html[data-focus-input="keyboard"] .preview-language-tabs button:focus {
+  outline: 2px solid var(--maroon);
+  outline-offset: 2px;
+}
+
+/* Each wrapper already draws the focus outline around the whole control. */
+body[data-page] .vz-site-language select:focus-visible,
+body[data-page] .sx-field input:focus-visible {
+  outline: none;
+}
+
 html[data-focus-input="pointer"]
   body
   :is(a, button, input, select, textarea, summary, [tabindex]):focus,
@@ -5,6 +21,8 @@ html[data-focus-input="pointer"]
   body
   :is(
     .email-field,
+    .login-email-field,
+    .vz-site-language,
     .search-field,
     .ec-search,
     .sx-field,

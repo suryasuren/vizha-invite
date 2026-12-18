@@ -19,8 +19,16 @@ export async function initialize(scope) {
   initializeDocuments(scope, services);
   services.cart = createAccountCart(scope, services.VizhaStudio.validate);
   initializeCartCount(scope, services.cart);
-  services.catalogue = await loadCatalogue(scope);
-  await services.cart.ready;
+  const params = new URLSearchParams(location.search);
+  const restoring = params.has("edit") || params.has("design");
+  // The cart renders from its own authenticated product snapshots. Public
+  // browsing, including the header on information pages, can start independently.
+  services.catalogue =
+    restoring || scope.querySelector("[data-catalogue-snapshot]")
+      ? await loadCatalogue(scope, undefined, { firstPageOnly: !restoring })
+      : { products: [], hasMore: true };
+  if (params.has("edit") || scope.querySelector("#cart-layout"))
+    await services.cart.ready;
   if (scope.disposed) return services;
   mountStorefront(scope, services);
   mountLocation(scope, services);

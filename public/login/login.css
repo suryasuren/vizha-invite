@@ -59,7 +59,7 @@ body[data-page="login"] { --login-accent: #851b40; --login-ink: #231f20; --login
 .login-page form { margin-top: 26px; }
 .login-page label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 600; }
 .login-email-field { --login-field-background: #fffaf7; display: flex; align-items: center; gap: 13px; padding: 0 16px; border: 1px solid #ddbcb6; border-radius: 14px; background: var(--login-field-background); }
-.login-email-field:focus-within { border-color: var(--login-accent); outline: 2px solid #851b4025; outline-offset: 2px; }
+.login-email-field:focus-within { border-color: var(--selection-border); outline: 2px solid var(--login-accent); outline-offset: 2px; }
 .login-email-field:has([aria-invalid="true"]) { border-color: #a32b3d; }
 .login-email-field input { width: 100%; min-width: 0; height: 42px; padding: 0; border: 0; outline: none !important; color: var(--login-ink); background: transparent; font-size: 12px; caret-color: transparent; }
 .login-email-field input:focus:read-write { caret-color: var(--login-ink); }

@@ -216,19 +216,28 @@ export function createAccountCart(scope, validateDocument) {
       working.saveWorking(value);
     },
     async add(value) {
-      await ready;
+      // Capture exactly what the customer submitted, even if session
+      // initialization is still in progress and typing continues.
       const snapshot = structuredClone(value);
+      const expectedUpdatedAt = snapshot.cartRevision ?? null;
       delete snapshot.cartRevision;
       delete snapshot.languageDrafts;
-      const data = await mutate(value.id, "PUT", {
+      pending++;
+      try {
+        await ready;
+      } finally {
+        pending--;
+      }
+      const data = await mutate(snapshot.id, "PUT", {
         item: snapshot,
-        expectedUpdatedAt: value.cartRevision ?? null,
+        expectedUpdatedAt,
       });
       const saved = data.items.find((item) => item.id === value.id);
       if (!saved)
         throw new Error(
           "This invitation was changed on another device. Reopen your cart to check its latest state.",
         );
+      if (scope.disposed) return saved;
       value.cartRevision = saved.updatedAt;
       value.updatedAt = saved.updatedAt;
       working.saveWorking(value);

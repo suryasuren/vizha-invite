@@ -66,6 +66,9 @@ function fixture(t) {
     deferredSrc: "/approved.webp",
     deferredSrcset: "/approved-small.webp 640w, /approved.webp 1200w",
   };
+  image.nodeType = 1;
+  image.matches = () => Boolean(image.dataset.deferredSrc);
+  image.querySelectorAll = () => [];
   image.complete = false;
   image.attributes = new Set();
   image.setAttribute = (name) => image.attributes.add(name);
@@ -82,7 +85,7 @@ function fixture(t) {
     dispose,
     remove: () => {
       attached = false;
-      mutate();
+      mutate([{ removedNodes: [image], addedNodes: [] }]);
     },
   };
 }

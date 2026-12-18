@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { tsImport } from "tsx/esm/api";
 
-const { publicStorefrontCatalogue } = await tsImport(
+const { publicStorefrontCatalogue, storefrontSummary } = await tsImport(
   "../../src/server/commerce/catalogue.ts",
   import.meta.url,
 );
@@ -130,4 +130,29 @@ test("a cold start or a listing older than a day still fails visibly", async () 
     advance(25 * 60 * 60_000);
     await assert.rejects(publicStorefrontCatalogue(old), { code: "08006" });
   });
+});
+
+test("overlapping public summary reads share only the same pool and page, and release on failure", async () => {
+  const pool = fakePool(["First", "Second", "Refreshed"]);
+  const other = fakePool(["Isolated"]);
+  const first = storefrontSummary(pool, 1);
+  assert.equal(first, storefrontSummary(pool, 1));
+  const [a, b, c] = await Promise.all([
+    first,
+    storefrontSummary(pool, 2),
+    storefrontSummary(other, 1),
+  ]);
+  assert.deepEqual(
+    [a, b, c].map((data) => data.products[0].name),
+    ["First", "Second", "Isolated"],
+  );
+  assert.equal(pool.reads, 2);
+  pool.failing = true;
+  await assert.rejects(storefrontSummary(pool, 1), { code: "08006" });
+  pool.failing = false;
+  assert.equal(
+    (await storefrontSummary(pool, 1)).products[0].name,
+    "Refreshed",
+  );
+  assert.equal(pool.reads, 4);
 });

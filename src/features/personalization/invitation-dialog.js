@@ -1,3 +1,4 @@
+import { artworkReadiness } from "../../lib/browser/artwork-readiness.js";
 export function initializeInvitationDialog(scope, { languageLabel, fit }) {
   const $ = (selector) => scope.querySelector(selector);
   const dialog = $("#content-dialog");
@@ -21,45 +22,91 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
   scope.onDispose(finishPageTransition);
   scope.listen(reducedMotion, "change", finishPageTransition);
   const pageButtons = () => $(".invitation-page-controls");
-  let artworkWait = 0;
-  function waitForArtwork(frame) {
-    const revision = ++artworkWait;
-    const pending = [...frame.querySelectorAll("img")].filter(
-      (image) => !image.complete,
+  const artwork = artworkReadiness(scope);
+  let busyTimer;
+  let replacing = false;
+  function clearWait(frame) {
+    replacing = false;
+    artwork.reset();
+    scope.clearTimeout(busyTimer);
+    frame?.removeAttribute("aria-busy");
+    frame
+      ?.querySelector(".artwork-pending")
+      ?.classList.remove("artwork-pending");
+  }
+  function waitForArtwork(frame, images, commit) {
+    const pending = images.filter((image) => !image.complete);
+    if (!pending.length) {
+      commit?.();
+      return;
+    }
+    const revision = artworkRevision;
+    replacing = Boolean(commit);
+    if (!commit)
+      frame
+        .querySelector(".imported-invitation")
+        ?.classList.add("artwork-pending");
+    busyTimer = scope.setTimeout(
+      () => frame.setAttribute("aria-busy", "true"),
+      120,
     );
-    if (!pending.length) return;
-    // Reveal imported layers together so the editor never shows a partial illustration.
-    const card = frame.querySelector(".imported-invitation");
-    card?.classList.add("artwork-pending");
-    const busy = setTimeout(() => {
-      if (revision === artworkWait && !scope.disposed)
-        frame.setAttribute("aria-busy", "true");
-    }, 120);
-    const settled = Promise.all(
-      pending.map((image) => image.decode().catch(() => {})),
-    );
-    Promise.race([
-      settled,
-      new Promise((done) => setTimeout(done, 15000)),
-    ]).then(() => {
-      clearTimeout(busy);
-      card?.classList.remove("artwork-pending");
-      if (revision !== artworkWait || scope.disposed) return;
-      frame.removeAttribute("aria-busy");
-    });
+    const reveal = () => {
+      if (scope.disposed || revision !== artworkRevision) return;
+      clearWait(frame);
+      commit?.();
+    };
+    // Keep existing image error fallbacks and allow late artwork to finish
+    // after the shimmer deadline, without letting an old page replace a new one.
+    artwork
+      .wait(pending.map((image) => image.decode().catch(() => {})))
+      .then(reveal, (error) => {
+        if (error.name === "TimeoutError") reveal();
+      });
   }
   function refreshArtwork(direction = 0) {
     if (!current?.renderPage) return;
-    const revision = ++artworkRevision;
     const frame = $(".invitation-preview-frame");
     const tree = document.createElement("template");
     tree.innerHTML = current.renderPage(pageIndex);
+    // Typing usually changes one layer. Leave the decoded artwork and font
+    // rules in the document unless the page or an image actually changed.
+    const card = frame.firstElementChild;
+    const nextCard = tree.content.firstElementChild;
+    if (
+      !direction &&
+      !replacing &&
+      card?.matches(".imported-invitation") &&
+      nextCard?.matches(".imported-invitation") &&
+      card.lang === nextCard.lang &&
+      card.getAttribute("style") === nextCard.getAttribute("style") &&
+      card.childElementCount === nextCard.childElementCount
+    ) {
+      const changes = [...nextCard.children].flatMap((layer, index) => {
+        const old = card.children[index];
+        return old.isEqualNode(layer) ? [] : [{ old, layer }];
+      });
+      if (
+        changes.every(
+          ({ old, layer }) =>
+            old.dataset.layer &&
+            old.dataset.layer === layer.dataset.layer &&
+            !old.querySelector("img") &&
+            !layer.querySelector("img"),
+        )
+      ) {
+        for (const { old, layer } of changes) old.replaceWith(layer);
+        return;
+      }
+    }
+    const revision = ++artworkRevision;
+    clearWait(frame);
+    const content = document.adoptNode(tree.content);
     const commit = () => {
       if (scope.disposed || revision !== artworkRevision || !frame.isConnected)
         return;
       finishPageTransition();
       const previous = frame.firstElementChild;
-      frame.replaceChildren(tree.content);
+      frame.replaceChildren(content);
       frame.removeAttribute("aria-busy");
       const next = frame.firstElementChild;
       if (!direction || reducedMotion.matches || !previous || !next?.animate)
@@ -100,14 +147,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
         if (pageAnimations === animations) finishPageTransition();
       });
     };
-    const images = [...tree.content.querySelectorAll("img")];
-    if (images.every((image) => image.complete)) commit();
-    else {
-      frame.setAttribute("aria-busy", "true");
-      Promise.all(images.map((image) => image.decode().catch(() => {}))).then(
-        commit,
-      );
-    }
+    waitForArtwork(frame, [...content.querySelectorAll("img")], commit);
   }
   function selectPage(index, focus = false) {
     if (!current?.renderPage) return;
@@ -161,6 +201,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
     scope.motion.cancel("invitation-panel");
     if (!invitationOpen || dialog.open) return;
     artworkRevision++;
+    clearWait($(".invitation-preview-frame"));
     finishPageTransition();
     invitationOpen = false;
     const url = new URL(location.href);
@@ -197,7 +238,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
       let shell = $(".invitation-dialog-shell");
       if (!shell) {
         $("#dialog-content").innerHTML =
-          `<section class="invitation-dialog-shell"><button type="button" class="invitation-dialog-back" data-quick-back aria-label="Back to design details" title="Back to design details" hidden>←</button><div class="invitation-dialog-preview"><button class="preview-expand" type="button" aria-label="Expand preview" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M4 20 20 4"/><path d="M20 10h-6V4m0 6 7-7M4 14h6v6m0-6-7 7"/></svg></button><div class="preview-art invitation-preview-frame"></div><div class="invitation-page-controls" role="group" aria-label="Invitation pages" hidden></div><p class="invitation-preview-caption"></p><p id="editor-fit" role="status"></p></div><div class="invitation-dialog-panel"></div></section>`;
+          `<section class="invitation-dialog-shell"><button type="button" class="invitation-dialog-back" data-quick-back aria-label="Back to design details" title="Back to design details" hidden>←</button><div class="invitation-dialog-preview"><button class="preview-expand" type="button" aria-label="Expand preview" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M4 20 20 4"/><path d="M20 10h-6V4m0 6 7-7M4 14h6v6m0-6-7 7"/></svg></button><div class="preview-art invitation-preview-frame"></div><div class="invitation-page-controls" role="group" aria-label="Invitation pages" hidden></div><p id="editor-fit" role="status"></p></div><div class="invitation-dialog-panel"></div></section>`;
         shell = $(".invitation-dialog-shell");
       }
       const frame = $(".invitation-preview-frame");
@@ -225,9 +266,12 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
             )
             .join("")
         : "";
-      if (changedArt) {
-        frame.innerHTML = art;
-        waitForArtwork(frame);
+      if (changedArt || !wasOpen) {
+        artworkRevision++;
+        clearWait(frame);
+        finishPageTransition();
+        frame.innerHTML = pageIndex && renderPage ? renderPage(pageIndex) : art;
+        waitForArtwork(frame, [...frame.querySelectorAll("img")]);
         shell.dataset.invitation = identity;
         $("#editor-fit").textContent = "";
       }
@@ -247,8 +291,6 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
         frame.setAttribute("tabindex", "0");
         frame.setAttribute("aria-labelledby", `preview-tab-${language}`);
       }
-      $(".invitation-preview-caption").textContent =
-        `Live preview · ${languageLabel(language)}`;
       const right = $(".invitation-dialog-panel");
       const scrollTop = focusTab ? right.scrollTop : 0;
       if (languageSwitch) {
@@ -269,7 +311,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
         frame.removeAttribute("aria-labelledby");
         frame.setAttribute("aria-label", "Invitation preview");
       } else frame.removeAttribute("aria-label");
-      if (renderPage) selectPage(pageIndex);
+      if (renderPage && !changedArt && wasOpen) selectPage(pageIndex);
       right.scrollTop = scrollTop;
       $("[data-quick-back]").hidden = !editing;
       dialog.scrollTop = 0;
@@ -288,7 +330,7 @@ export function initializeInvitationDialog(scope, { languageLabel, fit }) {
           ? $("[data-quick-back]")
           : $(".dialog-close");
       focus?.focus({ preventScroll: true });
-      if (changedArt) {
+      if (changedArt || !wasOpen) {
         const card = frame.querySelector(".live-invitation");
         scope.requestAnimationFrame(() => fit(card));
         document.fonts.ready.then(() => {

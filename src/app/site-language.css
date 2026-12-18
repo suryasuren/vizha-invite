@@ -102,7 +102,7 @@
   background: #fff;
 }
 .vz-site-language:focus-within {
-  outline: 3px solid #ad7951;
+  outline: 2px solid #ad7951;
   outline-offset: 2px;
 }
 .vz-site-language svg {

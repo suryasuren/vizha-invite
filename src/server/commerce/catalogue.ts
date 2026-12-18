@@ -176,6 +176,25 @@ export async function storefrontCatalogue(
 }
 
 type PublicCatalogue = Awaited<ReturnType<typeof storefrontCatalogue>>;
+// Only overlap identical, public summary reads. No document, authenticated
+// cart or completed response is retained here. Each caller still verifies
+// database identity and applies its own request limits before entering.
+const pendingSummaries = new WeakMap<
+  Pool,
+  Map<number, Promise<PublicCatalogue>>
+>();
+export function storefrontSummary(pool: Pool, page: number) {
+  let pages = pendingSummaries.get(pool);
+  if (!pages) pendingSummaries.set(pool, (pages = new Map()));
+  const pending = pages.get(page);
+  if (pending) return pending;
+  const read = storefrontCatalogue(pool, page, undefined, false);
+  if (pages.size >= 20) return read;
+  const result = read.finally(() => pages.delete(page));
+  pages.set(page, result);
+  return result;
+}
+
 const publicCatalogues = new WeakMap<
   Pool,
   { at: number; value?: PublicCatalogue; pending?: Promise<PublicCatalogue> }
@@ -202,7 +221,7 @@ export function publicStorefrontCatalogue(
   const age = Date.now() - current.at;
   const refresh = () =>
     (current.pending ??= verify()
-      .then(() => storefrontCatalogue(pool, 1, undefined, false))
+      .then(() => storefrontSummary(pool, 1))
       .then((value) => {
         current.value = value;
         current.at = Date.now();

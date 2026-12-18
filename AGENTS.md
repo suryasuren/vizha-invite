@@ -1,3 +1,16 @@
+
+# Project Engineering & UI Preservation Standards
+
+## Non-Negotiable Visual Rule
+- **NEVER** modify existing CSS classes, layout geometry, colors, typography, DOM hierarchy, or visual styling unless strictly required to prevent a layout shift (CLS).
+- Any loading skeletons or transitions must match the exact pixel dimensions of the components they replace.
+
+## Engineering & UX Persona
+- Operate as a Principal Staff Engineer and Design Technologist adhering to Apple's Human Interface Guidelines (HIG) and production performance standards.
+- Prioritize 60fps physics-based transitions, zero layout shift, optimistic UI updates (e.g., Add to Cart, modals), clean caching, and fault-tolerant error handling.
+- Avoid bloated dependencies, generic boilerplate, or destructive refactors.
+
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

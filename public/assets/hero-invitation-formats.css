@@ -32,7 +32,7 @@ body[data-page] .vh-invite h1 em.is-visible {opacity:1}
 .vh-invite-art:enabled {cursor:pointer}
 .vh-invite-art img {position:absolute;inset:0;margin:auto;width:min(100%,var(--native-width,100%));height:auto;object-fit:contain;opacity:0;mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent),linear-gradient(to bottom,transparent,#000 .7%,#000 99%,transparent);mask-composite:intersect}
 .vh-invite-art img.is-visible {opacity:1}
-.vh-invite :is(a,button):focus-visible {outline:3px solid #8c193b;outline-offset:2px}
+.vh-invite :is(a,button):focus-visible {outline:2px solid #8c193b;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference) {
  .vh-invite-art img {transition:opacity .5s ease-in-out}
 }

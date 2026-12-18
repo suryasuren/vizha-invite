@@ -57,7 +57,7 @@ body[data-page="admin"] {
   -webkit-tap-highlight-color: transparent;
 }
 .admin-root :focus-visible {
-  outline: 3px solid #9d4b64;
+  outline: 2px solid #9d4b64;
   outline-offset: 3px;
 }
 .admin-root input:not([type="file"]),
@@ -282,16 +282,16 @@ body[data-page="admin"] {
   align-items: flex-start;
   gap: 2px;
   min-height: 48px;
-  padding: 8px 14px;
+  padding: 8px 14px 10px;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: 1px solid transparent;
   background: none;
   color: #302830;
   font-weight: 600;
   cursor: pointer;
 }
 .admin-root .admin-lang-tab[aria-selected="true"] {
-  border-bottom-color: #771b38;
+  border-bottom-color: var(--selection-border);
   color: #771b38;
 }
 .admin-root .admin-lang-tab:focus-visible {
@@ -577,7 +577,7 @@ body[data-page="admin"] {
   cursor: pointer;
 }
 .admin-file-zone:focus-within {
-  outline: 3px solid #9d4b64;
+  outline: 2px solid #9d4b64;
   outline-offset: 3px;
 }
 .admin-dialog footer {

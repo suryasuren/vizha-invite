@@ -1,6 +1,10 @@
 import { requestJSON } from "../../lib/browser/http.js";
 import { validateAPIResponse } from "../../lib/browser/api-contracts.generated.js";
-export async function loadCatalogue(scope, design) {
+export async function loadCatalogue(
+  scope,
+  design,
+  { firstPageOnly = false, fresh = false } = {},
+) {
   const products = [];
   const ids = new Set();
   const deadline = performance.now() + 30000;
@@ -9,7 +13,7 @@ export async function loadCatalogue(scope, design) {
   let bytes = 0;
   let page = 1,
     more = true;
-  const snapshot = scope.querySelector("[data-catalogue-snapshot]");
+  const snapshot = !fresh && scope.querySelector("[data-catalogue-snapshot]");
   let initial = snapshot ? JSON.parse(snapshot.textContent) : null;
   while (more) {
     if (scope.disposed)
@@ -29,11 +33,13 @@ export async function loadCatalogue(scope, design) {
           timeoutMs: Math.min(15000, remaining),
         },
       ));
+    const fromSnapshot = Boolean(initial);
     initial = null;
     bytes += new TextEncoder().encode(JSON.stringify(data)).byteLength;
     if (
       !data ||
-      !validateAPIResponse("/api/storefront/catalogue/", "GET", data) ||
+      (fromSnapshot &&
+        !validateAPIResponse("/api/storefront/catalogue/", "GET", data)) ||
       !Array.isArray(data.products) ||
       data.page !== page ||
       typeof data.hasMore !== "boolean" ||
@@ -55,6 +61,7 @@ export async function loadCatalogue(scope, design) {
       ids.add(product.id);
       products.push(product);
     }
+    if (firstPageOnly && data.hasMore) return { products, hasMore: true };
     more = data.hasMore === true;
     page++;
     if (scope.disposed)

@@ -4,7 +4,7 @@
 .account-page :is(button,input,select){font:inherit}
 .account-page button{cursor:pointer}
 .account-page :is(a,button){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.account-page :is(a,button,input,select):focus-visible{outline:3px solid #ad7951;outline-offset:4px}
+.account-page :is(a,button,input,select):focus-visible{outline:2px solid #ad7951;outline-offset:4px}
 .account-page button:disabled{opacity:.6;cursor:wait}
 .account-page svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .account-page img{display:block;max-width:100%}
@@ -24,7 +24,7 @@
 .profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 24px;padding:26px 0 28px}
 .profile-fields label{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:700;min-width:0}
 .profile-fields :is(input,select){width:100%;height:49px;min-width:0;border:1px solid #e2d7d1;background:#fffdfa;border-radius:8px;padding:0 14px;color:var(--ink);font-size:14px;font-weight:500;transition:border-color .15s,background .15s}
-.profile-fields :is(input,select):focus{border-color:var(--wine);background:#fff}
+.profile-fields :is(input,select):focus{border-color:var(--selection-border);background:#fff}
 .profile-fields input[readonly]{background:#f7f5f3;color:var(--muted);padding-right:38px}
 .profile-email-field{position:relative}
 .profile-email-field svg{position:absolute;right:13px;top:17px;width:15px;height:15px;color:#8a797d}

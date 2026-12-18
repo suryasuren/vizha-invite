@@ -261,3 +261,56 @@ test("focus refresh reports failure and recovery, but never updates a disposed p
     globalThis.window = previousWindow;
   }
 });
+
+test("a submission during session startup freezes the sent wording and preserves newer typing", async (t) => {
+  const previousWindow = globalThis.window;
+  globalThis.window = new EventTarget();
+  t.after(() => {
+    globalThis.window = previousWindow;
+  });
+  let release, sent, beforeUnload;
+  const userId = "startup-user";
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const scope = {
+    disposed: false,
+    onDispose() {},
+    listen(target, name, fn) {
+      if (name === "beforeunload") beforeUnload = fn;
+    },
+    async fetch(path, init) {
+      if (path === "/api/session/") {
+        await gate;
+        return Response.json(session({ id: userId }));
+      }
+      if (init.method === "PUT") {
+        sent = JSON.parse(init.body);
+        return Response.json({
+          userId,
+          revision: 1,
+          items: [{ ...sent.item, updatedAt: 1000 }],
+          products: [],
+        });
+      }
+      return Response.json({ userId, revision: 0, items: [], products: [] });
+    },
+  };
+  const cart = createAccountCart(scope, () => {});
+  const item = createInvitation(1, "ta", { heading: "Submitted" });
+  const operation = cart.add(item);
+  item.basic.heading = "Still typing";
+  let protectedSave = false;
+  beforeUnload({
+    preventDefault() {
+      protectedSave = true;
+    },
+  });
+  assert(protectedSave);
+  release();
+  await operation;
+  assert.equal(sent.item.basic.heading, "Submitted");
+  assert.equal(cart.item(item.id).basic.heading, "Submitted");
+  assert.equal(cart.working(item.id).basic.heading, "Still typing");
+  assert.equal(item.cartRevision, 1000);
+});

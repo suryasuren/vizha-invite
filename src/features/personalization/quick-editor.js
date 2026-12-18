@@ -45,6 +45,7 @@ export function initializeQuickEditor(
   let previewItem = null;
   let cartConfirmed = false;
   let committing = false;
+  let editVersion = 0;
   let steps;
   const drafts = new Map();
   let openRequest = 0;
@@ -107,8 +108,8 @@ export function initializeQuickEditor(
   function field(key, label, value, limit = 500) {
     return `<label class="editor-field" for="quick-${key}"><span>${esc(label)}</span><textarea id="quick-${key}" data-wording="${key}" rows="${key === "closing" ? 2 : 1}" maxlength="${limit}" lang="${active.language}" dir="auto">${esc(value)}</textarea></label>`;
   }
-  function resetCartConfirmation() {
-    if (!cartConfirmed) return;
+  function resetCartConfirmation(force = false) {
+    if (!cartConfirmed && !force) return;
     cartConfirmed = false;
     const button = $("[data-quick-add]");
     button.removeAttribute("aria-disabled");
@@ -122,15 +123,6 @@ export function initializeQuickEditor(
     button.setAttribute("aria-disabled", "true");
     button.innerHTML = `<span class="quick-cart-confirmation"><svg class="quick-cart-check" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10 3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${updating ? "Cart updated" : "Added to cart"}</span></span>`;
     error("");
-    window.dispatchEvent(
-      new CustomEvent("vizha:cart-change", {
-        detail: {
-          message: updating
-            ? "Your invitation has been updated."
-            : "Your invitation has been added to the cart.",
-        },
-      }),
-    );
     notify(
       updating
         ? "Your invitation has been updated in your cart."
@@ -393,6 +385,7 @@ export function initializeQuickEditor(
     if (group && dialog.dataset.view === "personalize") {
       try {
         ensureSession();
+        editVersion++;
         resetCartConfirmation();
         const changes = applyTemplateDate(
           dateLayers(),
@@ -424,6 +417,7 @@ export function initializeQuickEditor(
     if (!key || dialog.dataset.view !== "personalize") return;
     try {
       ensureSession();
+      editVersion++;
       resetCartConfirmation();
       updateWording(key, event.target.value);
       renderWording();
@@ -450,30 +444,55 @@ export function initializeQuickEditor(
     const button = $("[data-quick-add]");
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
+    const submitted = active;
     try {
       save(true);
-      const updating = Boolean(active.cartRevision);
-      await store.add(active);
+      const version = editVersion;
+      const updating = Boolean(submitted.cartRevision);
+      await store.add(submitted);
       if (scope.disposed) return;
+      window.dispatchEvent(
+        new CustomEvent("vizha:cart-change", {
+          detail: {
+            committed: true,
+            message: updating
+              ? "Your invitation has been updated."
+              : "Your invitation has been added to the cart.",
+          },
+        }),
+      );
       for (const [key, draft] of drafts)
-        if (draft.id === active.id) drafts.delete(key);
-      drafts.set(`${active.design}:${active.language}`, active);
-      try {
-        store.saveWorking(active);
-      } catch {}
+        if (
+          draft.id === submitted.id &&
+          draft !== submitted &&
+          draft !== active
+        )
+          drafts.delete(key);
+      if (
+        active !== submitted ||
+        !dialog.open ||
+        button !== $("[data-quick-add]")
+      )
+        return;
+      if (editVersion !== version) {
+        resetCartConfirmation(true);
+        return;
+      }
       confirmCart(updating);
     } catch (e) {
-      error(e.message);
+      if (!scope.disposed && dialog.open && button === $("[data-quick-add]"))
+        error(e.message);
     } finally {
       committing = false;
       if (!scope.disposed) {
         button.disabled = false;
         button.setAttribute("aria-busy", "false");
-        if (cartConfirmed) button.focus({ preventScroll: true });
+        if (cartConfirmed && dialog.open && button.isConnected)
+          button.focus({ preventScroll: true });
       }
     }
   });
-  scope.listen(dialog, "click", (event) => {
+  scope.listen(dialog, "click", async (event) => {
     const button = event.target.closest("button");
     if (!button) return;
     try {
@@ -491,6 +510,15 @@ export function initializeQuickEditor(
         onBack(product, active.language);
       }
       if (button.hasAttribute("data-advanced")) {
+        const request = openRequest;
+        await store.ready;
+        if (
+          scope.disposed ||
+          request !== openRequest ||
+          !dialog.open ||
+          !button.isConnected
+        )
+          return;
         save(true);
         scope.navigate(
           `/studio/?design=${active.design}&language=${active.language}&edit=${active.id}`,

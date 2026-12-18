@@ -58,7 +58,7 @@ html body[data-page] .fs-save[aria-pressed=true] svg {fill:currentColor}
 .fs-end-cta {display:inline-flex;align-items:center;gap:10px;min-height:44px;font:700 12px/1.4 'Manrope',sans-serif}
 .fs-section .catalogue-status {color:var(--maroon);margin:16px 0}
 .fs-card:active .fs-card-link {opacity:.7}
-.fs-card:focus-visible,.fs-arrow:focus-visible,.fs-see-all:focus-visible,.fs-tabs button:focus-visible,html body[data-page] .fs-save:focus-visible {outline:3px solid var(--maroon);outline-offset:3px;border-radius:5px}
+.fs-card:focus-visible,.fs-arrow:focus-visible,.fs-see-all:focus-visible,.fs-tabs button:focus-visible,html body[data-page] .fs-save:focus-visible {outline:2px solid var(--maroon);outline-offset:3px;border-radius:5px}
 .fs-rail:focus-visible {outline:2px solid var(--maroon);outline-offset:5px;border-radius:5px}
 @media(hover:hover) and (pointer:fine) {
  .fs-slide:hover {transform:translateY(-3px);box-shadow:0 12px 22px -15px #442a3555}

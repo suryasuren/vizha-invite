@@ -1,9 +1,11 @@
+import { artworkReadiness } from "../../lib/browser/artwork-readiness.js";
 import { wording } from "../personalization/storage";
 import { fitInvitationWording } from "../personalization/fit-wording";
 
 export function initializeCartPreview(scope, { store, core, preview, labels }) {
   const $ = (selector) => scope.querySelector(selector);
   const dialog = $("#content-dialog");
+  const artwork = artworkReadiness(scope);
   let itemId;
   let opener;
   let pages = [];
@@ -46,7 +48,7 @@ export function initializeCartPreview(scope, { store, core, preview, labels }) {
     );
     try {
       art.innerHTML = renderPage(index);
-      await Promise.all([
+      await artwork.wait([
         document.fonts.ready,
         ...[...art.querySelectorAll("img")].map((image) => image.decode()),
       ]);
@@ -63,6 +65,7 @@ export function initializeCartPreview(scope, { store, core, preview, labels }) {
 
   async function load() {
     const version = ++revision;
+    artwork.reset();
     renderPage = null;
     pages = [];
     $("#cart-preview-art").replaceChildren();
@@ -130,6 +133,7 @@ export function initializeCartPreview(scope, { store, core, preview, labels }) {
   scope.listen(dialog, "close", () => {
     if (dialog.dataset.view !== "cart-preview" || dialog.open) return;
     revision++;
+    artwork.reset();
     pages = [];
     renderPage = null;
     $("#dialog-content").replaceChildren();

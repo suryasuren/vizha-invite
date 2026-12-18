@@ -58,6 +58,7 @@ body[data-page=collection] .ec-search input:focus-visible {outline:none}
 .ec-refinements {display:flex;align-items:center;gap:10px}
 body[data-page=collection] .ec-refinements .language-filter {margin:0}
 body[data-page=collection] .ec-refinements :is(.vz-pick-button,#theme-filter-trigger,#product-language:not([data-vz-pick])) {min-height:44px;border:1px solid #e6d9d0;border-radius:8px;background-color:#fffdfa;color:var(--ink);font:600 12px/1.4 var(--ec-text)}
+body[data-page=collection] .ec-refinements :is(.vz-pick-button,#theme-filter-trigger)[aria-expanded=true] {border-color:var(--selection-border)}
 body[data-page=collection] .ec-refinements #theme-filter-trigger {max-width:220px}
 #theme-filter-value {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ec-shortlist {display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;color:var(--ec-wine);font:700 12px/1.5 var(--ec-text);cursor:pointer}
@@ -80,7 +81,7 @@ body[data-page=collection] .ec-ending h2 {font:600 28px/1.2 'Cormorant Garamond'
 body[data-page=collection] #product-grid>.empty-state {grid-column:1/-1;padding:64px 24px;background:#f6eee8;border:0;border-radius:16px;text-align:center}
 body[data-page=collection] #product-grid>.empty-state h3 {font:600 32px/1.2 'Cormorant Garamond',Georgia,serif}
 body[data-page=collection] #product-grid>.empty-state p {max-width:48ch;margin:14px auto 24px;font:500 14px/1.7 var(--ec-text)}
-body[data-page=collection] .vz-catalogue :is(button,a,input,select):focus-visible {outline:3px solid var(--ec-wine);outline-offset:3px}
+body[data-page=collection] .vz-catalogue :is(button,a,input,select):focus-visible {outline:2px solid var(--ec-wine);outline-offset:3px}
 html:not(.js) body[data-page=collection] :is(.ec-toolbar-actions,.filter-tabs,.ec-ending>button) {display:none}
 @media(hover:hover) and (pointer:fine) {
  html body[data-page=collection] #product-grid .product-card.ec-card:hover {transform:translateY(-3px);box-shadow:0 12px 22px -15px #442a3555}

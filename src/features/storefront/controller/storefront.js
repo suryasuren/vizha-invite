@@ -83,7 +83,7 @@ export default function initialize(scope, services) {
   }
   const isHome = document.body.dataset.page === "home";
   let homeOccasion = "all";
-  let homeFeaturedIds = catalogue.products.map((p) => p.id);
+
   function openCollection(parameters = {}) {
     const query = new URLSearchParams(parameters).toString();
     scope.navigate(`/e-invitations/${query ? "?" + query : ""}`, false);
@@ -98,8 +98,8 @@ export default function initialize(scope, services) {
       originalImage: product.image,
       image: assetURL(localizedImage(product, siteLanguage)),
     }));
-  const featured = normalizeProducts(catalogue.products);
-  let products = featured;
+  const products = normalizeProducts(catalogue.products);
+  const byId = new Map(products.map((p) => [p.id, p]));
   const cardNodes = new Map(
     [...scope.querySelectorAll("#product-grid [data-product]")].map(
       (element) => {
@@ -108,7 +108,7 @@ export default function initialize(scope, services) {
           id,
           {
             element,
-            signature: JSON.stringify(products.find((p) => p.id === id)),
+            product: byId.get(id),
           },
         ];
       },
@@ -168,6 +168,7 @@ export default function initialize(scope, services) {
     birthday: "pirandhanal பிறந்தநாள்",
   };
   let loading = false;
+  let needsCatalogue = Boolean(catalogue.hasMore);
   const storageKey = "vow-and-bloom-saved-v1";
   let saved;
   try {
@@ -349,7 +350,11 @@ export default function initialize(scope, services) {
       p = await ensureTemplate(scope, p);
     } catch (error) {
       stopLoading();
-      if (!scope.disposed && error.name !== "AbortError")
+      if (
+        !scope.disposed &&
+        request === previewRequest &&
+        error.name !== "AbortError"
+      )
         showNotification(error.message, "error");
       return;
     }
@@ -798,10 +803,11 @@ export default function initialize(scope, services) {
     );
     const query = ($("#catalogue-search")?.value || "").trim();
     const terms = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    selected = selected.filter((p) => {
-      const text = searchText(p, true);
-      return terms.every((term) => text.includes(term));
-    });
+    if (terms.length)
+      selected = selected.filter((p) => {
+        const text = searchText(p, true);
+        return terms.every((term) => text.includes(term));
+      });
     const themeLabel = $("#theme-filter-value");
     if (themeLabel) themeLabel.textContent = designThemes[currentTheme];
     const sort = $("#catalogue-sort")?.value || "newest";
@@ -817,22 +823,27 @@ export default function initialize(scope, services) {
     let changed;
     if (selected.length) {
       const cards = selected.map((product, index) => {
-        const signature = JSON.stringify(product);
         let cached = cardNodes.get(product.id);
-        if (!cached || cached.signature !== signature) {
+        if (!cached || cached.product !== product) {
           const template = document.createElement("template");
           template.innerHTML = catalogueCardMarkup(product, index);
-          cached = { element: template.content.firstElementChild, signature };
+          cached = { element: template.content.firstElementChild, product };
           cardNodes.set(product.id, cached);
         }
         const image = cached.element.querySelector("img");
-        image.loading = index === 0 ? "eager" : "lazy";
+        const loading = index === 0 ? "eager" : "lazy";
+        if (image.loading !== loading) image.loading = loading;
         return cached.element;
       });
-      changed =
-        cards.length !== grid.children.length ||
-        cards.some((card, index) => grid.children[index] !== card);
-      if (changed) grid.replaceChildren(...cards);
+      const existing = grid.children.length;
+      const appendOnly =
+        cards.length >= existing &&
+        cards.every(
+          (card, index) => index >= existing || grid.children[index] === card,
+        );
+      changed = !appendOnly;
+      if (!appendOnly) grid.replaceChildren(...cards);
+      else if (cards.length > existing) grid.append(...cards.slice(existing));
       lastMarkup.delete(grid);
       refreshSaved();
     } else {
@@ -969,8 +980,8 @@ export default function initialize(scope, services) {
       `${featuredText.seeAll}${featuredText.seeAllCount(railLabel)}`,
     );
     const extras = matching
-      .filter((p) => !railItems.includes(p))
-      .concat(railItems)
+      .slice(railItems.length, railItems.length + 3)
+      .concat(railItems.slice(0, 3))
       .slice(0, 3);
     if (!matching.length) {
       replaceChangedMarkup(
@@ -1028,26 +1039,33 @@ export default function initialize(scope, services) {
     const start = rail.scrollLeft,
       width = rail.clientWidth,
       end = rail.scrollWidth - width;
-    const origin = rail.children[0].offsetLeft;
-    const boxes = [...rail.children].map((slide, i) => ({
-      index: i,
-      left: slide.offsetLeft - origin,
-      width: slide.offsetWidth,
-    }));
-    let nearest = 0,
+    // Slides are ordered horizontally. Seek to the first visible edge,
+    // then measure just the visible slides and their immediate neighbours.
+    const slides = rail.children;
+    const origin = slides[0].offsetLeft;
+    let low = 0,
+      high = slides.length - 1;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      const slide = slides[mid];
+      if (slide.offsetLeft - origin + slide.offsetWidth <= start + 4)
+        low = mid + 1;
+      else high = mid;
+    }
+    const first = low;
+    let last = first,
+      nearest = first,
       best = Infinity;
-    for (const box of boxes) {
-      const distance = Math.abs(box.left - start);
+    for (let i = Math.max(0, first - 1); i < slides.length; i++) {
+      const left = slides[i].offsetLeft - origin;
+      const distance = Math.abs(left - start);
       if (distance < best) {
         best = distance;
-        nearest = box.index;
+        nearest = i;
       }
+      if (left >= start + width - 4) break;
+      last = Math.max(last, i);
     }
-    const visible = boxes.filter(
-      (box) => box.left + box.width > start + 4 && box.left < start + width - 4,
-    );
-    const first = visible[0]?.index || 0,
-      last = visible.at(-1)?.index || 0;
     const label =
       first >= railItems.length
         ? featuredText.fullCollection
@@ -1077,8 +1095,11 @@ export default function initialize(scope, services) {
     const rail = $("#featured-rail");
     let frame = 0;
     const schedule = () => {
-      scope.cancelAnimationFrame(frame);
-      frame = scope.requestAnimationFrame(updateRail);
+      if (frame) return;
+      frame = scope.requestAnimationFrame(() => {
+        frame = 0;
+        updateRail();
+      });
     };
     scope.listen(rail, "scroll", schedule, {
       passive: true,
@@ -1132,7 +1153,7 @@ export default function initialize(scope, services) {
         const card = event.target.closest("[data-rail-open]");
         if (card)
           showPreview(
-            products.find((p) => p.id === Number(card.dataset.railOpen)),
+            byId.get(Number(card.dataset.railOpen)),
             undefined,
             card.dataset.cardLanguage,
             false,
@@ -1193,7 +1214,7 @@ export default function initialize(scope, services) {
     scope.querySelectorAll("[data-save]").forEach((button) => {
       const id = Number(button.dataset.save);
       button.setAttribute("aria-pressed", String(saved.has(id)));
-      const p = products.find((item) => item.id === id);
+      const p = byId.get(id);
       if (p && !button.classList.contains("sv-remove"))
         button.setAttribute(
           "aria-label",
@@ -1231,6 +1252,12 @@ export default function initialize(scope, services) {
   function openDialog(view) {
     cancelPreview();
     dialog.dataset.view = view;
+    if (
+      needsCatalogue &&
+      !products.length &&
+      (view === "search" || (view === "saved" && saved.size))
+    )
+      void loadCatalogue(false);
     if (view === "search") {
       searchLimit = 12;
       $("#dialog-content").innerHTML =
@@ -1307,10 +1334,6 @@ export default function initialize(scope, services) {
     const raw = $("#invitation-search").value.trim();
     const query = raw.toLocaleLowerCase();
     const terms = query.split(/\s+/).filter(Boolean);
-    const matches = products.filter((p) => {
-      const text = searchText(p);
-      return terms.every((term) => text.includes(term));
-    });
     scope
       .querySelectorAll("[data-search-chip]")
       .forEach((chip) =>
@@ -1320,10 +1343,16 @@ export default function initialize(scope, services) {
         ),
       );
     const body = $(".sx-body");
+    if (!products.length && needsCatalogue) {
+      body.setAttribute("aria-busy", String(loading));
+      $("#sx-status").textContent = loading
+        ? "Loading invitations…"
+        : "The collection couldn’t load.";
+      return;
+    }
+    body.removeAttribute("aria-busy");
     if (!raw) {
-      const popular = homeFeaturedIds
-        .map((id) => products.find((p) => p.id === id))
-        .filter(Boolean);
+      const popular = products;
       const tiles = searchOccasions
         .map(([key, label, term]) => {
           const list = products.filter((p) => p.categories.includes(key));
@@ -1344,7 +1373,13 @@ export default function initialize(scope, services) {
       $("#sx-status").textContent = "";
       return;
     }
-    const shown = query === "all" ? products : matches;
+    const shown =
+      query === "all"
+        ? products
+        : products.filter((p) => {
+            const text = searchText(p);
+            return terms.every((term) => text.includes(term));
+          });
     const label =
       query === "all" ? `All designs` : `Results for “${escapeHTML(raw)}”`;
     body.innerHTML =
@@ -1457,7 +1492,7 @@ export default function initialize(scope, services) {
           ${selected.length ? `<button type="button" class="sv-share" data-share-shortlist aria-label="Share shortlist">${icon("up-right")} <span>Share shortlist</span></button>` : ""}
         </div>
         <div class="sv-list">
-          ${missing ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}
+          ${missing && !loading ? '<div class="catalogue-status">Some saved invitations are not available in this collection. <button data-retry>Reload collection</button></div>' : ""}
           <ul class="sv-grid" role="list">${selected.map(savedCard).join("")}</ul>
         </div>
         <div class="sv-foot">
@@ -1519,7 +1554,7 @@ export default function initialize(scope, services) {
       typeof p.image === "string"
     );
   }
-  async function loadCatalogue() {
+  async function loadCatalogue(fresh = true) {
     if (loading) return;
     loading = true;
     $("#product-grid,#featured-rail")?.setAttribute("aria-busy", "true");
@@ -1527,22 +1562,49 @@ export default function initialize(scope, services) {
       b.disabled = true;
       b.textContent = "Loading…";
     });
-    const controller = new AbortController();
-    const timeout = scope.setTimeout(() => controller.abort(), 10000);
     try {
-      const data = await fetchCatalogue(scope);
+      const data = await fetchCatalogue(scope, undefined, { fresh });
+      if (scope.disposed) return;
       if (!Array.isArray(data.products) || !data.products.every(validProduct))
         throw new Error("Invalid catalogue");
-      products.splice(0, products.length, ...normalizeProducts(data.products));
-      if (Array.isArray(data.homeFeaturedIds))
-        homeFeaturedIds = data.homeFeaturedIds;
+      // Continuations share the embedded first page. Keep those nodes and
+      // their decoded artwork mounted, even while a filter or preview is open.
+      const start = fresh ? 0 : products.length;
+      if (fresh) {
+        byId.clear();
+        cardNodes.clear();
+        products.length = 0;
+      }
+      for (const product of normalizeProducts(data.products.slice(start))) {
+        byId.set(product.id, product);
+        products.push(product);
+      }
+      needsCatalogue = false;
       const status = $("#catalogue-status");
       if (status) {
         status.hidden = true;
         status.innerHTML = "";
       }
     } catch {
-      if (!scope.disposed)
+      if (scope.disposed) return;
+      if (dialog.open && dialog.dataset.view === "search")
+        showNotification(
+          "The collection couldn’t load. Please try again.",
+          "error",
+          "catalogue",
+          {
+            action: {
+              label: "Try again",
+              run: () => {
+                if (!scope.disposed) void loadCatalogue();
+              },
+            },
+          },
+        );
+      else if (
+        $("#catalogue-status") ||
+        (dialog.open && dialog.dataset.view === "saved")
+      )
         notify("The collection couldn’t load. Please try again.", "error");
       const status = $("#catalogue-status");
       if (status) {
@@ -1551,13 +1613,14 @@ export default function initialize(scope, services) {
           "<span>The collection couldn’t refresh. Please try again.</span><button data-retry>Try again</button>";
       }
     } finally {
-      scope.clearTimeout(timeout);
       loading = false;
-      renderProducts();
-      $("#product-grid,#featured-rail")?.setAttribute("aria-busy", "false");
-      refreshSaved();
-      if (dialog.open && dialog.dataset.view === "search") renderSearch();
-      if (dialog.open && dialog.dataset.view === "saved") renderSaved();
+      if (!scope.disposed) {
+        renderProducts();
+        $("#product-grid,#featured-rail")?.setAttribute("aria-busy", "false");
+        refreshSaved();
+        if (dialog.open && dialog.dataset.view === "search") renderSearch();
+        if (dialog.open && dialog.dataset.view === "saved") renderSaved();
+      }
     }
   }
   [dialog, menu].forEach((element) => {
@@ -1667,7 +1730,7 @@ export default function initialize(scope, services) {
     if (target.hasAttribute("data-preview")) {
       event.preventDefault();
       showPreview(
-        products.find((p) => p.id === Number(target.dataset.preview)),
+        byId.get(Number(target.dataset.preview)),
         undefined,
         target.dataset.previewLocale,
         false,
@@ -1793,7 +1856,6 @@ export default function initialize(scope, services) {
     }
   }
   refreshSaved();
-  renderProducts();
   const sectionPicker = $(".section-picker");
   const sectionLinks = [...scope.querySelectorAll("[data-section-link]")];
   const chapterIds = new Set([
@@ -1806,21 +1868,26 @@ export default function initialize(scope, services) {
     chapterIds.has(element.id),
   );
   const siteHeader = $(".site-header");
-  let sectionFrame;
+  let sectionFrame, lastSection, lastHeight;
   function updateSectionLocation() {
     sectionFrame = null;
     const headerHeight = siteHeader
       ? siteHeader.getBoundingClientRect().height
       : 0;
-    document.documentElement.style.setProperty(
-      "--navigation-height",
-      `${headerHeight}px`,
-    );
     let current = null;
     for (const section of chapters)
       if (section.getBoundingClientRect().top <= headerHeight + 90)
         current = section.id;
+    if (headerHeight !== lastHeight) {
+      document.documentElement.style.setProperty(
+        "--navigation-height",
+        `${headerHeight}px`,
+      );
+      lastHeight = headerHeight;
+    }
     if (current === "collection") current = "digital";
+    if (lastSection === current) return;
+    lastSection = current;
     for (const link of sectionLinks) {
       if (link.dataset.sectionLink === current)
         link.setAttribute("aria-current", "location");
@@ -1972,7 +2039,7 @@ export default function initialize(scope, services) {
   const entryOccasion = entryParameters.get("occasion");
   if (!isHome && entryOccasion && Object.hasOwn(occasionLabels, entryOccasion))
     setFilter(entryOccasion);
-  const entryDesign = featured.find(
+  const entryDesign = products.find(
     (p) => String(p.id) === entryParameters.get("design"),
   );
   if (!quickEditor.restore(entryParameters) && entryDesign)
@@ -2008,6 +2075,7 @@ export default function initialize(scope, services) {
   }
   updateLanguagePriority();
   renderProducts();
+  if (needsCatalogue && products.length) void loadCatalogue(false);
   locale.refreshGrantedLocation();
   (() => {
     const finderFields = [
