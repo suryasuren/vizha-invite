@@ -5,6 +5,7 @@ import { LiveLink } from "@/components/LiveLink";
 import { IntentLink } from "@/components/IntentLink";
 import Link from "next/link";
 import { HeroSlideshow } from "./HeroSlideshow";
+import { SupportSection } from "./SupportSection";
 import { SiteShell } from "@/components/site/SiteShell";
 import { requestSiteLanguage } from "@/server/site-language";
 import type { HomeOccasion } from "@/lib/site-language";
@@ -759,35 +760,7 @@ export async function HomeView({ products }: { products: Invitation[] }) {
             </ul>{" "}
           </div>{" "}
         </section>{" "}
-        <section className="vz-cta" aria-labelledby="personal-title">
-          {" "}
-          <div className="container">
-            {" "}
-            <div className="vz-cta-box">
-              {" "}
-              <div>
-                <h2 id="personal-title">Have something special in mind?</h2>
-                <p>
-                  {
-                    "Search by occasion, tradition, language or a word from the card you imagine."
-                  }
-                </p>
-              </div>{" "}
-              <div className="vz-cta-actions">
-                <button
-                  type="button"
-                  className="button button-outline"
-                  data-open="saved"
-                >
-                  <svg aria-hidden="true">
-                    <use href="#i-heart"></use>
-                  </svg>{" "}
-                  Saved designs
-                </button>
-              </div>{" "}
-            </div>{" "}
-          </div>{" "}
-        </section>{" "}
+        <SupportSection />
       </main>
     </SiteShell>
   );

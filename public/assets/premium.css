@@ -77,7 +77,7 @@ body[data-page] .vz-hero-actions .button-outline {border-color:color-mix(in srgb
 
 /* ---------- Sections + consistent section heading ---------- */
 .vz-section {padding:64px 0;background:var(--white)}
-.vz-section-alt {background:var(--ivory);border-block:1px solid var(--line)}
+.vz-section-alt {background:var(--ivory)}
 .vz-section-head {display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;margin-bottom:28px}
 body[data-page] .vz-section-head h2,body[data-page=home] .vz-section-head #collection-title {margin:0;max-width:none;font:800 clamp(21px,2.5vw,28px)/1.2 var(--heading);letter-spacing:-.02em;color:var(--ink)}
 .vz-section-head p {max-width:60ch;margin-top:6px;font-size:14px;color:var(--body)}
@@ -180,16 +180,12 @@ body[data-page] .vz-format-live:focus-visible {outline:2px solid var(--maroon);o
  .vz-format-live:hover,.vz-format-live:hover .vz-format-art {transform:none}
 }
 
-/* ---------- CTA ---------- */
-.vz-cta {padding:0 0 64px;background:var(--white)}
-.vz-cta-box {display:flex;justify-content:space-between;align-items:center;gap:24px 40px;flex-wrap:wrap;padding:28px 32px;border-radius:20px;background:var(--blush)}
-body[data-page] .vz-cta-box h2 {margin:0;font:800 clamp(19px,2.2vw,24px)/1.2 var(--heading)}
-.vz-cta-box p {max-width:52ch;margin-top:6px;font-size:14px}
-.vz-cta-actions {display:flex;flex-wrap:wrap;gap:12px}
-
-/* ---------- Footer (matches the reference: compact, medium-sized) ---------- */
-.vz-footer-wrap {padding:0 var(--gutter) 24px;background:var(--white)}
-.vz-footer {max-width:1248px;margin:0 auto;padding:clamp(30px,4vw,44px) clamp(24px,3vw,40px) 26px;border-radius:26px;background:var(--maroon-dark);color:#f3e6ea;font-family:var(--text);line-height:1.45}
+/* Full-width footer with content aligned to the shared frame. */
+.vz-footer {
+  width:100%;
+  padding:clamp(30px,4vw,44px) calc((100% - var(--frame)) / 2 + clamp(24px,3vw,40px)) 26px;
+  background:var(--maroon-dark);color:#f3e6ea;font-family:var(--text);line-height:1.45
+}
 .vz-footer-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:30px}
 .vz-footer-brand {min-width:200px}
 .vz-footer-name {display:inline-block;font:800 20px/1.2 var(--heading);letter-spacing:-.01em;color:#fff;text-decoration:none}
@@ -313,11 +309,6 @@ body[data-page=collection] .collection-foot p {font-size:14px;color:var(--body)}
   html body[data-page] :is(#product-grid,.dialog-products) .product-bottom>a {justify-content:center}
   .vz-format-grid {grid-template-columns:1fr;gap:12px}
   .vz-format {padding:22px}
-  .vz-cta {padding-bottom:64px}
-  .vz-cta-box {padding:28px 20px}
-  .vz-cta-actions,.vz-cta-actions .button {width:100%}
-  .vz-footer-wrap {padding:0 12px 12px}
-  .vz-footer {border-radius:20px}
   .vz-footer-grid {grid-template-columns:1fr 1fr;gap:26px 18px}
   .vz-footer-brand {grid-column:1/-1;min-width:0}
   body[data-page=collection] .vz-catalogue .section-heading {padding-bottom:32px}
@@ -434,10 +425,8 @@ body[data-page] .language-settings .location-details p {margin:6px 0 0;font-size
 body[data-page] .container {width:var(--frame);max-width:none}
 body[data-page] main .container {width:var(--section-frame)}
 body[data-page] main img {max-width:100%}
-.vz-footer-wrap {padding:0 0 24px}
-.vz-footer {width:var(--frame);max-width:none}
 .vz-footer-grid>* {min-width:0}
-.vz-section-head,.vz-cta-box {flex-wrap:wrap}
+.vz-section-head {flex-wrap:wrap}
 .vz-section {padding-block:clamp(40px,5vw,64px)}
 html body[data-page] :is(#product-grid,.dialog-products) .product-bottom {flex-wrap:wrap}
 html body[data-page] #product-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -456,7 +445,6 @@ html body[data-page] #product-grid {grid-template-columns:repeat(4,minmax(0,1fr)
 }
 @media (max-width:640px) {
   :root {--frame:calc(100% - 20px);--section-frame:calc(100% - 32px)}
-  .vz-footer-wrap {padding-bottom:10px}
   body[data-page] .vz-header .header-inner.vz-header-inner {gap:4px}
   body[data-page] .site-header .brand.vz-brand {padding-right:0}
   body[data-page] .vz-header .header-actions.vz-actions {gap:0;flex:none}

@@ -1,0 +1,115 @@
+.vz-support {
+  padding: clamp(32px, 4vw, 52px) 16px;
+  text-align: center;
+  background: linear-gradient(115deg, var(--cream), #fff9f5 50%, #fbeef0);
+}
+
+.vz-support-label {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--maroon);
+  background: var(--maroon-tint);
+  font: 800 12px/1.2 var(--heading);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body[data-page] .vz-support h2 {
+  margin: 10px 0 8px;
+  font: 800 clamp(26px, 2.6vw, 32px)/1.15 var(--heading);
+  letter-spacing: -0.03em;
+}
+
+.vz-support h2 span {
+  color: var(--maroon);
+  white-space: nowrap;
+}
+
+.vz-support-intro {
+  max-width: 570px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.vz-support-cards {
+  max-width: 286px;
+  margin: clamp(22px, 2.5vw, 32px) auto 0;
+}
+
+.vz-support-cards article {
+  padding: 16px;
+  background: var(--white);
+  border-radius: 22px;
+  border: 1px solid var(--maroon-tint);
+  box-shadow: 0 12px 32px -14px rgb(79 28 45 / 16%);
+}
+
+.vz-support .vz-support-art {
+  display: block;
+  width: 56px;
+  height: 44px;
+  margin: 0 auto 8px;
+  color: var(--maroon);
+  stroke: none;
+}
+
+body[data-page] .vz-support h3 {
+  margin: 0 0 6px;
+  color: var(--maroon);
+  font: 800 18px/1.2 var(--heading);
+}
+
+.vz-support-cards p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.vz-support-qr {
+  width: fit-content;
+  margin: 10px auto 8px;
+  padding: 8px;
+  background: var(--ivory);
+  border-radius: 16px;
+}
+
+.vz-support-qr img {
+  display: block;
+  height: auto;
+  border-radius: 8px;
+}
+
+.vz-support-cards small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vz-support-thanks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.vz-support .vz-support-thanks svg {
+  width: 15px;
+  height: 15px;
+  color: var(--maroon);
+  fill: currentColor;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .vz-support-cards {
+    max-width: 308px;
+  }
+
+  .vz-support-intro {
+    font-size: 14px;
+  }
+}
