@@ -1,3 +1,5 @@
+import { compactStudio, compactStudioQuery } from "../studio-viewport.js";
+import { watchEditorViewport } from "@/lib/browser/editor-viewport.js";
 import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   services.VizhaStudioAdvanced = function (api) {
@@ -180,24 +182,46 @@ export default function initialize(scope, services) {
       a.click();
       scope.setTimeout(() => scope.revokeObjectURL(url), 30000);
     }
+    function syncMobileNav() {
+      const panel = document.body.dataset.mobilePanel;
+      const tab = $(".studio-tabs [aria-pressed=true]")?.dataset.tab;
+      const active =
+        panel === "tools" && (tab === "details" || tab === "insert")
+          ? tab
+          : panel;
+      $$("[data-mobile]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.mobile === active)),
+      );
+    }
     function mobile(panel) {
       document.body.dataset.mobilePanel = panel;
-      $$("[data-mobile]").forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.mobile === panel)),
-      );
+      syncMobileNav();
       const target =
         panel === "tools"
           ? $(".library-panel")
           : panel === "properties"
             ? $(".properties-panel")
             : $("#stage");
+      if (panel !== "canvas" && target) target.scrollTop = 0;
+      if (panel === "canvas")
+        $("#page-strip .is-current button")?.scrollIntoView({
+          block: "nearest",
+          inline: "nearest",
+        });
       target?.focus({
         preventScroll: true,
       });
     }
     $("body").insertAdjacentHTML(
       "beforeend",
-      '<nav class="studio-mobile-nav" aria-label="Studio areas"><button data-mobile="canvas" aria-pressed="true">Canvas</button><button data-mobile="tools" aria-pressed="false">Tools</button><button data-mobile="properties" aria-pressed="false">Properties</button></nav><dialog id="studio-dialog" aria-labelledby="studio-dialog-heading"><header><h2 id="studio-dialog-heading"></h2><button id="dialog-close" type="button" aria-label="Close dialog">×</button></header><div id="studio-dialog-body"></div></dialog><input type="file" id="svg-import" accept=".svg,image/svg+xml" hidden><p id="selection-status" class="visually-hidden" role="status"></p>',
+      `<nav class="studio-mobile-nav" aria-label="Studio areas">
+        <button type="button" data-mobile="canvas" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h3"/></svg>Canvas</button>
+        <button type="button" data-mobile="details" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 8V4h16v4M12 4v16m-4 0h8"/></svg>Details</button>
+        <button type="button" data-mobile="insert" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 12h10M12 7v10"/></svg>Add</button>
+        <button type="button" data-mobile="tools" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Tools</button>
+        <button type="button" data-mobile="properties" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h3m4 0h9M4 17h9m4 0h3"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Edit</button>
+      </nav>` +
+        '<dialog id="studio-dialog" aria-labelledby="studio-dialog-heading"><header><h2 id="studio-dialog-heading"></h2><button id="dialog-close" type="button" aria-label="Close dialog">×</button></header><div id="studio-dialog-body"></div></dialog><input type="file" id="svg-import" accept=".svg,image/svg+xml" hidden><p id="selection-status" class="visually-hidden" role="status"></p>',
     );
     $(".library-bottom").insertAdjacentHTML(
       "beforeend",
@@ -220,9 +244,31 @@ export default function initialize(scope, services) {
         )?.focus?.();
     });
     $$("[data-mobile]").forEach((b) =>
-      scope.listen(b, "click", () => mobile(b.dataset.mobile)),
+      scope.listen(b, "click", () => {
+        if (!api.getDoc()) return;
+        const action = b.dataset.mobile;
+        if (action === "canvas" || action === "properties") {
+          mobile(action);
+          return;
+        }
+        api.switchTab(action === "tools" ? "layers" : action);
+        mobile("tools");
+      }),
     );
     document.body.dataset.mobilePanel = "canvas";
+    watchEditorViewport(scope, $("#workspace"));
+    scope.listen(document, "keydown", (event) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        !compactStudio() ||
+        document.body.dataset.mobilePanel === "canvas" ||
+        $("dialog[open]")
+      )
+        return;
+      event.preventDefault();
+      mobile("canvas");
+    });
     function swatches(colors) {
       return `<div class="swatches">${[...new Set(colors)]
         .filter((c) => /^#[\da-f]{6}$/i.test(c))
@@ -457,17 +503,45 @@ export default function initialize(scope, services) {
       delete page.pages;
       return page;
     }
-    function pageList() {
+    function pageList(forDisplay = false) {
       const d = api.getDoc();
       d.pageId ||= "page-main";
       d.pageOrder ??= 0;
-      return [pageData(d), ...(d.pages || [])].sort(
+      return [forDisplay ? d : pageData(d), ...(d.pages || [])].sort(
         (a, b) => (a.pageOrder || 0) - (b.pageOrder || 0),
       );
     }
+    const compactViewport = matchMedia(compactStudioQuery);
+    scope.listen(compactViewport, "change", () => {
+      if (api.getDoc()) renderPages();
+    });
+    let lastMobilePages;
     function renderPages() {
       const d = api.getDoc(),
-        pages = pageList();
+        pages = pageList(true);
+      const strip = $("#page-strip");
+      // Mobile page buttons only need names and order. Avoid rebuilding a second
+      // copy of every artwork layer on each selection or wording change.
+      if (compactViewport.matches) {
+        const items = pages
+          .map((page, i) => {
+            const active = page === d;
+            const index = active ? 0 : d.pages.indexOf(page) + 1;
+            const label = esc(page.pageName || "Invitation");
+            return `<div class="page-tab${active ? " is-current" : ""}">${button("page", String(i + 1), `aria-label="Page ${i + 1}, ${label}" data-index="${index}" aria-pressed="${active}"`)}</div>`;
+          })
+          .join("");
+        if (items !== lastMobilePages) {
+          const focused = strip.contains(document.activeElement);
+          strip.innerHTML = items;
+          lastMobilePages = items;
+          const current = strip.querySelector(".is-current button");
+          if (focused) current?.focus({ preventScroll: true });
+          if (document.body.dataset.mobilePanel === "canvas")
+            current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+        if (tabName !== "pages") return;
+      }
       $("#pages-panel").innerHTML =
         `<div class="panel-intro"><h2>Pages &amp; size</h2><p>Create a matching set, one page at a time.</p></div>${input("page-name", "Page name", d.pageName || "Invitation")}${button("rename-page", "Rename page")}<div class="page-actions">${button("new-page", "Add blank page")}${button("copy-page", "Duplicate page")}${button("page-earlier", "Move page earlier")}${button("page-later", "Move page later")}${button("delete-page", "Delete this page", pages.length === 1 ? "disabled" : "")}</div>${group(
           "Resize this page",
@@ -497,7 +571,9 @@ export default function initialize(scope, services) {
             input("page-height", "Height", d.height, "number", 'min="1"') +
             button("resize-page", "Preview size"),
         )}<p class="muted">Paper is ${d.width} × ${d.height} px. Pages are saved together in this language’s draft.</p>`;
-      $("#page-strip").innerHTML =
+      if (compactViewport.matches) return;
+      lastMobilePages = undefined;
+      strip.innerHTML =
         pages
           .map(
             (p, i) =>
@@ -507,15 +583,18 @@ export default function initialize(scope, services) {
     }
     function switchPage(index) {
       if (!index) return;
-      mutate(() => {
-        const d = api.getDoc(),
-          next = d.pages[index - 1],
-          previous = pageData(d),
-          others = d.pages.filter((_, i) => i !== index - 1);
-        Object.assign(d, next, {
-          pages: [previous, ...others],
-        });
-      }, "Page opened.");
+      mutate(
+        () => {
+          const d = api.getDoc(),
+            next = d.pages[index - 1],
+            previous = pageData(d),
+            others = d.pages.filter((_, i) => i !== index - 1);
+          Object.assign(d, next, {
+            pages: [previous, ...others],
+          });
+        },
+        compactStudio() ? "" : "Page opened.",
+      );
       api.select(null);
       api.fit();
     }
@@ -2443,6 +2522,8 @@ export default function initialize(scope, services) {
       conflicted: () => conflict,
       tab(name) {
         tabName = name;
+        syncMobileNav();
+        if (compactStudio()) $(".library-panel").scrollTop = 0;
         if (name !== "add") {
           assetTarget = null;
           $("#asset-replace-note")?.remove();

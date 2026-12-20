@@ -1,21 +1,11 @@
 import type { Metadata } from "next";
+import { publicRoutes, searchOrigin } from "./search-policy.js";
 
-export const publicRoutes = [
-  "/",
-  "/e-invitations/",
-  "/help/",
-  "/about/",
-  "/privacy/",
-  "/shipping/",
-  "/refunds/",
-  "/terms/",
-];
-export const siteOrigin = process.env.SITE_URL
-  ? new URL(process.env.SITE_URL).origin
-  : undefined;
+export { publicRoutes };
+export const siteOrigin = searchOrigin();
 
 export function pageMetadata(path: string, metadata: Metadata): Metadata {
-  return siteOrigin && publicRoutes.includes(path)
+  return publicRoutes.includes(path)
     ? { ...metadata, alternates: { canonical: new URL(path, siteOrigin).href } }
     : metadata;
 }

@@ -5,7 +5,12 @@ export async function Announcement() {
   const { language, t } = await requestSiteLanguage();
   return (
     <>
-      <div className="announcement vz-announcement" lang={language}>
+      <div
+        className="announcement vz-announcement"
+        role="region"
+        aria-label={t.announcement.browse}
+        lang={language}
+      >
         <p>
           {`${t.announcement.text} `}
           <Link href="/e-invitations/">

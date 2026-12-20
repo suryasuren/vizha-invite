@@ -1,4 +1,5 @@
 import { editFieldText, fieldText } from "./field-text.js";
+import { watchEditorViewport } from "@/lib/browser/editor-viewport.js";
 import { editorSteps } from "./editor-steps.js";
 import { initializeInvitationCalendar } from "./invitation-calendar.js";
 import { editorSection, editorLabel } from "./editor-sections.js";
@@ -39,6 +40,7 @@ export function initializeQuickEditor(
   const core = services.VizhaStudio;
   const store = services.cart;
   const dialog = $("#content-dialog");
+  watchEditorViewport(scope, dialog);
   initializeInvitationCalendar(scope, dialog);
   let active = null;
   let content = null;

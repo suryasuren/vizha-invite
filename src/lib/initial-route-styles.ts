@@ -9,6 +9,7 @@ export function initialRouteStyles(pathname: string) {
       "/assets/studio.css",
       "/assets/studio-advanced.css",
       "/assets/studio-inspector.css",
+      "/assets/studio-mobile.css",
     ];
   if (section === "login")
     return ["/assets/storefront.css", "/login/login.css"];
@@ -49,5 +50,16 @@ export function initialRouteFonts(pathname: string) {
               : !section
                 ? [...text, ...brand]
                 : brand;
-  return fonts.map((name) => `/assets/fonts/${name}.woff2`);
+  // Keep phone preloads for navigation, body and action labels. Let small
+  // captions and below-fold text request other weights through the stylesheet.
+  const deferred =
+    section === "e-invitations"
+      ? ["latin-font-4", "latin-font-6", "latin-font-7", "latin-reference-1"]
+      : !section
+        ? ["latin-font-7", "latin-reference-1"]
+        : [];
+  return fonts.map((name) => ({
+    href: `/assets/fonts/${name}.woff2`,
+    desktopOnly: deferred.includes(name),
+  }));
 }

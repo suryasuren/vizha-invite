@@ -10,6 +10,7 @@ const styles = [
   "/assets/studio.css",
   "/assets/studio-advanced.css",
   "/assets/studio-inspector.css",
+  "/assets/studio-mobile.css",
 ];
 
 export function StudioSurface({ children }: { children: ReactNode }) {

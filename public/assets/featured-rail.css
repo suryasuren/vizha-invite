@@ -177,3 +177,12 @@ html body[data-page] .fs-save[aria-pressed=true] svg {fill:currentColor}
 @media(max-width:360px) {
  .fs-language-trigger,.fs-try {padding:0 5px;gap:4px}
 }
+
+@media(max-width:767px), (max-width:960px) and (max-height:500px) {
+ .fs-arrow {width:44px;height:44px}
+ .fs-tabs button,.fs-language-trigger,.fs-try,#fs-names input,#fs-names button {min-height:44px}
+ .fs-header {flex-wrap:wrap;row-gap:4px}
+ .fs-heading {min-width:0;overflow-wrap:anywhere}
+ .fs-see-all {max-width:100%;overflow-wrap:anywhere}
+ #fs-names input {font-size:16px}
+}

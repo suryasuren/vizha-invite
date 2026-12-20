@@ -225,3 +225,7 @@ body[data-page="login"] .login-submit[aria-busy="true"] { background: linear-gra
 .login-page .login-google:disabled { cursor: not-allowed; color: #777; background: #f5f1ef; box-shadow: none; transform: none; }
 .login-page #login-error { margin-top: 14px; }
 @media(max-width:420px) { .login-profile-grid { grid-template-columns: 1fr; gap: 0; } }
+
+@media (max-width: 767px) {
+  .login-brand {min-height: 44px}
+}

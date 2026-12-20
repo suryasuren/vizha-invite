@@ -356,8 +356,7 @@ body[data-page=login] .brand-story::after {background:linear-gradient(0deg,#4f1c
 }
 @media(max-width:700px) {
  #content-dialog:is([data-view=preview],[data-view=personalize]):has(.invitation-dialog-shell) {width:calc(100vw - 16px);border-radius:16px}
- #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-shell {height:calc(100dvh - 20px);grid-template-columns:100%;grid-template-rows:38% minmax(0,1fr)}
- #content-dialog[data-view=personalize] .invitation-dialog-shell {grid-template-rows:42% minmax(0,1fr)}
+ #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-shell {height:calc(100dvh - 20px);grid-template-columns:100%;grid-template-rows:min(36%,max(100px,100dvh - 400px)) minmax(0,1fr)}
  #content-dialog[data-view=personalize] .invitation-preview-frame .live-invitation {max-width:calc(100cqw - 112px)}
  #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-preview {padding:12px 0 6px;gap:4px}
  #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-frame {padding:0 12px;overflow:hidden}
@@ -447,3 +446,53 @@ html:not([data-focus-input="pointer"]) .quick-details .editor-field textarea:foc
   .cart-item-actions .button {padding:8px 12px}
 }
 @media(prefers-reduced-motion:reduce) {.quick-details .editor-field textarea {transition:none}}
+
+/* Reserve space for the form and its primary action on short phone screens. */
+@media (max-width:700px) {
+ #content-dialog[data-view=personalize] .quick-steps button {min-height:44px}
+ #content-dialog[data-view=personalize] .quick-fields.paired:has(.editor-date) {grid-template-columns:minmax(0,1fr)}
+ #content-dialog .preview-expand:not([hidden]) {height:44px;width:44px}
+}
+@media (max-width:960px) and (max-height:500px) and (min-width:540px) {
+ #content-dialog:is([data-view=preview],[data-view=personalize]):not([data-expanded-preview]):has(.invitation-dialog-shell) {width:min(850px,calc(100vw - 20px));max-height:calc(100dvh - 12px)}
+ #content-dialog:is([data-view=preview],[data-view=personalize]):not([data-expanded-preview]) .invitation-dialog-shell {grid-template-columns:42% minmax(0,1fr);grid-template-rows:100%;height:calc(100dvh - 16px)}
+ #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-dialog-preview {padding:8px 0}
+ #content-dialog:is([data-view=preview],[data-view=personalize]) .invitation-preview-frame {padding:4px 10px}
+ #content-dialog[data-view=preview]:not([data-expanded-preview]) .preview-expand:not([hidden]),#content-dialog[data-view=personalize] .invitation-dialog-back {left:8px;right:auto;top:8px}
+ #content-dialog[data-view=personalize] .invitation-dialog-panel.quick-details {padding:0 14px}
+ #content-dialog[data-view=personalize] .quick-heading {padding:12px 0 4px}
+ #content-dialog[data-view=personalize] .quick-heading #dialog-title {font-size:18px;padding-right:46px}
+ #content-dialog[data-view=personalize] .quick-steps:not([hidden]) {margin-top:12px}
+ #content-dialog[data-view=personalize] .quick-steps button {min-height:44px}
+ #content-dialog[data-view=personalize] .quick-details .editor-field input[data-wording] {font-size:16px}
+ #content-dialog[data-view=preview] .preview-copy {padding:14px 16px 0;gap:8px}
+ #content-dialog[data-view=preview] .preview-heading {padding-right:42px}
+ #content-dialog[data-view=preview] .preview-copy #dialog-title {font-size:22px}
+ #content-dialog[data-view=preview] .preview-benefits {margin-top:4px;padding-top:8px;gap:5px}
+ #content-dialog[data-view=preview] .preview-buy {padding-block:8px}
+}
+@media (max-width:539px) and (max-height:500px) {
+ #content-dialog:is([data-view=preview],[data-view=personalize]):not([data-expanded-preview]) .invitation-dialog-shell {grid-template-rows:64px minmax(0,1fr)}
+ #content-dialog[data-view=personalize] .quick-heading {padding:0}
+ #content-dialog[data-view=personalize] .quick-heading #dialog-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #content-dialog[data-view=personalize] .quick-actions {padding:6px 0}
+}
+
+/* Keep the active field and next action above the software keyboard. */
+#content-dialog[data-view=personalize][data-keyboard]:has(.invitation-dialog-shell) {
+ top:calc(var(--visible-top) + 6px);
+ bottom:auto;
+ margin-block:0;
+ max-height:calc(var(--visible-height) - 12px);
+}
+#content-dialog[data-view=personalize][data-keyboard]:not([data-expanded-preview]) .invitation-dialog-shell {height:calc(var(--visible-height) - 12px)}
+#content-dialog[data-view=personalize][data-keyboard] .quick-heading {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#content-dialog[data-view=personalize][data-keyboard] .quick-heading .quick-steps {display:none}
+#content-dialog[data-view=personalize][data-keyboard] .quick-details {grid-template-rows:minmax(0,1fr) auto}
+#content-dialog[data-view=personalize][data-keyboard] .quick-actions {padding:6px 0}
+@media (min-width:540px) and (max-height:500px) {
+ #content-dialog[data-view=personalize][data-keyboard] .dialog-close {right:calc(58% + 8px);top:8px}
+}
+@media (max-width:539px), (max-width:700px) and (min-height:501px) {
+ #content-dialog[data-view=personalize][data-keyboard] .invitation-dialog-shell {grid-template-rows:clamp(54px,calc(var(--visible-height) - 240px),170px) minmax(0,1fr)}
+}

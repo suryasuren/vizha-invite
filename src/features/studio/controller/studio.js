@@ -1,3 +1,4 @@
+import { compactStudio, fitStudioPage } from "../studio-viewport.js";
 import { responsiveImageAttributes } from "../../../lib/responsive-image.js";
 import { notify } from "@/lib/notifications";
 import {
@@ -323,15 +324,7 @@ export default function initialize(scope, services) {
       enhanced?.render();
     }
     function fittedZoom() {
-      const stage = $("#stage");
-      return Math.max(
-        0.2,
-        Math.min(
-          (stage.clientWidth - 64) / doc.width,
-          (stage.clientHeight - 48) / doc.height,
-          1.2,
-        ),
-      );
+      return fitStudioPage($("#stage"), doc);
     }
     function fit() {
       if (!doc) return;
@@ -429,8 +422,7 @@ export default function initialize(scope, services) {
       });
       select(doc.layers.at(-1).id);
       changed();
-      if (matchMedia("(max-width:800px)").matches)
-        enhanced?.mobile("properties");
+      if (compactStudio()) enhanced?.mobile("properties");
       return doc.layers.at(-1);
     }
     function rgbHex(rgb) {
@@ -708,6 +700,9 @@ export default function initialize(scope, services) {
       ])
         $(`#${name}-panel`).hidden = name !== tab;
       enhanced?.tab(tab);
+      // Replacement and QR actions can be launched from a hidden library on phones.
+      if (compactStudio() && document.body.dataset.mobilePanel === "properties")
+        enhanced?.mobile("tools");
       if (changed) scope.motion.enter($(`#${tab}-panel`), "tools");
     }
     scope.listen($("#workspace"), "click", (event) => {
@@ -941,6 +936,7 @@ export default function initialize(scope, services) {
         y: event.clientY,
         start: clone(l),
         before: state(),
+        touch: event.pointerType === "touch",
         resize,
         moved: false,
         el: object,
@@ -957,7 +953,14 @@ export default function initialize(scope, services) {
       const l = doc.layers.find((l) => l.id === drag.id),
         dx = (event.clientX - drag.x) / zoom,
         dy = (event.clientY - drag.y) / zoom;
-      if (Math.abs(dx) + Math.abs(dy) < 2 && !drag.moved) return;
+      // A finger settling on a small, zoomed-out layer is still a tap.
+      if (
+        !drag.moved &&
+        (drag.touch
+          ? Math.hypot(dx, dy) * zoom < 5
+          : Math.abs(dx) + Math.abs(dy) < 2)
+      )
+        return;
       if (!drag.moved) {
         undo.push(drag.before);
         if (undo.length > 60) undo.shift();
@@ -1038,7 +1041,10 @@ export default function initialize(scope, services) {
       const el = event.target.closest("[data-layer]");
       if (el) {
         select(el.dataset.layer);
-        $("#properties textarea")?.focus();
+        if (compactStudio()) {
+          enhanced?.mobile("properties");
+          $('#properties [data-inspector-command="wording"]')?.click();
+        } else $("#properties textarea")?.focus();
       }
     });
     function travel(direction) {
@@ -1121,16 +1127,20 @@ export default function initialize(scope, services) {
       ) {
         event.preventDefault();
         select(event.target.dataset.layer);
-        $("#properties textarea")?.focus();
+        if (compactStudio()) {
+          enhanced?.mobile("properties");
+          $('#properties [data-inspector-command="wording"]')?.click();
+        } else $("#properties textarea")?.focus();
       }
     });
     scope.listen($("#zoom-in"), "click", () => {
-      zoom = clamp(zoom + 0.1, 0.2, 2);
+      zoom = clamp(zoom + 0.1, compactStudio() ? 0.01 : 0.2, 2);
       fitted = false;
       applyZoom();
     });
     scope.listen($("#zoom-out"), "click", () => {
-      zoom = clamp(zoom - 0.1, 0.2, 2);
+      const min = compactStudio() ? Math.min(zoom, fittedZoom(), 0.2) : 0.2;
+      zoom = clamp(zoom - 0.1, min, 2);
       fitted = false;
       applyZoom();
     });

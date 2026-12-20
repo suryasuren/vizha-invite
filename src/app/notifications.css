@@ -204,3 +204,11 @@ body .app-notification[data-leaving] {
     transform: none;
   }
 }
+
+@media (max-width: 767px) {
+  body .app-notification-close,
+  body .app-notification-action {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

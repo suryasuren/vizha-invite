@@ -162,3 +162,20 @@ html:not(.js) body[data-page=collection] :is(.ec-toolbar-actions,.filter-tabs,.e
  html body[data-page=collection] #product-grid .ec-card,.ec-art img {transition:none}
  html body[data-page=collection] #product-grid .product-card.ec-card:hover,.ec-art:hover img {transform:none}
 }
+
+@media(max-width:599px) {
+ .ec-hero-inner {min-height:148px;align-items:center}
+ .ec-intro {padding:20px 0;max-width:70%}
+ body[data-page=collection] .vz-catalogue #collection-title {font-size:clamp(30px,8.5vw,40px)}
+ .ec-intro p {margin:8px 0 0;max-width:21ch}
+ .ec-hero-lotus {width:30%;height:auto;bottom:16px}
+ body[data-page=collection] .filter-tabs button {font-size:12px;padding-inline:12px}
+}
+@media(max-width:960px) and (max-height:500px) and (min-width:600px) {
+ .ec-hero {margin-bottom:14px}
+ .ec-hero-inner {min-height:122px}
+ .ec-hero-lotus {top:6px;width:165px;height:110px}
+ body[data-page=collection] .vz-catalogue #collection-title {font-size:34px}
+ .ec-intro p {font-size:16px;margin-top:6px}
+ body[data-page=collection] .filter-tabs button {min-height:44px}
+}

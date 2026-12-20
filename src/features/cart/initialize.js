@@ -209,7 +209,14 @@ export async function initialize(scope) {
       totals = null;
       checkoutDetails = null;
       $("#cart-delivery-email").textContent = "";
-      notify(error.message);
+      // The sign-in action already explains an unauthenticated cart.
+      if (
+        error.status !== 401 ||
+        !matchMedia(
+          "(max-width: 767px), (max-width: 960px) and (max-height: 500px)",
+        ).matches
+      )
+        notify(error.message);
       $("#cart-layout").hidden = true;
       $("#cart-load-state").hidden = false;
       $("#cart-load-state").innerHTML = [401, 403].includes(error.status)

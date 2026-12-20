@@ -16,7 +16,7 @@ import { requestSiteLanguage } from "@/server/site-language";
 export const metadata: Metadata = pageMetadata("/e-invitations/", {
   title: "E-invitations — Vizha Invites",
   description:
-    "Wedding and family celebration invitations rooted in South Indian traditions. Explore Vizha Invites designs and language collections for celebrations across India.",
+    "Browse digital invitations by occasion and language. Preview a design and personalise the wording, names, dates and venue for your celebration.",
 });
 export const dynamic = "force-dynamic";
 export default async function Page({

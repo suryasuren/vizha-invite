@@ -15,6 +15,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       { width: 1440, height: 900 },
       { width: 390, height: 844 },
       { width: 320, height: 740 },
+      { width: 320, height: 568 },
+      { width: 844, height: 390 },
     ]) {
       const context = await browser.newContext({
         viewport,
@@ -30,11 +32,23 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             card = wrap?.firstElementChild;
           if (!stage || !card) return false;
           const [width, height] = card.style.aspectRatio.split("/").map(Number);
+          const compact =
+            innerWidth <= 800 || (innerWidth <= 960 && innerHeight <= 500);
+          const rect = card.getBoundingClientRect();
+          const frame = stage.getBoundingClientRect();
+          if (
+            compact &&
+            (rect.top < frame.top - 1 ||
+              rect.bottom > frame.bottom + 1 ||
+              rect.left < frame.left - 1 ||
+              rect.right > frame.right + 1)
+          )
+            return false;
           const expected = Math.max(
-            0.2,
+            compact ? 0.01 : 0.2,
             Math.min(
-              (stage.clientWidth - 64) / width,
-              (stage.clientHeight - 48) / height,
+              (stage.clientWidth - (compact ? 24 : 64)) / width,
+              (stage.clientHeight - (compact ? 24 : 48)) / height,
               1.2,
             ),
           );

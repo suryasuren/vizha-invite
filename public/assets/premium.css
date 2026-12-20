@@ -788,3 +788,26 @@ body[data-page] .vz-menu [data-cart-link] > svg {margin-left:8px}
 /* Preserve the full artwork without making below-fold decoration compete with
    the hero. Without JavaScript the original background remains available. */
 .js .vz-occ-banners[data-deferred-background] .vz-occasion-art {background-image:none}
+
+/* Phone navigation keeps the cart next to saved invitations. */
+@media(max-width:767px), (max-width:960px) and (max-height:500px) {
+ body[data-page] .vz-header .vz-actions .icon-button.cart-action {display:grid}
+ body[data-page] .vz-header .vz-actions .icon-button {width:44px;height:44px}
+ body[data-page] .site-header .brand.vz-brand {min-height:44px}
+ body[data-page] .vz-announcement a {display:inline-flex;align-items:center;gap:5px;min-height:44px;margin-block:-6px}
+ body[data-page] .vz-header .vz-pick-button,.vz-pick-list [role=option] {min-height:44px}
+ .vz-footer nav :is(a,button),.vz-footer .vz-footer-contact-links a,.vz-footer .vz-footer-name {display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+ .vz-footer .vz-footer-name {gap:.22em}
+ .vz-footer nav:not(.vz-footer-legal) {display:flex;flex-direction:column;align-items:flex-start}
+ .vz-footer .vz-footer-business-copy {font-size:13px}
+ .vz-footer .vz-footer-contact-links {gap:0 16px}
+}
+@media(max-width:640px) {
+ .vz-occ-banners .vz-occasion {min-height:130px;height:auto;padding-block:18px}
+ .vz-occ-banners .vz-occasion-name,.vz-occ-banners .vz-occasion-sub {overflow-wrap:anywhere}
+ .vz-occ-banners .vz-occasion-art {max-width:104px}
+}
+
+@media(hover:none) {
+ body[data-page] .vz-actions .icon-button:not(.menu-toggle)::after {display:none}
+}

@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_SERVER } from "next/constants";
 import { contentSecurityPolicy } from "./src/server/content-security.js";
+import {
+  localSearchHost,
+  privatePrefixes,
+  publicRoutes,
+} from "./src/lib/search-policy.js";
 
 const storageProject =
   process.env[
@@ -130,13 +135,13 @@ const config: NextConfig = {
     ];
   },
   async headers() {
+    const preview = localSearchHost();
+    const noIndex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [
       {
         source: "/:path*",
         headers: [
-          ...(process.env.APP_ENV !== "production"
-            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
-            : []),
+          ...(process.env.APP_ENV !== "production" ? [noIndex] : []),
           {
             key: "Content-Security-Policy",
             value: contentSecurityPolicy({ storageProject }),
@@ -151,6 +156,23 @@ const config: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=()" },
         ],
       },
+      ...privatePrefixes.map((prefix) => ({
+        source: `${prefix}:path*`,
+        headers: [noIndex],
+      })),
+      ...(preview
+        ? publicRoutes.map((source) => ({
+            source,
+            has: [
+              {
+                type: "header" as const,
+                key: "host",
+                value: preview.replaceAll(".", "\\."),
+              },
+            ],
+            headers: [{ key: "X-Robots-Tag", value: "index, follow" }],
+          }))
+        : []),
       {
         source: "/api/admin/templates/:id/preview/:path*",
         headers: [

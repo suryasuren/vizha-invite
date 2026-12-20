@@ -32,7 +32,8 @@
     "/assets/storefront.css",
     "/assets/studio.css",
     "/assets/studio-advanced.css",
-    "/assets/studio-inspector.css"
+    "/assets/studio-inspector.css",
+    "/assets/studio-mobile.css"
   ],
   "login": ["/assets/storefront.css", "/login/login.css"],
   "account": [

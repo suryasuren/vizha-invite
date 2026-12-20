@@ -1,3 +1,4 @@
+import { compactStudio } from "../studio-viewport.js";
 import { notify } from "@/lib/notifications";
 export default function initialize(scope, services) {
   services.VizhaInspectorControls = function (api) {
@@ -305,8 +306,11 @@ export default function initialize(scope, services) {
           positionSection = panel.querySelector(
             "[data-inspector-section=position]",
           );
-        if (wordingSection && positionSection)
-          positionSection.after(wordingSection);
+        if (wordingSection && positionSection) {
+          if (compactStudio())
+            panel.querySelector(".inspector-object").after(wordingSection);
+          else positionSection.after(wordingSection);
+        }
         panel
           .querySelector(".inspector-object")
           .insertAdjacentHTML(
@@ -374,7 +378,7 @@ export default function initialize(scope, services) {
       if (frame) return;
       frame = scope.requestAnimationFrame(() => {
         frame = 0;
-        if (innerWidth <= 800) {
+        if (compactStudio()) {
           toolbar.hidden = true;
           return;
         }
@@ -456,6 +460,7 @@ export default function initialize(scope, services) {
         return;
       cropId = on ? l.id : null;
       $("#stage").classList.toggle("is-cropping", !!cropId);
+      if (on && compactStudio()) $('[data-mobile="canvas"]').click();
       api.renderProperties();
       api.message(
         on

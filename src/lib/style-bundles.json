@@ -1,23 +1,23 @@
 {
   "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/featured-rail.css|/assets/how-it-works.css|/assets/hero-invitation-formats.css": [
-    "/assets/style-bundles/home-8e00f4f8a27a59f6.css"
+    "/assets/style-bundles/home-c378968daf9a42b2.css"
   ],
   "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/catalogue-gallery.css": [
-    "/assets/style-bundles/catalogue-f717d29a2a2d12d1.css"
+    "/assets/style-bundles/catalogue-4db8ef4f55642f5d.css"
   ],
   "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/cart.css": [
-    "/assets/style-bundles/cart-deda00996b30902d.css"
+    "/assets/style-bundles/cart-7c84708f486ce536.css"
   ],
   "/styles.css|/assets/storefront.css|/assets/premium.css|/assets/featured-rail.css|/assets/how-it-works.css|/assets/info-pages.css": [
-    "/assets/style-bundles/information-28c5b408dffa8b42.css"
+    "/assets/style-bundles/information-d690c9b8a8c0683b.css"
   ],
-  "/styles.css|/assets/storefront.css|/assets/studio.css|/assets/studio-advanced.css|/assets/studio-inspector.css": [
-    "/assets/style-bundles/studio-7e57f8a6a1edbc86.css"
+  "/styles.css|/assets/storefront.css|/assets/studio.css|/assets/studio-advanced.css|/assets/studio-inspector.css|/assets/studio-mobile.css": [
+    "/assets/style-bundles/studio-dbbbfaed20872b8c.css"
   ],
   "/assets/storefront.css|/login/login.css": [
-    "/assets/style-bundles/login-f8922dbf9f9809d9.css"
+    "/assets/style-bundles/login-89b26abd1cafaec3.css"
   ],
   "/styles.css|/assets/storefront.css|/assets/premium.css|/account/account.css": [
-    "/assets/style-bundles/account-bd44d09377c0eecb.css"
+    "/assets/style-bundles/account-cdacc512d63a9529.css"
   ]
 }

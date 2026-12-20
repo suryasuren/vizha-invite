@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { heroSlideCookie, slides } from "./hero-slides";
@@ -8,6 +8,19 @@ import { heroSlideCookie, slides } from "./hero-slides";
 const artworkWidth = 1536;
 const artworkHeight = 1024;
 const heroScale = 1.04;
+const mobileSizes = "(max-width: 560px) 100vw, 420px";
+const phoneMedia =
+  "(max-width: 800px), (max-width: 960px) and (max-height: 500px)";
+const phoneSources = slides.map(
+  ([id]) =>
+    getImageProps({
+      src: `/assets/hero-${id}.webp`,
+      alt: "",
+      sizes: mobileSizes,
+      width: artworkWidth,
+      height: artworkHeight,
+    }).props.srcSet,
+);
 
 // Sampled backdrop colours. Key only near-matching pixels so the page shows
 // through the artwork without fading the edges of the invitation itself.
@@ -87,6 +100,8 @@ export function HeroSlideshow({
   const [loaded, setLoaded] = useState<Record<number, boolean>>({});
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [prefetch, setPrefetch] = useState<number | null>(null);
   const next = slides.findIndex(
     (_, offset) =>
       offset > 0 && loaded[(active + offset) % slides.length] !== false,
@@ -94,7 +109,7 @@ export function HeroSlideshow({
   const upcoming = next < 0 ? active : (active + next) % slides.length;
   const target = requested ?? upcoming;
   const switching = requested !== null || loaded[active] === false;
-  const preloadNext = !paused && !reduced;
+  const playing = visible && !paused && !reduced;
   const fading = requested !== null && loaded[target] && !reduced;
 
   // Advance once per visit, never on autoplay or a prefetched request.
@@ -129,12 +144,23 @@ export function HeroSlideshow({
 
   const activeLoaded = loaded[active];
   useEffect(() => {
-    if (!activeLoaded || !preloadNext || switching || upcoming === active)
-      return;
-    // Half a second to fade in, then five seconds at full opacity.
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
+    );
+    if (artwork.current) observer.observe(artwork.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!activeLoaded || !playing || switching || upcoming === active) return;
+    // Keep the next slide off the initial network queue and allow two seconds to decode.
+    const warm = window.setTimeout(() => setPrefetch(upcoming), 3500);
     const timer = window.setTimeout(() => setRequested(upcoming), 5500);
-    return () => window.clearTimeout(timer);
-  }, [active, activeLoaded, preloadNext, switching, upcoming]);
+    return () => {
+      window.clearTimeout(warm);
+      window.clearTimeout(timer);
+    };
+  }, [active, activeLoaded, playing, switching, upcoming]);
 
   useEffect(() => {
     if (!switching || !loaded[target]) return;
@@ -173,32 +199,40 @@ export function HeroSlideshow({
         >
           {slides.map(([slide, label, backdrop, scale], index) => {
             const current = index === active;
-            const needed = index === target && (switching || preloadNext);
+            const needed =
+              index === target &&
+              (switching || (playing && prefetch === target));
             if (!current && !needed && !loaded[index]) return null;
             return (
-              <Image
-                key={slide}
-                className={current && !fading ? "is-visible" : ""}
-                src={`/assets/hero-${slide}.webp`}
-                style={{
-                  filter: `url(#hero-${backdrop})`,
-                  scale: scale * heroScale,
-                  maxWidth: `min(100%, calc(var(--native-width, 104%) / ${scale * heroScale}))`,
-                }}
-                width={artworkWidth}
-                height={artworkHeight}
-                unoptimized
-                alt={current ? label : ""}
-                loading="eager"
-                fetchPriority={current ? "high" : "low"}
-                onLoad={() =>
-                  setLoaded((previous) => ({ ...previous, [index]: true }))
-                }
-                onError={() => {
-                  setLoaded((previous) => ({ ...previous, [index]: false }));
-                  setRequested(null);
-                }}
-              />
+              <picture key={slide}>
+                <source
+                  media={phoneMedia}
+                  sizes={mobileSizes}
+                  srcSet={phoneSources[index]}
+                />
+                <Image
+                  className={current && !fading ? "is-visible" : ""}
+                  src={`/assets/hero-${slide}.webp`}
+                  style={{
+                    filter: `url(#hero-${backdrop})`,
+                    scale: scale * heroScale,
+                    maxWidth: `min(100%, calc(var(--native-width, 104%) / ${scale * heroScale}))`,
+                  }}
+                  width={artworkWidth}
+                  height={artworkHeight}
+                  unoptimized
+                  alt={current ? label : ""}
+                  loading="eager"
+                  fetchPriority={current ? "high" : "low"}
+                  onLoad={() =>
+                    setLoaded((previous) => ({ ...previous, [index]: true }))
+                  }
+                  onError={() => {
+                    setLoaded((previous) => ({ ...previous, [index]: false }));
+                    setRequested(null);
+                  }}
+                />
+              </picture>
             );
           })}
         </button>

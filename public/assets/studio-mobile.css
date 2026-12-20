@@ -1,0 +1,174 @@
+/* Keep the artwork between two short control rows. Page management lives in Pages. */
+@media (max-width: 800px), (max-width: 960px) and (max-height: 500px) {
+  .studio-page {
+    --studio-top: 58px;
+    --studio-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+  .studio-page .studio-header {
+    height: var(--studio-top);
+    padding: 4px 8px;
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    grid-template-rows: 1fr 1fr;
+    gap: 0 6px;
+  }
+  .studio-header .back-link,
+  .studio-header #preview-button,
+  .studio-header #add-to-cart-button {
+    grid-row: 1 / -1;
+    min-height: 44px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .studio-header .back-link {font-size: 20px}
+  .studio-header .back-link span,
+  .studio-header #preview-button span,
+  .studio-header .studio-brand small,
+  .canvas-panel #canvas-hint,
+  .canvas-panel #canvas-label,
+  .canvas-panel .canvas-footer > span {display:none}
+  .studio-header .studio-brand {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    padding-bottom: 16px;
+    font-size: 16px;
+    min-height: 44px;
+    gap: 3px;
+  }
+  .studio-header .studio-title {
+    grid-column: 2;
+    grid-row: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .studio-title #design-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .studio-title #save-status {
+    display: block;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .studio-header .history-actions {
+    position: absolute;
+    grid-area: auto;
+    top: calc(var(--studio-top) + 4px);
+    left: 14px;
+  }
+  .studio-header .history-actions button {width:44px;min-height:44px}
+  .studio-page:not([data-mobile-panel="canvas"]) .history-actions {visibility:hidden}
+  .studio-page .studio-workspace {
+    height: calc(100dvh - var(--studio-top) - var(--studio-bottom));
+    min-height: 0;
+  }
+  .studio-page .canvas-panel {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: 50px minmax(0,1fr) 52px;
+  }
+  .canvas-panel .canvas-toolbar, .canvas-panel .stage {grid-column:1/-1}
+  .canvas-panel .canvas-toolbar {justify-content:flex-end;padding:2px 6px}
+  .canvas-panel .canvas-tools button {min-width:44px;min-height:44px}
+  .canvas-panel .stage {padding:12px;place-items:safe center}
+  .canvas-panel .stage.is-panning {touch-action:none}
+  .canvas-panel .page-strip {
+    min-width:0;
+    padding:3px 6px;
+    gap:4px;
+    scrollbar-width:none;
+    overscroll-behavior-x:contain;
+  }
+  .canvas-panel .page-tab {border:0;background:transparent}
+  .canvas-panel .page-tab button[data-tool="page"] {
+    justify-content:center;
+    width:44px;
+    padding:0;
+    font-size:14px;
+    font-weight:700;
+  }
+  .canvas-panel .page-tab.is-current button[data-tool="page"] {color:#fff;background:#681f35}
+  .canvas-panel .canvas-footer {padding:3px 4px}
+  .canvas-panel .zoom-controls {gap:0}
+  .canvas-panel .zoom-controls button {min-width:44px!important;min-height:44px!important}
+  .canvas-panel .zoom-controls output {text-align:center;color:var(--studio-muted)}
+  .studio-page .studio-mobile-nav {
+    height:var(--studio-bottom);
+    padding:4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap:2px;
+    bottom:auto;
+    top:calc(100dvh - var(--studio-bottom));
+  }
+  .studio-page .studio-mobile-nav button {
+    flex-direction:column;
+    gap:3px;
+    min-width:0;
+    padding:3px 0;
+    font-size:12px;
+    font-weight:600;
+    color:var(--studio-muted);
+  }
+  .studio-page .studio-mobile-nav button[aria-pressed=true] {color:#681f35}
+  .studio-mobile-nav svg {width:21px;height:21px}
+  .studio-page :is(.library-panel,.properties-panel) {
+    inset:var(--studio-top) 0 auto;
+    height:calc(100dvh - var(--studio-top) - var(--studio-bottom));
+    overscroll-behavior:contain;
+    scroll-padding:56px 0 16px;
+  }
+  .studio-page :is(.library-panel,.properties-panel) :is(input:not([type=checkbox],[type=range]),select,textarea) {
+    font-size:16px;
+    min-height:44px;
+  }
+  .studio-page #workspace[data-keyboard] :is(.library-panel,.properties-panel) {
+    top: max(var(--studio-top),var(--visible-top));
+    height: calc(var(--visible-height) - max(0px,var(--studio-top) - var(--visible-top)));
+  }
+  .studio-page :is(.library-panel,.properties-panel) :is(button,summary,.upload-button) {min-height:44px}
+  .studio-page #dialog-close, .studio-page #close-preview {width:44px;min-height:44px;flex:none}
+  .studio-page #properties button {min-height:44px}
+  .studio-page .app-notification .app-notification-close {background:transparent;border:0}
+  .studio-page .app-notification .app-notification-close svg {stroke:currentColor}
+  .studio-page #studio-preview header {position:sticky;top:-1px;z-index:2;background:#faf7f2}
+  .studio-page #properties .inspector-object > button {min-width:44px}
+  .studio-page #properties .font-size-stepper {grid-template-columns:44px minmax(0,1fr) 44px}
+  .studio-page #properties .inspector-section textarea {scroll-margin-block:12px}
+  .studio-page .library-panel button[data-visibility] {min-width:44px}
+  .studio-page .studio-message {bottom:calc(var(--studio-bottom) + 8px)}
+  .studio-page .library-panel .studio-tabs {background:#fffdfa}
+  .studio-page #canvas-wrap .studio-object.is-selected {
+    outline-width:calc(1.5px / var(--studio-scale,1));
+  }
+  .studio-page #canvas-wrap .studio-object .resize-handle {
+    width:calc(14px / var(--studio-scale,1));
+    height:calc(14px / var(--studio-scale,1));
+    right:calc(-7px / var(--studio-scale,1));
+    bottom:calc(-7px / var(--studio-scale,1));
+    min-height:0;
+  }
+  .studio-page .resize-handle::before {content:"";position:absolute;inset:-45%}
+}
+@media (max-width: 359px) {
+  .studio-header .studio-brand span, .canvas-panel [data-tool="zoom-100"] {display:none}
+  .studio-page .studio-header {gap:0 3px;padding-inline:4px}
+  .canvas-panel .canvas-tools button {padding-inline:6px}
+}
+/* In landscape, consolidate both control rows above the artwork. */
+@media (max-width:960px) and (max-height:500px) and (min-width:610px) {
+  .studio-page {--studio-top:52px;--studio-bottom:50px}
+  .studio-page .canvas-panel {
+    grid-template-columns: minmax(0,1fr) auto auto;
+    grid-template-rows:50px minmax(0,1fr);
+  }
+  .canvas-panel .canvas-toolbar {grid-area:1/2}
+  .canvas-panel .canvas-footer {grid-area:1/3;border-top:0}
+  .canvas-panel .page-strip {grid-area:1/1;margin-left:104px;border-top:0}
+  .canvas-panel .stage {grid-row:2}
+  .studio-page .studio-mobile-nav button {flex-direction:row;gap:6px}
+  #workspace[data-keyboard] .library-panel .studio-tabs {position:static}
+  .studio-page #workspace[data-keyboard] .library-panel {scroll-padding-block:8px}
+}

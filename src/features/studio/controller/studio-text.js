@@ -1,3 +1,4 @@
+import { compactStudio } from "../studio-viewport.js";
 export default function initialize(scope, services) {
   services.VizhaTextStudio = function (api) {
     "use strict";
@@ -364,7 +365,7 @@ export default function initialize(scope, services) {
       d.layers.push(...layers);
       api.setSelection([layers[0].id]);
       api.changed();
-      if (matchMedia("(max-width:800px)").matches)
+      if (compactStudio())
         scope.querySelector("[data-mobile=properties]")?.click();
       $("#properties [data-prop=text]")?.focus({
         preventScroll: true,

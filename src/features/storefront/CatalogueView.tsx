@@ -168,7 +168,7 @@ export function CatalogueView({
                   : undefined
               }
             />{" "}
-            <aside
+            <section
               className="ec-ending"
               aria-labelledby="collection-foot-title"
             >
@@ -188,7 +188,7 @@ export function CatalogueView({
                   <use href="#i-arrow"></use>
                 </svg>
               </button>
-            </aside>{" "}
+            </section>{" "}
           </div>{" "}
         </section>{" "}
       </main>

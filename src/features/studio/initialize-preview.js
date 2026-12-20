@@ -1,3 +1,4 @@
+import { fitStudioPage } from "./studio-viewport.js";
 import { loadCatalogue } from "../storefront/catalogue-client.js";
 import { createDocumentModel } from "./controller/studio-document-model.js";
 import { readDraftSnapshot } from "./controller/studio-drafts.js";
@@ -103,14 +104,7 @@ export async function initialize(scope) {
       };
       if (artwork.layers.length) {
         const stage = scope.querySelector("#stage");
-        const zoom = Math.max(
-          0.2,
-          Math.min(
-            (stage.clientWidth - 64) / doc.width,
-            (stage.clientHeight - 48) / doc.height,
-            1.2,
-          ),
-        );
+        const zoom = fitStudioPage(stage, doc);
         const tree = document.createElement("template");
         // Both draft and catalogue documents pass model.validate above; markup
         // escapes attribute/text values and emits only allowlisted geometry.

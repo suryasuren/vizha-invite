@@ -33,6 +33,8 @@ export default async function Page({
   }
   const template = catalogue?.products[0]?.templateDocument as
     | {
+        width?: number;
+        height?: number;
         layers?: Record<string, unknown>[];
         pages?: { layers?: Record<string, unknown>[] }[];
       }
@@ -50,11 +52,27 @@ export default async function Page({
       ? firstImage
       : undefined;
   if (firstArtwork) {
+    // A background can extend past the trimmed invitation. Match its fitted
+    // width so the browser can reuse the preload when the canvas mounts.
+    const layerWidth =
+      Number(firstArtwork.w) * Number(firstArtwork.cropZoom || 1);
+    const ratioX = layerWidth / Number(template?.width);
+    const ratioY = layerWidth / Number(template?.height);
+    const sizes = ["(max-width: 999px) calc(100vw - 64px)", "420px"];
+    if ([ratioX, ratioY].every((n) => Number.isFinite(n) && n > 0)) {
+      // Workspace insets, canvas border, stage padding and the visible controls.
+      const fitted = (reserved: number) =>
+        `min((100vw - 42px) * ${ratioX}, (100dvh - ${reserved}px) * ${ratioY})`;
+      sizes.unshift(
+        `(min-width: 610px) and (max-width: 960px) and (max-height: 500px) ${fitted(178)}`,
+        `(max-width: 800px) ${fitted(248)}`,
+      );
+    }
     const image = responsiveImageProps(
       String(firstArtwork.src),
       Number(firstArtwork.w),
       Number(firstArtwork.h),
-      "(max-width: 999px) calc(100vw - 64px), 420px",
+      sizes.join(", "),
     );
     preload(image.src, {
       as: "image",
