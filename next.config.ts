@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_SERVER } from "next/constants";
 import { contentSecurityPolicy } from "./src/server/content-security.js";
 import {
-  localSearchHost,
+  stagingSearchHosts,
   privatePrefixes,
   publicRoutes,
 } from "./src/lib/search-policy.js";
@@ -135,7 +135,7 @@ const config: NextConfig = {
     ];
   },
   async headers() {
-    const preview = localSearchHost();
+    const hosts = stagingSearchHosts();
     const noIndex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
     return [
       {
@@ -169,19 +169,19 @@ const config: NextConfig = {
         source: `${prefix}:path*`,
         headers: [noIndex],
       })),
-      ...(preview
-        ? publicRoutes.map((source) => ({
-            source,
-            has: [
-              {
-                type: "header" as const,
-                key: "host",
-                value: preview.replaceAll(".", "\\."),
-              },
-            ],
-            headers: [{ key: "X-Robots-Tag", value: "index, follow" }],
-          }))
-        : []),
+      ...hosts.flatMap((host) =>
+        publicRoutes.map((source) => ({
+          source,
+          has: [
+            {
+              type: "header" as const,
+              key: "host",
+              value: host.replaceAll(".", "\\."),
+            },
+          ],
+          headers: [{ key: "X-Robots-Tag", value: "index, follow" }],
+        })),
+      ),
       {
         source: "/api/admin/templates/:id/preview/:path*",
         headers: [

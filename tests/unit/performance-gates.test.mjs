@@ -82,7 +82,7 @@ test("Lighthouse gate rejects invalid content, invalid metrics and below-target 
   }
 });
 
-test("staging SEO requires verified noindex protection and retains technical thresholds", () => {
+test("staging SEO requires the correct indexing policy and retains technical thresholds", () => {
   const rows = complete().map((row) => ({
     ...row,
     environment: "staging",

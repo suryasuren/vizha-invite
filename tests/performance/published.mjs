@@ -1,4 +1,5 @@
 import lighthouse from "lighthouse";
+import { publicRoutes } from "../../src/lib/search-policy.js";
 import { launch } from "chrome-launcher";
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -66,7 +67,9 @@ for (const formFactor of ["mobile", "desktop"])
           "best-practices",
           "seo",
         ],
-        skipAudits: ["is-crawlable"],
+        skipAudits: publicRoutes.includes(new URL(route, base).pathname)
+          ? []
+          : ["is-crawlable"],
         formFactor,
         disableStorageReset: authenticated,
         ...(formFactor === "desktop"

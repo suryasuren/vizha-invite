@@ -1,4 +1,6 @@
 import lighthouse from "lighthouse";
+import { privatePrefixes, publicRoutes } from "../../src/lib/search-policy.js";
+import { localSearchRequest } from "../helpers/local-search.mjs";
 import { launch } from "chrome-launcher";
 import { mkdir, writeFile } from "node:fs/promises";
 import { lighthouseRoutes, lighthouseProfiles } from "./checks.mjs";
@@ -12,15 +14,16 @@ await mkdir(dir, { recursive: true });
 const summary = [];
 const sampleId = new Date().toISOString().replaceAll(":", "-");
 const staging = process.env.APP_ENV === "staging";
-const robots = staging
-  ? await fetch(new URL("/robots.txt", metadataBase)).then((r) => r.text())
-  : "";
+const probe = (path) =>
+  localSearchRequest(metadataBase, new URL(base).host, path);
+const robots = staging ? (await probe("/robots.txt")).body : "";
 await writeFile(`${dir}/summary.json`, "[]\n");
 const profiles = process.env.AUDIT_PROFILES?.split(",") || lighthouseProfiles;
 if (!profiles.length || profiles.some((p) => !lighthouseProfiles.includes(p)))
   throw Error("Unknown Lighthouse profile.");
 for (const formFactor of profiles)
   for (const route of lighthouseRoutes) {
+    const isPublic = publicRoutes.includes(new URL(route, base).pathname);
     const chrome = await launch({
       chromeFlags: [
         "--headless=new",
@@ -45,7 +48,6 @@ for (const formFactor of profiles)
           "best-practices",
           "seo",
         ],
-        skipAudits: staging ? ["is-crawlable"] : [],
         formFactor,
         throttling:
           formFactor === "desktop"
@@ -72,8 +74,8 @@ for (const formFactor of profiles)
       const name =
         (route.split("?")[0].replaceAll("/", "_") || "home") + "-" + formFactor;
       await writeFile(`${dir}/${name}.json`, report);
-      const headers = staging
-        ? (await fetch(metadataBase + route, { method: "HEAD" })).headers
+      const directive = staging
+        ? (await probe(route)).headers["x-robots-tag"]
         : null;
       summary.push({
         route,
@@ -81,12 +83,19 @@ for (const formFactor of profiles)
         version: lhr.lighthouseVersion,
         transport: base.startsWith("https:") ? "http2" : "http1.1",
         environment: staging ? "staging" : "production",
-        seoScope: staging
-          ? "technical SEO; staging intentionally noindex"
-          : "production",
+        seoScope: isPublic
+          ? "public including crawlability"
+          : "private, intentionally noindex",
         indexingPolicyValid: staging
-          ? /\bnoindex\b/i.test(headers.get("x-robots-tag") || "") &&
-            /^Disallow:\s*\/\s*$/im.test(robots)
+          ? /^Allow: \/$/m.test(robots) &&
+            !/^Disallow: \/$/m.test(robots) &&
+            privatePrefixes.every((prefix) =>
+              robots.includes(`Disallow: ${prefix}`),
+            ) &&
+            (isPublic
+              ? directive === "index, follow" &&
+                lhr.audits["is-crawlable"]?.score === 1
+              : /\bnoindex\b/i.test(directive || ""))
           : undefined,
         config: lhr.configSettings,
         score: lhr.categories.performance.score,

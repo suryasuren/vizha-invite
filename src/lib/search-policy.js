@@ -20,10 +20,23 @@ export const privatePrefixes = [
   "/studio/",
 ];
 
-// Local development uses the staging backend. Never opt a staging build,
-// forwarded domain or arbitrary request host into the local search preview.
+const stagingHost = "staging.vizhainvites.com";
+
+// Only the named storefront can opt out of the default staging noindex.
+// Preview deployments and forwarded domains must stay blocked.
+export function stagingSearchHosts(env = process.env) {
+  if (env.APP_ENV !== "staging") return [];
+  const hosts = env.NODE_ENV === "production" ? [stagingHost] : [];
+  const local = localSearchHost(env);
+  if (local) hosts.push(local);
+  return hosts;
+}
+
 export function localSearchHost(env = process.env) {
-  if (env.NODE_ENV !== "development" || env.APP_ENV !== "staging") return null;
+  const quality =
+    env.VIZHA_BACKEND_TEST === "true" && env.VIZHA_QUALITY_TEST === "true";
+  if (env.APP_ENV !== "staging" || (env.NODE_ENV !== "development" && !quality))
+    return null;
   const origin = new URL(env.STAGING_APP_ORIGIN || "http://127.0.0.1:5173");
   return ["127.0.0.1", "localhost"].includes(origin.hostname)
     ? origin.host
@@ -50,5 +63,8 @@ export function searchOrigin(env = process.env) {
       url.origin !== env.PRODUCTION_APP_ORIGIN)
   )
     throw new Error("Set SITE_URL to the HTTPS site origin before building.");
+  // SITE_URL also controls delivery links. Keep those on staging while
+  // canonical URLs, structured data and sitemap entries prefer production.
+  if (!production && url.hostname === stagingHost) return fallback;
   return url.origin;
 }

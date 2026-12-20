@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { localSearchRequest } from "../helpers/local-search.mjs";
 import { chromium } from "playwright";
 import {
   privatePrefixes,
@@ -6,24 +7,60 @@ import {
   searchOrigin,
 } from "../../src/lib/search-policy.js";
 
-// Running this directly checks the development preview. The quality runner
-// supplies an isolated staging URL and must retain its blanket noindex.
+// Exercise the deployed Host rules on loopback without publishing a build.
 const staging = Boolean(process.env.AUDIT_URL);
 const base = process.env.AUDIT_URL || "http://127.0.0.1:5173";
 assert(["127.0.0.1", "localhost"].includes(new URL(base).hostname));
 const origin = searchOrigin();
+const hostRequest = (host, path, extra) =>
+  localSearchRequest(
+    process.env.VIZHA_QUALITY_HTTP_ORIGIN || base,
+    host,
+    path,
+    extra,
+  );
+
+function checkRobots(robots) {
+  assert.match(robots, /^Allow: \/$/m);
+  assert.doesNotMatch(robots, /^Disallow: \/$/m);
+  assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+  for (const prefix of privatePrefixes)
+    assert(robots.includes(`Disallow: ${prefix}`));
+}
+
+if (staging) {
+  const host = "staging.vizhainvites.com";
+  checkRobots((await hostRequest(host, "/robots.txt")).body);
+  for (const path of publicRoutes) {
+    const response = await hostRequest(host, path);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers["x-robots-tag"], "index, follow", path);
+    assert(
+      response.body.includes(`rel="canonical" href="${origin}${path}"`),
+      path,
+    );
+  }
+  for (const path of [...privatePrefixes, "/unlisted/"]) {
+    const response = await hostRequest(host, path);
+    assert.match(response.headers["x-robots-tag"] || "", /\bnoindex\b/, path);
+  }
+  const preview = host + ".example";
+  const forwarded = { "x-forwarded-host": host };
+  assert.match(
+    (await hostRequest(preview, "/", forwarded)).headers["x-robots-tag"],
+    /\bnoindex\b/,
+  );
+  assert.match(
+    (await hostRequest(preview, "/robots.txt", forwarded)).body,
+    /^Disallow: \/$/m,
+  );
+}
+
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage({ javaScriptEnabled: false });
   const robots = await (await page.request.get(base + "/robots.txt")).text();
-  if (staging) assert.match(robots, /^Disallow: \/$/m);
-  else {
-    assert.match(robots, /^Allow: \/$/m);
-    assert.doesNotMatch(robots, /^Disallow: \/$/m);
-    assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
-    for (const prefix of privatePrefixes)
-      assert(robots.includes(`Disallow: ${prefix}`));
-  }
+  checkRobots(robots);
   const sitemap = await (await page.request.get(base + "/sitemap.xml")).text();
   assert.deepEqual(
     [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
@@ -36,11 +73,7 @@ try {
       waitUntil: "domcontentloaded",
     });
     assert.equal(response.status(), 200, path);
-    assert.equal(
-      response.headers()["x-robots-tag"],
-      staging ? "noindex, nofollow" : "index, follow",
-      path,
-    );
+    assert.equal(response.headers()["x-robots-tag"], "index, follow", path);
     const canonical = page.locator('link[rel="canonical"]');
     assert.equal(await canonical.count(), 1, path);
     assert.equal(await canonical.getAttribute("href"), origin + path);

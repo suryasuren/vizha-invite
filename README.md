@@ -67,6 +67,12 @@ npm run test:performance
 
 Browser tests use disposable profiles and a local preview. Set `AUDIT_URL` to test another local port. Generated evidence stays in ignored `performance-results/`. See [test instructions](tests/performance/README.md).
 
+## Storefront indexing
+
+The eight routes in `src/lib/search-policy.js` allow indexing on `staging.vizhainvites.com`. Canonical links, sitemap entries and homepage structured data prefer `https://vizhainvites.com`. Staging can still appear in search results. Keep the staging `SITE_URL` on its own HTTPS origin for delivery links. Other hosted preview domains remain blocked.
+
+Run `npm run test:quality -- seo` to check host rules and metadata locally. After deployment, verify that the public homepage returns `X-Robots-Tag: index, follow`, that `/robots.txt` allows the storefront, and that Studio, admin, API, login, account, cart and downloads retain `noindex`. Check the live domain in Lighthouse with crawlability enabled.
+
 ## Frontend boundaries
 
 Email OTP authentication, profile onboarding, database sessions, authenticated carts and purchase history now use the Node.js/PostgreSQL backend. Google and password login are disabled. Signed-in cart items and their committed personalization are stored only in PostgreSQL. Add/update/remove actions confirm only after the API succeeds. Temporary cart-editor working copies stay in bounded memory until saved; they are not the cart authority. Shortlists, language preferences and standalone Studio projects retain their existing browser-local behavior. Razorpay checkout remains Test Mode; live payment acceptance and automated customer fulfilment are not enabled. The local app is connected to the hosted Supabase Staging database; Production is not provisioned or deployed.
