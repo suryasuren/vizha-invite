@@ -148,10 +148,10 @@ body[data-page] .vz-format h3 {margin:0 0 6px;font-size:16px;line-height:1.3}
 body[data-page] .vz-format.is-primary h3 {color:var(--white)}
 
 /* Soft editorial cards: the illustration leads, availability stays explicit. */
-.vz-format-tile {--format-ink:#755c48;--format-line:#deceba;display:flex;flex-direction:column;height:100%;padding:22px 22px 20px;border:1px solid #e9dfd2;border-radius:16px;background:#f5eee5;color:var(--body);text-decoration:none}
-.vz-format-tile--digital {--format-ink:#684473;--format-line:#cfbdd6;background:#f1ebf4;border-color:#e4d9e9}
-.vz-format-tile--film {--format-ink:#815363;--format-line:#dec0ca;background:#f7ecef;border-color:#eedce3}
-.vz-format-tile--web {--format-ink:#53664f;--format-line:#bfceb5;background:#edf2e9;border-color:#dfe8d8}
+.vz-format-tile {--format-ink:#755c48;--format-line:#deceba;display:flex;flex-direction:column;height:100%;padding:22px 22px 20px;border:1px solid transparent;border-radius:16px;background:#f5eee5;color:var(--body);text-decoration:none}
+.vz-format-tile--digital {--format-ink:#684473;--format-line:#cfbdd6;background:#f1ebf4}
+.vz-format-tile--film {--format-ink:#815363;--format-line:#dec0ca;background:#f7ecef}
+.vz-format-tile--web {--format-ink:#53664f;--format-line:#bfceb5;background:#edf2e9}
 .vz-format-soon-top {position:relative;height:82px;margin-bottom:14px}
 .vz-format-status {position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;margin-top:2px;font:600 10px/1.5 'Manrope',sans-serif;letter-spacing:.035em;color:var(--format-ink);text-transform:uppercase}
 .vz-format-live .vz-format-status::before {content:'';width:5px;height:5px;border-radius:50%;background:#69815f;flex:none}
@@ -159,7 +159,7 @@ body[data-page] .vz-format.is-primary h3 {color:var(--white)}
 body[data-page] .vz-format-art svg {display:block;width:100%;height:88px;stroke-width:1}
 body[data-page] .vz-format-tile h3 {margin:0 0 7px;font-size:17px;line-height:1.3;letter-spacing:-.025em}
 .vz-format-tile p {margin:0;font-size:13px;line-height:1.6;max-width:30ch;color:#5d5056;text-wrap:pretty}
-.vz-format-live {transition:border-color .2s ease-out,box-shadow .2s ease-out,transform .2s ease-out}
+.vz-format-live {transition:box-shadow .2s ease-out,transform .2s ease-out}
 @media (hover:hover) {
  .vz-format-live:hover {box-shadow:0 10px 22px -16px #68447388;transform:translateY(-2px)}
  .vz-format-live:hover .vz-format-art {transform:translateY(-2px) rotate(-2deg)}

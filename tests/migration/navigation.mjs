@@ -247,26 +247,26 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       },
     );
     await check(
-      "catalogue filters preserve language controls and survive reload and back/forward navigation",
+      "catalogue filters survive a website language change, reload and back/forward navigation",
       async () => {
         await page.goto(base + "/e-invitations/");
         await ready();
         for (const parent of [".vz-header", ".vz-menu"]) {
           const switcher = page.locator(parent + " .vz-site-language");
           const spacing = await switcher.evaluate((label) => {
-            const select = getComputedStyle(label.querySelector("select"));
+            const trigger = getComputedStyle(label.querySelector("button"));
             const globe = getComputedStyle(label.querySelector("svg"));
             const arrow = getComputedStyle(label, "::after");
             return {
               left:
-                parseFloat(select.paddingLeft) -
+                parseFloat(trigger.paddingLeft) -
                 parseFloat(globe.left) -
                 parseFloat(globe.width),
               right:
-                parseFloat(select.paddingRight) -
+                parseFloat(trigger.paddingRight) -
                 parseFloat(arrow.right) -
                 parseFloat(arrow.width),
-              border: select.borderLeftWidth,
+              border: trigger.borderLeftWidth,
             };
           });
           assert(spacing.left >= 4 && spacing.right >= 4, parent);
@@ -279,8 +279,40 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           await page.locator("#product-grid .empty-state").isVisible(),
           true,
         );
-        await page.reload();
-        await ready();
+        // Changing the website language reloads this same filtered catalogue.
+        const picker = page.locator(".vz-header .vz-site-language");
+        const trigger = picker.getByRole("button");
+        const bounds = await picker.boundingBox();
+        await trigger.press("ArrowDown");
+        assert.equal(await picker.getByRole("option").count(), 6);
+        assert.deepEqual(await picker.boundingBox(), bounds);
+        assert.equal(
+          await trigger.evaluate((el) => getComputedStyle(el).backgroundImage),
+          "none",
+        );
+        await page.keyboard.press("Escape");
+        assert(await trigger.evaluate((el) => el === document.activeElement));
+        try {
+          await page.setViewportSize({ width: 390, height: 720 });
+          await page.locator(".menu-toggle").click();
+          const drawer = page.locator(".vz-menu .vz-site-language");
+          await drawer.getByRole("button").click();
+          await page.keyboard.press("Escape");
+          assert(await drawer.isVisible());
+          await drawer.getByRole("button").click();
+          await Promise.all([
+            page.waitForEvent("load"),
+            drawer.getByRole("option", { name: "தமிழ்" }).click(),
+          ]);
+          await ready();
+          assert.equal(
+            await page.locator(".vz-header").getAttribute("data-site-language"),
+            "ta",
+          );
+        } finally {
+          await context.clearCookies({ name: "vizha-site-language" });
+          await page.setViewportSize({ width: 1440, height: 900 });
+        }
         assert.equal(await page.locator(".ec-card").count(), count);
         await page.locator(".brand").click();
         await page.waitForURL(base + "/");

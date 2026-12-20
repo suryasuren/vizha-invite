@@ -1,6 +1,7 @@
 export default function initialize(scope) {
   (function () {
-    const SELECTOR = ".language-settings select, #product-language";
+    const SELECTOR =
+      ".language-settings select, #product-language, .vz-site-language select";
     const valueProp = Object.getOwnPropertyDescriptor(
       HTMLSelectElement.prototype,
       "value",
@@ -36,13 +37,28 @@ export default function initialize(scope) {
       list.hidden = true;
       wrap.append(button, list);
       select.after(wrap);
-      select.classList.add("vz-pick-native");
+      // Inert selects retain their intrinsic size beneath the custom button.
+      if (!select.inert) select.classList.add("vz-pick-native");
+      const previousTabIndex = select.getAttribute("tabindex");
       select.tabIndex = -1;
       select.setAttribute("aria-hidden", "true");
+      scope.onDispose(() => {
+        wrap.remove();
+        delete select.dataset.vzPick;
+        delete select.value;
+        delete select.selectedIndex;
+        select.classList.remove("vz-pick-native");
+        select.removeAttribute("aria-hidden");
+        if (previousTabIndex === null) select.removeAttribute("tabindex");
+        else select.setAttribute("tabindex", previousTabIndex);
+      });
       const label =
         select.closest("label") ||
         scope.querySelector(`label[for="${select.id}"]`);
-      if (label) {
+      if (select.hasAttribute("aria-label")) {
+        button.dataset.name = select.getAttribute("aria-label");
+        list.setAttribute("aria-label", button.dataset.name);
+      } else if (label) {
         const own = [...label.childNodes]
           .filter((node) => node.nodeType === Node.TEXT_NODE)
           .map((node) => node.textContent.trim())
@@ -66,6 +82,7 @@ export default function initialize(scope) {
       function sync() {
         const option = select.options[select.selectedIndex];
         current.textContent = option ? option.textContent : "";
+        if (option?.lang) current.lang = option.lang;
         current.classList.toggle("is-placeholder", !select.value);
         if (button.dataset.name)
           button.setAttribute(
@@ -86,6 +103,7 @@ export default function initialize(scope) {
             item.id = `${id}-o${index}`;
             item.setAttribute("role", "option");
             item.dataset.index = index;
+            if (option.lang) item.lang = option.lang;
             item.textContent = option.textContent;
             return item;
           }),

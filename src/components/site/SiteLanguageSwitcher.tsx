@@ -15,13 +15,14 @@ export function SiteLanguageSwitcher({
   label: string;
 }) {
   return (
-    <label className="vz-site-language" title={label}>
-      <span className="vz-sr-only">{label}</span>
+    <div className="vz-site-language">
       <svg aria-hidden="true" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="9" />
         <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
       </svg>
       <select
+        inert
+        aria-label={label}
         value={language}
         onChange={(event) => {
           saveSiteLanguage(event.target.value as SiteLanguage);
@@ -36,6 +37,6 @@ export function SiteLanguageSwitcher({
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }

@@ -9,7 +9,7 @@ html[data-focus-input="keyboard"] .preview-language-tabs button:focus {
 }
 
 /* Each wrapper already draws the focus outline around the whole control. */
-body[data-page] .vz-site-language select:focus-visible,
+body[data-page] .vz-site-language .vz-pick-button:focus-visible,
 body[data-page] .sx-field input:focus-visible {
   outline: none;
 }

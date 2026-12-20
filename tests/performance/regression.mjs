@@ -100,7 +100,7 @@ for (const [name, engine] of [
       async () => {
         await visit("/");
         await page.locator('footer [data-info="language"]').click();
-        await page.locator(".vz-pick-button").first().click();
+        await page.locator("#content-dialog .vz-pick-button").first().click();
         assert(await page.locator(".vz-pick.is-open").count());
         await page.keyboard.press("Escape");
         assert(await page.locator("#content-dialog").evaluate((e) => e.open));

@@ -14,9 +14,9 @@ body[data-page] .hw-head h2 {margin:0;font:800 clamp(24px,2.4vw,30px)/1.15 var(-
 .hw-node {position:relative;z-index:1;display:grid;place-items:center;width:32px;height:32px;margin-bottom:18px;border-radius:50%;background:var(--maroon);color:var(--white);font:800 13px/1 var(--heading);box-shadow:0 0 0 5px var(--ivory),0 0 0 6px rgba(104,31,53,.18)}
 .hw-step:last-child .hw-node {background:var(--gold);box-shadow:0 0 0 5px var(--ivory),0 0 0 6px rgba(184,137,63,.35)}
 
-.hw-card {position:relative;flex:1;width:100%;padding:24px 20px 22px;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 1px 2px rgba(43,32,38,.04);transition:transform .25s,box-shadow .25s,border-color .25s}
+.hw-card {position:relative;flex:1;width:100%;padding:24px 20px 22px;border:1px solid transparent;border-radius:18px;background:var(--white);box-shadow:0 1px 2px rgba(43,32,38,.04);transition:transform .25s,box-shadow .25s}
 /* Small pointer from card up to its node */
-.hw-card::before {content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;background:inherit;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.hw-card::before {content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg)}
 .hw-step:hover .hw-card {transform:translateY(-4px);box-shadow:0 22px 40px -24px rgba(43,32,38,.4)}
 .hw-ghost {position:absolute;top:12px;right:16px;font:800 44px/1 var(--heading);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(104,31,53,.16);pointer-events:none;user-select:none}
 .hw-icon {display:grid;place-items:center;width:48px;height:48px;margin-bottom:18px;border-radius:14px;background:var(--maroon-tint);color:var(--maroon)}
@@ -26,8 +26,8 @@ body[data-page] .hw-card h3 {margin:0 0 8px;font:800 16px/1.3 var(--heading);let
 .hw-card p {margin:0;font-size:13.5px;line-height:1.55;color:var(--body)}
 
 /* Final step: the payoff */
-.hw-step:last-child .hw-card {border-color:var(--maroon);background:linear-gradient(155deg,var(--maroon) 0%,var(--maroon-dark) 100%);box-shadow:0 22px 40px -24px rgba(79,28,45,.75)}
-.hw-step:last-child .hw-card::before {background:var(--maroon);border-color:var(--maroon)}
+.hw-step:last-child .hw-card {background:linear-gradient(155deg,var(--maroon) 0%,var(--maroon-dark) 100%);box-shadow:0 22px 40px -24px rgba(79,28,45,.75)}
+.hw-step:last-child .hw-card::before {background:var(--maroon)}
 .hw-step:last-child .hw-ghost {-webkit-text-stroke-color:rgba(255,247,233,.22)}
 .hw-step:last-child .hw-icon {background:rgba(232,199,142,.18);color:var(--gold-soft)}
 .hw-step:last-child .hw-label {color:var(--gold-soft)}
@@ -53,8 +53,7 @@ body[data-page] .hw-step:last-child .hw-card h3 {color:var(--white)}
   .hw-step {flex-direction:row;align-items:flex-start;gap:18px}
   .hw-node {flex:none;margin:14px 0 0}
   .hw-card {display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:16px 16px 16px 14px;border-radius:16px}
-  .hw-card::before {top:24px;left:-7px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
-  .hw-step:last-child .hw-card::before {border-color:var(--maroon)}
+  .hw-card::before {top:24px;left:-7px;transform:rotate(45deg)}
   .hw-icon {grid-row:1 / span 3;width:44px;height:44px;margin:0}
   .hw-ghost {top:12px;right:14px;font-size:30px}
   .hw-label {margin-top:2px}

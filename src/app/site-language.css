@@ -84,8 +84,8 @@
 
 /* Website language switcher. Uses the system font: it covers every Indic
    script, so listing the language names downloads no web fonts. */
-/* Switcher placement: header on wider screens, menu drawer on phones.
-   The <select> fills the whole pill so any part of it opens the list. */
+/* The inert select keeps the pill sized to the widest language before
+   and after the shared picker mounts. */
 .vz-site-language {
   position: relative;
   display: inline-flex;
@@ -129,7 +129,8 @@
   transform: translateY(-70%) rotate(45deg);
   pointer-events: none;
 }
-.vz-site-language select {
+.vz-site-language select,
+.vz-site-language .vz-pick button.vz-pick-button {
   appearance: none;
   -webkit-appearance: none;
   margin: 0;
@@ -143,14 +144,46 @@
     sans-serif;
   cursor: pointer;
   outline: none;
+  box-shadow: none;
+  min-height: 0;
 }
 .vz-menu .vz-site-language {
   align-self: flex-start;
   min-height: 44px;
   margin: 18px 4px 0;
 }
-.vz-menu .vz-site-language select {
+.vz-menu .vz-site-language select,
+.vz-menu .vz-site-language .vz-pick .vz-pick-button {
   font-size: 15px;
+}
+.vz-site-language select[data-vz-pick] {
+  visibility: hidden;
+}
+.vz-site-language .vz-pick {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.vz-site-language .vz-pick-button {
+  height: 100%;
+}
+.vz-site-language .vz-pick-value {
+  overflow: visible;
+}
+.vz-site-language:has(.is-open)::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+.vz-site-language .vz-pick-list {
+  left: auto;
+  min-width: max(100%, 164px);
+}
+.vz-menu .vz-site-language .vz-pick-list {
+  left: 0;
+  right: auto;
+}
+.vz-site-language .vz-pick-list [role="option"] {
+  min-height: 44px;
+  font-family: system-ui, sans-serif;
 }
 @media (pointer: coarse) {
   .vz-site-language {

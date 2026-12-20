@@ -218,7 +218,7 @@ function Surface({ feature, styles, children, initializer }: Props) {
       )
         return;
       const action = (event.target as Element).closest<HTMLElement>(
-        "[data-preview],[data-open],[data-filter],[data-home-occasion],.menu-toggle",
+        "[data-preview],[data-open],[data-filter],[data-home-occasion],.menu-toggle,.vz-site-language",
       );
       if (!action) return;
       event.preventDefault();
@@ -253,7 +253,11 @@ function Surface({ feature, styles, children, initializer }: Props) {
         if (root.current) root.current.dataset.ready = "true";
         setFailed(false);
         stopCapture();
-        if (earlyAction && surface.contains(earlyAction)) earlyAction.click();
+        if (earlyAction && surface.contains(earlyAction)) {
+          if (earlyAction.matches(".vz-site-language"))
+            earlyAction.querySelector("button")?.click();
+          else earlyAction.click();
+        }
         earlyAction = null;
       },
       onError: (error) => {
