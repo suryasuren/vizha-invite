@@ -19,9 +19,22 @@ export async function buildStyleBundles() {
         ),
       )
       .join("\n");
+    const sheet = postcss.parse(source, { from: undefined });
+    if (name === "home") {
+      // SiteBody always renders data-page=home here. Preserve mixed selectors,
+      // shared dialogs and all other routes' styles.
+      sheet.walkRules((rule) => {
+        if (
+          rule.selectors.every((selector) =>
+            /^body\[data-page=(?:collection|login|account)\]/.test(selector),
+          )
+        )
+          rule.remove();
+      });
+    }
     const { css } = await postcss([
       cssnano({ colormin: false }, postcss),
-    ]).process(source, { from: undefined });
+    ]).process(sheet, { from: undefined });
     const hash = createHash("sha256").update(css).digest("hex").slice(0, 16);
     const href = `/assets/style-bundles/${name}-${hash}.css`;
     const target = resolve(root, "public" + href);

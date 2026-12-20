@@ -156,6 +156,15 @@ const config: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=()" },
         ],
       },
+      ...["style-bundles", "optimized"].map((directory) => ({
+        source: `/assets/${directory}/:path*`,
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      })),
       ...privatePrefixes.map((prefix) => ({
         source: `${prefix}:path*`,
         headers: [noIndex],
@@ -201,7 +210,9 @@ export default async function nextConfig(phase: string) {
   if (phase !== PHASE_PRODUCTION_SERVER) {
     const { buildStyleBundles } =
       await import("./scripts/assets/style-bundles.mjs");
-    await buildStyleBundles();
+    const { buildStorefrontAssets } =
+      await import("./scripts/assets/storefront-assets.mjs");
+    await Promise.all([buildStyleBundles(), buildStorefrontAssets()]);
   }
   return config;
 }

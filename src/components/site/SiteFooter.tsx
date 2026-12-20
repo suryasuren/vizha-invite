@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { support } from "@/lib/support";
+import { supportMarkup } from "@/lib/support";
 import { FooterSocials } from "./FooterSocials";
 import "./footer.css";
 
@@ -131,12 +131,10 @@ export function SiteFooter({ account = false }: { account?: boolean } = {}) {
                 {business.gstin && <span>GSTIN {business.gstin}</span>}
               </p>
               {business.address && <address>{business.address}</address>}
-              <div className="vz-footer-contact-links">
-                <a href={`mailto:${support.email}`}>{support.email}</a>
-                <a href={support.whatsappUrl}>
-                  WhatsApp {support.whatsappLabel}
-                </a>
-              </div>
+              <div
+                className="vz-footer-contact-links"
+                dangerouslySetInnerHTML={supportMarkup.footer}
+              />
               <p className="vz-footer-copyright">
                 © 2026 Vizha Invites. Thoughtfully made, beautifully invited.
               </p>

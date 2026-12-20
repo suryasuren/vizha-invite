@@ -25,3 +25,7 @@ performance-results/
 
 # Private design sources restored from R2 (scripts/assets/restore.mjs); never commit.
 design-assets/
+
+# Content-addressed homepage images and web fonts built before Next compiles.
+/public/assets/optimized/
+/src/app/fonts.generated.css

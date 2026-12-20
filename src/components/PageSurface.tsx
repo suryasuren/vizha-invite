@@ -310,6 +310,7 @@ function RoutedSurface(props: Props) {
 export function PageSurface(props: Props) {
   const styles = bundledStyles(props.styles);
   use(pendingRouteStyles(styles));
+  const surface = <RoutedSurface {...props} styles={styles} />;
   return (
     <>
       {/* Next.js scrolls to the top after a navigation only when the new page
@@ -320,11 +321,17 @@ export function PageSurface(props: Props) {
       {styles.map((href) => (
         <link key={href} rel="stylesheet" href={href} />
       ))}
-      <Suspense
-        fallback={<div style={{ display: "contents" }}>{props.children}</div>}
-      >
-        <RoutedSurface {...props} styles={styles} />
-      </Suspense>
+      {/* Both storefront pages render per request. Let the router resolve the
+          query once instead of streaming a second copy of the entire shop. */}
+      {props.feature === "storefront" ? (
+        surface
+      ) : (
+        <Suspense
+          fallback={<div style={{ display: "contents" }}>{props.children}</div>}
+        >
+          {surface}
+        </Suspense>
+      )}
     </>
   );
 }

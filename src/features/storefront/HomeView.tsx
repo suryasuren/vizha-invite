@@ -1,5 +1,3 @@
-import { cookies } from "next/headers";
-import { heroSlideCookie, slides } from "./hero-slides";
 import { catalogueCount as countProducts, type Invitation } from "./cards";
 import { LiveLink } from "@/components/LiveLink";
 import { IntentLink } from "@/components/IntentLink";
@@ -21,13 +19,14 @@ const homeOccasions: HomeOccasion[] = [
   "manjal-neerattu-vizha",
 ];
 
-export async function HomeView({ products }: { products: Invitation[] }) {
+export async function HomeView({
+  products,
+  initialSlide,
+}: {
+  products: Invitation[];
+  initialSlide: number;
+}) {
   const { language, t } = await requestSiteLanguage();
-  const nextHero = (await cookies()).get(heroSlideCookie)?.value;
-  const initialSlide = Math.max(
-    0,
-    slides.findIndex(([id]) => id === nextHero),
-  );
   const catalogueCount = (occasion = "all") =>
     countProducts(products, occasion);
   return (

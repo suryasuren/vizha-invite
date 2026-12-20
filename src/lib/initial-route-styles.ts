@@ -1,3 +1,5 @@
+import { fonts as fontPaths } from "./storefront-assets.json";
+
 const common = ["/styles.css", "/assets/storefront.css", "/assets/premium.css"];
 export function initialRouteStyles(pathname: string) {
   const section = pathname.split("/")[1];
@@ -32,11 +34,22 @@ export function initialRouteStyles(pathname: string) {
   ];
 }
 
-const brand = ["latin-reference-1", "latin-reference-2", "latin-reference-3"];
-const text = ["latin-font-6", "latin-font-7", "latin-font-8", "latin-font-9"];
+type FontName = keyof typeof fontPaths;
+const brand: FontName[] = [
+  "latin-reference-1",
+  "latin-reference-2",
+  "latin-reference-3",
+];
+const text: FontName[] = [
+  "latin-font-6",
+  "latin-font-7",
+  "latin-font-8",
+  "latin-font-9",
+];
 export function initialRouteFonts(pathname: string) {
   const section = pathname.split("/")[1];
-  const fonts =
+  // The announcement and wordmark need both brand faces at first paint.
+  const fonts: FontName[] =
     section === "studio"
       ? ["latin-font-5", "latin-font-7", "latin-font-8", "latin-reference-2"]
       : section === "login"
@@ -48,18 +61,21 @@ export function initialRouteFonts(pathname: string) {
             : section === "e-invitations"
               ? ["latin-font-4", ...text, ...brand]
               : !section
-                ? [...text, ...brand]
+                ? [
+                    "latin-font-6",
+                    "latin-font-8",
+                    "latin-reference-2",
+                    "latin-reference-3",
+                  ]
                 : brand;
   // Keep phone preloads for navigation, body and action labels. Let small
   // captions and below-fold text request other weights through the stylesheet.
   const deferred =
     section === "e-invitations"
       ? ["latin-font-4", "latin-font-6", "latin-font-7", "latin-reference-1"]
-      : !section
-        ? ["latin-font-7", "latin-reference-1"]
-        : [];
+      : [];
   return fonts.map((name) => ({
-    href: `/assets/fonts/${name}.woff2`,
+    href: fontPaths[name],
     desktopOnly: deferred.includes(name),
   }));
 }

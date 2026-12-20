@@ -40,7 +40,15 @@ The first measurement was taken after the layout changes and before the image an
 | Catalogue | 97 → 98           | 2.554 → 2.434 s | 8 → 5 ms    | 100                       |
 | Studio    | 97 → 99           | 2.553 → 2.116 s | 20.5 → 4 ms | 96                        |
 
-The initial slideshow transfer fell from 541,276 to 20,977 bytes for the measured first visit. Mobile preloads also give the catalogue artwork priority over font weights used below the first screen. All three final mobile runs reported zero cumulative layout shift. Home still exceeded the project's 2.5 s LCP target by 56 ms, so the performance suite remains red. These are individual lab runs. Network conditions, server startup, cached images and the selected slide affect the results.
+The initial slideshow transfer fell from 541,276 to 20,977 bytes for the measured first visit. Mobile preloads also give the catalogue artwork priority over font weights used below the first screen. Those three mobile runs reported zero cumulative layout shift. Home initially exceeded the project’s 2.5 s LCP target by 56 ms. These are individual lab runs. Network conditions, server startup, cached images and the selected slide affect the results.
+
+### Storefront follow-up
+
+The dynamic storefront now sends a single copy of the page. Previously the loading fallback and the finished page both contained the entire shop. The browser can start fetching the homepage stylesheet from the response headers. Four fonts are preloaded on desktop, including the announcement and wordmark faces. The selected slide uses a responsive AVIF with the original WebP as a fallback. Only versioned files get a one-year immutable cache policy.
+
+In the local HTTP/2 production build, mobile home scored 98 with LCP of 2.408 s and TBT of 8 ms. Mobile catalogue and Studio recorded LCP of 2.479 s and 2.117 s respectively. Each met the 2.5 s target. See `performance-results/storefront-verified/lighthouse/summary.json`. These results use the local test catalogue.
+
+Chrome loaded one housewarming image of 32,298 bytes at 1350 × 810 with a pixel ratio of 1. The test at 390 × 844 with a pixel ratio of 2 loaded one image of 54,432 bytes. Run `npm run test:quality -- home-loading` to check the response, image selection, pause and resume, email markup and asset cache headers. The local test cannot confirm how the CDN serves these headers or whether it leaves the email link intact. Verify both after deployment together with the staging cold load and indexing protection.
 
 ## Evidence and boundaries
 

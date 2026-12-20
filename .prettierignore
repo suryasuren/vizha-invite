@@ -9,3 +9,5 @@ scripts/api/vendor
 docs/production-engineering/*.json
 docs/production-engineering/evidence
 src/lib/style-bundles.json
+src/lib/storefront-assets.json
+src/app/fonts.generated.css

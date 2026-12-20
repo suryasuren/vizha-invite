@@ -1,3 +1,11 @@
+import { cookies } from "next/headers";
+import { preload } from "react-dom";
+import {
+  heroSlideCookie,
+  slides,
+  heroSizes,
+  heroSourceSet,
+} from "@/features/storefront/hero-slides";
 import { backend } from "@/server/runtime";
 import { assertDatabaseIdentity } from "@/server/database/pool";
 import { publicStorefrontCatalogue } from "@/server/commerce/catalogue";
@@ -29,9 +37,23 @@ const website = {
 
 export default async function Page() {
   const { pool, config } = backend();
-  const catalogue = await publicStorefrontCatalogue(pool, () =>
+  const catalogueRequest = publicStorefrontCatalogue(pool, () =>
     assertDatabaseIdentity(pool, config),
   );
+  const nextHero = (await cookies()).get(heroSlideCookie)?.value;
+  const initialSlide = Math.max(
+    0,
+    slides.findIndex(([id]) => id === nextHero),
+  );
+  const [id] = slides[initialSlide];
+  preload(`/assets/hero-${id}.webp`, {
+    as: "image",
+    type: "image/avif",
+    imageSrcSet: heroSourceSet(id),
+    imageSizes: heroSizes,
+    fetchPriority: "high",
+  });
+  const catalogue = await catalogueRequest;
   return (
     <>
       <PageSurface
@@ -45,7 +67,7 @@ export default async function Page() {
           "/assets/hero-invitation-formats.css",
         ]}
       >
-        <HomeView products={catalogue.products} />
+        <HomeView initialSlide={initialSlide} products={catalogue.products} />
         <CatalogueSnapshot data={catalogue} />
       </PageSurface>
       <script

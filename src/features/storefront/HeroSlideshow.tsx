@@ -1,26 +1,18 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import { heroSlideCookie, slides } from "./hero-slides";
+import {
+  heroSlideCookie,
+  slides,
+  heroSizes,
+  heroSourceSet,
+} from "./hero-slides";
 
 const artworkWidth = 1536;
 const artworkHeight = 1024;
 const heroScale = 1.04;
-const mobileSizes = "(max-width: 560px) 100vw, 420px";
-const phoneMedia =
-  "(max-width: 800px), (max-width: 960px) and (max-height: 500px)";
-const phoneSources = slides.map(
-  ([id]) =>
-    getImageProps({
-      src: `/assets/hero-${id}.webp`,
-      alt: "",
-      sizes: mobileSizes,
-      width: artworkWidth,
-      height: artworkHeight,
-    }).props.srcSet,
-);
 
 // Sampled backdrop colours. Key only near-matching pixels so the page shows
 // through the artwork without fading the edges of the invitation itself.
@@ -110,7 +102,7 @@ export function HeroSlideshow({
   const target = requested ?? upcoming;
   const switching = requested !== null || loaded[active] === false;
   const playing = visible && !paused && !reduced;
-  const fading = requested !== null && loaded[target] && !reduced;
+  const fading = playing && requested !== null && loaded[target];
 
   // Advance once per visit, never on autoplay or a prefetched request.
   useEffect(() => {
@@ -135,6 +127,18 @@ export function HeroSlideshow({
   }, []);
 
   useEffect(() => {
+    const { connection } = navigator as Navigator & {
+      connection?: EventTarget & { saveData?: boolean };
+    };
+    const respectDataSaver = () => {
+      if (connection?.saveData) setPaused(true);
+    };
+    respectDataSaver();
+    connection?.addEventListener("change", respectDataSaver);
+    return () => connection?.removeEventListener("change", respectDataSaver);
+  }, []);
+
+  useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(motion.matches);
     sync();
@@ -144,11 +148,23 @@ export function HeroSlideshow({
 
   const activeLoaded = loaded[active];
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
+    let inView = false;
+    const sync = () =>
+      setVisible(
+        inView && !document.hidden && document.readyState === "complete",
+      );
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
     if (artwork.current) observer.observe(artwork.current);
-    return () => observer.disconnect();
+    window.addEventListener("load", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("load", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -163,7 +179,8 @@ export function HeroSlideshow({
   }, [active, activeLoaded, playing, switching, upcoming]);
 
   useEffect(() => {
-    if (!switching || !loaded[target]) return;
+    if (!switching || !loaded[target] || (!playing && loaded[active] !== false))
+      return;
     // Keep the current artwork visible until the replacement has decoded.
     const timer = window.setTimeout(
       () => {
@@ -173,7 +190,7 @@ export function HeroSlideshow({
       reduced || loaded[active] === false ? 0 : 500,
     );
     return () => window.clearTimeout(timer);
-  }, [active, loaded, reduced, switching, target]);
+  }, [active, loaded, playing, reduced, switching, target]);
 
   return (
     <>
@@ -206,9 +223,9 @@ export function HeroSlideshow({
             return (
               <picture key={slide}>
                 <source
-                  media={phoneMedia}
-                  sizes={mobileSizes}
-                  srcSet={phoneSources[index]}
+                  type="image/avif"
+                  sizes={heroSizes}
+                  srcSet={heroSourceSet(slide)}
                 />
                 <Image
                   className={current && !fading ? "is-visible" : ""}

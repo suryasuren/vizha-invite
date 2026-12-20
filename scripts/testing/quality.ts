@@ -17,6 +17,7 @@ const suites: Record<string, string[]> = {
   load: ["tests/performance/load.mjs"],
   "api-contracts": ["tests/migration/api-contracts.mjs"],
   "storefront-interactions": ["tests/migration/storefront-interactions.mjs"],
+  "home-loading": ["tests/migration/home-loading.mjs"],
   "mobile-storefront": ["tests/migration/mobile-storefront.mjs"],
   seo: ["tests/migration/seo.mjs"],
   "catalogue-templates": ["tests/migration/catalogue-templates.mjs"],

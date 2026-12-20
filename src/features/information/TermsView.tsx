@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { support } from "@/lib/support";
+import { supportMarkup } from "@/lib/support";
 
 import { SiteShell } from "@/components/site/SiteShell";
 
@@ -306,15 +306,7 @@ export function TermsView() {
                   >
                     <h3 id="policy-contact-title">{"Contact us"}</h3>
                     <div className="ip-document-copy">
-                      <p>
-                        {"Questions about this policy? Email "}
-                        <a href={`mailto:${support.email}`}>{support.email}</a>
-                        {" or message us on WhatsApp at "}
-                        <a href={support.whatsappUrl}>
-                          {support.whatsappLabel}
-                        </a>
-                        {"."}
-                      </p>
+                      <p dangerouslySetInnerHTML={supportMarkup.policy} />
                     </div>
                   </section>
                   <section

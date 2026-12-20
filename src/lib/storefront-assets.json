@@ -1,0 +1,36 @@
+{
+  "widths": [
+    480,
+    640,
+    768,
+    960,
+    1200,
+    1536
+  ],
+  "heroes": {
+    "bharatanatyam": "/assets/optimized/hero-bharatanatyam-9be5cdfb7dcb43fd",
+    "cradle": "/assets/optimized/hero-cradle-72ac4c5d18f2fc65",
+    "first-birthday": "/assets/optimized/hero-first-birthday-f2b48c2504da0e7e",
+    "housewarming": "/assets/optimized/hero-housewarming-bfd2d7d98e1dff0e",
+    "mandap": "/assets/optimized/hero-mandap-298d4628d3dafdec",
+    "oonjal": "/assets/optimized/hero-oonjal-eb7a81109f61bac3",
+    "peacock-fan": "/assets/optimized/hero-peacock-fan-a0f989351966e7be",
+    "procession": "/assets/optimized/hero-procession-d38e24b3c45685fe"
+  },
+  "fonts": {
+    "latin-font-0": "/assets/optimized/latin-font-0-75ec7ff209855ed9.woff2",
+    "latin-font-1": "/assets/optimized/latin-font-1-5bcf554092fb17d8.woff2",
+    "latin-font-2": "/assets/optimized/latin-font-2-c3a591e78054da9a.woff2",
+    "latin-font-3": "/assets/optimized/latin-font-3-dd1f220a06007c91.woff2",
+    "latin-font-4": "/assets/optimized/latin-font-4-6dbe0a4fa07e9595.woff2",
+    "latin-font-5": "/assets/optimized/latin-font-5-829c292784d46076.woff2",
+    "latin-font-6": "/assets/optimized/latin-font-6-b43d2ca338d1c747.woff2",
+    "latin-font-7": "/assets/optimized/latin-font-7-32659f1ae4e52a3b.woff2",
+    "latin-font-8": "/assets/optimized/latin-font-8-af1cbda7d5b4482c.woff2",
+    "latin-font-9": "/assets/optimized/latin-font-9-6f6fe9f72b494828.woff2",
+    "latin-reference-0": "/assets/optimized/latin-reference-0-e70914bc8ddd0dc5.woff2",
+    "latin-reference-1": "/assets/optimized/latin-reference-1-b628ac73b96e71ea.woff2",
+    "latin-reference-2": "/assets/optimized/latin-reference-2-33e5efb9c4f25145.woff2",
+    "latin-reference-3": "/assets/optimized/latin-reference-3-07954975a0db4df0.woff2"
+  }
+}

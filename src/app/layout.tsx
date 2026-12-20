@@ -11,7 +11,7 @@ import {
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
 import { SiteBody } from "@/components/SiteBody";
 import { RouteMotion } from "@/components/RouteMotion";
-import "../../public/assets/fonts.css";
+import "./fonts.generated.css";
 import "./motion.css";
 import "./focus.css";
 import "./loading.css";
