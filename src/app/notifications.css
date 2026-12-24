@@ -156,14 +156,20 @@ body .app-notification-close svg {
   stroke-linecap: round;
 }
 
-html body :is(input, select, textarea)[aria-invalid="true"] {
+/* The login email wrapper draws the error border around both icon and input. */
+html
+  body
+  :is(input, select, textarea)[aria-invalid="true"]:not(
+    :where(.login-email-field > input)
+  ) {
   border-color: #c3525a !important;
   background-color: #fff6f6 !important;
   box-shadow: 0 0 0 1px rgb(195 82 90 / 12%) !important;
-}
-html body :is(input, select, textarea)[aria-invalid="true"]:focus {
-  border-color: #b53d47 !important;
-  box-shadow: 0 0 0 3px rgb(195 82 90 / 14%) !important;
+
+  &:focus {
+    border-color: #b53d47 !important;
+    box-shadow: 0 0 0 3px rgb(195 82 90 / 14%) !important;
+  }
 }
 
 @keyframes notification-enter {

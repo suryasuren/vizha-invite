@@ -81,11 +81,9 @@ export default function initialize(scope) {
       ["complete-step", "complete"],
     ])
       $(`#${id}`).hidden = next !== value;
-    $("#login-alternatives").hidden = next !== "email";
     $(".login-caption").hidden = next !== "email";
-    $("#preview-note").hidden = next === "complete";
     const labels = {
-      email: ["Welcome back", "Sign in or create an account with your email."],
+      email: ["Welcome back", "We’ll email you a one-time code."],
       code: ["Check your email", "Enter your six-digit sign-in code."],
       profile: [
         "Make yourself at home.",
@@ -156,7 +154,6 @@ export default function initialize(scope) {
         scope
           .querySelectorAll(".login-form-column button")
           .forEach((e) => (e.disabled = false));
-        $("#google-signin").disabled = true;
         $("#resend-code").disabled = cooldown > 0;
         email.readOnly = false;
         code.readOnly = false;
@@ -199,7 +196,7 @@ export default function initialize(scope) {
   $('#auth-form [type="submit"]').disabled = false;
   scope.listen($("#auth-form"), "submit", (event) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || step !== "email") return;
     email.value = email.value.trim();
     if (!email.validity.valid) {
       error(
@@ -223,7 +220,7 @@ export default function initialize(scope) {
   });
   scope.listen($("#code-form"), "submit", (event) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || step !== "code") return;
     if (!/^\d{6}$/.test(code.value)) {
       error("Enter all six digits from your email.", code);
       return;

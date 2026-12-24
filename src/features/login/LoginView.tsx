@@ -1,4 +1,6 @@
 import { checkoutStates } from "../cart/checkout-options";
+import { BackdropFilters } from "../storefront/BackdropFilters";
+import { heroSourceSet } from "../storefront/hero-slides";
 import Link from "next/link";
 
 function Arrow() {
@@ -9,67 +11,127 @@ function Arrow() {
   );
 }
 
-function Flower({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 160 160" aria-hidden="true">
-      {Array.from({ length: 8 }, (_, i) => (
-        <g key={i} transform={`rotate(${i * 45} 80 80)`}>
-          <path d="M80 80C55 61 60 27 80 7c20 20 25 54 0 73Z" />
-          <path d="M80 80V7M80 55 67 37M80 43l12-18" />
-        </g>
-      ))}
-    </svg>
-  );
-}
+const formats = [
+  {
+    image: "mandap",
+    name: "E-invites",
+    title: "Digital invitations",
+    description: "Personalise your invite in one of six languages.",
+    icon: "M3 6h18v13H3z M3 7l9 7 9-7 M3 19l6-7 M21 19l-6-7",
+  },
+  {
+    image: "reel",
+    name: "Video",
+    title: "Video invitations",
+    description: null,
+    icon: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Z M10 8.5l5.5 3.5-5.5 3.5Z",
+  },
+  {
+    image: "globe",
+    name: "Websites",
+    title: "Wedding websites",
+    description: null,
+    icon: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z M3 12h18 M12 3q-8 9 0 18 8-9 0-18Z",
+  },
+  {
+    image: "cinema",
+    name: "3D films",
+    title: "3D video invitations",
+    description: null,
+    icon: "M12 2l9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",
+  },
+  {
+    image: "doorway",
+    name: "3D walk-ins",
+    title: "3D walk-in invites",
+    description: null,
+    icon: "M4 21V10a8 8 0 0 1 16 0v11 M8 21V10a4 4 0 0 1 8 0v11 M2 21h20 M12 6v15",
+  },
+] as const;
 
-function FormatIcon({ type }: { type: string }) {
+function LoginStory() {
   return (
-    <svg viewBox="0 0 28 28" aria-hidden="true">
-      {type === "digital" ? (
-        <>
-          <rect x="3" y="6" width="22" height="16" rx="2" />
-          <path d="m4 7 10 8L24 7" />
-        </>
-      ) : type === "print" ? (
-        <>
-          <path d="M8 10V4h12v6M8 20H4V10h20v10h-4" />
-          <path d="M8 16h12v9H8zM8 13h2" />
-        </>
-      ) : type === "video" ? (
-        <>
-          <rect x="4" y="4" width="20" height="20" rx="2" />
-          <path d="m11 9 7 5-7 5Z" />
-        </>
-      ) : (
-        <>
-          <rect x="3" y="4" width="22" height="16" rx="1" />
-          <path d="M14 20v4m-5 0h10" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-function GoogleMark() {
-  return (
-    <svg className="login-google-mark" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.23c1.89-1.74 2.99-4.3 2.99-7.36Z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 22c2.7 0 4.96-.9 6.61-2.41l-3.23-2.51c-.9.6-2.05.96-3.38.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.59A10 10 0 0 0 12 22Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M6.41 13.92a6 6 0 0 1 0-3.84V7.49H3.07a10 10 0 0 0 0 9.02l3.34-2.59Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.96c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.62 9.62 0 0 0 12 2a10 10 0 0 0-8.93 5.49l3.34 2.59A5.98 5.98 0 0 1 12 5.96Z"
-      />
-    </svg>
+    <section
+      className="login-story"
+      aria-label="Vizha Invites digital collection"
+    >
+      <button className="login-skip login-playback" type="button">
+        Pause slideshow
+      </button>
+      <div className="login-scenery" aria-hidden="true">
+        <BackdropFilters />
+        <picture>
+          <source
+            type="image/avif"
+            sizes="(max-width: 800px) min(41vw, 240px), min(37vw, 51svh, 470px)"
+            srcSet={heroSourceSet("mandap")}
+          />
+          <img
+            alt=""
+            width={1536}
+            height={1024}
+            data-active="true"
+            fetchPriority="high"
+            decoding="async"
+            src="/assets/hero-mandap.webp"
+            style={{
+              filter: "url(#hero-peach)",
+              clipPath: "inset(2%)",
+              scale: 1.12,
+            }}
+          />
+        </picture>
+        {formats.slice(1).map(({ image }) => (
+          <img
+            key={image}
+            alt=""
+            width={960}
+            height={640}
+            data-active="false"
+            fetchPriority="low"
+            decoding="async"
+            data-src={`/login/${image}.webp`}
+          />
+        ))}
+      </div>
+      <div className="login-copy">
+        <div className="login-phrases">
+          {formats.map(({ image, title, description }, index) => (
+            <div
+              key={image}
+              data-active={index === 0}
+              aria-hidden={index !== 0}
+            >
+              <h2>{title}</h2>
+              <p>{description ?? <span>Coming soon</span>}</p>
+            </div>
+          ))}
+        </div>
+        <Link className="login-explore" href="/e-invitations/" prefetch={false}>
+          Browse e-invites <Arrow />
+        </Link>
+      </div>
+      <div
+        className="login-controls"
+        role="group"
+        aria-label="Digital invitation formats"
+      >
+        {formats.map(({ image, name, title, description, icon }, index) => (
+          <button
+            type="button"
+            key={image}
+            data-format={image}
+            aria-label={`Show ${title.toLowerCase()}${description ? "" : ", coming soon"}`}
+            aria-pressed={index === 0}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={icon} />
+            </svg>
+            {name}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -79,87 +141,17 @@ export function LoginView() {
       <a className="login-skip" href="#auth-title">
         Skip to sign in
       </a>
-      <div className="login-scenery" aria-hidden="true">
-        <svg
-          className="login-bottom-wave"
-          viewBox="0 0 1440 180"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M0 158C190 90 290 195 494 146s248-7 389 7 189-25 292-79S1335 18 1440 0v180H0Z"
-            fill="#efd0d2"
-            opacity=".56"
-          />
-          <path
-            d="M883 153c141 14 189-25 292-79S1335 18 1440 0"
-            stroke="#cba456"
-            strokeWidth="1"
-            fill="none"
-          />
-        </svg>
-        <div className="login-branch login-branch-green">
-          {Array.from({ length: 12 }, (_, i) => (
-            <i key={i} />
-          ))}
-        </div>
-        <div className="login-branch login-branch-shadow">
-          {Array.from({ length: 12 }, (_, i) => (
-            <i key={i} />
-          ))}
-        </div>
-      </div>
       <main className="login-layout">
-        <section className="login-story" aria-labelledby="story-title">
-          <p className="login-eyebrow">Welcome to Vizha Invites</p>
-          <h2 id="story-title">
-            Create &amp; Share
-            <br />
-            Beautiful Invitations
-            <br />
-            <em>for Every Celebration.</em>
-          </h2>
-          <p className="login-story-intro">
-            A simple way to design, customise and share digital invitations in
-            your language.
-          </p>
-          <ul className="login-formats" aria-label="Invitation formats">
-            {[
-              { type: "digital", first: "Digital", second: "Invites" },
-              { type: "print", first: "Printed", second: "Cards" },
-              { type: "video", first: "Video", second: "Invites" },
-              { type: "web", first: "Wedding", second: "Websites" },
-            ].map((format) => (
-              <li key={format.type}>
-                <FormatIcon type={format.type} />
-                <span>
-                  {format.first}
-                  <br />
-                  {format.second}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="login-art-stage">
-            <img
-              className="login-showcase"
-              src="/login/folded-invitation.webp"
-              width={1440}
-              height={600}
-              fetchPriority="high"
-              alt="Ivory folded invitation with a gold lotus, burgundy ribbon, and jasmine flowers"
-            />
-          </div>
-        </section>
+        <LoginStory />
         <div className="login-form-column">
           <section className="login-card" aria-label="Log in or sign up">
-            <Flower className="login-flower login-flower-top" />
             <Link
               className="login-brand"
               href="/"
               aria-label="Vizha Invites home"
             >
               <img
-                src="/assets/vizha-p7-emblem.png"
+                src="/login/vizha-emblem.webp"
                 alt=""
                 width={34}
                 height={40}
@@ -169,20 +161,11 @@ export function LoginView() {
               </span>
             </Link>
             <div id="auth-panel">
-              <div className="login-title-wrap">
-                <h1 id="auth-title" tabIndex={-1}>
-                  Welcome back
-                </h1>
-                <svg
-                  className="login-title-rays"
-                  viewBox="0 0 30 30"
-                  aria-hidden="true"
-                >
-                  <path d="m5 11 1-8m7 13 7-7m-2 16 8-1" />
-                </svg>
-              </div>
+              <h1 id="auth-title" tabIndex={-1}>
+                Welcome back
+              </h1>
               <p className="login-intro" id="auth-intro">
-                Sign in or create an account with your email.
+                We’ll email you a one-time code.
               </p>
               <p
                 id="login-loading-status"
@@ -208,10 +191,10 @@ export function LoginView() {
                     type="email"
                     autoComplete="email"
                     inputMode="email"
-                    placeholder="Enter your email address"
+                    placeholder="you@example.com"
                     required
                     maxLength={254}
-                    aria-describedby="preview-note email-error"
+                    aria-describedby="auth-intro email-error"
                     autoCapitalize="none"
                     spellCheck="false"
                   />
@@ -222,7 +205,7 @@ export function LoginView() {
                   className="login-submit submit-button"
                   disabled
                 >
-                  <span>Continue with Email</span>
+                  <span>Continue with email</span>
                   <Arrow />
                 </button>
                 <noscript>
@@ -405,43 +388,14 @@ export function LoginView() {
                   You’re securely signed in to your account.
                 </p>
               </section>
-
-              <div id="login-alternatives">
-                <div className="login-divider">
-                  <span>OR</span>
-                </div>
-                <button
-                  className="login-google"
-                  id="google-signin"
-                  disabled
-                  type="button"
-                  aria-describedby="google-status"
-                >
-                  <GoogleMark />
-                  <span>Google sign-in · Coming later</span>
-                </button>
-                <p
-                  id="google-status"
-                  className="login-google-status"
-                  role="status"
-                  hidden
-                />
-              </div>
             </div>
-            <p className="login-trust-note" id="preview-note">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7Z" />
-                <path d="m8 12 3 3 5-6" />
-              </svg>
-              <span>We’ll email a secure code. No password to remember.</span>
-            </p>
+            <div className="login-caption">
+              <span>New to Vizha?</span>
+              <button type="button" id="create-account">
+                Create an account
+              </button>
+            </div>
           </section>
-          <div className="login-caption">
-            <span>New to Vizha Invites?</span>
-            <button type="button" id="create-account">
-              Create an account <Arrow />
-            </button>
-          </div>
         </div>
       </main>
     </div>

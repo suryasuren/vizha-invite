@@ -50,24 +50,22 @@ export function initialRouteFonts(pathname: string) {
   const section = pathname.split("/")[1];
   // The announcement and wordmark need both brand faces at first paint.
   const fonts: FontName[] =
-    section === "studio"
+    section === "studio" || section === "login"
       ? ["latin-font-5", "latin-font-7", "latin-font-8", "latin-reference-2"]
-      : section === "login"
-        ? ["latin-font-5", ...text]
-        : section === "account"
-          ? [...text, ...brand]
-          : section === "cart"
-            ? ["latin-font-4", "latin-font-8", ...brand]
-            : section === "e-invitations"
-              ? ["latin-font-4", ...text, ...brand]
-              : !section
-                ? [
-                    "latin-font-6",
-                    "latin-font-8",
-                    "latin-reference-2",
-                    "latin-reference-3",
-                  ]
-                : brand;
+      : section === "account"
+        ? [...text, ...brand]
+        : section === "cart"
+          ? ["latin-font-4", "latin-font-8", ...brand]
+          : section === "e-invitations"
+            ? ["latin-font-4", ...text, ...brand]
+            : !section
+              ? [
+                  "latin-font-6",
+                  "latin-font-8",
+                  "latin-reference-2",
+                  "latin-reference-3",
+                ]
+              : brand;
   // Keep phone preloads for navigation, body and action labels. Let small
   // captions and below-fold text request other weights through the stylesheet.
   const deferred =

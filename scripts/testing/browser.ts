@@ -166,7 +166,7 @@ await withIsolatedTestDatabase(async (env) => {
       assert.equal(aliasAttempt.status(), 403);
       assert.equal(aliasAttempt.headers().location, undefined);
       await page.locator("[data-ready=true]").waitFor();
-      assert.equal(await page.locator("#google-signin").isDisabled(), true);
+      assert.equal(await page.locator("#google-signin").count(), 0);
       await page.locator("#email").fill(email);
       await page.locator("#auth-form [type=submit]").click();
       await page.locator("#verification-step").waitFor();

@@ -31,21 +31,140 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         }
         errors.push(error.message);
       });
-      await page.goto(`${base}/account/`);
-      await page.locator('[data-ready="true"]').waitFor();
-      await page.goto(`${base}/login/`);
-      await page.locator('[data-ready="true"]').waitFor();
-      await page.locator("#google-signin").click();
-      assert.equal(
-        await page.locator("#google-signin").getAttribute("aria-busy"),
-        "true",
+      // Keep sign-in local and control request latency without sending a real code.
+      const email = "preview@example.invalid";
+      const send = Promise.withResolvers();
+      const verify = Promise.withResolvers();
+      let signedIn = false;
+      let sendCount = 0;
+      // The destination header reads the signed-in user's cart on arrival.
+      await page.route("**/api/cart/", (route) =>
+        route.fulfill({
+          json: { userId: "fixture", revision: 0, items: [], products: [] },
+        }),
       );
-      await page.locator("#google-status").waitFor();
-      assert.equal(await page.locator("#google-signin").isEnabled(), true);
-      await page.locator("#email").fill("preview@example.com");
+      await page.route("**/api/session/", (route) =>
+        route.fulfill({
+          json: signedIn
+            ? {
+                user: { id: "fixture", email, name: "Arun" },
+                profile: null,
+                needsOnboarding: false,
+                environment: "staging",
+              }
+            : { user: null },
+        }),
+      );
+      await page.route(
+        "**/api/auth/email-otp/send-verification-otp/",
+        async (route) => {
+          sendCount++;
+          await send.promise;
+          await route.fulfill({ json: { ok: true, expiresIn: 300 } });
+        },
+      );
+      await page.route("**/api/auth/sign-in/email-otp/", async (route) => {
+        await verify.promise;
+        signedIn = route.request().postDataJSON().otp === "123456";
+        await route.fulfill(
+          signedIn
+            ? { json: { ok: true } }
+            : {
+                status: 400,
+                json: { error: "Invalid code", code: "INVALID_OTP" },
+              },
+        );
+      });
+      await page.goto(`${base}/terms/`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-ready="true"]').waitFor();
+      await page.waitForLoadState("networkidle");
+      await page.goto(`${base}/login/`, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-ready="true"]').waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const card = page.locator(".login-card");
+      const initial = await card.boundingBox();
+      const controls = page.locator(".login-controls button");
+      const playback = page.locator(".login-playback");
+      const reduced = reducedMotion === "reduce";
+      assert.equal(await playback.locator("svg").count(), 0);
+      assert.ok((await playback.boundingBox()).y < 0);
+      assert.equal(
+        await playback.textContent(),
+        reduced ? "Play slideshow" : "Pause slideshow",
+      );
+      assert.equal(
+        await page.locator(".login-explore").getAttribute("href"),
+        "/e-invitations/",
+      );
+      await page
+        .locator(".login-scenery img")
+        .first()
+        .evaluate((image) => image.decode());
+      await page.screenshot({
+        path: `performance-results/login-success/hero-${name}-${reducedMotion}.png`,
+        fullPage: true,
+      });
+      const emailInput = page.locator("#email");
+      const emailSurface = () =>
+        emailInput.evaluate((input) => {
+          const style = getComputedStyle(input);
+          return [style.backgroundColor, style.boxShadow];
+        });
+      const normalSurface = await emailSurface();
+      await page.locator('#auth-form [type="submit"]').click();
+      assert.equal(await emailInput.getAttribute("aria-invalid"), "true");
+      assert.equal(await page.locator("#login-error").isVisible(), true);
+      assert.deepEqual(await emailSurface(), normalSurface);
+      await emailInput.blur();
+      assert.deepEqual(await emailSurface(), normalSurface);
+      await emailInput.fill(email);
+      assert.equal(await emailInput.getAttribute("aria-invalid"), null);
+      assert.equal(await controls.count(), 5);
+      assert.equal(await page.locator(".login-story video").count(), 0);
+      if (!reduced) {
+        await page
+          .getByRole("heading", { name: "Video invitations", exact: true })
+          .waitFor({ timeout: 10000 });
+        assert.equal(
+          await page
+            .locator("#email")
+            .evaluate((el) => document.activeElement === el),
+          true,
+        );
+        await playback.focus();
+        await playback.press("Enter");
+      }
+      assert.equal(await playback.textContent(), "Play slideshow");
+      const formats = [
+        "Digital invitations",
+        "Video invitations",
+        "Wedding websites",
+        "3D video invitations",
+        "3D walk-in invites",
+      ];
+      for (const [index, name] of formats.entries()) {
+        await controls.nth(index).click();
+        await page.getByRole("heading", { name, exact: true }).waitFor();
+        const current = page.locator('.login-phrases [data-active="true"]');
+        assert.equal(
+          await current.locator("p").innerText(),
+          index === 0
+            ? "Personalise your invite in one of six languages."
+            : "Coming soon",
+        );
+        await page
+          .locator('.login-scenery img[data-active="true"]')
+          .evaluate((image) => image.decode());
+        assert.equal(
+          await controls.nth(index).getAttribute("aria-pressed"),
+          "true",
+        );
+        assert.deepEqual(await card.boundingBox(), initial);
+      }
+      assert.equal(await page.locator("#email").inputValue(), email);
+      assert.deepEqual(await card.boundingBox(), initial);
       const emailButton = page.locator('#auth-form [type="submit"]');
       const originalBounds = await emailButton.boundingBox();
-      const started = Date.now();
       await page.locator('#auth-form [type="submit"]').click();
       assert.equal(await emailButton.getAttribute("aria-busy"), "true");
       assert.equal(await emailButton.isDisabled(), true);
@@ -62,11 +181,9 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         path: `performance-results/login-success/loading-${name}-${reducedMotion}.png`,
         fullPage: true,
       });
+      send.resolve();
       await page.locator("#verification-step").waitFor();
-      assert(
-        Date.now() - started >= 2400,
-        "Email preparation must show loading before advancing",
-      );
+      assert.equal(sendCount, 1);
       await page.locator("#verification-code").fill("000000");
       await page.locator('#code-form [type="submit"]').click();
       assert.equal(
@@ -75,26 +192,22 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
           .getAttribute("aria-busy"),
         "true",
       );
-      await page.locator("#code-error").waitFor();
+      verify.resolve();
+      await page.locator("#login-error").waitFor();
       assert.equal(
         await page.locator('#code-form [type="submit"]').isEnabled(),
         true,
       );
       assert.equal(new URL(page.url()).pathname, "/login/");
-      assert.equal(await page.locator("#code-error").isVisible(), true);
+      assert.equal(await page.locator("#login-error").isVisible(), true);
       assert.equal(await page.locator("#complete-step").isVisible(), false);
 
       await page.locator("#verification-code").fill("123456");
-      const verificationStarted = Date.now();
       await page.locator('#code-form [type="submit"]').click();
       await page.locator("#complete-step").waitFor();
-      assert(
-        Date.now() - verificationStarted >= 2400,
-        "Verification must show loading before success",
-      );
       await page.locator("#code-form").evaluate((form) => form.requestSubmit());
       assert.equal(await page.locator(".login-caption").isVisible(), false);
-      assert.equal(await page.locator("#code-error").isVisible(), false);
+      assert.equal(await page.locator("#login-error").isVisible(), false);
       const animated = await page
         .locator(".login-complete-check")
         .evaluate(
@@ -113,8 +226,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         fullPage: true,
       });
       await page.waitForURL(`${base}/`, { timeout: 10000 });
+      await page.locator('[data-ready="true"]').waitFor();
+      await page.waitForLoadState("networkidle");
       await page.goBack();
-      assert.equal(new URL(page.url()).pathname, "/account/");
+      assert.equal(new URL(page.url()).pathname, "/terms/");
       assert.deepEqual(errors, []);
       await page.close();
       console.log(
