@@ -1,21 +1,44 @@
 import { requireUser } from "../auth/authorization";
 import { BackendError } from "../environment";
+import type { AdminAccess } from "../../features/admin/access";
 
-export function isAdmin(email: string, environment: string) {
-  return (process.env[`${environment.toUpperCase()}_ADMIN_EMAILS`] || "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean)
-    .includes(email.toLowerCase());
-}
+import { isAdmin, memberRights } from "./membership";
+export { isAdmin, ownerEmails } from "./membership";
 
-export async function requireAdmin(headers: Headers) {
+type Capability = keyof AdminAccess | "read" | "preview";
+
+export async function requireAdmin(
+  headers: Headers,
+  capability: Capability = "owner",
+) {
   const context = await requireUser(headers);
-  if (!isAdmin(context.user.email, context.config.environment))
-    throw new BackendError(
-      "This account does not have admin access.",
-      403,
-      "ADMIN_REQUIRED",
+  const email = context.user.email.toLowerCase();
+  if (isAdmin(email, context.config.environment)) {
+    return {
+      ...context,
+      access: { owner: true, upload: true, review: true, publish: true },
+    };
+  }
+  // No cached claims. The next request must see changes even with a live OTP session.
+  if (capability !== "owner") {
+    const member = await memberRights(
+      context.pool,
+      context.config.environment,
+      email,
     );
-  return context;
+    if (
+      member &&
+      (capability === "read" ||
+        (capability === "preview"
+          ? member.review || member.publish
+          : member[capability]))
+    ) {
+      return { ...context, access: { owner: false, ...member } };
+    }
+  }
+  throw new BackendError(
+    "This account does not have access to that admin action.",
+    403,
+    "ADMIN_REQUIRED",
+  );
 }

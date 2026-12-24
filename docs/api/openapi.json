@@ -11,6 +11,130 @@
     }
   ],
   "paths": {
+    "/api/admin/roles/": {
+      "post": {
+        "operationId": "adminRoleChange",
+        "summary": "admin Role Change",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/adminRoleChangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/adminRoleChangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "admin-session-origin",
+        "x-rate-policy": "12 per minute per owner.",
+        "x-idempotency-policy": "Configured owners only. Grant, edit, revoke or resend by verified sign-in email. Changes require the current version. Reload after an unknown result before retrying.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
+      }
+    },
     "/api/admin/templates/{id}/prepare/": {
       "post": {
         "operationId": "adminTemplatePrepare",
@@ -129,7 +253,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "6 per minute per admin account.",
-        "x-idempotency-policy": "Integrity-checked PSD preparation; only one conversion per database. Safe to retry.",
+        "x-idempotency-policy": "Upload permission required. Integrity-checked PSD preparation; only one conversion per database. Safe to retry.",
         "x-body-limit-bytes": 0,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -262,7 +386,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "720 per minute per admin account.",
-        "x-idempotency-policy": "Publish the reviewed immutable revision atomically; repeat requests are idempotent.",
+        "x-idempotency-policy": "Publish permission required. Publish the reviewed immutable revision atomically; repeat requests are idempotent.",
         "x-body-limit-bytes": 16384,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -506,7 +630,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "20 per 5 minutes per admin account; a daily limit for the whole site.",
-        "x-idempotency-policy": "Queues one language for background translation (fixed rules, then AI with meaning checks) and returns the job. A language already queued or running returns that job.",
+        "x-idempotency-policy": "Review permission required. Queues one language for background translation (fixed rules, then AI with meaning checks) and returns the job. A language already queued or running returns that job.",
         "x-body-limit-bytes": 16384,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       },
@@ -637,7 +761,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "720 per minute per admin account.",
-        "x-idempotency-policy": "Saves one language's reviewed wording over the version it was based on (updatedAt), records approvals; approval is refused while a line breaks a rule and requires the language's card image.",
+        "x-idempotency-policy": "Review permission required. Saves one language's reviewed wording over the version it was based on (updatedAt), records approvals; approval is refused while a line breaks a rule and requires the language's card image.",
         "x-body-limit-bytes": 16384,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -854,7 +978,7 @@
         },
         "x-auth-policy": "admin-session",
         "x-rate-policy": "240 per minute per admin account.",
-        "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+        "x-idempotency-policy": "Verified admin membership required.",
         "x-body-limit-bytes": 0,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -1002,7 +1126,7 @@
         },
         "x-auth-policy": "admin-session",
         "x-rate-policy": "240 per minute per admin account.",
-        "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+        "x-idempotency-policy": "Verified admin membership required.",
         "x-body-limit-bytes": 0,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       },
@@ -1124,7 +1248,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "720 per minute per admin account.",
-        "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+        "x-idempotency-policy": "Requires upload permission. Immutable upload parts; completion is idempotent.",
         "x-body-limit-bytes": 16384,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -1370,7 +1494,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "720 per minute per admin account.",
-        "x-idempotency-policy": "Explicitly delete a saved draft. Previously published templates cannot be deleted.",
+        "x-idempotency-policy": "Owner only. Explicitly delete a saved draft. Previously published templates cannot be deleted.",
         "x-body-limit-bytes": 0,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -1503,7 +1627,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "720 per minute per admin account.",
-        "x-idempotency-policy": "Removes a published template from the catalogue (listed: false) or restores it (listed: true). Customers who already have it keep it. Repeating either is a no-op.",
+        "x-idempotency-policy": "Owner only. Removes a published template from the catalogue (listed: false) or restores it (listed: true). Customers who already have it keep it. Repeating either is a no-op.",
         "x-body-limit-bytes": 16384,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -1626,7 +1750,7 @@
         },
         "x-auth-policy": "admin-session",
         "x-rate-policy": "240 per minute per admin account.",
-        "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+        "x-idempotency-policy": "Owner only. Returns a private source file part.",
         "x-body-limit-bytes": 0,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       },
@@ -1767,7 +1891,7 @@
         },
         "x-auth-policy": "admin-session-origin",
         "x-rate-policy": "720 per minute per admin account.",
-        "x-idempotency-policy": "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+        "x-idempotency-policy": "Requires upload permission. Immutable upload parts; completion is idempotent.",
         "x-body-limit-bytes": 701000,
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
@@ -5219,6 +5343,127 @@
   },
   "components": {
     "schemas": {
+      "adminRoleChangeRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "invite"
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "rights": {
+                "type": "object",
+                "properties": {
+                  "upload": {
+                    "type": "boolean"
+                  },
+                  "review": {
+                    "type": "boolean"
+                  },
+                  "publish": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "upload",
+                  "review",
+                  "publish"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "action",
+              "email",
+              "rights"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "update"
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "version": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "rights": {
+                "type": "object",
+                "properties": {
+                  "upload": {
+                    "type": "boolean"
+                  },
+                  "review": {
+                    "type": "boolean"
+                  },
+                  "publish": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "upload",
+                  "review",
+                  "publish"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "action",
+              "email",
+              "version",
+              "rights"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "revoke",
+                  "resend"
+                ]
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "version": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "action",
+              "email",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
       "adminTemplatePublishRequest": {
         "type": "object",
         "properties": {
@@ -5737,6 +5982,9 @@
             "maxLength": 254,
             "format": "email",
             "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "admin": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -6032,6 +6280,25 @@
           "network",
           "metrics",
           "longTasks"
+        ],
+        "additionalProperties": false
+      },
+      "adminRoleChangeResponse": {
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sent",
+              "local",
+              "restricted",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "delivery"
         ],
         "additionalProperties": false
       },

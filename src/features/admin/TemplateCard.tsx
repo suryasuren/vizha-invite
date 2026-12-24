@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { AdminIcon } from "./AdminIcon";
 import { RowMenu, type RowMenuItem } from "./RowMenu";
+import type { AdminAccess } from "./access";
 import type { TemplateRow } from "./contracts";
 
 const STATUS_LABELS: Record<TemplateRow["status"], string> = {
@@ -20,6 +21,7 @@ const formatPrice = (paise: number) =>
 /** One template in the library: artwork, status, details and its actions. */
 export function TemplateCard({
   template: t,
+  access,
   preparing,
   restoring,
   downloading,
@@ -31,6 +33,7 @@ export function TemplateCard({
   onDelete,
 }: {
   template: TemplateRow;
+  access: AdminAccess;
   /** Id of the template being prepared, restored or downloaded, if any. */
   preparing: string;
   restoring: string;
@@ -43,22 +46,23 @@ export function TemplateCard({
   onDelete: () => void;
 }) {
   const isPreparing = preparing === t.id;
-  const menu: RowMenuItem[] = [
-    {
+  const menu: RowMenuItem[] = [];
+  if (access.owner) {
+    menu.push({
       label: downloading === t.id ? "Downloading PSD…" : "Download PSD",
       disabled: Boolean(downloading),
       onSelect: onDownload,
-    },
-  ];
-  if (t.status === "published")
-    menu.push({ label: "Remove from catalogue", onSelect: onArchive });
-  else if (t.status !== "archived")
-    menu.push({
-      label: "Delete template",
-      danger: true,
-      disabled: isPreparing,
-      onSelect: onDelete,
     });
+    if (t.status === "published")
+      menu.push({ label: "Remove from catalogue", onSelect: onArchive });
+    else if (t.status !== "archived")
+      menu.push({
+        label: "Delete template",
+        danger: true,
+        disabled: isPreparing,
+        onSelect: onDelete,
+      });
+  }
   return (
     <article className="admin-card">
       <div className="admin-card-art">
@@ -95,7 +99,7 @@ export function TemplateCard({
         )}
       </div>
       <div className="admin-card-actions">
-        {t.status === "draft" && (
+        {access.upload && t.status === "draft" && (
           <button
             className="admin-secondary"
             disabled={Boolean(preparing)}
@@ -104,9 +108,13 @@ export function TemplateCard({
             {isPreparing ? "Preparing…" : "Prepare template"}
           </button>
         )}
-        {t.status === "ready" && (
+        {(access.review || access.publish) && t.status === "ready" && (
           <button className="admin-primary" onClick={onReview}>
-            Review &amp; publish
+            {access.publish
+              ? access.review
+                ? "Review & publish"
+                : "Preview & publish"
+              : "Review template"}
           </button>
         )}
         {t.status === "published" && (
@@ -117,7 +125,7 @@ export function TemplateCard({
             View in catalogue
           </Link>
         )}
-        {t.status === "archived" && (
+        {access.owner && t.status === "archived" && (
           <button
             className="admin-secondary"
             disabled={Boolean(restoring)}
@@ -126,7 +134,9 @@ export function TemplateCard({
             {restoring === t.id ? "Restoring…" : "Restore"}
           </button>
         )}
-        <RowMenu label={`More actions for ${t.name}`} items={menu} />
+        {menu.length > 0 && (
+          <RowMenu label={`More actions for ${t.name}`} items={menu} />
+        )}
       </div>
     </article>
   );

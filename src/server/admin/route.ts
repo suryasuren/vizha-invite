@@ -27,30 +27,37 @@ import { contractJSON } from "../api/contracts.js";
 import { limitOperation } from "../request-limits";
 
 type Context = { params: Promise<{ id: string; part?: string }> };
+// Every new action must explicitly declare its minimum capability.
+const required = {
+  session: "read",
+  list: "read",
+  start: "upload",
+  put: "upload",
+  complete: "upload",
+  discard: "upload",
+  prepare: "upload",
+  preview: "preview",
+  translations: "preview",
+  "translation-status": "preview",
+  translate: "review",
+  translation: "review",
+  publish: "publish",
+  read: "owner",
+  delete: "owner",
+  listing: "owner",
+} as const;
+
 export async function adminRoute(
-  action:
-    | "session"
-    | "list"
-    | "start"
-    | "put"
-    | "complete"
-    | "read"
-    | "delete"
-    | "discard"
-    | "listing"
-    | "prepare"
-    | "publish"
-    | "preview"
-    | "translations"
-    | "translation-status"
-    | "translate"
-    | "translation",
+  action: keyof typeof required,
   request: Request,
   context?: Context,
 ) {
   let storage: ReturnType<typeof templateStorage> | undefined;
   try {
-    const { user, pool, config } = await requireAdmin(request.headers);
+    const { user, pool, config } = await requireAdmin(
+      request.headers,
+      required[action],
+    );
     const writing = [
       "start",
       "put",

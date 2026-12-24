@@ -52,7 +52,7 @@ services:
       - key: EMAIL_DELIVERY_MODE
         value: test
       - key: STAGING_EMAIL_FROM
-        value: Vizha Invites <onboarding@resend.dev>
+        value: Vizha Invites Staging <noreply@staging-mail.vizhainvites.com>
       - key: STAGING_SUPABASE_PROJECT_REF
         value: iazmkcioiqbksdnuwukq
       - key: STAGING_ADMIN_STORAGE_BUCKET

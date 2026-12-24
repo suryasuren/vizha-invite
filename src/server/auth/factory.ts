@@ -12,7 +12,7 @@ import { apiError } from "../http";
 export function createAuthentication(
   config: BackendConfig,
   pool: Pool,
-  send = otpSender(config),
+  send = otpSender(config, fetch, pool),
 ) {
   const delivery = new AsyncLocalStorage<{ error?: unknown }>();
   const auth = betterAuth({

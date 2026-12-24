@@ -4,6 +4,7 @@ import { BackendError, type BackendConfig } from "./environment";
 import { consumeRate, rateKey } from "./auth/rate-limit";
 
 export const requestPolicies = {
+  "admin:roles": { seconds: 60, maximum: 12 },
   "admin:verify": { seconds: 60, maximum: 10 },
   "admin:prepare": { seconds: 60, maximum: 6 },
   "admin:read": { seconds: 60, maximum: 240 },

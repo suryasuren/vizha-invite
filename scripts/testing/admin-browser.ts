@@ -92,25 +92,27 @@ await withIsolatedTestDatabase(async (env) => {
     const auth = createAuthentication(authConfig, pool, async (data) => {
       otp = data.otp;
     });
-    await page.route(
-      "**/api/auth/email-otp/send-verification-otp/",
-      async (route) => {
-        const req = route.request();
-        const response = await handleAuth(
-          new Request(req.url(), {
-            method: "POST",
-            headers: req.headers(),
-            body: req.postData(),
-          }),
-          async () => ({ config: authConfig, pool, auth }),
-        );
-        await route.fulfill({
-          status: response.status,
-          headers: { "content-type": "application/json" },
-          body: await response.text(),
-        });
-      },
-    );
+    const captureSignIn = (target: Page) =>
+      target.route(
+        "**/api/auth/email-otp/send-verification-otp/",
+        async (route) => {
+          const req = route.request();
+          const response = await handleAuth(
+            new Request(req.url(), {
+              method: "POST",
+              headers: req.headers(),
+              body: req.postData(),
+            }),
+            async () => ({ config: authConfig, pool, auth }),
+          );
+          await route.fulfill({
+            status: response.status,
+            headers: { "content-type": "application/json" },
+            body: await response.text(),
+          });
+        },
+      );
+    await captureSignIn(page);
     const check = async (page: Page, name: string) => {
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(
@@ -486,6 +488,111 @@ await withIsolatedTestDatabase(async (env) => {
     await page
       .getByRole("button", { name: "Review & publish", exact: true })
       .waitFor({ timeout: 90000 });
+    // Check delegation against the same prepared template in an independent session.
+    const team = await context.newPage();
+    team.setDefaultTimeout(15000);
+    team.on("pageerror", (error) => errors.push(error.message));
+    await team.setViewportSize({ width: 390, height: 900 });
+    await team.goto(config.origin + "/admin/");
+    await team.locator(".admin-card").first().waitFor();
+    await team.getByRole("link", { name: "Role Management" }).click();
+    await team.waitForURL(config.origin + "/admin/roles/");
+    await team.waitForLoadState("networkidle");
+    await team.getByRole("button", { name: "Invite member" }).click();
+    await check(team, "roles-invite-390");
+    const invited = "template-reviewer@example.invalid";
+    await team.getByLabel("Email address").fill(invited);
+    await team.getByRole("button", { name: "Grant access" }).click();
+    await team.getByText(invited, { exact: true }).waitFor();
+    await team.getByText(/No email sent/).waitFor();
+    for (const width of [320, 768, 1440]) {
+      await team.setViewportSize({ width, height: 900 });
+      await check(team, `roles-${width}`);
+    }
+    const colleague = await browser.newContext();
+    const member = await colleague.newPage();
+    member.setDefaultTimeout(15000);
+    member.on("pageerror", (error) => errors.push(error.message));
+    await captureSignIn(member);
+    assert(!authConfig.emailAllowlist.includes(invited));
+    await member.goto(config.origin + "/admin/login/");
+    await member.locator("[data-ready=true]").waitFor();
+    await member.getByLabel("Email address").fill(invited);
+    await member.getByRole("button", { name: "Continue with email" }).click();
+    await member.getByLabel("Verification code").waitFor();
+    await member.getByLabel("Verification code").fill(otp);
+    await member
+      .getByRole("button", { name: "Verify and continue", exact: true })
+      .click();
+    await member.waitForURL(config.origin + "/admin/");
+    await member.goto(config.origin + "/admin/roles/");
+    await member.waitForURL(config.origin + "/admin/");
+    await member.locator(".admin-card").first().waitFor();
+    assert.equal(
+      await member.getByRole("link", { name: "Role Management" }).count(),
+      0,
+    );
+    assert.equal(
+      await member
+        .locator(".admin-card-actions button, .admin-page-header button")
+        .count(),
+      0,
+    );
+    const rights = team.locator(".admin-team-row").filter({ hasText: invited });
+    for (const [key, label] of [
+      ["review", "Review template"],
+      ["publish", "Preview & publish"],
+      ["upload", "Add template"],
+    ] as const) {
+      await team.bringToFront();
+      await team.waitForLoadState("networkidle");
+      await rights.getByRole("button", { name: "Edit access" }).click();
+      await team.getByRole("dialog", { name: "Edit access" }).waitFor();
+      for (const name of ["upload", "review", "publish"])
+        await team.locator(`input[name="${name}"]`).setChecked(name === key);
+      await team.getByRole("button", { name: "Save changes" }).click();
+      await rights
+        .locator(".admin-rights")
+        .getByText(new RegExp("^" + key + "$", "i"))
+        .waitFor();
+      await member.bringToFront();
+      await member.reload();
+      await member.getByRole("button", { name: label, exact: true }).waitFor();
+      if (key === "upload") continue;
+      await member.getByRole("button", { name: label, exact: true }).click();
+      await member
+        .frameLocator("iframe")
+        .getByText("Together with our families")
+        .waitFor();
+      assert.equal(
+        await member
+          .getByRole("button", { name: "Publish invitation" })
+          .count(),
+        key === "publish" ? 1 : 0,
+      );
+      if (key === "publish")
+        assert.equal(
+          await member.getByRole("button", { name: /Translate/ }).count(),
+          0,
+        );
+      else
+        await member.getByRole("button", { name: /Translate all/ }).waitFor();
+      await member.keyboard.press("Escape");
+    }
+    await rights.getByRole("button", { name: /More actions/ }).click();
+    await team.getByRole("menuitem", { name: "Remove access" }).click();
+    await team.getByRole("button", { name: "Remove access" }).click();
+    await rights.waitFor({ state: "hidden" });
+    assert.equal(
+      (
+        await colleague.request.get(config.origin + "/api/admin/templates/")
+      ).status(),
+      403,
+    );
+    await member.reload();
+    await member.waitForURL(config.origin + "/admin/login/");
+    await colleague.close();
+    await team.close();
     await page
       .getByRole("button", { name: "Review & publish", exact: true })
       .click();
@@ -817,6 +924,7 @@ await withIsolatedTestDatabase(async (env) => {
           flows: [
             "OTP login and wrong code",
             "guest denial",
+            "owner grants, restricted actions, role edits and open-session revocation",
             "modal focus/Escape",
             "automatic retries and resume after refresh",
             "lost completion response and stale cancellation",

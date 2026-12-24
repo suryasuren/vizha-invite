@@ -380,8 +380,10 @@ export function languageChip(t: Translations, language: string) {
 export function LanguagePanel({
   t,
   language,
+  canReview,
 }: {
   t: Translations;
+  canReview: boolean;
   language: string;
 }) {
   const data = t.data!;
@@ -421,6 +423,8 @@ export function LanguagePanel({
   const checked = !!work && checkedFor === work && !state?.approved;
   const setChecked = (value: boolean) => setCheckedFor(value ? work : null);
 
+  if (!state && !canReview)
+    return <p className="admin-muted">{name} has not been translated yet.</p>;
   if (!state)
     return (
       <div className="admin-lang-empty">
@@ -478,21 +482,23 @@ export function LanguagePanel({
             <span className="admin-muted"> · Fitting text…</span>
           )}
         </p>
-        <button
-          className="admin-secondary"
-          disabled={!!busy}
-          onClick={() => {
-            if (
-              !work?.dirty ||
-              window.confirm(
-                `Translate ${name} again? Your changes to ${name} will be replaced.`,
+        {canReview && (
+          <button
+            className="admin-secondary"
+            disabled={!!busy}
+            onClick={() => {
+              if (
+                !work?.dirty ||
+                window.confirm(
+                  `Translate ${name} again? Your changes to ${name} will be replaced.`,
+                )
               )
-            )
-              void t.translate(language);
-          }}
-        >
-          {busy === "translating" ? "Translating…" : "Translate again"}
-        </button>
+                void t.translate(language);
+            }}
+          >
+            {busy === "translating" ? "Translating…" : "Translate again"}
+          </button>
+        )}
       </div>
 
       <style>{PREVIEW_CSS}</style>
@@ -558,6 +564,7 @@ export function LanguagePanel({
                       aria-label={`${name} wording for ${row.label}`}
                       value={text}
                       rows={Math.max(1, text.split("\n").length)}
+                      readOnly={!canReview}
                       disabled={!!busy || !work}
                       onChange={(e) => onEdit(row.id, e.target.value)}
                     />
@@ -609,60 +616,62 @@ export function LanguagePanel({
           {t.errors[language]}
         </p>
       )}
-      <div className="admin-lang-approve">
-        {approved ? (
-          <>
-            <p className="admin-tone-green">
-              <strong>{name} is approved</strong>
-              {state.approvedBy &&
-                ` by ${state.approvedBy.email} on ${new Date(state.approvedAt!).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`}
-              . It is published with this invitation.
-            </p>
-            <button
-              className="admin-secondary"
-              disabled={!!busy}
-              onClick={() => t.save(language, false)}
-            >
-              Withdraw approval
-            </button>
-          </>
-        ) : (
-          <>
-            <label className="admin-review-confirm">
-              <input
-                type="checkbox"
-                checked={checked}
-                disabled={!!busy || c.red > 0}
-                onChange={(e) => setChecked(e.target.checked)}
-              />
-              I have read every line and both previews. The {name} version is
-              correct and ready for customers.
-            </label>
-            <div className="admin-lang-actions">
+      {canReview && (
+        <div className="admin-lang-approve">
+          {approved ? (
+            <>
+              <p className="admin-tone-green">
+                <strong>{name} is approved</strong>
+                {state.approvedBy &&
+                  ` by ${state.approvedBy.email} on ${new Date(state.approvedAt!).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`}
+                . It is published with this invitation.
+              </p>
               <button
                 className="admin-secondary"
-                disabled={!!busy || !work?.dirty}
+                disabled={!!busy}
                 onClick={() => t.save(language, false)}
               >
-                {busy === "saving" ? "Saving…" : "Save draft"}
+                Withdraw approval
               </button>
-              <button
-                className="admin-primary"
-                disabled={!canApprove}
-                onClick={() => t.save(language, true)}
-              >
-                {busy === "approving" ? "Approving…" : `Approve ${name}`}
-              </button>
-            </div>
-            {c.red > 0 && (
-              <p className="admin-muted">
-                Fix the {c.red === 1 ? "line" : `${c.red} lines`} marked “Fix
-                this” before approving.
-              </p>
-            )}
-          </>
-        )}
-      </div>
+            </>
+          ) : (
+            <>
+              <label className="admin-review-confirm">
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={!!busy || c.red > 0}
+                  onChange={(e) => setChecked(e.target.checked)}
+                />
+                I have read every line and both previews. The {name} version is
+                correct and ready for customers.
+              </label>
+              <div className="admin-lang-actions">
+                <button
+                  className="admin-secondary"
+                  disabled={!!busy || !work?.dirty}
+                  onClick={() => t.save(language, false)}
+                >
+                  {busy === "saving" ? "Saving…" : "Save draft"}
+                </button>
+                <button
+                  className="admin-primary"
+                  disabled={!canApprove}
+                  onClick={() => t.save(language, true)}
+                >
+                  {busy === "approving" ? "Approving…" : `Approve ${name}`}
+                </button>
+              </div>
+              {c.red > 0 && (
+                <p className="admin-muted">
+                  Fix the {c.red === 1 ? "line" : `${c.red} lines`} marked “Fix
+                  this” before approving.
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

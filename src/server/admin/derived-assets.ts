@@ -51,7 +51,7 @@ export async function derivedAssetResponse(
   const isPublic = !!asset;
   if (!asset) {
     try {
-      await requireAdmin(request.headers);
+      await requireAdmin(request.headers, "read");
     } catch {
       return new Response(null, { status: 404 });
     }

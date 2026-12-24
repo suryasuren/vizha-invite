@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { adminAPI, errorMessage } from "./api";
+import type { AdminAccess } from "./access";
 import type { TemplateRow } from "./contracts";
 import {
   LANGUAGE_LABELS,
@@ -18,10 +19,12 @@ const label = (language: string) =>
 
 export function ReviewTemplateDialog({
   template,
+  access,
   onClose,
   onPublished,
 }: {
   template: TemplateRow;
+  access: AdminAccess;
   onClose: () => void;
   onPublished: () => void;
 }) {
@@ -152,7 +155,7 @@ export function ReviewTemplateDialog({
             );
           })}
         </div>
-        {untranslated.length > 0 && (
+        {access.review && untranslated.length > 0 && (
           <button
             className="admin-secondary"
             onClick={() => untranslated.forEach((l) => void t.translate(l))}
@@ -177,15 +180,17 @@ export function ReviewTemplateDialog({
               src={`/api/admin/templates/${template.id}/preview/`}
               sandbox="allow-same-origin"
             />
-            <label className="admin-review-confirm">
-              <input
-                type="checkbox"
-                checked={reviewed}
-                onChange={(e) => setReviewed(e.target.checked)}
-                disabled={busy}
-              />
-              I have checked the preview and it is ready for customers.
-            </label>
+            {access.publish && (
+              <label className="admin-review-confirm">
+                <input
+                  type="checkbox"
+                  checked={reviewed}
+                  onChange={(e) => setReviewed(e.target.checked)}
+                  disabled={busy}
+                />
+                I have checked the preview and it is ready for customers.
+              </label>
+            )}
           </>
         ) : t.loadError ? (
           <p role="alert" className="admin-error">
@@ -196,7 +201,12 @@ export function ReviewTemplateDialog({
             Loading languages…
           </p>
         ) : (
-          <LanguagePanel key={tab} t={t} language={tab} />
+          <LanguagePanel
+            canReview={access.review}
+            key={tab}
+            t={t}
+            language={tab}
+          />
         )}
       </div>
 
@@ -205,25 +215,36 @@ export function ReviewTemplateDialog({
           {error}
         </p>
       )}
-      <footer>
-        <p>
-          Publishing adds this invitation to {template.category} at{" "}
-          {new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-          }).format(template.unitAmount / 100)}{" "}
-          in <strong>{[from, ...approved].map(label).join(", ")}</strong>.
-          {approved.length < targets.length &&
-            " Languages that are not approved are not published."}
-        </p>
-        <button
-          className="admin-primary"
-          disabled={busy || !reviewed || saving}
-          onClick={publish}
-        >
-          {busy ? "Publishing…" : "Publish invitation"}
-        </button>
-      </footer>
+      {access.publish ? (
+        <footer>
+          <p>
+            Publishing adds this invitation to {template.category} at{" "}
+            {new Intl.NumberFormat("en-IN", {
+              style: "currency",
+              currency: "INR",
+            }).format(template.unitAmount / 100)}{" "}
+            in <strong>{[from, ...approved].map(label).join(", ")}</strong>.
+            {approved.length < targets.length &&
+              " Languages that are not approved are not published."}
+          </p>
+          <button
+            className="admin-primary"
+            disabled={
+              busy || !reviewed || saving || (!access.review && !t.data)
+            }
+            onClick={publish}
+          >
+            {busy ? "Publishing…" : "Publish invitation"}
+          </button>
+        </footer>
+      ) : (
+        <footer>
+          <p>
+            Review access · You can check previews and approve translations. A
+            publisher can then publish the invitation.
+          </p>
+        </footer>
+      )}
     </dialog>
   );
 }

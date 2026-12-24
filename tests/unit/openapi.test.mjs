@@ -32,7 +32,11 @@ test("OpenAPI references resolve and every production route has an operation or 
         assert(operation[field]);
       assert(operation.responses["200"].content["application/json"].schema);
     }
-  assert.equal(ids.size, 42);
+  assert.equal(ids.size, 43);
+  assert.equal(
+    document.paths["/api/admin/roles/"].post["x-auth-policy"],
+    "admin-session-origin",
+  );
   const root = new URL("../../src/app/api/", import.meta.url);
   for (const path of await readdir(root, { recursive: true })) {
     if (!/route\.(ts|js)$/.test(path)) continue;

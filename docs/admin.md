@@ -2,7 +2,23 @@
 
 Start the existing app with `npm run dev`, then open <http://127.0.0.1:5173/admin/login/>. Sign in using an approved admin email and its verification code. No default password is created.
 
-The first and only module is **E Invite Templates**. Select **Add template**, provide a name, INR price, category and a PSD up to 300 MiB, then save. The template appears as a private draft. Search/filter the table and download the original source. Retry in the dialog, or after a refresh choose **Add template** and select the same PSD. The file digest restores your own upload details and skips saved parts. Closing the dialog preserves the upload. **Discard upload** applies only to unfinished work. A saved draft requires explicit **Delete template** confirmation.
+Open **E Invite Templates** to manage artwork. Select **Add template**, provide a name, INR price, category and a PSD up to 300 MiB, then save. The template appears as a private draft. Search/filter the table and download the original source. Retry in the dialog, or after a refresh choose **Add template** and select the same PSD. The file digest restores your own upload details and skips saved parts. Closing the dialog preserves the upload. **Discard upload** applies only to unfinished work. A saved draft requires explicit **Delete template** confirmation.
+
+## Role Management
+
+Configured owners can open **Role Management** in the admin sidebar, choose **Invite member**, enter an email and select any combination of permissions. Leave all boxes clear for read-only access. Use **Edit access** to change permissions or the member menu to remove access. Changes affect the next server request, including for an existing session. Reload an open workspace to refresh its controls.
+
+| Access          | Allowed actions                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Read (included) | Browse the library, search, filter and see thumbnails                                                                                                  |
+| Upload          | Create, resume and discard personal uploads, save drafts and prepare previews                                                                          |
+| Review          | Inspect prepared invitations, request translations, edit wording and approve or withdraw translations                                                  |
+| Publish         | Inspect previews and publish prepared templates with approved translations                                                                             |
+| Owner           | All of the above, role management, original PSD downloads, saved draft deletion, catalogue removal and restoration, and existing Staging payment tools |
+
+The server checks the verified email for every admin request. A grant is effective immediately for that address, independent of mail delivery. An existing verified session can use it. Invitations contain only the configured admin sign-in URL. Forwarding the message grants no access. Hosted environments use the configured email provider. If delivery is uncertain, check the member list before using **Resend invitation**. Local sites save access without sending a loopback URL. To enable other recipients, set `STAGING_EMAIL_FROM` to a sender on a domain verified in Resend. A saved member grant authorizes invitations and admin sign-in codes for that address. Customer sign-in and other staging email still use `STAGING_EMAIL_ALLOWLIST`.
+
+Apply migration 019 with the standard migration runner after an encrypted backup and isolated restore rehearsal. Keep the additive tables during application rollback. Older builds recognize configured owners only. Membership changes and resend requests are recorded in `admin_access_events`. Only environment configuration can establish owners. Removing all configured owners also disables member access. Review grants when changing owners.
 
 ## Upload validation and operations
 
@@ -54,8 +70,8 @@ Hosted storage credentials, bucket privacy and actual mail delivery remain deplo
 ## Module configuration
 
 1. Use the existing application/migration database credentials and verified deployment identity. Apply `npm run backend:migrate` to the intended Staging environment before serving this release. Production uses the existing explicit production-release guard.
-2. Set `STAGING_ADMIN_EMAILS` or `PRODUCTION_ADMIN_EMAILS` to the approved comma-separated addresses. Restart processes after environment changes. An empty value denies all admin access. Local configuration currently contains the user-requested initial account; it is intentionally not committed.
-3. Keep the existing authentication origin, sender, secret and database configuration. Staging OTP delivery also requires the configured email recipient allowlist. No admin password is required.
+2. Set `STAGING_ADMIN_EMAILS` or `PRODUCTION_ADMIN_EMAILS` to the approved comma-separated owner addresses. Restart processes after environment changes. An empty value denies all admin access. Local configuration currently contains the user-requested initial account; it is intentionally not committed.
+3. Keep the existing authentication origin, sender, secret and database configuration. Keep the owner email in the configured staging recipient allowlist. Invited members use the admin sign-in page. No admin password is required.
 4. For hosted PSD storage, configure the environment-prefixed `ADMIN_STORAGE_BUCKET`, `ADMIN_STORAGE_ENDPOINT`, `ADMIN_STORAGE_REGION`, `ADMIN_STORAGE_ACCESS_KEY_ID` and `ADMIN_STORAGE_SECRET_ACCESS_KEY`. The endpoint must use HTTPS. The bucket must be private and the credentials scoped to it. Production must use separate resources.
 5. Loopback Staging without a bucket uses `.local/private-template-files`. Back it up with database metadata. This fallback is disabled on hosted and non-loopback environments. Do not switch storage for existing records without a verified migration.
 6. Run the checks in [application QA standards](standards/TESTING_AND_QA_STANDARDS.md), build with `npm run build`, and deploy only when requested. Verify login, access denial, upload, list and download against the deployed artifact.

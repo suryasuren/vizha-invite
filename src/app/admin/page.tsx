@@ -5,13 +5,13 @@ import { BackendError } from "@/server/environment";
 import { AdminTemplates } from "@/features/admin/AdminTemplates";
 export const dynamic = "force-dynamic";
 export default async function AdminPage() {
-  let email = "";
+  let admin;
   try {
-    email = (await requireAdmin(await headers())).user.email;
+    admin = await requireAdmin(await headers(), "read");
   } catch (error) {
     if (error instanceof BackendError && [401, 403].includes(error.status))
       redirect("/admin/login/");
     throw error;
   }
-  return <AdminTemplates email={email} />;
+  return <AdminTemplates email={admin.user.email} access={admin.access} />;
 }

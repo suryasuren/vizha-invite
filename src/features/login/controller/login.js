@@ -155,7 +155,13 @@ export default function initialize(scope, verifyAdmin) {
           failure.name === "TimeoutError"
             ? "The request took too long. Check your email before requesting another code."
             : failure.message,
-          step === "code" ? code : step === "email" ? email : null,
+          failure.code === "EMAIL_TEST_RECIPIENT"
+            ? null
+            : step === "code"
+              ? code
+              : step === "email"
+                ? email
+                : null,
         );
       }
     } finally {
@@ -218,6 +224,7 @@ export default function initialize(scope, verifyAdmin) {
     action(emailButton, "Sending your code…", async () => {
       await request("/api/auth/email-otp/send-verification-otp/", {
         email: email.value,
+        ...(verifyAdmin ? { admin: true } : {}),
       });
       if (scope.disposed) return;
       $("#verification-email").textContent = email.value;
@@ -272,6 +279,7 @@ export default function initialize(scope, verifyAdmin) {
     action($("#resend-code"), "Sending…", async () => {
       await request("/api/auth/email-otp/send-verification-otp/", {
         email: email.value,
+        ...(verifyAdmin ? { admin: true } : {}),
       });
       if (scope.disposed) return;
       code.value = "";

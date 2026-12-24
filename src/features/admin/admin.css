@@ -1372,3 +1372,189 @@ body[data-page="admin"] {
     height: 136px;
   }
 }
+
+/* Workspace membership */
+.admin-sidebar nav a:not([aria-current]) {
+  background: transparent;
+  color: var(--admin-muted);
+}
+.admin-sidebar nav a:not([aria-current]):hover {
+  background: #faf8f9;
+}
+.admin-team {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+}
+.admin-team-heading,
+.admin-team-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+}
+.admin-team-heading {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--admin-muted);
+  padding-block: 12px;
+}
+.admin-team-row,
+.admin-team-empty {
+  border-top: 1px solid var(--admin-line);
+}
+.admin-team-name,
+.admin-team-actions,
+.admin-rights {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-team-name .admin-avatar {
+  flex: none;
+}
+.admin-roles {
+  overflow-wrap: anywhere;
+}
+.admin-team-name small,
+.admin-access-dialog small {
+  display: block;
+  color: var(--admin-muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+.admin-rights {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-rights span {
+  background: #f5ecf0;
+  color: #69243b;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-team-actions {
+  justify-content: flex-end;
+}
+.admin-team-actions .admin-secondary {
+  font-size: 13px;
+  padding: 8px 14px;
+}
+.admin-team-empty {
+  text-align: center;
+  padding: 48px 20px;
+}
+.admin-team-empty p,
+.admin-access-dialog fieldset p {
+  font-size: 13px;
+  color: var(--admin-muted);
+  margin-top: 4px;
+}
+.admin-access-dialog {
+  overflow-wrap: anywhere;
+}
+.admin-access-dialog fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.admin-access-dialog label + fieldset {
+  margin-top: 22px;
+}
+.admin-access-dialog legend {
+  font-weight: 700;
+  padding: 0;
+}
+.admin-access-dialog fieldset p {
+  margin-bottom: 10px;
+}
+.admin-access-dialog fieldset label {
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.admin-root .admin-access-dialog input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--admin-accent);
+}
+.admin-access-dialog .admin-mail-note {
+  margin-top: 12px;
+  background: #faf5f0;
+  color: #614732;
+  font-size: 13px;
+  padding: 12px;
+  border-radius: 8px;
+}
+@media (max-width: 1100px) {
+  .admin-sidebar nav {
+    display: flex;
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .admin-sidebar:has(nav a:nth-of-type(2)) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-sidebar nav:has(a:nth-of-type(2)) {
+    order: 3;
+    width: 100%;
+    display: flex;
+  }
+  .admin-sidebar nav a {
+    justify-content: center;
+    flex: 1;
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 12px;
+    min-height: 44px;
+  }
+  .admin-team-heading {
+    display: none;
+  }
+  .admin-team-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 16px;
+  }
+  .admin-team-heading + .admin-team-row {
+    border: 0;
+  }
+  .admin-team-name {
+    grid-column: 1/-1;
+  }
+  .admin-team-actions {
+    gap: 4px;
+  }
+  .admin-team-actions .admin-secondary {
+    padding-inline: 9px;
+  }
+  .admin-roles .admin-page-header {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 420px) {
+  .admin-sidebar nav a svg {
+    display: none;
+  }
+  .admin-team-row:has(.admin-rights span:nth-child(2)) .admin-team-actions {
+    grid-column: 1/-1;
+  }
+  .admin-access-dialog footer {
+    flex-wrap: wrap;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .admin-access-dialog footer button {
+    padding-inline: 12px;
+  }
+}

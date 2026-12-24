@@ -2,6 +2,16 @@ const readLimit =
   "120 per 60 seconds per account; catalogue uses the trusted client address.";
 export const operations = [
   [
+    "/admin/roles/",
+    "post",
+    "adminRoleChange",
+    "adminRoleChange",
+    "adminRoleChange",
+    "admin-session-origin",
+    "12 per minute per owner.",
+    "Configured owners only. Grant, edit, revoke or resend by verified sign-in email. Changes require the current version. Reload after an unknown result before retrying.",
+  ],
+  [
     "/admin/templates/{id}/prepare/",
     "post",
     "adminTemplatePrepare",
@@ -9,7 +19,7 @@ export const operations = [
     "auth",
     "admin-session-origin",
     "6 per minute per admin account.",
-    "Integrity-checked PSD preparation; only one conversion per database. Safe to retry.",
+    "Upload permission required. Integrity-checked PSD preparation; only one conversion per database. Safe to retry.",
   ],
   [
     "/admin/templates/{id}/publish/",
@@ -19,7 +29,7 @@ export const operations = [
     "auth",
     "admin-session-origin",
     "720 per minute per admin account.",
-    "Publish the reviewed immutable revision atomically; repeat requests are idempotent.",
+    "Publish permission required. Publish the reviewed immutable revision atomically; repeat requests are idempotent.",
   ],
   [
     "/admin/templates/{id}/translations/",
@@ -39,7 +49,7 @@ export const operations = [
     "adminTemplateTranslationJob",
     "admin-session-origin",
     "20 per 5 minutes per admin account; a daily limit for the whole site.",
-    "Queues one language for background translation (fixed rules, then AI with meaning checks) and returns the job. A language already queued or running returns that job.",
+    "Review permission required. Queues one language for background translation (fixed rules, then AI with meaning checks) and returns the job. A language already queued or running returns that job.",
   ],
   [
     "/admin/templates/{id}/translations/status/",
@@ -59,7 +69,7 @@ export const operations = [
     "adminTemplateTranslation",
     "admin-session-origin",
     "720 per minute per admin account.",
-    "Saves one language's reviewed wording over the version it was based on (updatedAt), records approvals; approval is refused while a line breaks a rule and requires the language's card image.",
+    "Review permission required. Saves one language's reviewed wording over the version it was based on (updatedAt), records approvals; approval is refused while a line breaks a rule and requires the language's card image.",
   ],
   [
     "/admin/session/",
@@ -69,7 +79,7 @@ export const operations = [
     "adminSession",
     "admin-session",
     "240 per minute per admin account.",
-    "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+    "Verified admin membership required.",
   ],
   [
     "/admin/templates/",
@@ -79,7 +89,7 @@ export const operations = [
     "adminTemplates",
     "admin-session",
     "240 per minute per admin account.",
-    "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+    "Verified admin membership required.",
   ],
   [
     "/admin/templates/",
@@ -89,7 +99,7 @@ export const operations = [
     "adminUpload",
     "admin-session-origin",
     "720 per minute per admin account.",
-    "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+    "Requires upload permission. Immutable upload parts; completion is idempotent.",
   ],
   [
     "/admin/templates/{id}/",
@@ -109,7 +119,7 @@ export const operations = [
     "auth",
     "admin-session-origin",
     "720 per minute per admin account.",
-    "Explicitly delete a saved draft. Previously published templates cannot be deleted.",
+    "Owner only. Explicitly delete a saved draft. Previously published templates cannot be deleted.",
   ],
   [
     "/admin/templates/{id}/listing/",
@@ -119,7 +129,7 @@ export const operations = [
     "auth",
     "admin-session-origin",
     "720 per minute per admin account.",
-    "Removes a published template from the catalogue (listed: false) or restores it (listed: true). Customers who already have it keep it. Repeating either is a no-op.",
+    "Owner only. Removes a published template from the catalogue (listed: false) or restores it (listed: true). Customers who already have it keep it. Repeating either is a no-op.",
   ],
   [
     "/admin/templates/{id}/chunks/{part}/",
@@ -129,7 +139,7 @@ export const operations = [
     "adminTemplatePart",
     "admin-session",
     "240 per minute per admin account.",
-    "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+    "Owner only. Returns a private source file part.",
   ],
   [
     "/admin/templates/{id}/chunks/{part}/",
@@ -139,7 +149,7 @@ export const operations = [
     "adminUpload",
     "admin-session-origin",
     "720 per minute per admin account.",
-    "Explicit admin allowlist required. Immutable upload parts; completion is idempotent.",
+    "Requires upload permission. Immutable upload parts; completion is idempotent.",
   ],
   [
     "/admin/templates/{id}/complete/",

@@ -12,6 +12,12 @@ const pattern3 = new RegExp("^[a-f0-9]{64}$");
 const isObject = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const validators = {
+  adminRoleChange: (value) =>
+    isObject(value) &&
+    ["none", "sent", "local", "restricted", "unavailable"].includes(
+      value["delivery"],
+    ) &&
+    typeof value["delivery"] === "string",
   adminSession: (value) =>
     isObject(value) &&
     typeof value["email"] === "string" &&
@@ -184,6 +190,8 @@ const validators = {
 };
 export function validateAPIResponse(path, method, data) {
   path = new URL(path, "https://first-party.invalid").pathname;
+  if (method === "POST" && path === "/api/admin/roles/")
+    return validators.adminRoleChange(data);
   if (
     method === "POST" &&
     new RegExp("^/api/admin/templates/[a-zA-Z0-9-]{1,80}/prepare/$").test(path)

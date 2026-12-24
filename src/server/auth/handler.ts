@@ -1,6 +1,7 @@
 import type { readyBackend } from "../runtime";
 import { BackendError } from "../environment";
 import { apiError, readJSON, requireOrigin } from "../http";
+import { checkOtpRecipient } from "./email";
 import { consumeRate, rateKey } from "./rate-limit";
 import { trustedClientAddress } from "../request-limits";
 import { contractJSON, requestSchemas } from "../api/contracts.js";
@@ -43,15 +44,11 @@ export async function handleAuth(
         );
       body = { email: email.data };
       if (path === "/email-otp/send-verification-otp") {
-        if (
-          config.environment === "staging" &&
-          !config.emailAllowlist.includes(email.data)
-        )
-          throw new BackendError(
-            "This email is not enabled for Staging. Please use an approved test email.",
-            403,
-            "STAGING_RECIPIENT",
-          );
+        await checkOtpRecipient(
+          config,
+          email.data,
+          input.admin === true ? pool : undefined,
+        );
         if (!config.emailKey || !config.emailFrom)
           throw new BackendError("Email sign-in is temporarily unavailable.");
         body.type = "sign-in";

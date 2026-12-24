@@ -87,7 +87,10 @@ export const requestSchemas = {
   profile: profileInputSchema,
   cart: cartWriteSchema,
   cartItem: cartMutationSchema,
-  otp: z.looseObject({ email: z.string().trim().email().max(254) }),
+  otp: z.looseObject({
+    email: z.string().trim().email().max(254),
+    admin: z.boolean().optional(),
+  }),
   signIn: z.looseObject({
     email: z.string().trim().email().max(254),
     otp: text.regex(/^\d{6}$/),

@@ -49,7 +49,27 @@ const translationJob = z.strictObject({
   createdAt: z.string(),
   finishedAt: z.string().nullable(),
 });
+const memberEmail = z.string().trim().email().max(254);
+const rights = z.strictObject({
+  upload: z.boolean(),
+  review: z.boolean(),
+  publish: z.boolean(),
+});
 export const adminRequestSchemas = {
+  adminRoleChange: z.discriminatedUnion("action", [
+    z.strictObject({ action: z.literal("invite"), email: memberEmail, rights }),
+    z.strictObject({
+      action: z.literal("update"),
+      email: memberEmail,
+      version: z.uuid(),
+      rights,
+    }),
+    z.strictObject({
+      action: z.enum(["revoke", "resend"]),
+      email: memberEmail,
+      version: z.uuid(),
+    }),
+  ]),
   adminTemplatePublish: z.strictObject({
     revision: z.string().regex(/^[a-f0-9]{64}$/),
     languages: z.array(siteLanguage).max(5).optional(),
@@ -94,6 +114,9 @@ export const adminRequestSchemas = {
   }),
 };
 export const adminResponseSchemas = {
+  adminRoleChange: z.strictObject({
+    delivery: z.enum(["none", "sent", "local", "restricted", "unavailable"]),
+  }),
   adminSession: z.strictObject({ email: z.email() }),
   adminUpload: z.strictObject({
     id: z.uuid(),

@@ -1,9 +1,8 @@
 "use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { accessLabel, type AdminAccess } from "./access";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ReviewTemplateDialog } from "./ReviewTemplateDialog";
-import { AdminBrand } from "./AdminBrand";
+import { AdminSidebar } from "./AdminSidebar";
 import { AddTemplateDialog } from "./AddTemplateDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { AdminIcon } from "./AdminIcon";
@@ -24,8 +23,13 @@ const STATUS_TABS: [StatusFilter, string][] = [
   ["archived", "Archived"],
 ];
 
-export function AdminTemplates({ email }: { email: string }) {
-  const router = useRouter();
+export function AdminTemplates({
+  email,
+  access,
+}: {
+  email: string;
+  access: AdminAccess;
+}) {
   const [data, setData] = useState<TemplateList | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
@@ -47,8 +51,7 @@ export function AdminTemplates({ email }: { email: string }) {
     [removing, setRemoving] = useState(false),
     [removalError, setRemovalError] = useState(""),
     [restoring, setRestoring] = useState("");
-  const [refresh, setRefresh] = useState(0),
-    [signingOut, setSigningOut] = useState(false);
+  const [refresh, setRefresh] = useState(0);
   const addButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -97,9 +100,7 @@ export function AdminTemplates({ email }: { email: string }) {
     );
     try {
       await adminAPI(`/api/admin/templates/${template.id}/prepare/`, "POST");
-      setNotice(
-        `${template.name} is ready. Review the preview, then publish it.`,
-      );
+      setNotice(`${template.name} is ready for review.`);
     } catch (e) {
       setError(errorMessage(e));
       setNotice("");
@@ -166,18 +167,6 @@ export function AdminTemplates({ email }: { email: string }) {
       setDiscarding("");
     }
   }
-  async function logout() {
-    setSigningOut(true);
-    setError("");
-    try {
-      await adminAPI("/api/auth/sign-out/", "POST", {});
-      router.replace("/admin/login/");
-      router.refresh();
-    } catch (e) {
-      setError(errorMessage(e));
-      setSigningOut(false);
-    }
-  }
   async function download(template: TemplateRow) {
     if (downloading) return;
     setDownloading(template.id);
@@ -228,48 +217,11 @@ export function AdminTemplates({ email }: { email: string }) {
   }
   return (
     <div className="admin-workspace">
-      <aside className="admin-sidebar">
-        <AdminBrand />
-        <nav aria-label="Admin navigation">
-          <p className="admin-nav-label">Workspace</p>
-          <Link href="/admin/" aria-current="page">
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
-              <rect
-                x="3"
-                y="2"
-                width="14"
-                height="16"
-                rx="1"
-                stroke="currentColor"
-              />
-              <path d="M6 7h8M6 10h8M6 13h5" stroke="currentColor" />
-            </svg>
-            E Invite Templates
-          </Link>
-        </nav>
-        <div className="admin-account">
-          <div className="admin-account-identity">
-            <span className="admin-avatar" aria-hidden="true">
-              {email.slice(0, 1).toUpperCase()}
-            </span>
-            <div>
-              <span className="admin-account-label">Administrator</span>
-              <span className="admin-account-email" title={email}>
-                {email}
-              </span>
-            </div>
-          </div>
-          <button onClick={logout} disabled={signingOut}>
-            {signingOut ? "Signing out…" : "Sign out"}
-          </button>
-          <Link href="/" className="admin-storefront-link">
-            View storefront <AdminIcon name="arrow" />
-          </Link>
-        </div>
-      </aside>
+      <AdminSidebar email={email} access={access} />
       {review && (
         <ReviewTemplateDialog
           template={review}
+          access={access}
           onClose={() => setReview(null)}
           onPublished={() => {
             setNotice(`${review.name} is published in ${review.category}.`);
@@ -282,16 +234,22 @@ export function AdminTemplates({ email }: { email: string }) {
         <header className="admin-page-header">
           <div>
             <h1>E Invite Templates</h1>
-            <p>Upload PSD designs, review them and publish to the catalogue.</p>
+            <p>
+              {access.owner
+                ? "Upload PSD designs, review them and publish to the catalogue."
+                : "Your access · " + accessLabel(access)}
+            </p>
           </div>
-          <button
-            ref={addButton}
-            className="admin-primary"
-            onClick={() => setModal(true)}
-            disabled={!data?.categories.length}
-          >
-            <span aria-hidden="true">＋</span> Add template
-          </button>
+          {access.upload && (
+            <button
+              ref={addButton}
+              className="admin-primary"
+              onClick={() => setModal(true)}
+              disabled={!data?.categories.length}
+            >
+              <span aria-hidden="true">＋</span> Add template
+            </button>
+          )}
         </header>
         {notice && (
           <div className="admin-success admin-workspace-notice" role="status">
@@ -388,22 +346,23 @@ export function AdminTemplates({ email }: { email: string }) {
               </button>
             </div>
           )}
-          {data?.pending.map((p) => (
-            <div className="admin-pending" key={p.id}>
-              <span>
-                <strong>{p.name}</strong> ·{" "}
-                {p.sha256
-                  ? "To resume, choose Add template and select the same PSD."
-                  : "Unfinished upload"}
-              </span>
-              <button
-                disabled={Boolean(discarding)}
-                onClick={() => discard(p.id)}
-              >
-                {discarding === p.id ? "Discarding…" : "Discard upload"}
-              </button>
-            </div>
-          ))}
+          {access.upload &&
+            data?.pending.map((p) => (
+              <div className="admin-pending" key={p.id}>
+                <span>
+                  <strong>{p.name}</strong> ·{" "}
+                  {p.sha256
+                    ? "To resume, choose Add template and select the same PSD."
+                    : "Unfinished upload"}
+                </span>
+                <button
+                  disabled={Boolean(discarding)}
+                  onClick={() => discard(p.id)}
+                >
+                  {discarding === p.id ? "Discarding…" : "Discard upload"}
+                </button>
+              </div>
+            ))}
           <span className="admin-sr-only" role="status">
             {loading ? "Loading templates…" : ""}
           </span>
@@ -434,6 +393,7 @@ export function AdminTemplates({ email }: { email: string }) {
                   <li key={t.id}>
                     <TemplateCard
                       template={t}
+                      access={access}
                       preparing={preparing}
                       restoring={restoring}
                       downloading={downloading}
@@ -457,7 +417,9 @@ export function AdminTemplates({ email }: { email: string }) {
               <p>
                 {search || category || status
                   ? "Try another name, category or status to find your design."
-                  : "Add your first PSD with a name, price, and category."}
+                  : !access.upload
+                    ? "Templates will appear here when they are uploaded."
+                    : "Add your first PSD with a name, price, and category."}
               </p>
               {search || category || status ? (
                 <button
@@ -473,13 +435,15 @@ export function AdminTemplates({ email }: { email: string }) {
                   Clear filters
                 </button>
               ) : (
-                <button
-                  className="admin-secondary"
-                  onClick={() => setModal(true)}
-                  disabled={!data?.categories.length}
-                >
-                  Add your first template
-                </button>
+                access.upload && (
+                  <button
+                    className="admin-secondary"
+                    onClick={() => setModal(true)}
+                    disabled={!data?.categories.length}
+                  >
+                    Add your first template
+                  </button>
+                )
               )}
             </div>
           )}
@@ -549,7 +513,7 @@ export function AdminTemplates({ email }: { email: string }) {
             setStatus("");
             setRefresh((n) => n + 1);
             setNotice(
-              "Template saved. Choose Prepare template, then review and publish it to the catalogue.",
+              "Template saved. Choose Prepare template to make it available for review.",
             );
           }}
         />

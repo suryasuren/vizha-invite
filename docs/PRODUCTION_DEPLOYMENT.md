@@ -34,7 +34,7 @@ The existing Production guards require `APP_ENV=production`, appropriate `PRODUC
 
 ## Module configuration and operations
 
-Admin membership uses `STAGING_ADMIN_EMAILS` / `PRODUCTION_ADMIN_EMAILS`; an empty list denies everyone. Hosted sources use the corresponding `ADMIN_STORAGE_*` private bucket settings. Local loopback file storage is development-only. See [admin setup](admin.md) for replacing the initial email and exact module settings.
+Admin owners use `STAGING_ADMIN_EMAILS` / `PRODUCTION_ADMIN_EMAILS`. An empty owner list denies everyone. Apply migration 019 before enabling delegated template access through [Role Management](admin.md#role-management). Hosted sources use the corresponding `ADMIN_STORAGE_*` private bucket settings. Local loopback file storage is development-only. See [admin setup](admin.md) for replacing the initial email and exact module settings.
 
 Follow the existing [backend setup](backend/implementation-plan.md), [invitation publication](INVITATION-PUBLICATION.md), [webhook operations](production-engineering/webhook-operations.md), [payment recovery](production-engineering/payment-recovery.md) and [delivery recovery](production-engineering/delivery-recovery.md). Historical statements in those records must be checked against the current environment before acting.
 
