@@ -197,7 +197,6 @@ await withIsolatedTestDatabase(async (env) => {
         fullPage: true,
       });
       await page.locator("#profile-form [type=submit]").click();
-      await page.locator("#complete-step").waitFor();
       await page.waitForURL(`${base.origin}/account/`);
       await page.locator("[data-ready=true]").waitFor();
       const session = await (
@@ -795,8 +794,6 @@ await withIsolatedTestDatabase(async (env) => {
       await page.locator("#verification-step").waitFor();
       await page.locator("#verification-code").fill(otp);
       await page.locator("#code-form [type=submit]").click();
-      await page.locator("#complete-step").waitFor();
-      assert.equal(await page.locator("#profile-step").isVisible(), false);
       await page.waitForURL(`${base.origin}/`);
       await page.locator("[data-ready=true]").waitFor();
       const profileLink = page.locator(".account-action");

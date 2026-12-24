@@ -105,19 +105,60 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         fullPage: true,
       });
       const emailInput = page.locator("#email");
+      const emailButton = page.locator('#auth-form [type="submit"]');
+      const codeInput = page.locator("#verification-code");
+      const codeButton = page.locator('#code-form [type="submit"]');
+      async function checkProcessing(button, bounds) {
+        assert.equal(await button.isDisabled(), true);
+        assert.equal(await button.getAttribute("aria-busy"), "true");
+        const loadingBounds = await button.boundingBox();
+        assert.equal(loadingBounds.width, bounds.width);
+        assert.equal(loadingBounds.height, bounds.height);
+        const shimmer = await button.evaluate((element) => {
+          const style = getComputedStyle(element, "::after");
+          return {
+            fullHeight: parseFloat(style.height) === element.clientHeight,
+            animation: style.animationName,
+          };
+        });
+        assert.deepEqual(shimmer, {
+          fullHeight: true,
+          animation: reduced ? "none" : "login-shimmer",
+        });
+      }
+      assert.equal(await emailButton.isDisabled(), true);
+      for (const value of [
+        "guest",
+        "guest@",
+        "guest@domain",
+        "a..b@test.com",
+        "",
+      ]) {
+        await emailInput.fill(value);
+        assert.equal(await emailButton.isDisabled(), true);
+      }
+      await emailInput.press("Enter");
+      assert.equal(sendCount, 0);
+      assert.equal(await page.locator("#login-error").isVisible(), false);
       const emailSurface = () =>
         emailInput.evaluate((input) => {
           const style = getComputedStyle(input);
           return [style.backgroundColor, style.boxShadow];
         });
       const normalSurface = await emailSurface();
-      await page.locator('#auth-form [type="submit"]').click();
+      // The submit handler also guards direct submissions without a button click.
+      await page.locator("#auth-form").evaluate((form) => form.requestSubmit());
       assert.equal(await emailInput.getAttribute("aria-invalid"), "true");
       assert.equal(await page.locator("#login-error").isVisible(), true);
       assert.deepEqual(await emailSurface(), normalSurface);
       await emailInput.blur();
       assert.deepEqual(await emailSurface(), normalSurface);
+      await emailInput.fill("guest+test@example.co.in");
+      assert.equal(await emailButton.isEnabled(), true);
+      await emailInput.fill("guest+test@");
+      assert.equal(await emailButton.isDisabled(), true);
       await emailInput.fill(email);
+      assert.equal(await emailButton.isEnabled(), true);
       assert.equal(await emailInput.getAttribute("aria-invalid"), null);
       assert.equal(await controls.count(), 5);
       assert.equal(await page.locator(".login-story video").count(), 0);
@@ -135,6 +176,18 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await playback.press("Enter");
       }
       assert.equal(await playback.textContent(), "Play slideshow");
+      const stacked = page.viewportSize().width <= 800;
+      assert.equal(await page.locator(".login-controls").isVisible(), !stacked);
+      if (stacked) {
+        for (const selector of ["#auth-title", "#auth-intro"]) {
+          assert.equal(
+            await page
+              .locator(selector)
+              .evaluate((el) => getComputedStyle(el).textAlign),
+            "left",
+          );
+        }
+      }
       const formats = [
         "Digital invitations",
         "Video invitations",
@@ -143,7 +196,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         "3D walk-in invites",
       ];
       for (const [index, name] of formats.entries()) {
-        await controls.nth(index).click();
+        if (stacked && index > 0) break;
+        if (!stacked) await controls.nth(index).click();
         await page.getByRole("heading", { name, exact: true }).waitFor();
         const current = page.locator('.login-phrases [data-active="true"]');
         assert.equal(
@@ -163,19 +217,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       }
       assert.equal(await page.locator("#email").inputValue(), email);
       assert.deepEqual(await card.boundingBox(), initial);
-      const emailButton = page.locator('#auth-form [type="submit"]');
       const originalBounds = await emailButton.boundingBox();
-      await page.locator('#auth-form [type="submit"]').click();
-      assert.equal(await emailButton.getAttribute("aria-busy"), "true");
-      assert.equal(await emailButton.isDisabled(), true);
-      const loadingBounds = await emailButton.boundingBox();
-      assert.equal(loadingBounds.width, originalBounds.width);
-      assert.equal(loadingBounds.height, originalBounds.height);
+      await emailButton.click();
+      await checkProcessing(emailButton, originalBounds);
       assert.equal(await page.locator("#email").getAttribute("readonly"), "");
-      const spinner = await emailButton.evaluate(
-        (button) => getComputedStyle(button, "::after").animationName,
-      );
-      assert.equal(spinner !== "none", reducedMotion === "no-preference");
       await page.locator("#auth-form").evaluate((form) => form.requestSubmit());
       await page.screenshot({
         path: `performance-results/login-success/loading-${name}-${reducedMotion}.png`,
@@ -184,56 +229,63 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       send.resolve();
       await page.locator("#verification-step").waitFor();
       assert.equal(sendCount, 1);
-      await page.locator("#verification-code").fill("000000");
-      await page.locator('#code-form [type="submit"]').click();
-      assert.equal(
-        await page
-          .locator('#code-form [type="submit"]')
-          .getAttribute("aria-busy"),
-        "true",
-      );
+      assert.equal(await codeButton.isDisabled(), true);
+      for (const value of ["567", "12a456", "12345"]) {
+        await codeInput.fill(value);
+        assert.equal(await codeButton.isDisabled(), true);
+      }
+      await codeInput.press("Enter");
+      assert.equal(await page.locator("#login-error").isVisible(), false);
+      await codeInput.fill("000000");
+      assert.equal(await codeButton.isEnabled(), true);
+      await codeInput.press("Backspace");
+      assert.equal(await codeButton.isDisabled(), true);
+      await codeInput.fill("000000");
+      const codeBounds = await codeButton.boundingBox();
+      await codeButton.click();
+      await checkProcessing(codeButton, codeBounds);
       verify.resolve();
       await page.locator("#login-error").waitFor();
-      assert.equal(
-        await page.locator('#code-form [type="submit"]').isEnabled(),
-        true,
-      );
+      assert.equal(await codeButton.isEnabled(), true);
+      assert.equal(await codeButton.getAttribute("aria-busy"), null);
       assert.equal(new URL(page.url()).pathname, "/login/");
       assert.equal(await page.locator("#login-error").isVisible(), true);
-      assert.equal(await page.locator("#complete-step").isVisible(), false);
-
-      await page.locator("#verification-code").fill("123456");
-      await page.locator('#code-form [type="submit"]').click();
-      await page.locator("#complete-step").waitFor();
-      await page.locator("#code-form").evaluate((form) => form.requestSubmit());
-      assert.equal(await page.locator(".login-caption").isVisible(), false);
-      assert.equal(await page.locator("#login-error").isVisible(), false);
-      const animated = await page
-        .locator(".login-complete-check")
-        .evaluate(
-          (element) => getComputedStyle(element).animationName !== "none",
-        );
-      assert.equal(animated, reducedMotion === "no-preference");
+      assert.equal(await page.locator("#complete-step").count(), 0);
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth,
         ),
         false,
       );
-      await page.waitForTimeout(850);
-      await page.screenshot({
-        path: `performance-results/login-success/${name}-${reducedMotion}.png`,
-        fullPage: true,
+      await codeInput.fill("123456");
+      await page.evaluate(() => {
+        window.addEventListener(
+          "vizha:route-pending",
+          () => {
+            const button = document.querySelector('#code-form [type="submit"]');
+            if (
+              button?.getAttribute("aria-busy") === "true" &&
+              !document.querySelector("#verification-step").hidden
+            )
+              sessionStorage.setItem("direct-login", "true");
+          },
+          { once: true },
+        );
       });
+      await codeButton.click();
       await page.waitForURL(`${base}/`, { timeout: 10000 });
       await page.locator('[data-ready="true"]').waitFor();
+      assert.equal(
+        await page.evaluate(() => sessionStorage.getItem("direct-login")),
+        "true",
+      );
       await page.waitForLoadState("networkidle");
       await page.goBack();
       assert.equal(new URL(page.url()).pathname, "/terms/");
       assert.deepEqual(errors, []);
       await page.close();
       console.log(
-        `PASS ${name} ${reducedMotion}: invalid code, success, motion, home redirect, history`,
+        `PASS ${name} ${reducedMotion}: invalid code, direct home redirect, history`,
       );
     }
   } finally {

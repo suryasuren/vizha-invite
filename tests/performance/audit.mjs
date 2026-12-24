@@ -281,18 +281,12 @@ try {
             status: "PASS",
           });
         } else if (route === "/login/") {
-          await page.locator("#email").fill("invalid-email");
           await measure("invalid email feedback", () =>
-            page.locator('#auth-form [type="submit"]').click(),
+            page.locator("#email").fill("invalid-email"),
           );
           assert.equal(
-            await page.locator("#email").getAttribute("aria-invalid"),
-            "true",
-          );
-          assert.equal(await page.locator("#login-error").isVisible(), true);
-          assert.match(
-            await page.locator("#email").getAttribute("aria-describedby"),
-            /\blogin-error\b/,
+            await page.locator('#auth-form [type="submit"]').isDisabled(),
+            true,
           );
           await shot("invalid-email");
         } else if (route.startsWith("/studio")) {

@@ -10,14 +10,23 @@ export default function initialize(scope) {
   const $ = (selector) => scope.querySelector(selector);
   const email = $("#email"),
     code = $("#verification-code");
+  const emailButton = $('#auth-form [type="submit"]');
+  const codeButton = $('#code-form [type="submit"]');
+  // Reuse the server's email format without loading Zod in the browser.
+  const emailPattern = new RegExp(email.dataset.emailPattern);
+  const validEmail = () =>
+    email.validity.valid && emailPattern.test(email.value.trim());
   let step = "email",
     busy = false,
     cooldown = 0,
     cooldownTimer,
-    redirectTimer,
     attempt = 0;
   const requestedNext = new URL(location.href).searchParams.get("next");
   const destination = loginDestination(requestedNext);
+  function updateSubmitButtons() {
+    emailButton.disabled = busy || step !== "email" || !validEmail();
+    codeButton.disabled = busy || step !== "code" || !code.validity.valid;
+  }
   function error(message, input) {
     $("#login-error").textContent = message;
     $("#login-error").hidden = false;
@@ -71,14 +80,13 @@ export default function initialize(scope) {
     }, 1000);
   }
   function showStep(next) {
-    scope.clearTimeout(redirectTimer);
     step = next;
+    updateSubmitButtons();
     clearError();
     for (const [id, value] of [
       ["auth-form", "email"],
       ["verification-step", "code"],
       ["profile-step", "profile"],
-      ["complete-step", "complete"],
     ])
       $(`#${id}`).hidden = next !== value;
     $(".login-caption").hidden = next !== "email";
@@ -89,14 +97,10 @@ export default function initialize(scope) {
         "Make yourself at home.",
         "A few details to create your account.",
       ],
-      complete: [
-        "A beautiful start.",
-        "You’re signed in. Your celebration starts here.",
-      ],
     };
     $("#auth-title").textContent = labels[next][0];
     $("#auth-intro").textContent = labels[next][1];
-    document.title = `${next === "complete" ? "Signed in" : next === "profile" ? "Complete your account" : "Sign in"} — Vizha Invites`;
+    document.title = `${next === "profile" ? "Complete your account" : "Sign in"} — Vizha Invites`;
     scope.motion.enter($("#auth-panel"));
     $("#auth-title").focus();
   }
@@ -146,7 +150,8 @@ export default function initialize(scope) {
         );
       }
     } finally {
-      if (!scope.disposed && current === attempt) {
+      // Keep the submitting button busy until the destination replaces this form.
+      if (!scope.disposed && current === attempt && step !== "navigating") {
         busy = false;
         button.removeAttribute("aria-busy");
         text.textContent = old;
@@ -157,29 +162,22 @@ export default function initialize(scope) {
         $("#resend-code").disabled = cooldown > 0;
         email.readOnly = false;
         code.readOnly = false;
+        updateSubmitButtons();
       }
     }
   }
-  function complete() {
+  function navigateAfterLogin() {
     resetCooldown();
-    showStep("complete");
-    $("#complete-step a").href = destination;
-    $("#complete-step a").toggleAttribute(
-      "data-native-navigation",
-      isInvitationDownload(destination),
-    );
-    $("#login-success-message").textContent = isInvitationDownload(destination)
-      ? "Preparing your invitation download…"
-      : destination === "/"
-        ? "Taking you to the home page…"
-        : "Taking you back to your account…";
-    redirectTimer = scope.setTimeout(
-      () =>
-        isInvitationDownload(destination)
-          ? window.location.assign(destination)
-          : scope.navigate(destination, true),
-      2400,
-    );
+    const download = isInvitationDownload(destination);
+    if (download) {
+      // A file download alone would leave the verification form on screen.
+      const link = document.createElement("a");
+      link.href = destination;
+      link.download = "";
+      link.click();
+    }
+    scope.navigate(download ? "/" : destination, true);
+    step = "navigating";
   }
   function acceptSession(session) {
     if (!session.user)
@@ -191,14 +189,15 @@ export default function initialize(scope) {
       $("#profile-email").value = session.user.email;
       $("#profile-name").value = session.user.name || "";
       showStep("profile");
-    } else complete();
+    } else navigateAfterLogin();
   }
-  $('#auth-form [type="submit"]').disabled = false;
+  updateSubmitButtons();
+  scope.listen(window, "pageshow", updateSubmitButtons);
   scope.listen($("#auth-form"), "submit", (event) => {
     event.preventDefault();
     if (busy || step !== "email") return;
     email.value = email.value.trim();
-    if (!email.validity.valid) {
+    if (!validEmail()) {
       error(
         email.value
           ? "Enter a valid email address."
@@ -207,7 +206,7 @@ export default function initialize(scope) {
       );
       return;
     }
-    action($('#auth-form [type="submit"]'), "Sending your code…", async () => {
+    action(emailButton, "Sending your code…", async () => {
       await request("/api/auth/email-otp/send-verification-otp/", {
         email: email.value,
       });
@@ -221,32 +220,32 @@ export default function initialize(scope) {
   scope.listen($("#code-form"), "submit", (event) => {
     event.preventDefault();
     if (busy || step !== "code") return;
-    if (!/^\d{6}$/.test(code.value)) {
+    if (!code.validity.valid) {
       error("Enter all six digits from your email.", code);
       return;
     }
-    action(
-      $('#code-form [type="submit"]'),
-      "Verifying your code…",
-      async () => {
-        await request("/api/auth/sign-in/email-otp/", {
-          email: email.value,
-          otp: code.value,
-        });
-        code.value = "";
-        const session = await request("/api/session/");
-        if (!scope.disposed) {
-          acceptSession(session);
-          publishSessionChange();
-        }
-      },
-    );
+    action(codeButton, "Verifying your code…", async () => {
+      await request("/api/auth/sign-in/email-otp/", {
+        email: email.value,
+        otp: code.value,
+      });
+      code.value = "";
+      const session = await request("/api/session/");
+      if (!scope.disposed) {
+        acceptSession(session);
+        publishSessionChange();
+      }
+    });
   });
-  scope.listen(code, "input", () => {
-    code.value = code.value.replace(/\D/g, "").slice(0, 6);
-    clearError();
-  });
-  scope.listen(email, "input", clearError);
+  for (const field of [email, code]) {
+    scope.listen(field, "input", () => {
+      if (field === code)
+        code.value = code.value.replace(/\D/g, "").slice(0, 6);
+      clearError();
+      updateSubmitButtons();
+    });
+    scope.listen(field, "change", updateSubmitButtons);
+  }
   scope.listen($("#change-email"), "click", () => {
     if (busy) return;
     resetCooldown();
@@ -294,13 +293,12 @@ export default function initialize(scope) {
       "Saving your account…",
       async () => {
         await request("/api/profile/", body);
-        if (!scope.disposed) complete();
+        if (!scope.disposed) navigateAfterLogin();
       },
     );
   });
   scope.listen(window, "pagehide", () => {
     scope.clearInterval(cooldownTimer);
-    scope.clearTimeout(redirectTimer);
   });
   const initialAttempt = attempt;
   request("/api/session/")

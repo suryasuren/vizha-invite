@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 190" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="thread">
+      <stop stop-color="#c08743" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#e7ac62" stop-opacity="0"/>
+    </linearGradient>
+    <path id="spark" fill="#c18a3d" d="M0-7Q.6-.6 5 0Q.6.6 0 7Q-.6.6-5 0Q-.6-.6 0-7"/>
+    <g id="side">
+      <path stroke="url(#thread)" stroke-width=".8" d="M-1 65C42 79 22 152 125 146M-1 78C33 91 38 160 118 151"/>
+      <use href="#spark" x="58" y="83"/>
+      <use href="#spark" transform="translate(81 53) scale(.55)"/>
+      <circle cx="44" cy="63" r="1.4" fill="#dca65d"/>
+    </g>
+  </defs>
+  <use href="#side"/>
+  <use href="#side" transform="translate(400 0) scale(-1 1)"/>
+</svg>

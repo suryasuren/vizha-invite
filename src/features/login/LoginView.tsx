@@ -2,6 +2,7 @@ import { checkoutStates } from "../cart/checkout-options";
 import { BackdropFilters } from "../storefront/BackdropFilters";
 import { heroSourceSet } from "../storefront/hero-slides";
 import Link from "next/link";
+import { z } from "zod";
 
 function Arrow() {
   return (
@@ -63,7 +64,7 @@ function LoginStory() {
         <picture>
           <source
             type="image/avif"
-            sizes="(max-width: 800px) min(41vw, 240px), min(37vw, 51svh, 470px)"
+            sizes="(max-width: 600px) min(80vw, 38svh, 360px), (max-width: 800px) min(46svh, 440px), min(37vw, 51svh, 470px)"
             srcSet={heroSourceSet("mandap")}
           />
           <img
@@ -189,6 +190,7 @@ export function LoginView() {
                     id="email"
                     name="email"
                     type="email"
+                    data-email-pattern={z.regexes.email.source}
                     autoComplete="email"
                     inputMode="email"
                     placeholder="you@example.com"
@@ -206,7 +208,6 @@ export function LoginView() {
                   disabled
                 >
                   <span>Continue with email</span>
-                  <Arrow />
                 </button>
                 <noscript>
                   <p className="login-field-hint">
@@ -247,9 +248,12 @@ export function LoginView() {
                     aria-describedby="code-hint code-error"
                   />
                   <p id="code-error" className="login-field-error" hidden />
-                  <button type="submit" className="login-submit submit-button">
+                  <button
+                    type="submit"
+                    className="login-submit submit-button"
+                    disabled
+                  >
                     <span>Verify and continue</span>
-                    <Arrow />
                   </button>
                 </form>
                 <div className="login-resend">
@@ -355,38 +359,6 @@ export function LoginView() {
                     <Arrow />
                   </button>
                 </form>
-              </section>
-
-              <section
-                className="login-complete"
-                id="complete-step"
-                aria-label="Sign-in complete"
-                hidden
-              >
-                <svg
-                  className="login-complete-check"
-                  viewBox="0 0 40 40"
-                  aria-hidden="true"
-                >
-                  <circle cx="20" cy="20" r="18" pathLength="1" />
-                  <path d="m12 20 5 5 11-11" pathLength="1" />
-                </svg>
-                <p
-                  id="login-success-message"
-                  className="login-success-message"
-                  role="status"
-                >
-                  Taking you to the home page…
-                </p>
-                <div className="login-success-progress" aria-hidden="true">
-                  <span />
-                </div>
-                <Link className="login-submit submit-button" href="/" replace>
-                  Continue to home <Arrow />
-                </Link>
-                <p className="login-success-note">
-                  You’re securely signed in to your account.
-                </p>
               </section>
             </div>
             <div className="login-caption">

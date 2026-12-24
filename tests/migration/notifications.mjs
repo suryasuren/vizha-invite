@@ -20,7 +20,11 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     await page.goto(`${base}/login/`);
     await page.locator("[data-ready=true]").waitFor();
     for (let attempt = 0; attempt < 2; attempt++) {
-      await page.locator('#auth-form [type="submit"]').click();
+      assert.equal(
+        await page.locator('#auth-form [type="submit"]').isDisabled(),
+        true,
+      );
+      await page.locator("#auth-form").evaluate((form) => form.requestSubmit());
       await page.waitForFunction(
         () =>
           document.querySelector(".app-notification-message")?.textContent ===
@@ -70,7 +74,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       null,
     );
     await page.locator("#email").fill("");
-    await page.locator('#auth-form [type="submit"]').click();
+    await page.locator("#auth-form").evaluate((form) => form.requestSubmit());
     await page.locator(".app-notification").waitFor();
     await page.locator(".login-brand").click();
     await page.waitForURL(`${base}/`);
