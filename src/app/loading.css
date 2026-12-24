@@ -221,6 +221,11 @@ img[data-image-loading] {
   /* Only slow navigations show the bar; prefetched ones finish before it. */
   animation: vz-route-progress-in 0.2s 0.4s both;
 }
+/* The live status follows the page footer. Keep it inside the viewport. */
+.vz-route-progress + .vz-sr-only {
+  position: fixed;
+  inset: 0 auto auto 0;
+}
 .vz-route-progress::before {
   content: "";
   position: absolute;

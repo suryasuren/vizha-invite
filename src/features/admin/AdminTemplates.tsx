@@ -1,6 +1,16 @@
 "use client";
 import { accessLabel, type AdminAccess } from "./access";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { BrowserScope } from "@/lib/browser-scope";
+import { initializeTabIndicator } from "@/lib/tab-indicator";
+import { BackdropFilters } from "../storefront/BackdropFilters";
+import { heroSourceSet } from "../storefront/hero-slides";
 import { ReviewTemplateDialog } from "./ReviewTemplateDialog";
 import { AdminSidebar } from "./AdminSidebar";
 import { AddTemplateDialog } from "./AddTemplateDialog";
@@ -30,7 +40,9 @@ export function AdminTemplates({
   email: string;
   access: AdminAccess;
 }) {
-  const [data, setData] = useState<TemplateList | null>(null),
+  const [data, setData] = useState<
+      (TemplateList & { filter: StatusFilter }) | null
+    >(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   const [query, setQuery] = useState(""),
@@ -53,6 +65,31 @@ export function AdminTemplates({
     [restoring, setRestoring] = useState("");
   const [refresh, setRefresh] = useState(0);
   const addButton = useRef<HTMLButtonElement>(null);
+  const library = useRef<HTMLElement>(null);
+  const moveIndicator = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    const scope = new BrowserScope(library.current!, () => {});
+    moveIndicator.current = initializeTabIndicator(scope, {
+      container: ".admin-status-tabs",
+      tab: "button",
+      active: 'button[aria-pressed="true"]',
+      className: "admin-status-indicator",
+      group: "admin-status",
+      timing: { duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
+    });
+    return () => {
+      moveIndicator.current = null;
+      scope.dispose();
+    };
+  }, []);
+  useLayoutEffect(() => {
+    moveIndicator.current?.();
+  }, [status]);
+  function selectStatus(value: StatusFilter) {
+    if (value !== status) setLoading(true);
+    setStatus(value);
+    setPage(1);
+  }
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(query);
@@ -77,11 +114,17 @@ export function AdminTemplates({
           undefined,
           signal,
         );
-        if (!signal.aborted) setData(result);
+        if (!signal.aborted) setData({ ...result, filter: status });
       } catch (e) {
-        if (!signal.aborted) setError(errorMessage(e));
+        if (!signal.aborted) {
+          // A failed switch must not leave the previous tab's actions enabled.
+          setData((current) => (current?.filter === status ? current : null));
+          setError(errorMessage(e));
+        }
       } finally {
-        if (!signal.aborted) setLoading(false);
+        if (!signal.aborted) {
+          setLoading(false);
+        }
       }
     },
     [page, search, category, status],
@@ -215,6 +258,7 @@ export function AdminTemplates({
     setModal(false);
     requestAnimationFrame(() => addButton.current?.focus());
   }
+  const hasFilters = Boolean(search || category || data?.filter);
   return (
     <div className="admin-workspace">
       <AdminSidebar email={email} access={access} />
@@ -231,12 +275,12 @@ export function AdminTemplates({
         />
       )}
       <main className="admin-canvas">
-        <header className="admin-page-header">
+        <header className="admin-page-header admin-library-header">
           <div>
             <h1>E Invite Templates</h1>
             <p>
               {access.owner
-                ? "Upload PSD designs, review them and publish to the catalogue."
+                ? "Upload, review and publish invitation designs."
                 : "Your access · " + accessLabel(access)}
             </p>
           </div>
@@ -247,7 +291,7 @@ export function AdminTemplates({
               onClick={() => setModal(true)}
               disabled={!data?.categories.length}
             >
-              <span aria-hidden="true">＋</span> Add template
+              <AdminIcon name="plus" /> Add template
             </button>
           )}
         </header>
@@ -263,7 +307,11 @@ export function AdminTemplates({
             </button>
           </div>
         )}
-        <section className="admin-library" aria-label="Template library">
+        <section
+          ref={library}
+          className="admin-library"
+          aria-label="Template library"
+        >
           <div className="admin-library-bar">
             <div
               className="admin-status-tabs"
@@ -282,15 +330,10 @@ export function AdminTemplates({
                     key={label}
                     type="button"
                     aria-pressed={status === value}
-                    onClick={() => {
-                      setStatus(value);
-                      setPage(1);
-                    }}
+                    onClick={() => selectStatus(value)}
                   >
                     {label}
-                    {count !== null && (
-                      <span className="admin-tab-count">{count}</span>
-                    )}
+                    <span className="admin-tab-count">{count ?? "–"}</span>
                   </button>
                 );
               })}
@@ -298,10 +341,7 @@ export function AdminTemplates({
             <div className="admin-toolbar">
               <label className="admin-search">
                 <span className="admin-sr-only">Search templates</span>
-                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
-                  <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" />
-                  <path d="m13 13 4 4" stroke="currentColor" />
-                </svg>
+                <AdminIcon name="search" />
                 <input
                   type="search"
                   placeholder="Search by name or code"
@@ -326,6 +366,7 @@ export function AdminTemplates({
                     </option>
                   ))}
                 </select>
+                <AdminIcon name="chevron" />
               </label>
               <button
                 className="admin-refresh"
@@ -372,21 +413,21 @@ export function AdminTemplates({
             aria-busy={loading}
           >
             {loading
-              ? Array.from({ length: 8 }, (_, i) => (
-                  <li
-                    key={i}
-                    className="admin-skeleton-card"
-                    aria-hidden="true"
-                  >
-                    <span className="admin-card-art vz-skeleton-block" />
-                    <span
-                      className="admin-skeleton vz-skeleton-block"
-                      style={{ width: "70%" }}
-                    />
-                    <span
-                      className="admin-skeleton vz-skeleton-block"
-                      style={{ width: "45%" }}
-                    />
+              ? Array.from({ length: 5 }, (_, i) => (
+                  <li key={i} aria-hidden="true">
+                    <div className="admin-card admin-skeleton-card">
+                      <div className="admin-card-heading">
+                        <span className="admin-skeleton vz-skeleton-block" />
+                      </div>
+                      <span className="admin-card-art vz-skeleton-block" />
+                      <div className="admin-card-body">
+                        <span className="admin-skeleton vz-skeleton-block" />
+                        <span className="admin-skeleton vz-skeleton-block" />
+                      </div>
+                      <div className="admin-card-actions">
+                        <span className="admin-skeleton vz-skeleton-block" />
+                      </div>
+                    </div>
                   </li>
                 ))
               : data?.templates.map((t) => (
@@ -409,27 +450,45 @@ export function AdminTemplates({
           </ul>
           {!loading && !error && data?.templates.length === 0 && (
             <div className="admin-empty">
+              {hasFilters && (
+                <>
+                  <BackdropFilters />
+                  <picture>
+                    <source
+                      type="image/avif"
+                      sizes="240px"
+                      srcSet={heroSourceSet("mandap")}
+                    />
+                    <img
+                      className="admin-empty-invite"
+                      src="/assets/hero-mandap.webp"
+                      alt=""
+                      width={240}
+                      height={160}
+                    />
+                  </picture>
+                </>
+              )}
               <h2>
-                {search || category || status
+                {hasFilters
                   ? "No matching templates"
                   : "Your template library starts here"}
               </h2>
               <p>
-                {search || category || status
+                {hasFilters
                   ? "Try another name, category or status to find your design."
                   : !access.upload
                     ? "Templates will appear here when they are uploaded."
                     : "Add your first PSD with a name, price, and category."}
               </p>
-              {search || category || status ? (
+              {hasFilters ? (
                 <button
                   className="admin-secondary"
                   onClick={() => {
                     setQuery("");
                     setSearch("");
                     setCategory("");
-                    setStatus("");
-                    setPage(1);
+                    selectStatus("");
                   }}
                 >
                   Clear filters
@@ -468,7 +527,7 @@ export function AdminTemplates({
           )}
           <p className="admin-library-note">
             <AdminIcon name="lock" />
-            Original PSD files stay private. Prepare → Review → Publish.
+            Only owners can download original PSD files.
           </p>
         </section>
       </main>

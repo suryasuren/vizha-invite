@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { adminAPI, errorMessage } from "./api";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { AdminIcon } from "./AdminIcon";
 import { RowMenu } from "./RowMenu";
 import {
   permissions,
@@ -263,7 +264,7 @@ export function RoleManagement({
           disabled={blocked}
           onClick={() => open({ action: "invite" })}
         >
-          <span aria-hidden="true">＋</span> Invite member
+          <AdminIcon name="plus" /> Invite member
         </button>
       </header>
       {message && (

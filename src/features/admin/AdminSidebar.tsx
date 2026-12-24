@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AdminBrand } from "./AdminBrand";
 import { AdminIcon } from "./AdminIcon";
@@ -10,13 +10,12 @@ import { accessLabel, type AdminAccess } from "./access";
 export function AdminSidebar({
   email,
   access,
-  roles = false,
 }: {
   email: string;
   access: AdminAccess;
-  roles?: boolean;
 }) {
   const router = useRouter();
+  const path = usePathname().replace(/\/$/, "");
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
   async function logout() {
@@ -32,71 +31,95 @@ export function AdminSidebar({
     }
   }
   return (
-    <aside className="admin-sidebar">
-      <AdminBrand />
-      <nav aria-label="Admin navigation">
-        <p className="admin-nav-label">Workspace</p>
-        <Link href="/admin/" aria-current={roles ? undefined : "page"}>
-          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
-            <rect
-              x="3"
-              y="2"
-              width="14"
-              height="16"
-              rx="1"
-              stroke="currentColor"
-            />
-            <path d="M6 7h8M6 10h8M6 13h5" stroke="currentColor" />
-          </svg>
-          E Invite Templates
+    <>
+      <header className="admin-topbar">
+        <AdminBrand />
+        <Link
+          href="/"
+          className="admin-storefront-link"
+          aria-label="View storefront"
+          title="View storefront"
+        >
+          <AdminIcon name="store" />
+          <span>View storefront</span>
+          <AdminIcon name="external" />
         </Link>
-        {access.owner && (
-          <Link
-            href="/admin/roles/"
-            prefetch={false}
-            aria-current={roles ? "page" : undefined}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-            >
-              <circle cx="7" cy="6" r="3" />
-              <path d="M1.5 16v-1a5.5 4 0 0 1 11 0v1M13 3a3 3 0 0 1 0 6m1 2q4.5.5 4.5 5" />
-            </svg>
-            Role Management
-          </Link>
-        )}
-      </nav>
-      <div className="admin-account">
-        <div className="admin-account-identity">
-          <span className="admin-avatar" aria-hidden="true">
-            {email.slice(0, 1).toUpperCase()}
-          </span>
-          <div>
-            <span className="admin-account-label">
-              {access.owner ? "Administrator" : accessLabel(access)}
+        <div className="admin-account">
+          <div className="admin-account-identity">
+            <span className="admin-avatar" aria-hidden="true">
+              {email.slice(0, 1).toUpperCase()}
             </span>
-            <span className="admin-account-email" title={email}>
-              {email}
-            </span>
+            <div>
+              <span className="admin-account-label">
+                {access.owner ? "Administrator" : accessLabel(access)}
+              </span>
+              <span className="admin-account-email" title={email}>
+                {email}
+              </span>
+            </div>
           </div>
+          <button onClick={logout} disabled={signingOut}>
+            <AdminIcon name="logout" />
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+          {error && (
+            <p role="alert" className="admin-error">
+              {error}
+            </p>
+          )}
         </div>
-        <button onClick={logout} disabled={signingOut}>
-          {signingOut ? "Signing out…" : "Sign out"}
-        </button>
-        {error && (
-          <p role="alert" className="admin-error">
-            {error}
-          </p>
-        )}
-        <Link href="/" className="admin-storefront-link">
-          View storefront <AdminIcon name="arrow" />
-        </Link>
-      </div>
-    </aside>
+      </header>
+      <aside className="admin-sidebar">
+        <nav aria-label="Admin navigation">
+          <p className="admin-nav-label">Workspace</p>
+          <Link
+            href="/admin/"
+            aria-current={path === "/admin" ? "page" : undefined}
+          >
+            <AdminIcon name="grid" />E Invite Templates
+          </Link>
+          <Link
+            href="/admin/video-templates/"
+            prefetch={false}
+            aria-current={
+              path === "/admin/video-templates" ? "page" : undefined
+            }
+          >
+            <AdminIcon name="video" />
+            Video Template
+          </Link>
+          <Link
+            href="/admin/web-invite-templates/"
+            prefetch={false}
+            aria-current={
+              path === "/admin/web-invite-templates" ? "page" : undefined
+            }
+          >
+            <AdminIcon name="globe" />
+            Web Invite Template
+          </Link>
+          {access.owner && (
+            <Link
+              href="/admin/roles/"
+              prefetch={false}
+              aria-current={path === "/admin/roles" ? "page" : undefined}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+              >
+                <circle cx="7" cy="6" r="3" />
+                <path d="M1.5 16v-1a5.5 4 0 0 1 11 0v1M13 3a3 3 0 0 1 0 6m1 2q4.5.5 4.5 5" />
+              </svg>
+              Role Management
+            </Link>
+          )}
+        </nav>
+      </aside>
+    </>
   );
 }

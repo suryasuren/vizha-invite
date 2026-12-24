@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { AdminFooter } from "@/features/admin/AdminFooter";
 import { requireAdmin } from "@/server/admin/authorization";
 import { limitOperation } from "@/server/request-limits";
 import { issues, reviewRefund } from "@/server/payments/reviews";
@@ -62,10 +63,13 @@ export default async function Payments({
   });
   if (!context)
     return (
-      <main className="admin-canvas">
-        <h1>Payment reviews unavailable</h1>
-        <p>This environment needs the payment operations database update.</p>
-      </main>
+      <>
+        <main className="admin-canvas">
+          <h1>Payment reviews unavailable</h1>
+          <p>This environment needs the payment operations database update.</p>
+        </main>
+        <AdminFooter />
+      </>
     );
   const { pool } = context;
   const { result, order } = await searchParams;
@@ -86,7 +90,7 @@ export default async function Payments({
           )
         ).rows
       : [];
-  return (
+  const content = (
     <main className="admin-canvas">
       <header className="admin-page-header">
         <h1>Payment reviews · Test mode</h1>
@@ -223,5 +227,11 @@ export default async function Payments({
         ))}
       </section>
     </main>
+  );
+  return (
+    <>
+      {content}
+      <AdminFooter owner={context.access.owner} />
+    </>
   );
 }

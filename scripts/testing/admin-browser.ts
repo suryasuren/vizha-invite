@@ -132,6 +132,33 @@ await withIsolatedTestDatabase(async (env) => {
         () => document.documentElement.scrollWidth > innerWidth,
       );
       assert(!overflow, `No horizontal overflow: ${name}`);
+      const footer = page.locator(".admin-footer");
+      if (name.startsWith("login-")) {
+        assert.equal(await footer.count(), 0);
+      } else {
+        assert.equal(
+          await footer.evaluate((el) => getComputedStyle(el).backgroundColor),
+          "rgb(79, 28, 45)",
+        );
+        assert.equal(
+          await footer.locator(".admin-environment").textContent(),
+          "Staging",
+        );
+        assert(
+          await footer.evaluate((el) => {
+            const { top, bottom } = el.getBoundingClientRect();
+            return (
+              top >=
+                document.querySelector("main")!.getBoundingClientRect().bottom -
+                  1 &&
+              Math.abs(
+                bottom + scrollY - document.documentElement.scrollHeight,
+              ) <= 1
+            );
+          }),
+          `Admin footer follows content at the bottom of ${name}`,
+        );
+      }
       await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
       const violations = await page.evaluate(async () => {
         const result = await (
@@ -200,6 +227,61 @@ await withIsolatedTestDatabase(async (env) => {
       .getByRole("heading", { name: "Your template library starts here" })
       .waitFor();
     await check(page, "empty-390");
+    const inviteArt = page.locator(
+      '.admin-empty img[src="/assets/hero-mandap.webp"]',
+    );
+    assert.equal(await inviteArt.count(), 0);
+    const indicator = page.locator(".admin-status-indicator");
+    const checkSelection = async () => {
+      await page
+        .locator('.admin-gallery[aria-busy="false"]')
+        .waitFor({ state: "attached" });
+      await indicator.evaluate(async (el) => {
+        await Promise.all(el.getAnimations().map((a) => a.finished));
+      });
+      const selected = page.locator('.admin-status-tabs [aria-pressed="true"]');
+      const pill = await indicator.boundingBox();
+      const tab = await selected.boundingBox();
+      assert(pill && tab);
+      for (const key of ["x", "y", "width", "height"] as const)
+        assert(
+          Math.abs(pill[key] - tab[key]) < 1,
+          `Indicator matches selected tab ${key}`,
+        );
+    };
+    // Switch rows, interrupt the slide, then return with the keyboard.
+    await page.getByRole("button", { name: /^Archived/ }).click();
+    assert(
+      await indicator.evaluate((el) =>
+        el.getAnimations().some((a) => a.id === "vizha-tab-indicator"),
+      ),
+    );
+    await page.getByRole("button", { name: /^Drafts/ }).click();
+    await checkSelection();
+    await inviteArt.evaluate((img: HTMLImageElement) => img.decode());
+    await check(page, "no-matching-390");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.getByRole("button", { name: /^All/ }).press("Space");
+    assert.equal(
+      await indicator.evaluate((el) => el.getAnimations().length),
+      0,
+    );
+    await checkSelection();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const cardGeometry = () =>
+      page
+        .locator(".admin-card")
+        .first()
+        .evaluate((card) =>
+          [card, ...card.children].map((part) => ({
+            width: part.clientWidth,
+            height: part.clientHeight,
+          })),
+        );
+    const placeholders = new Map<
+      number,
+      Awaited<ReturnType<typeof cardGeometry>>
+    >();
     let releaseLoading: (() => void) | undefined;
     const loadingGate = new Promise<void>((resolve) => {
       releaseLoading = resolve;
@@ -210,15 +292,38 @@ await withIsolatedTestDatabase(async (env) => {
     };
     await page.route("**/api/admin/templates/?*", loadingRoute);
     try {
-      await page.getByRole("button", { name: "Refresh", exact: true }).click();
+      await page.getByRole("button", { name: /^Archived/ }).click();
       await page.locator(".admin-skeleton-card").first().waitFor();
+      assert.equal(
+        await page
+          .locator(".admin-skeleton")
+          .first()
+          .evaluate((el) => getComputedStyle(el, "::after").animationName),
+        "vz-shimmer",
+      );
       await page.emulateMedia({ reducedMotion: "reduce" });
-      for (const width of [1440, 768, 390]) {
+      for (const [width, columns] of [
+        [1920, 5],
+        [1440, 4],
+        [1280, 3],
+        [768, 2],
+        [390, 1],
+      ]) {
         await page.setViewportSize({ width, height: 960 });
-        assert.equal(
-          await page.locator(".admin-skeleton-card .admin-card-art").count(),
-          8,
-        );
+        const tops = await page
+          .locator(".admin-skeleton-card:visible")
+          .evaluateAll((cards) =>
+            cards.map((card) => card.getBoundingClientRect().top),
+          );
+        assert.equal(tops.length, columns);
+        assert.equal(new Set(tops).size, 1, "One row of loading cards");
+        if (width >= 1440) {
+          assert(
+            await page.evaluate(
+              () => document.documentElement.scrollHeight === innerHeight,
+            ),
+          );
+        }
         assert.equal(
           await page
             .locator(".admin-skeleton")
@@ -227,6 +332,7 @@ await withIsolatedTestDatabase(async (env) => {
           "none",
         );
         await check(page, `loading-${width}`);
+        placeholders.set(width, await cardGeometry());
       }
     } finally {
       releaseLoading?.();
@@ -238,6 +344,8 @@ await withIsolatedTestDatabase(async (env) => {
       .first()
       .waitFor({ state: "hidden" });
     assert.equal(await page.locator(".admin-skeleton-card").count(), 0);
+    await page.getByRole("button", { name: /^All/ }).click();
+    await checkSelection();
     await page
       .getByRole("button", { name: "Add template", exact: true })
       .click();
@@ -348,11 +456,19 @@ await withIsolatedTestDatabase(async (env) => {
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 960 });
       await check(page, `library-${width}`);
+      assert.deepEqual(
+        await cardGeometry(),
+        placeholders.get(width),
+        `Loaded card matches its placeholder at ${width}px`,
+      );
     }
+    await page.setViewportSize({ width: 1440, height: 960 });
     await page.getByLabel("Search templates").fill("not-present");
     await page
       .getByRole("heading", { name: "No matching templates" })
       .waitFor();
+    await inviteArt.evaluate((img: HTMLImageElement) => img.decode());
+    await check(page, "no-matching-1440");
     await page.getByRole("button", { name: "Clear filters" }).click();
     await page
       .getByText("Lotus Wedding · browser test", { exact: true })
@@ -494,8 +610,50 @@ await withIsolatedTestDatabase(async (env) => {
     team.on("pageerror", (error) => errors.push(error.message));
     await team.setViewportSize({ width: 390, height: 900 });
     await team.goto(config.origin + "/admin/");
-    await team.locator(".admin-card").first().waitFor();
-    await team.getByRole("link", { name: "Role Management" }).click();
+    await team.locator("article.admin-card").first().waitFor();
+    const navigation = team.getByRole("navigation", {
+      name: "Admin navigation",
+    });
+    let pendingHeight = 0;
+    await team.route(
+      "**/admin/web-invite-templates/**",
+      async (route) => {
+        await team.locator(".vz-route-progress").waitFor({ state: "attached" });
+        pendingHeight = await team.evaluate(
+          () => document.documentElement.scrollHeight,
+        );
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    for (const [title, slug, width] of [
+      ["Video Template", "video-templates", 1440],
+      ["Web Invite Template", "web-invite-templates", 390],
+    ] as const) {
+      await team.setViewportSize({ width, height: 900 });
+      await navigation.getByRole("link", { name: title, exact: true }).click();
+      await team.waitForURL(config.origin + `/admin/${slug}/`);
+      await team.getByRole("heading", { name: title, exact: true }).waitFor();
+      await team.waitForLoadState("networkidle");
+      assert.equal(
+        await navigation.locator('[aria-current="page"]').textContent(),
+        title,
+      );
+      await check(team, `${slug}-${width}`);
+    }
+    assert.equal(
+      pendingHeight,
+      900,
+      "Navigation does not add scrolling to a short module",
+    );
+    const shortcuts = team.getByRole("navigation", {
+      name: "Admin quick links",
+    });
+    await shortcuts.getByRole("link", { name: "Payment Reviews" }).click();
+    await team
+      .getByRole("heading", { name: "Payment reviews · Test mode" })
+      .waitFor();
+    await shortcuts.getByRole("link", { name: "Role Management" }).click();
     await team.waitForURL(config.origin + "/admin/roles/");
     await team.waitForLoadState("networkidle");
     await team.getByRole("button", { name: "Invite member" }).click();
@@ -527,14 +685,20 @@ await withIsolatedTestDatabase(async (env) => {
     await member.waitForURL(config.origin + "/admin/");
     await member.goto(config.origin + "/admin/roles/");
     await member.waitForURL(config.origin + "/admin/");
-    await member.locator(".admin-card").first().waitFor();
+    await member.locator("article.admin-card").first().waitFor();
+    assert.deepEqual(
+      await member
+        .locator(".admin-footer a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+      ["/admin/", "/e-invitations/", "/"],
+    );
     assert.equal(
       await member.getByRole("link", { name: "Role Management" }).count(),
       0,
     );
     assert.equal(
       await member
-        .locator(".admin-card-actions button, .admin-page-header button")
+        .locator(".admin-card button, .admin-page-header button")
         .count(),
       0,
     );
@@ -829,6 +993,7 @@ await withIsolatedTestDatabase(async (env) => {
       .waitFor();
     await page.getByRole("button", { name: /^Archived/ }).click();
     await page.locator(".admin-status", { hasText: "Archived" }).waitFor();
+    await checkSelection();
     await check(page, "archived-1440");
     assert.equal(await inStorefront(), false, "Archived is not listed");
     await page.getByRole("button", { name: "Restore", exact: true }).click();

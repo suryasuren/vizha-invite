@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { AdminFooter } from "@/features/admin/AdminFooter";
 import { AdminSidebar } from "@/features/admin/AdminSidebar";
 import { RoleManagement } from "@/features/admin/RoleManagement";
 import { requireAdmin, ownerEmails } from "@/server/admin/authorization";
@@ -42,26 +43,30 @@ export default async function RolesPage({
   const testSender = staging && /@resend\.dev\b/i.test(config.emailFrom);
 
   return (
-    <div className="admin-workspace">
-      <AdminSidebar email={user.email} access={access} roles />
-      {team ? (
-        <RoleManagement
-          owners={owners}
-          email={user.email}
-          page={page}
-          {...team}
-          local={local}
-          staging={staging}
-          testSender={testSender}
-        />
-      ) : (
-        <main className="admin-canvas">
-          <h1>Role Management</h1>
-          <p className="admin-error" role="alert">
-            We couldn’t load team access. <a href="/admin/roles/">Try again</a>
-          </p>
-        </main>
-      )}
-    </div>
+    <>
+      <div className="admin-workspace">
+        <AdminSidebar email={user.email} access={access} />
+        {team ? (
+          <RoleManagement
+            owners={owners}
+            email={user.email}
+            page={page}
+            {...team}
+            local={local}
+            staging={staging}
+            testSender={testSender}
+          />
+        ) : (
+          <main className="admin-canvas">
+            <h1>Role Management</h1>
+            <p className="admin-error" role="alert">
+              We couldn’t load team access.{" "}
+              <a href="/admin/roles/">Try again</a>
+            </p>
+          </main>
+        )}
+      </div>
+      <AdminFooter owner={access.owner} />
+    </>
   );
 }

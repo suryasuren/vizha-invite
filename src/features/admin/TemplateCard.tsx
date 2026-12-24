@@ -65,6 +65,17 @@ export function TemplateCard({
   }
   return (
     <article className="admin-card">
+      <div className="admin-card-heading">
+        <span
+          className={`admin-status admin-status-${isPreparing ? "preparing" : t.status}`}
+        >
+          <span aria-hidden="true" />
+          {isPreparing ? "Preparing…" : STATUS_LABELS[t.status]}
+        </span>
+        {menu.length > 0 && (
+          <RowMenu label={`More actions for ${t.name}`} items={menu} />
+        )}
+      </div>
       <div className="admin-card-art">
         <AdminIcon name="file" />
         {t.previewImage && (
@@ -81,18 +92,17 @@ export function TemplateCard({
         )}
       </div>
       <div className="admin-card-body">
-        <span
-          className={`admin-status admin-status-${isPreparing ? "preparing" : t.status}`}
-        >
-          <span aria-hidden="true" />
-          {isPreparing ? "Preparing…" : STATUS_LABELS[t.status]}
-        </span>
         <h2 className="admin-card-title" title={t.name}>
           {t.name}
         </h2>
+        <strong className="admin-card-price">
+          {formatPrice(t.unitAmount)}
+        </strong>
         <p className="admin-card-meta">
           <span className="admin-template-code">{t.code}</span>
-          <strong>{formatPrice(t.unitAmount)}</strong>
+          <span className="admin-card-category" title={t.category}>
+            {t.category}
+          </span>
         </p>
         {t.preparationError && (
           <p className="admin-preparation-error">{t.preparationError}</p>
@@ -114,7 +124,8 @@ export function TemplateCard({
               ? access.review
                 ? "Review & publish"
                 : "Preview & publish"
-              : "Review template"}
+              : "Review template"}{" "}
+            <AdminIcon name="arrow" />
           </button>
         )}
         {t.status === "published" && (
@@ -122,7 +133,7 @@ export function TemplateCard({
             className="admin-secondary"
             href={`/e-invitations/?occasion=${encodeURIComponent(t.categorySlug)}`}
           >
-            View in catalogue
+            View in catalogue <AdminIcon name="external" />
           </Link>
         )}
         {access.owner && t.status === "archived" && (
@@ -133,9 +144,6 @@ export function TemplateCard({
           >
             {restoring === t.id ? "Restoring…" : "Restore"}
           </button>
-        )}
-        {menu.length > 0 && (
-          <RowMenu label={`More actions for ${t.name}`} items={menu} />
         )}
       </div>
     </article>
