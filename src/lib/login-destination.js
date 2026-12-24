@@ -1,3 +1,7 @@
+export function isAdminLogin(pathname) {
+  return pathname === "/admin/login/" || pathname === "/admin/login";
+}
+
 export function isInvitationDownload(value) {
   return (
     typeof value === "string" &&

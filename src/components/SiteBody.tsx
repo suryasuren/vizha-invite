@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { isAdminLogin } from "@/lib/login-destination.js";
 
 const information = new Set([
   "help",
@@ -50,7 +51,8 @@ export function SiteBody({ children }: { children: ReactNode }) {
     );
     return () => events.abort();
   }, []);
-  const section = usePathname().split("/")[1];
+  const pathname = usePathname();
+  const section = isAdminLogin(pathname) ? "login" : pathname.split("/")[1];
   const page =
     section === "admin"
       ? "admin"

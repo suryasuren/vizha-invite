@@ -6,8 +6,10 @@ import {
   loginDestination,
   isInvitationDownload,
 } from "../../../lib/login-destination.js";
-export default function initialize(scope) {
+export default function initialize(scope, verifyAdmin) {
   const $ = (selector) => scope.querySelector(selector);
+  const welcome = $("#auth-title").textContent;
+  const signInTitle = document.title;
   const email = $("#email"),
     code = $("#verification-code");
   const emailButton = $('#auth-form [type="submit"]');
@@ -87,11 +89,13 @@ export default function initialize(scope) {
       ["auth-form", "email"],
       ["verification-step", "code"],
       ["profile-step", "profile"],
-    ])
-      $(`#${id}`).hidden = next !== value;
+    ]) {
+      const panel = $(`#${id}`);
+      if (panel) panel.hidden = next !== value;
+    }
     $(".login-caption").hidden = next !== "email";
     const labels = {
-      email: ["Welcome back", "We’ll email you a one-time code."],
+      email: [welcome, "We’ll email you a one-time code."],
       code: ["Check your email", "Enter your six-digit sign-in code."],
       profile: [
         "Make yourself at home.",
@@ -101,11 +105,11 @@ export default function initialize(scope) {
     $("#auth-title").textContent = labels[next][0];
     $("#auth-intro").textContent = labels[next][1];
     const titles = {
-      email: "Sign in",
-      code: "Verify your email",
-      profile: "Complete your account",
+      email: signInTitle,
+      code: "Verify your email — Vizha Invites",
+      profile: "Complete your account — Vizha Invites",
     };
-    document.title = `${titles[next]} — Vizha Invites`;
+    document.title = titles[next];
     scope.motion.enter($("#auth-panel"));
     $("#auth-title").focus();
   }
@@ -235,6 +239,11 @@ export default function initialize(scope) {
         otp: code.value,
       });
       code.value = "";
+      if (verifyAdmin) {
+        await verifyAdmin();
+        step = "navigating";
+        return;
+      }
       const session = await request("/api/session/");
       if (!scope.disposed) {
         acceptSession(session);
@@ -271,6 +280,11 @@ export default function initialize(scope) {
       startCooldown();
     });
   });
+  scope.listen(window, "pagehide", () => {
+    scope.clearInterval(cooldownTimer);
+  });
+  // Only the storefront offers registration and resumes customer sessions.
+  if (verifyAdmin) return;
   scope.listen($("#create-account"), "click", () => {
     if (busy) return;
     showStep("email");
@@ -302,9 +316,6 @@ export default function initialize(scope) {
         if (!scope.disposed) navigateAfterLogin();
       },
     );
-  });
-  scope.listen(window, "pagehide", () => {
-    scope.clearInterval(cooldownTimer);
   });
   const initialAttempt = attempt;
   request("/api/session/")

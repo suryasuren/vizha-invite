@@ -155,6 +155,20 @@ await withIsolatedTestDatabase(async (env) => {
     for (const width of [1440, 768, 390]) {
       await page.setViewportSize({ width, height: 960 });
       await page.goto(`${config.origin}/admin/login/`);
+      await page.locator("[data-ready=true]").waitFor();
+      assert.equal(
+        await page.locator("h1").textContent(),
+        "Welcome back, Admin",
+      );
+      assert.equal(
+        await page.locator("#profile-step, #create-account").count(),
+        0,
+      );
+      assert.equal(
+        await page.locator(".login-controls").isVisible(),
+        width > 800,
+      );
+      assert(await page.locator("#auth-form button").isDisabled());
       await check(page, `login-${width}`);
     }
     await page.goto(`${config.origin}/admin/`);
@@ -171,10 +185,14 @@ await withIsolatedTestDatabase(async (env) => {
     await page
       .getByLabel("Verification code")
       .fill(otp === "000000" ? "111111" : "000000");
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await page.getByRole("alert").waitFor();
+    await page
+      .getByRole("button", { name: "Verify and continue", exact: true })
+      .click();
+    await page.locator("#login-error").waitFor();
     await page.getByLabel("Verification code").fill(otp);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Verify and continue", exact: true })
+      .click();
     await page.waitForURL(`${config.origin}/admin/`);
     await page
       .getByRole("heading", { name: "Your template library starts here" })

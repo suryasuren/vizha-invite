@@ -133,7 +133,90 @@ function LoginStory() {
   );
 }
 
-export function LoginView() {
+function ProfileStep() {
+  return (
+    <section id="profile-step" aria-label="Complete your profile" hidden>
+      <form id="profile-form">
+        <label htmlFor="profile-name">Full name</label>
+        <input
+          className="login-profile-input"
+          id="profile-name"
+          name="name"
+          autoComplete="name"
+          minLength={2}
+          maxLength={100}
+          required
+        />
+        <label htmlFor="profile-email">Verified email address</label>
+        <input
+          className="login-profile-input"
+          id="profile-email"
+          type="email"
+          readOnly
+          autoComplete="email"
+        />
+        <div className="login-profile-grid">
+          <div>
+            <label htmlFor="profile-mobile">Mobile number</label>
+            <input
+              className="login-profile-input"
+              id="profile-mobile"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+91"
+              maxLength={20}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="profile-state">State / Union territory</label>
+            <select
+              className="login-profile-input"
+              id="profile-state"
+              autoComplete="address-level1"
+              defaultValue=""
+              required
+            >
+              <option value="" disabled>
+                Select your state
+              </option>
+              {checkoutStates.map((state) => (
+                <option key={state} value={state}>
+                  {state}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <label className="login-whatsapp-check">
+          <input id="profile-same-whatsapp" type="checkbox" defaultChecked />{" "}
+          Use this mobile number for WhatsApp
+        </label>
+        <div id="profile-whatsapp-field" hidden>
+          <label htmlFor="profile-whatsapp">WhatsApp mobile number</label>
+          <input
+            className="login-profile-input"
+            id="profile-whatsapp"
+            type="tel"
+            autoComplete="off"
+            placeholder="+91"
+            maxLength={20}
+          />
+        </div>
+        <p className="login-field-hint">
+          Use a 10-digit Indian mobile number, or include the country code.
+          These numbers are contact details and aren’t verified for sign-in.
+        </p>
+        <button className="login-submit submit-button" type="submit">
+          <span>Create my account</span>
+          <Arrow />
+        </button>
+      </form>
+    </section>
+  );
+}
+
+export function LoginView({ admin = false }: { admin?: boolean }) {
   return (
     <div className="login-page">
       <a className="login-skip" href="#auth-title">
@@ -145,6 +228,7 @@ export function LoginView() {
           <span>
             Vizha <span>Invites</span>
           </span>
+          {admin && <small className="login-admin-badge">Admin</small>}
         </Link>
         <Link className="login-explore" href="/e-invitations/" prefetch={false}>
           Browse e-invites <Arrow />
@@ -153,10 +237,14 @@ export function LoginView() {
       <main className="login-layout">
         <LoginStory />
         <div className="login-form-column">
-          <section className="login-card" aria-label="Log in or sign up">
+          <section
+            className="login-card"
+            data-admin={admin || undefined}
+            aria-label={admin ? "Admin sign in" : "Log in or sign up"}
+          >
             <div id="auth-panel">
               <h1 id="auth-title" tabIndex={-1}>
-                Welcome back
+                {admin ? "Welcome back, Admin" : "Welcome back"}
               </h1>
               <p className="login-intro" id="auth-intro">
                 We’ll email you a one-time code.
@@ -262,103 +350,19 @@ export function LoginView() {
                 />
               </section>
 
-              <section
-                id="profile-step"
-                aria-label="Complete your profile"
-                hidden
-              >
-                <form id="profile-form">
-                  <label htmlFor="profile-name">Full name</label>
-                  <input
-                    className="login-profile-input"
-                    id="profile-name"
-                    name="name"
-                    autoComplete="name"
-                    minLength={2}
-                    maxLength={100}
-                    required
-                  />
-                  <label htmlFor="profile-email">Verified email address</label>
-                  <input
-                    className="login-profile-input"
-                    id="profile-email"
-                    type="email"
-                    readOnly
-                    autoComplete="email"
-                  />
-                  <div className="login-profile-grid">
-                    <div>
-                      <label htmlFor="profile-mobile">Mobile number</label>
-                      <input
-                        className="login-profile-input"
-                        id="profile-mobile"
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="+91"
-                        maxLength={20}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="profile-state">
-                        State / Union territory
-                      </label>
-                      <select
-                        className="login-profile-input"
-                        id="profile-state"
-                        autoComplete="address-level1"
-                        defaultValue=""
-                        required
-                      >
-                        <option value="" disabled>
-                          Select your state
-                        </option>
-                        {checkoutStates.map((state) => (
-                          <option key={state} value={state}>
-                            {state}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <label className="login-whatsapp-check">
-                    <input
-                      id="profile-same-whatsapp"
-                      type="checkbox"
-                      defaultChecked
-                    />{" "}
-                    Use this mobile number for WhatsApp
-                  </label>
-                  <div id="profile-whatsapp-field" hidden>
-                    <label htmlFor="profile-whatsapp">
-                      WhatsApp mobile number
-                    </label>
-                    <input
-                      className="login-profile-input"
-                      id="profile-whatsapp"
-                      type="tel"
-                      autoComplete="off"
-                      placeholder="+91"
-                      maxLength={20}
-                    />
-                  </div>
-                  <p className="login-field-hint">
-                    Use a 10-digit Indian mobile number, or include the country
-                    code. These numbers are contact details and aren’t verified
-                    for sign-in.
-                  </p>
-                  <button className="login-submit submit-button" type="submit">
-                    <span>Create my account</span>
-                    <Arrow />
-                  </button>
-                </form>
-              </section>
+              {!admin && <ProfileStep />}
             </div>
             <div className="login-caption">
-              <span>New to Vizha?</span>
-              <button type="button" id="create-account">
-                Create an account
-              </button>
+              {admin ? (
+                <span>Approved administrators only</span>
+              ) : (
+                <>
+                  <span>New to Vizha?</span>
+                  <button type="button" id="create-account">
+                    Create an account
+                  </button>
+                </>
+              )}
             </div>
           </section>
         </div>

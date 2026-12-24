@@ -1,8 +1,9 @@
 import { fonts as fontPaths } from "./storefront-assets.json";
+import { isAdminLogin } from "./login-destination.js";
 
 const common = ["/styles.css", "/assets/storefront.css", "/assets/premium.css"];
 export function initialRouteStyles(pathname: string) {
-  const section = pathname.split("/")[1];
+  const section = isAdminLogin(pathname) ? "login" : pathname.split("/")[1];
   if (section === "admin") return [];
   if (section === "studio")
     return [
@@ -47,7 +48,7 @@ const text: FontName[] = [
   "latin-font-9",
 ];
 export function initialRouteFonts(pathname: string) {
-  const section = pathname.split("/")[1];
+  const section = isAdminLogin(pathname) ? "login" : pathname.split("/")[1];
   // The announcement and wordmark need both brand faces at first paint.
   const fonts: FontName[] =
     section === "studio" || section === "login"
