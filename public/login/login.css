@@ -1,7 +1,7 @@
 /* Account entry. All presentation stays within the login route. */
 body[data-page="login"] { --login-accent: #9b163f; --login-ink: #251f25; --login-muted: #6d666c; --login-display: "Bricolage Grotesque", var(--sans); --sans: "Manrope", "Noto Sans Tamil", sans-serif; margin: 0; padding: 0; background: #fff; color: var(--login-ink); font: 14px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
 .login-page *, .login-page *::before, .login-page *::after { box-sizing: border-box; }
-.login-page { min-height:100svh; overflow:clip; }
+.login-page { position:relative; min-height:100svh; overflow:clip; --edge:clamp(32px,4vw,80px); --top:clamp(12px,2.3svh,24px); }
 .login-page a { color: inherit; text-decoration: none; }
 .login-page button, .login-page input { font: inherit; }
 .login-page button { cursor: pointer; }
@@ -12,6 +12,17 @@ body[data-page="login"] { --login-accent: #9b163f; --login-ink: #251f25; --login
 .login-page :focus-visible { outline: 2px solid var(--login-accent); outline-offset: 4px; }
 .login-skip { position: fixed; top: -100px; left: 24px; padding: 12px 20px; z-index: 10; background: white; }
 .login-skip:focus { top: 16px; }
+.login-header {
+  position:absolute; top:var(--top); inset-inline:var(--edge); z-index:2;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.login-brand { display:flex; align-items:center; gap:8px; min-height:44px; }
+.login-brand img { object-fit:contain; width:31px; height:38px; }
+.login-brand > span { font:800 22px/1.15 var(--login-display); letter-spacing:-.04em; }
+.login-brand span span { color:var(--login-accent); }
+.login-header .login-explore { display:inline-flex; align-items:center; gap:7px; min-height:44px; color:var(--login-accent); font-size:14px; font-weight:700; }
+.login-explore svg { width:16px; height:16px; transition:transform .2s; }
+.login-explore:hover svg { transform:translateX(3px); }
 /* Blend the collection into the sign-in surface, with one stable slot for each format. */
 .login-layout { --gutter:clamp(16px,2vw,32px); display:grid; grid-template-columns:52% 1fr; min-height:100svh; padding:var(--gutter); }
 .login-story {
@@ -37,9 +48,6 @@ body[data-page="login"] { --login-accent: #9b163f; --login-ink: #251f25; --login
 .login-phrases h2 { font:800 clamp(25px,2.2vw,32px)/1.15 var(--login-display); letter-spacing:-.04em; }
 .login-phrases p { margin:7px auto 0; color:#604e4a; font:400 14px/1.5 var(--sans); text-wrap:balance; }
 .login-phrases p span { color:var(--login-accent); font-weight:600; }
-.login-story .login-explore { display:inline-flex; align-items:center; gap:7px; min-height:44px; margin-top:4px; color:var(--login-accent); font-size:13px; font-weight:700; }
-.login-explore svg { width:16px; height:16px; transition:transform .2s; }
-.login-explore:hover svg { transform:translateX(3px); }
 .login-controls { display:flex; justify-content:center; align-items:center; gap:clamp(4px,1.1vw,20px); margin-top:clamp(16px,3svh,34px); }
 .login-controls button { display:grid; place-items:center; gap:7px; position:relative; color:#71585e; background:none; border:0; font:700 12px/1.4 var(--sans); padding:8px 4px; min-width:60px; min-height:44px; transition:color .25s; }
 .login-controls [aria-pressed]::after { content:""; width:12px; height:2px; position:absolute; bottom:0; background:currentColor; border-radius:4px; transform:scaleX(0); transition:transform .35s ease; }
@@ -50,10 +58,6 @@ body[data-page="login"] { --login-accent: #9b163f; --login-ink: #251f25; --login
 
 /* The login form sits directly on the page. */
 .login-form-column { width:min(80%,420px); min-width:0; place-self:center; padding:32px 0; }
-.login-brand { width:fit-content; display:flex; align-items:center; gap:8px; min-height:44px; margin-bottom:clamp(24px,4svh,40px); }
-.login-brand img { object-fit:contain; width:31px; height:38px; }
-.login-brand > span { font:800 22px/1.15 var(--login-display); letter-spacing:-.04em; }
-.login-brand span span { color:var(--login-accent); }
 .login-page h1 { font:800 clamp(34px,3vw,42px)/1.1 var(--login-display); color:var(--login-ink); letter-spacing:-.05em; margin-bottom:9px; }
 .login-page h1:focus:not(:focus-visible) { outline:none; }
 .login-page .login-intro { color:var(--login-muted); font-size:15px; }
@@ -120,15 +124,21 @@ body[data-page="login"] .login-submit[aria-busy="true"] { background: var(--logi
   body[data-page="login"] .login-submit { min-height:53px; font-size:16px; }
 }
 @media (min-width:801px) and (max-height:670px) {
-  .login-story { padding-block:20px; }
-  .login-form-column { padding-block:12px; }
+  .login-story { padding-bottom:20px; }
+  .login-form-column { padding-bottom:12px; }
+}
+@media (min-width:801px) {
+  .login-layout { background:linear-gradient(#fde2e2,transparent 160px); }
+  .login-story, .login-form-column { padding-top:calc(44px + 2 * var(--top)); }
 }
 @media (max-width:800px) {
+  .login-page {
+    --edge:clamp(16px,6vw,32px);
+    --top:clamp(4px,calc(5svh - 26px),22px);
+  }
   .login-layout {
     --gutter:12px; grid-template-columns:minmax(0,1fr); align-content:start;
     position:relative; isolation:isolate; min-height:100dvh;
-    --edge:clamp(16px,6vw,32px);
-    --top:clamp(4px,calc(5svh - 26px),22px);
     --art-height:clamp(96px,calc(30svh - 64px),212px);
   }
   .login-layout::after {
@@ -136,12 +146,10 @@ body[data-page="login"] .login-submit[aria-busy="true"] { background: var(--logi
     pointer-events:none; z-index:-1; transform:scaleY(-1);
     mask-image:linear-gradient(#000 12%,transparent);
   }
-  /* The wordmark and catalogue link share the space above the rotating artwork. */
-  .login-brand, .login-story .login-explore { position:absolute; top:var(--top); margin:0; }
-  .login-brand { left:var(--edge); gap:5px; }
+  .login-brand { gap:5px; }
   .login-brand > span { font-size:clamp(17px,4.9vw,20px); }
   .login-brand img { width:27px; height:32px; }
-  .login-story .login-explore { right:var(--edge); gap:4px; font-size:clamp(12px,3.25vw,14px); }
+  .login-header .login-explore { gap:4px; font-size:clamp(12px,3.25vw,14px); }
   .login-story { margin-bottom:0; padding:calc(44px + var(--top) * 1.5) 0 0; }
   .login-story::before { inset:0 0 -10%; mask-image:linear-gradient(#000 30%,transparent 99%); }
   .login-scenery { width:min(76vw,calc(var(--art-height) * 1.5)); }

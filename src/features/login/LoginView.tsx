@@ -108,9 +108,6 @@ function LoginStory() {
             </div>
           ))}
         </div>
-        <Link className="login-explore" href="/e-invitations/" prefetch={false}>
-          Browse e-invites <Arrow />
-        </Link>
       </div>
       <div
         className="login-controls"
@@ -142,25 +139,21 @@ export function LoginView() {
       <a className="login-skip" href="#auth-title">
         Skip to sign in
       </a>
+      <header className="login-header">
+        <Link className="login-brand" href="/" aria-label="Vizha Invites home">
+          <img src="/login/vizha-emblem.webp" alt="" width={34} height={40} />
+          <span>
+            Vizha <span>Invites</span>
+          </span>
+        </Link>
+        <Link className="login-explore" href="/e-invitations/" prefetch={false}>
+          Browse e-invites <Arrow />
+        </Link>
+      </header>
       <main className="login-layout">
         <LoginStory />
         <div className="login-form-column">
           <section className="login-card" aria-label="Log in or sign up">
-            <Link
-              className="login-brand"
-              href="/"
-              aria-label="Vizha Invites home"
-            >
-              <img
-                src="/login/vizha-emblem.webp"
-                alt=""
-                width={34}
-                height={40}
-              />
-              <span>
-                Vizha <span>Invites</span>
-              </span>
-            </Link>
             <div id="auth-panel">
               <h1 id="auth-title" tabIndex={-1}>
                 Welcome back

@@ -24,7 +24,13 @@ import "@/features/personalization/imported-template.css";
 
 export const metadata: Metadata = {
   title: "Vizha Invites",
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: {
+      url: "/login/vizha-emblem.webp",
+      type: "image/webp",
+      sizes: "240x240",
+    },
+  },
 };
 export const viewport: Viewport = {
   width: "device-width",

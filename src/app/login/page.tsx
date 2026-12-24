@@ -7,7 +7,7 @@ import { PageSurface } from "@/components/PageSurface";
 import { LoginView } from "@/features/login/LoginView";
 import { loginDestination } from "@/lib/login-destination.js";
 export const metadata: Metadata = {
-  title: "Log in or sign up — Vizha Invites",
+  title: "Sign in — Vizha Invites",
   description:
     "Welcome to Vizha Invites. Invitations for your people, your traditions, and your beautiful beginnings.",
   robots: { index: false, follow: false },

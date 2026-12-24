@@ -124,7 +124,11 @@ const config: NextConfig = {
     }
     return [
       ...localRedirects,
-      { source: "/favicon.ico", destination: "/favicon.svg", permanent: true },
+      {
+        source: "/favicon.ico",
+        destination: "/login/vizha-emblem.webp",
+        permanent: true,
+      },
       { source: "/index.html", destination: "/", permanent: true },
       {
         source: "/e-invitations.html",

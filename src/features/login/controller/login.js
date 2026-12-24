@@ -100,7 +100,12 @@ export default function initialize(scope) {
     };
     $("#auth-title").textContent = labels[next][0];
     $("#auth-intro").textContent = labels[next][1];
-    document.title = `${next === "profile" ? "Complete your account" : "Sign in"} — Vizha Invites`;
+    const titles = {
+      email: "Sign in",
+      code: "Verify your email",
+      profile: "Complete your account",
+    };
+    document.title = `${titles[next]} — Vizha Invites`;
     scope.motion.enter($("#auth-panel"));
     $("#auth-title").focus();
   }
@@ -270,6 +275,7 @@ export default function initialize(scope) {
     if (busy) return;
     showStep("email");
     $("#auth-title").textContent = "Create your account";
+    document.title = "Create your account — Vizha Invites";
     email.focus();
   });
   scope.listen($("#profile-same-whatsapp"), "change", () => {
