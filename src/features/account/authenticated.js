@@ -1,9 +1,12 @@
 import { requestJSON } from "../../lib/browser/http.js";
+import { skeletonMarkup } from "../../lib/loading-skeleton.js";
+import { initializeTabIndicator } from "@/lib/tab-indicator";
 import { responsiveImageAttributes } from "../../lib/responsive-image.js";
 import { assetURL } from "../storefront/catalogue-client";
 import { notify } from "@/lib/notifications";
 import { clearAccountCart } from "../personalization/account-cart";
 import { publishSessionChange } from "@/lib/browser/session-sync";
+import { initializeInvoiceDownloads } from "./invoice-download";
 const escape = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -17,19 +20,20 @@ const money = (amount, currency) =>
     amount / 100,
   );
 export function initializeAccountData(scope) {
+  const syncInvoices = initializeInvoiceDownloads(scope);
   const container = scope.querySelector("#account-orders"),
     more = scope.querySelector("#account-orders-more");
   const icon = (name) =>
     `<svg aria-hidden="true"><use href="#account-${name}" /></svg>`;
   const recent = scope.querySelector("#recent-order");
-  const selectedOrder = new URLSearchParams(location.search).get("order");
+  let selectedOrder = new URLSearchParams(location.search).get("order");
   const skeleton = recent.innerHTML;
   let products = new Map();
   function showThumbnail(frame) {
     const product = products.get(Number(frame.dataset.orderProduct));
     if (!product?.image) return;
     const history = frame.classList.contains("order-art");
-    const width = history ? 56 : 72;
+    const width = history ? 104 : 72;
     frame.innerHTML = `<img ${responsiveImageAttributes(assetURL(product.image), 600, 900, width + "px")} alt="" width="${width}" height="${width * 1.5}" ${history ? 'loading="lazy" decoding="async"' : ""}>`;
   }
   function thumbnailError(event) {
@@ -51,39 +55,124 @@ export function initializeAccountData(scope) {
       </div>
       <div class="recent-actions">
         ${canInvoice ? `<a class="recent-download" download href="/downloads/invoices/${encodeURIComponent(order.id)}/" aria-label="Download PDF invoice" title="Download PDF invoice">${icon("download")} Download invoice</a>` : ""}
-        <a class="recent-view" href="#orders" aria-label="View recent order">View</a>
+        <a class="recent-view" href="#orders" data-recent-id="${escape(order.id)}" aria-label="View recent order">View</a>
       </div>
     </div>`;
     showThumbnail(recent.querySelector("[data-order-product]"));
   }
-  scope.listen(recent, "click", (event) => {
-    if (event.target.closest("[data-order-retry]")) void load();
-    if (event.target.closest(".recent-view")) {
-      const details = container.querySelector("details");
-      if (details) details.open = true;
+  const filters = scope.querySelectorAll("[data-order-filter]");
+  const moveFilter = initializeTabIndicator(scope, {
+    container: ".order-filters",
+    tab: "[data-order-filter]",
+    active: '[data-order-filter][aria-pressed="true"]',
+    className: "order-filter-indicator",
+    group: "order-filters",
+    timing: { duration: 220, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
+  });
+  const search = scope.querySelector("#order-search");
+  let statusFilter = "all";
+  let renderedFilter = "all";
+  let page = 1;
+  let request;
+  let searchTimer;
+  let initialized = false;
+
+  function filter(status, delay = 0) {
+    if (status !== statusFilter) {
+      statusFilter = status;
+      for (const button of filters)
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.orderFilter === status),
+        );
+      moveFilter();
+    }
+    page = 1;
+    selectedOrder = null;
+    request?.abort();
+    scope.clearTimeout(searchTimer);
+    more.disabled = true;
+    container.setAttribute("aria-busy", "true");
+    if (delay) searchTimer = scope.setTimeout(load, delay);
+    else void load();
+  }
+  for (const button of filters)
+    scope.listen(button, "click", () => filter(button.dataset.orderFilter));
+  scope.listen(search, "input", (event) => {
+    if (!event.isComposing) filter(statusFilter, 250);
+  });
+  scope.listen(search, "compositionend", () => filter(statusFilter, 250));
+  scope.listen(container, "click", async (event) => {
+    if (event.target.closest("[data-order-reset]")) {
+      search.value = "";
+      filter("all");
+      search.focus();
+    }
+    const copy = event.target.closest("[data-copy-order]");
+    if (!copy) return;
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copyOrder);
+      if (!scope.disposed) notify("Order ID copied.", "success");
+    } catch {
+      if (!scope.disposed)
+        notify("Couldn't copy. Select the full order ID in View details.");
     }
   });
-  let page = 1,
-    loading = false;
+  scope.listen(recent, "click", (event) => {
+    if (event.target.closest("[data-order-retry]")) void load();
+    const view = event.target.closest(".recent-view");
+    if (!view) return;
+    const details = container.querySelector("details");
+    if (
+      details &&
+      statusFilter === "all" &&
+      !search.value &&
+      container.getAttribute("aria-busy") === "false"
+    ) {
+      details.open = true;
+      return;
+    }
+    search.value = "";
+    filter("all");
+    selectedOrder = view.dataset.recentId;
+  });
+
   async function load() {
-    if (loading) return;
-    loading = true;
-    more.disabled = true;
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
     const first = page === 1;
-    if (first) {
+    const params = new URLSearchParams({ page: String(page) });
+    const q = search.value.trim();
+    if (q) params.set("q", q);
+    if (statusFilter !== "all") params.set("status", statusFilter);
+    const filtered = !!q || statusFilter !== "all";
+    more.disabled = true;
+    container.setAttribute("aria-busy", "true");
+    if (!initialized) {
       recent.setAttribute("aria-busy", "true");
       recent.innerHTML = skeleton;
+      if (!container.firstElementChild)
+        container.innerHTML = skeletonMarkup("orders");
     }
     try {
       const result = await requestJSON(
         scope,
-        `/api/orders/?page=${page}`,
-        {},
+        `/api/orders/?${params}`,
+        { signal },
         { message: "Your orders could not be loaded." },
       );
-      if (scope.disposed) return;
-      if (page === 1) container.replaceChildren();
-      if (!result.orders.length && first) {
+      if (scope.disposed || signal.aborted) return;
+      if (first) container.replaceChildren();
+      for (const button of filters) {
+        button.querySelector("span").textContent =
+          `(${result.counts[button.dataset.orderFilter]})`;
+        button.disabled = false;
+      }
+      search.disabled = false;
+      if (!result.orders.length && first && filtered) {
+        container.innerHTML = `<div class="account-empty"><h3>No matching orders</h3><p>Try a different order ID, design name or status.</p><button type="button" class="button button-outline" data-order-reset>Clear filters</button></div>`;
+      } else if (!result.orders.length && first) {
         recent.innerHTML = `<div class="recent-empty"><p>No orders yet</p><a class="dashboard-link" href="/e-invitations/">Explore invitations ${icon("arrow")}</a></div>`;
         container.innerHTML = `<div class="account-empty"><img class="account-empty-art" ${responsiveImageAttributes("/assets/catalogue-lotus.png", 1536, 1024, "150px")} width="150" height="105" loading="lazy" decoding="async" alt=""><h3>Your first celebration awaits.</h3><p>When you place an order, your invitations, payment details and PDF invoice will be right here.</p><a class="button button-primary" href="/e-invitations/">Find your invitation</a></div>`;
       }
@@ -107,7 +196,7 @@ export function initializeAccountData(scope) {
             : order.status === "created"
               ? "Awaiting payment"
               : order.status.charAt(0).toUpperCase() + order.status.slice(1);
-        if (first && order === result.orders[0])
+        if (first && !filtered && order === result.orders[0])
           showRecent(order, date, canInvoice, status);
         const count = order.items.length;
         const name = order.items[0]?.name || "Invitation order";
@@ -115,21 +204,32 @@ export function initializeAccountData(scope) {
         const field = (label, value) =>
           `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`;
         card.innerHTML = `
+          <div class="account-order-body">
+            <span class="order-art" data-order-product="${escape(order.items[0]?.productId)}">${icon("receipt")}</span>
+            <div class="account-order-description">
+              <div class="order-title">
+                <h3 title="${escape(names)}">${escape(name)}${count > 1 ? ` +${count - 1} more` : ""}</h3>
+                <span class="order-status" data-status="${escape(order.status)}">${escape(status)}</span>
+              </div>
+              <div class="order-reference">
+                <span class="vz-sr-only">Order ID</span>
+                <strong title="${escape(order.orderId)}">${escape(order.orderId)}</strong>
+                <button type="button" data-copy-order="${escape(order.orderId)}" title="Copy order ID" aria-label="Copy order ID ${escape(order.orderId)}">${icon("copy")}</button>
+              </div>
+              <div class="order-meta">
+                <time datetime="${escape(order.createdAt)}">${icon("calendar")}${escape(date)}</time>
+                <span class="order-amount"><strong>${escape(money(order.amount, order.currency))}</strong><small>Including tax</small></span>
+              </div>
+            </div>
+          </div>
+          <div class="order-actions">
+          ${canInvoice ? `<a class="order-invoice" href="/downloads/invoices/${encodeURIComponent(order.id)}/" download aria-label="Download PDF invoice for ${escape(names)}" title="Download PDF invoice">${icon("download")} Invoice PDF</a>` : ""}
           <details>
-            <summary class="account-order-body">
-              <span class="order-art" data-order-product="${escape(order.items[0]?.productId)}">${icon("receipt")}</span>
-              <span class="account-order-description">
-                <strong title="${escape(names)}">${escape(name)}${count > 1 ? ` +${count - 1} more` : ""}</strong>
-                <span><time datetime="${escape(order.createdAt)}">${escape(date)}</time> · ${count} invitation${count === 1 ? "" : "s"}</span>
-                ${order.mode === "test" ? "<small>Test order · No money charged</small>" : ""}
-              </span>
-              <span class="order-status" data-status="${escape(order.status)}">${escape(status)}</span>
-              <span class="order-amount"><strong>${escape(money(order.amount, order.currency))}</strong><small>Including tax</small></span>
-              <span class="order-disclosure"><span class="vz-sr-only">Payment details</span>${icon("chevron")}</span>
-            </summary>
+            <summary><span>View details</span><span>Hide details</span>${icon("arrow")}</summary>
             <div class="order-details">
               <dl>
                 ${field("Order ID", order.orderId)}
+                ${order.mode === "test" ? field("Test order", "No money charged") : ""}
                 ${order.status === "pending" ? field("Payment", "We’re confirming your payment. Please don’t pay again.") : ""}
                 ${order.status === "failed" ? field("Payment", "If your account was debited, check the status in your cart before retrying.") : ""}
                 ${order.payments
@@ -151,19 +251,27 @@ export function initializeAccountData(scope) {
               ${canInvoice ? "" : "<p>Invoice available after payment</p>"}
             </div>
           </details>
-          ${canInvoice ? `<a class="order-invoice" href="/downloads/invoices/${encodeURIComponent(order.id)}/" download aria-label="Download PDF invoice for ${escape(names)}" title="Download PDF invoice">${icon("download")}<span>Invoice PDF</span></a>` : ""}`;
+          </div>`;
         showThumbnail(card.querySelector(".order-art"));
         container.append(card);
         if (location.hash === "#orders" && order.id === selectedOrder) {
+          selectedOrder = null;
           card.querySelector("details").open = true;
           card.querySelector("summary").focus({ preventScroll: true });
           card.scrollIntoView({ block: "nearest" });
         }
       }
+      syncInvoices();
+      if (first && renderedFilter !== statusFilter) {
+        renderedFilter = statusFilter;
+        scope.motion.enter(container, "order-results");
+      }
+      initialized = true;
       more.hidden = !result.hasMore;
       more.textContent = "Load more orders";
       page++;
     } catch (error) {
+      if (signal.aborted) return;
       if (!scope.disposed && error.status === 401) {
         scope.navigate("/login/?next=/account/");
         return;
@@ -172,15 +280,16 @@ export function initializeAccountData(scope) {
         notify(error.message, "error", "account-orders");
         more.hidden = false;
         more.textContent = "Try again";
-        if (page === 1) {
-          recent.innerHTML = `<div class="recent-empty"><p>Couldn’t load your order.</p><button type="button" class="dashboard-link" data-order-retry>Try again</button></div>`;
+        if (first) {
+          if (!initialized)
+            recent.innerHTML = `<div class="recent-empty"><p>Couldn’t load your order.</p><button type="button" class="dashboard-link" data-order-retry>Try again</button></div>`;
           container.textContent =
             "Your purchase history is temporarily unavailable.";
         }
       }
     } finally {
-      loading = false;
-      if (!scope.disposed) {
+      if (!scope.disposed && !signal.aborted) {
+        container.setAttribute("aria-busy", "false");
         more.disabled = false;
         if (first) recent.setAttribute("aria-busy", "false");
       }

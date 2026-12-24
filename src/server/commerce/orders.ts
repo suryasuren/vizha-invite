@@ -274,14 +274,35 @@ export async function checkoutRecoveryOrder(pool: Pool, userId: string) {
   return rows[0]?.provider_order_id ?? null;
 }
 
-export async function purchaseHistory(pool: Pool, userId: string, page = 1) {
+export async function purchaseHistory(
+  pool: Pool,
+  userId: string,
+  page = 1,
+  { status = "all", q = "" } = {},
+) {
   const ledger = (
     await pool.query(
       "SELECT to_regclass('public.payment_refunds') IS NOT NULL AS ready",
     )
   ).rows[0].ready;
+  // Count the same search results across tabs, even when the selected page is empty.
   const { rows } = await pool.query(
-    `SELECT ${
+    `WITH matches AS (
+      SELECT o.id, o.created_at, o.status FROM orders o
+      WHERE o.user_id=$1 AND ($3='' OR strpos(lower(o.provider_order_id),lower($3))>0
+        OR EXISTS (SELECT 1 FROM order_items i WHERE i.order_id=o.id
+          AND strpos(lower(i.product_name),lower($3))>0))
+    ), totals AS (
+      SELECT jsonb_build_object(
+        'all',count(*), 'paid',count(*) FILTER (WHERE status='paid'),
+        'failed',count(*) FILTER (WHERE status='failed'),
+        'cancelled',count(*) FILTER (WHERE status='cancelled')
+      ) AS counts FROM matches
+    ), selected AS (
+      SELECT id FROM matches WHERE $4='all' OR status=$4
+      ORDER BY created_at DESC,id DESC LIMIT 21 OFFSET $2
+    )
+    SELECT totals.counts, ${
       ledger
         ? `coalesce((SELECT jsonb_agg(jsonb_build_object('id',r.id,'amount',r.amount,'status',r.status,'bank',r.bank) ORDER BY r.created DESC)
       FROM (SELECT f.id,f.amount,f.status,f.bank_reference AS bank,f.initiated_at AS created FROM payment_refunds f JOIN payments p ON p.provider_payment_id=f.payment_id WHERE p.order_id=o.id
@@ -290,8 +311,12 @@ export async function purchaseHistory(pool: Pool, userId: string, page = 1) {
     } o.id,o.provider_order_id AS "orderId",o.mode,o.status,o.currency,o.amount,o.subtotal,o.discount,o.tax,o.created_at AS "createdAt",o.paid_at AS "paidAt",
   coalesce((SELECT jsonb_agg(jsonb_build_object('paymentId',p.provider_payment_id,'method',p.method,'amount',p.amount,'status',p.status,'refundedAmount',p.refunded_amount,'verifiedAt',p.verified_at) ORDER BY p.verified_at DESC) FROM payments p WHERE p.order_id=o.id),'[]'::jsonb) AS payments,
   coalesce((SELECT jsonb_agg(jsonb_build_object('name',i.product_name,'productId',i.product_id)) FROM order_items i WHERE i.order_id=o.id),'[]'::jsonb) AS items
-  FROM orders o WHERE o.user_id=$1 ORDER BY o.created_at DESC,o.id DESC LIMIT 21 OFFSET $2`,
-    [userId, (page - 1) * 20],
+  FROM totals LEFT JOIN selected ON true LEFT JOIN orders o ON o.id=selected.id
+  ORDER BY o.created_at DESC,o.id DESC`,
+    [userId, (page - 1) * 20, q, status],
   );
-  return { orders: rows.slice(0, 20), page, hasMore: rows.length > 20 };
+  const counts = rows[0].counts;
+  const orders = rows[0].id ? rows.slice(0, 20) : [];
+  for (const order of orders) delete order.counts;
+  return { orders, counts, page, hasMore: rows.length > 20 };
 }

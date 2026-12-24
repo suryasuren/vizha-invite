@@ -212,7 +212,7 @@ export async function rehearsePagination(
     for (const page of [1, 25, 10000]) {
       const plan = await client.query(
         `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${sql}`,
-        [owners[0], (page - 1) * 20],
+        [owners[0], (page - 1) * 20, "", "all"],
       );
       plans.push({
         query: "purchaseHistory",

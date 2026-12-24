@@ -1,3 +1,4 @@
+import { invoiceDisposition } from "@/lib/invoice-filename.js";
 import { observed } from "@/server/observability-next";
 import { requireUser } from "@/server/auth/authorization";
 import {
@@ -30,7 +31,10 @@ export const GET = observed(
         headers: {
           ...privateHeaders,
           "Content-Type": "application/pdf",
-          "Content-Disposition": `attachment; filename="Vizha-${invoiceNumber(order.id)}.pdf"`,
+          "Content-Disposition": invoiceDisposition(
+            order.items,
+            invoiceNumber(order.id),
+          ),
           "Content-Length": String(pdf.byteLength),
         },
       });

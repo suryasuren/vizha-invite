@@ -88,6 +88,27 @@ for (const [
       description:
         "Single decimal value only; no leading zero, sign, whitespace or duplicate parameter. Fixed page size: 50 catalogue, 20 orders. hasMore uses one lookahead row. Stable ordering within a read; offset pages can shift under concurrent changes.",
     });
+  if (operationId === "orders")
+    parameters.push(
+      {
+        name: "q",
+        in: "query",
+        schema: { type: "string", maxLength: 100 },
+        description:
+          "Case-insensitive literal substring of the order ID or any purchased design name. Counts cover all matching pages before status filtering.",
+      },
+      {
+        name: "status",
+        in: "query",
+        schema: {
+          type: "string",
+          enum: ["all", "paid", "failed", "cancelled"],
+          default: "all",
+        },
+        description:
+          "Filter by recorded order status. Duplicate parameters are rejected.",
+      },
+    );
   if (operationId === "catalogue")
     parameters.push({
       name: "category",

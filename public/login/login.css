@@ -91,14 +91,12 @@ body[data-page="login"] .login-submit[aria-busy="true"] { background: linear-gra
 .login-trust-note svg { width: 16px; height: 16px; color: #353b3e; }
 .login-caption { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0 8px; margin-top: 10px; color: #6b6c70; font-size: 11px; }
 .login-caption button { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--login-accent); font-size: 12px; font-weight: 700; }
-.login-caption button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .login-caption svg { width: 16px; height: 16px; }
 .login-page .login-field-error { color: #a3263e; font-size: 12px; margin-top: 9px; }
 .login-page .login-field-hint { color: var(--login-muted); font-size: 12px; margin-top: 10px; }
 .login-verification-address { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin-top: 17px; font-size: 13px; }
 .login-verification-address > span { min-width: 0; overflow-wrap: anywhere; }
 .login-page :is(.login-verification-address button, .login-resend button, .login-restart) { min-height: 44px; padding: 8px 0; border: 0; background: none; color: var(--login-accent); font-size: 12px; font-weight: 600; }
-.login-page :is(.login-verification-address button, .login-resend button, .login-restart):hover { text-decoration: underline; text-underline-offset: 4px; }
 .login-page .login-code-note { padding: 12px 15px; margin-top: 10px; background: #f3e2e5; color: #61424d; border-radius: 12px; font-size: 12px; line-height: 1.8; }
 .login-code-note strong { color: var(--login-accent); letter-spacing: 2px; white-space: nowrap; }
 .login-page #code-form { margin-top: 24px; }

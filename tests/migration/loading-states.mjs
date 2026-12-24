@@ -130,8 +130,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         });
         await page.locator("#panel-orders:not([hidden])").waitFor();
         assert.equal(
-          await page.locator("#account-orders .account-order-card").count(),
-          1,
+          await page
+            .locator("#account-orders .account-order-card:visible")
+            .count(),
+          width === 1440 ? 4 : 2,
         );
         orders.release();
         await page

@@ -393,7 +393,55 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
             await page
               .locator('[data-panel="profile"]')
               .waitFor({ state: "visible" });
+            await page.locator('[data-view="orders"]').click();
+            await page.locator('[data-order-filter="paid"]:enabled').waitFor();
+            const indicator = page.locator(".order-filter-indicator");
+            await indicator.waitFor();
+            const movement = await indicator.evaluate((pill) => {
+              const choose = (status) =>
+                document
+                  .querySelector(`[data-order-filter="${status}"]`)
+                  .click();
+              choose("cancelled");
+              const animation = pill.getAnimations()[0];
+              if (animation) {
+                animation.pause();
+                animation.currentTime = 80;
+              }
+              const middle = pill.getBoundingClientRect();
+              choose("paid");
+              const next = pill.getBoundingClientRect();
+              return {
+                count: pill.getAnimations().length,
+                jump: Math.abs(next.left - middle.left),
+              };
+            });
+            expectMotion(movement.count);
+            if (movement.count) assert(movement.jump < 1);
+            await page.locator('#account-orders[aria-busy="false"]').waitFor();
+            const aligned = async () => {
+              await page.waitForFunction(() => {
+                const pill = document.querySelector(".order-filter-indicator");
+                const selected = document.querySelector(
+                  '[data-order-filter][aria-pressed="true"]',
+                );
+                const a = pill.getBoundingClientRect();
+                const b = selected.getBoundingClientRect();
+                return (
+                  !pill.getAnimations().length &&
+                  ["x", "y", "width", "height"].every(
+                    (key) => Math.abs(a[key] - b[key]) < 1,
+                  )
+                );
+              });
+            };
+            await aligned();
+            await page.setViewportSize({ width: 320, height: 844 });
+            await page.locator('[data-order-filter="failed"]').click();
+            await aligned();
+            await page.locator('#account-orders[aria-busy="false"]').waitFor();
           } finally {
+            await page.setViewportSize({ width: 1440, height: 900 });
             await context.clearCookies();
           }
         },

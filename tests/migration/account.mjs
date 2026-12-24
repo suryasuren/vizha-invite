@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { authenticateTestContext } from "../helpers/test-auth.ts";
@@ -134,11 +134,39 @@ try {
     /No orders yet/,
   );
   const records = [];
+  const invitations = {
+    0: {
+      document: {
+        layers: [
+          { type: "text", label: "Bride name", text: "நிலா" },
+          { type: "text", label: "Groom father", text: "Raman" },
+          { type: "text", label: "Groom name", text: "Sample", hidden: true },
+        ],
+        pages: [
+          { layers: [{ type: "text", label: "Groom name", text: "அருண்" }] },
+        ],
+      },
+      basic: { people: ["Old", "Names"] },
+    },
+    2: {
+      basic: {
+        templateValues: { "p1-layer-14": "Arjun", "p1-layer-16": "Meera" },
+      },
+    },
+    3: { basic: { people: ["Kiran", "Priya"] } },
+    4: { basic: { templateValues: { "p1-layer-14": "Arjun" } } },
+  };
   for (const [status, name, age] of [
-    ["pending", "VI-01-0001", 1],
-    ["paid", "VI-01-0001", 0],
+    ["failed", "Reception", 5],
+    ["paid", "Traditional Wedding", 4],
+    ["paid", "Garden Ceremony", 3],
+    ["paid", "An exceptionally long wedding invitation design name", 2],
+    ["pending", "Wedding", 1],
+    ["paid", "Silk & Gold", 0],
   ]) {
-    const providerId = `order_${randomUUID().replaceAll("-", "")}`;
+    const providerId = `order_${randomUUID()
+      .replaceAll("-", "")
+      .slice(0, age === 0 ? 14 : 32)}`;
     const order = (
       await pool.query(
         `INSERT INTO orders(user_id,provider_order_id,receipt,mode,currency,subtotal,discount,tax,amount,billing_snapshot,status,paid_at,created_at)
@@ -163,7 +191,12 @@ try {
         order.id,
         randomUUID(),
         name,
-        JSON.stringify({ productCode: name, quantity: 1, unitAmount: 24900 }),
+        JSON.stringify({
+          ...invitations[age],
+          productCode: "VI-01-0001",
+          quantity: 1,
+          unitAmount: 24900,
+        }),
       ],
     );
     if (status === "paid") {
@@ -176,7 +209,7 @@ try {
       assert.equal(saved.items[0].tax, 4482);
       assert.equal(saved.items[0].amount, 29382);
     }
-    records.unshift({ ...order, status });
+    records.unshift({ ...order, status, providerId });
     if (status === "pending") {
       await page.reload();
       await page.locator("#recent-order .recent-view").waitFor();
@@ -207,6 +240,34 @@ try {
     await page.locator(".recent-download").getAttribute("href"),
     `/downloads/invoices/${records[0].id}/`,
   );
+  const invoicePath = `${base}/downloads/invoices/${records[0].id}/`;
+  const recentInvoice = page.locator(".recent-download");
+  const failedInvoice = Promise.withResolvers();
+  await page.route(
+    invoicePath,
+    async (route) => {
+      await failedInvoice.promise;
+      await route.fulfill({ status: 503, body: "Unavailable" });
+    },
+    { times: 1 },
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await recentInvoice.click();
+  assert.equal(await recentInvoice.getAttribute("aria-busy"), "true");
+  assert.equal(
+    await recentInvoice.evaluate(
+      (link) => getComputedStyle(link, "::before").animationName,
+    ),
+    "none",
+  );
+  failedInvoice.resolve();
+  await page
+    .getByText("Couldn’t download your invoice. Please try again.")
+    .waitFor();
+  assert.equal(await recentInvoice.getAttribute("aria-busy"), null);
+  assert(await recentInvoice.isEnabled());
+  await page.locator(".app-notification-close").click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.locator(".recent-view").click();
   await page.locator("#panel-orders details[open]").waitFor();
   await dashboard();
@@ -277,8 +338,73 @@ try {
     false,
   );
   await page.locator("[data-view=orders]").click();
-  await page.locator(".account-order-card").first().waitFor();
-  assert.equal(await page.locator(".account-order-card").count(), 2);
+  const cards = page.locator(".account-order-card");
+  const ready = () =>
+    page.locator('#account-orders[aria-busy="false"]').waitFor();
+  await ready();
+  assert.equal(await cards.count(), 6);
+  for (const query of [
+    "status=other",
+    "status=paid&status=failed",
+    "q=a&q=b",
+    "q=" + "a".repeat(101),
+  ]) {
+    assert.equal(
+      (await context.request.get(`${base}/api/orders/?${query}`)).status(),
+      400,
+    );
+  }
+  await page.getByRole("button", { name: "Paid (4)" }).click();
+  await ready();
+  assert.equal(await cards.count(), 4);
+  const search = page.locator("#order-search");
+  const searchStyle = () =>
+    search.evaluate((input) => {
+      const field = getComputedStyle(input.parentElement);
+      return {
+        border: field.borderColor,
+        width: field.borderWidth,
+        outline: field.outlineWidth,
+        innerOutline: getComputedStyle(input).outlineWidth,
+      };
+    });
+  const idle = await searchStyle();
+  await search.click();
+  assert.deepEqual(await searchStyle(), idle);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  assert(await search.evaluate((input) => input === document.activeElement));
+  const keyboard = await searchStyle();
+  assert.notEqual(keyboard.border, idle.border);
+  assert.equal(keyboard.width, "1px");
+  await search.fill("silk & GOLD");
+  await ready();
+  assert.equal(await cards.count(), 1);
+  assert.equal(await cards.locator("h3").innerText(), "Silk & Gold");
+  await search.fill(records[5].providerId);
+  await ready();
+  await page.getByText("No matching orders").waitFor();
+  await page.locator("#account-orders").screenshot({
+    path: `${directory}/orders-no-matches.png`,
+  });
+  await page.getByRole("button", { name: "Failed (1)" }).click();
+  await ready();
+  assert.equal(await cards.locator("h3").innerText(), "Reception");
+  await page.getByRole("button", { name: "Cancelled (0)" }).click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await ready();
+  assert.equal(await cards.count(), 6);
+  assert.equal(await search.inputValue(), "");
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async (value) => {
+      window.copiedOrder = value;
+    };
+  });
+  await cards.first().locator("[data-copy-order]").click();
+  assert.equal(
+    await page.evaluate(() => window.copiedOrder),
+    records[0].providerId,
+  );
   await page.waitForFunction(
     () =>
       document.querySelector("#account-orders .order-art img")?.naturalWidth >
@@ -286,17 +412,71 @@ try {
   );
   assert.equal(
     await page.locator(".account-order-card a[download]").count(),
-    1,
+    4,
   );
+  const invoiceButton = cards.first().locator("a[download]");
+  const toggle = cards.first().locator("summary");
+  await toggle.click({ clickCount: 3 });
+  assert.equal(await toggle.innerText(), "Hide details");
+  assert.equal(await page.evaluate(() => window.getSelection().toString()), "");
+  const orderId = cards.first().locator(".order-details dd").first();
+  await orderId.dblclick({ position: { x: 12, y: 10 } });
+  assert.equal(
+    await page.evaluate(() => window.getSelection().toString().trim()),
+    records[0].providerId,
+  );
+  await toggle.click();
+  assert.equal(await toggle.innerText(), "View details");
+  const invoiceGate = Promise.withResolvers();
+  let invoiceRequests = 0;
+  await page.route(invoicePath, async (route) => {
+    invoiceRequests++;
+    await invoiceGate.promise;
+    await route.continue();
+  });
+  const beforeDownload = await invoiceButton.boundingBox();
   const downloadEvent = page.waitForEvent("download");
-  await page.locator(".account-order-card a[download]").click();
+  await invoiceButton.click();
+  assert.equal(await invoiceButton.getAttribute("aria-busy"), "true");
+  assert.equal(await invoiceButton.getAttribute("aria-disabled"), "true");
+  assert.equal(
+    await invoiceButton.evaluate(
+      (link) => getComputedStyle(link, "::before").animationName,
+    ),
+    "vz-preview-loading",
+  );
+  assert.equal(await cards.locator('[download][aria-busy="true"]').count(), 1);
+  assert.deepEqual(await invoiceButton.boundingBox(), beforeDownload);
+  await invoiceButton.evaluate((link) => link.click());
+  await invoiceButton.screenshot({ path: `${directory}/invoice-pending.png` });
+  assert(
+    await invoiceButton.evaluate(async (link) => {
+      const position = () =>
+        getComputedStyle(link, "::before").backgroundPosition;
+      const start = position();
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      return position() !== start;
+    }),
+    "The invoice shimmer should move while the request is pending",
+  );
+  invoiceGate.resolve();
   const download = await downloadEvent;
+  await page.unroute(invoicePath);
+  assert.equal(invoiceRequests, 1);
+  assert.equal(await invoiceButton.getAttribute("aria-busy"), null);
+  assert(await invoiceButton.isEnabled());
+  assert.deepEqual(await invoiceButton.boundingBox(), beforeDownload);
   const number = invoiceNumber(records[0].id);
   assert.match(number, /^INV-[0-9A-Z]{5}(-[0-9A-Z]{5}){4}$/);
-  assert.equal(download.suggestedFilename(), `Vizha-${number}.pdf`);
+  assert.equal(
+    download.suggestedFilename(),
+    `அருண் & நிலா - Vizha Invoice - ${number}.pdf`,
+  );
   assert.equal(await page.locator("#account-orders details[open]").count(), 0);
   assert.equal(await download.failure(), null);
   await download.saveAs(`${directory}/invoice.pdf`);
+  assertSinglePage(await readFile(`${directory}/invoice.pdf`));
   const invoice = await context.request.get(
     `${base}/downloads/invoices/${records[0].id}/`,
   );
@@ -304,6 +484,21 @@ try {
   assert.equal(invoice.headers()["content-type"], "application/pdf");
   assert.match(invoice.headers()["cache-control"], /no-store/);
   assertSinglePage(await invoice.body());
+  for (const [index, title] of [
+    [2, "Arjun & Meera"],
+    [3, "Kiran & Priya"],
+    [4, "Traditional Wedding"],
+  ]) {
+    const { id } = records[index];
+    const response = await context.request.get(
+      `${base}/downloads/invoices/${id}/`,
+    );
+    assert.equal(response.status(), 200);
+    assert.equal(
+      response.headers()["content-disposition"],
+      `attachment; filename="${title} - Vizha Invoice - ${invoiceNumber(id)}.pdf"`,
+    );
+  }
   assert.equal(
     (
       await context.request.get(`${base}/downloads/invoices/${records[1].id}/`)
@@ -380,8 +575,59 @@ try {
       paidOrder.orderId,
     ),
   );
+  const historyGate = Promise.withResolvers();
+  await page.route(
+    "**/api/orders/?**",
+    async (route) => {
+      await historyGate.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.goto(`${base}/account/#orders`);
-  await page.locator(".account-order-card").first().waitFor();
+  await page
+    .locator("#account-orders .order-art.vz-skeleton-block")
+    .first()
+    .waitFor();
+  const loadingSizes = new Map();
+  const visibleCards = page.locator(
+    "#account-orders .account-order-card:visible",
+  );
+  for (const [width, count] of [
+    [320, 2],
+    [390, 2],
+    [768, 2],
+    [940, 3],
+    [1440, 4],
+  ]) {
+    await page.setViewportSize({ width, height: 1000 });
+    assert.equal(
+      await visibleCards.count(),
+      count,
+      `Order placeholders at ${width}px`,
+    );
+    loadingSizes.set(width, await visibleCards.first().boundingBox());
+    if (width === 390 || width === 1440)
+      await page.locator("#account-orders").screenshot({
+        path: `${directory}/orders-loading-${width}.png`,
+      });
+  }
+  historyGate.resolve();
+  await ready();
+  assert.equal(
+    await page.locator("#account-orders .vz-skeleton-block").count(),
+    0,
+  );
+  for (const [width, placeholder] of loadingSizes) {
+    await page.setViewportSize({ width, height: 1000 });
+    const rendered = await cards.first().boundingBox();
+    for (const dimension of ["width", "height"]) {
+      assert(
+        Math.abs(placeholder[dimension] - rendered[dimension]) < 1,
+        `At ${width}px, order card ${dimension} changed from ${placeholder[dimension]} to ${rendered[dimension]}`,
+      );
+    }
+  }
   await page.locator(".saved-trigger").click();
   await page.locator(".shortlist-empty").waitFor();
   assert.equal(await page.locator("#saved-collection").isVisible(), false);
@@ -428,7 +674,7 @@ try {
     path: `${directory}/saved-desktop.png`,
     fullPage: true,
   });
-  for (const width of [1920, 1440, 1280, 768, 390, 320]) {
+  for (const width of [1920, 1440, 1280, 940, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const view of ["profile", "orders", "saved"]) {
       await dashboard();
@@ -444,13 +690,34 @@ try {
       if (view === "orders") {
         const paid = page.locator(".account-order-card").first();
         const summary = paid.locator("summary");
+        assert.equal(await paid.locator(".order-status").innerText(), "Paid");
+        assert.doesNotMatch(await paid.innerText(), /1 invitation|\bTest\b/);
+        const amount = paid.locator(".order-amount strong");
+        assert.equal(await amount.innerText(), "₹293.82");
         assert.equal(
-          await summary.locator(".order-status").innerText(),
-          "Paid",
+          await amount.evaluate((node) => getComputedStyle(node).fontSize),
+          "12px",
         );
-        assert.match(await summary.innerText(), /No money charged/);
+        assert.equal(await summary.innerText(), "View details");
+        assert.equal(
+          await page
+            .locator("#account-orders")
+            .evaluate(
+              (grid) =>
+                getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+            ),
+          width >= 1200 ? 4 : width >= 940 ? 3 : width >= 768 ? 2 : 1,
+        );
         assert(
-          (await summary.boundingBox()).height <= (width <= 660 ? 175 : 130),
+          await cards.evaluateAll((elements) =>
+            elements.every((card) => {
+              const metadata = card.querySelector(".order-meta");
+              return (
+                card.scrollWidth <= card.clientWidth &&
+                metadata.getBoundingClientRect().height < 50
+              );
+            }),
+          ),
         );
         await summary.focus();
         await page.keyboard.press("Enter");
@@ -460,6 +727,7 @@ try {
           ),
         );
         assert.match(await paid.innerText(), /Payment ID\s+pay_/);
+        assert.match(await paid.innerText(), /No money charged/);
         assert.equal(
           await paid.evaluate((card) => card.scrollWidth <= card.clientWidth),
           true,
@@ -470,6 +738,9 @@ try {
           });
         await page.keyboard.press("Enter");
         await summary.blur();
+        await page.evaluate(() =>
+          window.scrollTo({ top: 0, behavior: "instant" }),
+        );
       }
       await page.screenshot({
         path: `${directory}/${view}-${width}.png`,

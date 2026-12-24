@@ -7,6 +7,24 @@ import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { checkoutStates } from "@/features/cart/checkout-options.js";
 
 const symbols: Record<string, React.ReactNode> = {
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="7" />
+      <path d="m16 16 5 5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="7" y="7" width="13" height="14" rx="2" />
+      <path d="M16 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4" />
+    </>
+  ),
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
   heart: (
     <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
@@ -339,7 +357,45 @@ export function AccountView({
             aria-labelledby="page-title"
             hidden
           >
-            <div id="account-orders" aria-live="polite">
+            <div className="order-tools">
+              <div
+                className="order-filters"
+                role="group"
+                aria-label="Filter by order status"
+              >
+                {Object.entries({
+                  all: "All orders",
+                  paid: "Paid",
+                  failed: "Failed",
+                  cancelled: "Cancelled",
+                }).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    data-order-filter={value}
+                    aria-pressed={value === "all"}
+                    aria-controls="account-orders"
+                    disabled
+                  >
+                    {label} <span>(…)</span>
+                  </button>
+                ))}
+              </div>
+              <label className="order-search">
+                <Icon name="search" />
+                <input
+                  id="order-search"
+                  type="search"
+                  placeholder="Search by order ID or design name"
+                  aria-label="Search by order ID or design name"
+                  aria-controls="account-orders"
+                  autoComplete="off"
+                  maxLength={100}
+                  disabled
+                />
+              </label>
+            </div>
+            <div id="account-orders" aria-live="polite" aria-busy="true">
               <LoadingSkeleton kind="orders" />
             </div>
             <button
@@ -353,7 +409,7 @@ export function AccountView({
             <p className="account-footnote">
               <Icon name="lock" />
               {environment === "staging"
-                ? "Test orders are marked clearly. No real money is charged."
+                ? "No real money is charged for test orders."
                 : "Your payment details and invoices, securely kept together."}
             </p>
           </section>

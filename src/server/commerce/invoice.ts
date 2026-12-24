@@ -6,6 +6,8 @@ import { BackendError } from "../environment";
 type InvoiceItem = {
   name: string;
   code: string | null;
+  nameFields?: { label: string; text: string | null }[] | null;
+  people?: string[] | null;
   quantity: number | null;
   unitAmount: number | null;
   discount?: number | null;
@@ -59,14 +61,30 @@ export async function invoiceOrder(
 ): Promise<InvoiceOrder> {
   if (!orderUUID.test(id))
     throw new BackendError("Invoice not found.", 404, "NOT_FOUND");
+  // Keep artwork out of the invoice query result. For pre-snapshot templates,
+  // use the original revision only to map saved wording to layer labels.
   const { rows } = await pool.query<InvoiceOrder>(
     `SELECT o.id,o.provider_order_id AS "orderId",o.mode,o.status,o.currency,o.subtotal,o.discount,o.tax,o.amount,
       o.created_at AS "createdAt",o.paid_at AS "paidAt",o.billing_snapshot AS billing,
       coalesce((SELECT jsonb_agg(jsonb_build_object('name',i.product_name,'code',coalesce(i.snapshot->>'productCode', f.product_code),
+        'people',CASE WHEN doc IS NULL THEN i.snapshot#>'{basic,people}' END,
+        'nameFields',(SELECT jsonb_agg(jsonb_build_object('label',layer->>'label',
+          'text',CASE WHEN frozen IS NOT NULL THEN layer->>'text'
+            ELSE wording->>(layer->>'id') END) ORDER BY position)
+          FROM jsonb_array_elements(jsonb_path_query_array(doc,'$.layers[*]') ||
+            jsonb_path_query_array(doc,'$.pages[*].layers[*]')) WITH ORDINALITY AS fields(layer,position)
+          WHERE layer->>'type'='text' AND layer->>'hidden' IS DISTINCT FROM 'true'
+            AND layer->>'label' ~* '(groom|bride)'),
         'quantity',coalesce(to_jsonb(f.quantity),i.snapshot->'quantity'),
         'unitAmount',coalesce(to_jsonb(f.unit_amount),i.snapshot->'unitAmount'),
         'discount',f.discount,'tax',f.tax,'amount',f.amount) ORDER BY i.source_item_id)
-        FROM order_items i LEFT JOIN order_item_financials f ON f.order_item_id=i.id WHERE i.order_id=o.id),'[]'::jsonb) AS items,
+        FROM order_items i LEFT JOIN order_item_financials f ON f.order_item_id=i.id
+        CROSS JOIN LATERAL (SELECT nullif(i.snapshot->'document','null'::jsonb) AS frozen,
+          i.snapshot#>'{basic,templateValues}' AS wording) saved
+        LEFT JOIN product_template_revisions r ON frozen IS NULL AND jsonb_typeof(wording)='object'
+          AND r.revision='legacy-v1' AND r.product_id=(SELECT id FROM products WHERE legacy_design_id=i.product_id)
+        CROSS JOIN LATERAL (SELECT coalesce(frozen,r.document) AS doc) invitation
+        WHERE i.order_id=o.id),'[]'::jsonb) AS items,
       coalesce((SELECT jsonb_agg(jsonb_build_object('paymentId',p.provider_payment_id,'method',p.method,'refundedAmount',p.refunded_amount) ORDER BY p.verified_at)
         FROM payments p WHERE p.order_id=o.id AND p.status IN ('captured','refunded')),'[]'::jsonb) AS payments
     FROM orders o WHERE o.id=$1 AND o.user_id=$2 AND o.status IN ('paid','refunded')`,

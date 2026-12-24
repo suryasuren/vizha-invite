@@ -54,7 +54,12 @@ export class ViewMotion {
     };
   }
 
-  move(element: HTMLElement, from: string, group: string) {
+  move(
+    element: HTMLElement,
+    from: string,
+    group: string,
+    timing = { duration: 200, easing: "ease-out" },
+  ) {
     this.cancel(group);
     if (
       this.disposed ||
@@ -65,7 +70,7 @@ export class ViewMotion {
       return;
     const animation = element.animate(
       [{ transform: from }, { transform: "none" }],
-      { duration: 200, easing: "ease-out" },
+      timing,
     );
     animation.id = "vizha-tab-indicator";
     this.active.set(group, { element, animation });

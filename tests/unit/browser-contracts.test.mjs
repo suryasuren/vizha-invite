@@ -8,7 +8,17 @@ import { requestJSON } from "../../src/lib/browser/http.js";
 test("browser and server contracts agree on required fields, types and bounded arrays", () => {
   const cases = [
     ["/api/session/", "GET", "session", { user: null }],
-    ["/api/orders/", "GET", "orders", { page: 1, hasMore: false, orders: [] }],
+    [
+      "/api/orders/",
+      "GET",
+      "orders",
+      {
+        page: 1,
+        hasMore: false,
+        orders: [],
+        counts: { all: 0, paid: 0, failed: 0, cancelled: 0 },
+      },
+    ],
     [
       "/api/storefront/catalogue/",
       "GET",

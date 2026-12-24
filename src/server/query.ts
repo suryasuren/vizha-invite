@@ -15,6 +15,18 @@ export function pageParameter(params: URLSearchParams) {
   return Number(value);
 }
 
+export function orderParameters(params: URLSearchParams) {
+  const status = singleParameter(params, "status") ?? "all";
+  const q = singleParameter(params, "q") ?? "";
+  if (
+    !["all", "paid", "failed", "cancelled"].includes(status) ||
+    q.length > 100 ||
+    q.includes("\0")
+  )
+    throw new BackendError("Invalid order filter.", 400, "INVALID_QUERY");
+  return { page: pageParameter(params), status, q: q.trim() };
+}
+
 export function categoryParameter(params: URLSearchParams) {
   const value = singleParameter(params, "category");
   if (value === undefined) return undefined;

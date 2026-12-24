@@ -403,6 +403,19 @@ const validators = {
     value["page"] >= 1 &&
     value["page"] <= 10000 &&
     typeof value["hasMore"] === "boolean" &&
+    isObject(value["counts"]) &&
+    Number.isSafeInteger(value["counts"]["all"]) &&
+    value["counts"]["all"] >= 0 &&
+    value["counts"]["all"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["paid"]) &&
+    value["counts"]["paid"] >= 0 &&
+    value["counts"]["paid"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["failed"]) &&
+    value["counts"]["failed"] >= 0 &&
+    value["counts"]["failed"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["cancelled"]) &&
+    value["counts"]["cancelled"] >= 0 &&
+    value["counts"]["cancelled"] <= 9007199254740991 &&
     Array.isArray(value["orders"]) &&
     value["orders"].length <= 20 &&
     value["orders"].every(

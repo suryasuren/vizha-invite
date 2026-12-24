@@ -93,6 +93,12 @@ test("offset pagination has bounded pages, deterministic ties, correct lookahead
     assert.equal(history.hasMore, true);
     assert.equal(next.orders.length, 1);
     assert.equal(next.hasMore, false);
+    assert.deepEqual(next.counts, {
+      all: 21,
+      paid: 0,
+      failed: 0,
+      cancelled: 0,
+    });
     assert.equal(
       new Set([...history.orders, ...next.orders].map((row) => row.id)).size,
       21,
@@ -104,6 +110,35 @@ test("offset pagination has bounded pages, deterministic ties, correct lookahead
       (await contractJSON("orders", history).json()).orders.length,
       20,
     );
+    const last = next.orders[0];
+    await client.query("UPDATE orders SET status='failed' WHERE id=$1", [
+      last.id,
+    ]);
+    await client.query(
+      `INSERT INTO order_items(order_id,source_item_id,product_id,product_name,snapshot)
+       VALUES ($1,'first',1,'Silk & Gold','{}'), ($1,'second',1,'Wedding 100%','{}')`,
+      [last.id],
+    );
+    for (const q of ["WEDDING", "%", last.orderId.toUpperCase()]) {
+      const result = await purchaseHistory(db, owner, 1, {
+        q,
+        status: "failed",
+      });
+      assert.deepEqual(
+        result.orders.map((row) => row.id),
+        [last.id],
+      );
+      assert.deepEqual(result.counts, {
+        all: 1,
+        failed: 1,
+        paid: 0,
+        cancelled: 0,
+      });
+      assert.equal((await purchaseHistory(db, other, 1, { q })).counts.all, 0);
+      const empty = await purchaseHistory(db, owner, 1, { q, status: "paid" });
+      assert.deepEqual(empty.orders, []);
+      assert.deepEqual(empty.counts, result.counts);
+    }
   } finally {
     await client.query("ROLLBACK");
     client.release();

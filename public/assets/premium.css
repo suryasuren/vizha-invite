@@ -625,7 +625,6 @@ body[data-page] .sv-info h3 {margin:0;font:800 clamp(17px,2vw,20px)/1.3 var(--he
 }
 .sv-remove {width:44px;flex:none;padding:0;color:var(--sv-wine)}
 .sv-share,.sv-browse {padding:0;color:var(--sv-wine);border:0;background:none}
-.sv-browse:hover,.sv-share:hover {text-decoration:underline}
 .sv-primary {border:0;color:white;background:linear-gradient(105deg,#76142e,#a11b42);box-shadow:0 5px 12px #6a16280d}
 .sv-primary:hover {background:var(--maroon-dark)}
 .sv-ghost:hover,.sv-remove:hover {background:var(--maroon-tint);color:var(--sv-wine)}

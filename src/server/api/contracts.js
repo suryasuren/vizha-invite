@@ -303,6 +303,12 @@ export const responseSchemas = {
   orders: object({
     page,
     hasMore: z.boolean(),
+    counts: object({
+      all: z.number().int().nonnegative(),
+      paid: z.number().int().nonnegative(),
+      failed: z.number().int().nonnegative(),
+      cancelled: z.number().int().nonnegative(),
+    }),
     orders: z
       .array(
         object({

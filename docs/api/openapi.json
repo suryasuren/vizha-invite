@@ -4389,6 +4389,30 @@
               "default": 1
             },
             "description": "Single decimal value only; no leading zero, sign, whitespace or duplicate parameter. Fixed page size: 50 catalogue, 20 orders. hasMore uses one lookahead row. Stable ordering within a read; offset pages can shift under concurrent changes."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Case-insensitive literal substring of the order ID or any purchased design name. Counts cover all matching pages before status filtering."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "paid",
+                "failed",
+                "cancelled"
+              ],
+              "default": "all"
+            },
+            "description": "Filter by recorded order status. Duplicate parameters are rejected."
           }
         ],
         "responses": {
@@ -7745,6 +7769,38 @@
           "hasMore": {
             "type": "boolean"
           },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "all": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "paid": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "all",
+              "paid",
+              "failed",
+              "cancelled"
+            ],
+            "additionalProperties": false
+          },
           "orders": {
             "maxItems": 20,
             "type": "array",
@@ -7942,6 +7998,7 @@
         "required": [
           "page",
           "hasMore",
+          "counts",
           "orders"
         ],
         "additionalProperties": false
