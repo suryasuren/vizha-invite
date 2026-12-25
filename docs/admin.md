@@ -2,11 +2,13 @@
 
 Start the existing app with `npm run dev`, then open <http://127.0.0.1:5173/admin/login/>. Sign in using an approved admin email and its verification code. No default password is created.
 
-Open **E Invite Templates** to manage artwork. Select **Add template**, provide a name, INR price, category and a PSD up to 300 MiB, then save. The template appears as a private draft. Search/filter the table and download the original source. Retry in the dialog, or after a refresh choose **Add template** and select the same PSD. The file digest restores your own upload details and skips saved parts. Closing the dialog preserves the upload. **Discard upload** applies only to unfinished work. A saved draft requires explicit **Delete template** confirmation.
+Open **E Invite Templates** at `/admin/` to browse, search and filter designs. With Upload access, choose **Add template**, enter the name, INR price and category, and select a PSD up to 300 MiB. Saving creates a private draft. Retry in the dialog or select the same PSD after a refresh to resume your own upload. The file digest identifies saved parts. Closing the dialog preserves progress. **Discard upload** applies to unfinished work. Only owners can download original PSDs or confirm **Delete template** on a saved draft.
+
+**Video Template** and **Web Invite Template** currently show “Coming soon”. Use the [video authoring checklist](standards/video-template-v1/AUTHORING.md) to prepare new masters. The upload workflow above applies to PSDs only.
 
 ## Role Management
 
-Configured owners can open **Role Management** in the admin sidebar, choose **Invite member**, enter an email and select any combination of permissions. Leave all boxes clear for read-only access. Use **Edit access** to change permissions or the member menu to remove access. Changes affect the next server request, including for an existing session. Reload an open workspace to refresh its controls.
+Configured owners can open **Role Management** at `/admin/roles/` in the sidebar, choose **Invite member**, enter an email and select any combination of permissions. Leave all boxes clear for read-only access. Use **Edit access** to change permissions or the member menu to remove access. Changes affect the next server request, including for an existing session. Reload an open workspace to refresh its controls.
 
 | Access          | Allowed actions                                                                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -63,7 +65,7 @@ Runtime code: `src/features/admin`, `src/app/admin`, `src/app/api/admin`, `src/s
 - Browser captures at 1440/768/390 pixels plus 320/1920 library checks reported no horizontal overflow or automatic WCAG A/AA violations. This is not a full accessibility certification or production performance result.
 - Staging migration `011_admin_templates.sql` was applied with database identity verification. The initial admin is configured in ignored local environment settings; OTP sender/recipient configuration was checked without sending mail.
 - Full-repository `format:check` reports six untouched files: `checkout-details-dialog.css`, `studio-document-model.js`, `studio-export.js`, `loading-skeleton.js`, `style-bundles.json`, and `tests/performance/audit.mjs`. New admin files pass formatting checks.
-- Generated browser evidence is in ignored `performance-results/admin/`; the design review is in `.taste-skill/admin/review.md`.
+- Generated browser evidence is in ignored `performance-results/admin/`. The [original design review](https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/.taste-skill/admin/review.md) is preserved in Git history.
 
 Hosted storage credentials, bucket privacy and actual mail delivery remain deployment checks. No production deployment was performed.
 
@@ -76,7 +78,7 @@ Hosted storage credentials, bucket privacy and actual mail delivery remain deplo
 5. Loopback Staging without a bucket uses `.local/private-template-files`. Back it up with database metadata. This fallback is disabled on hosted and non-loopback environments. Do not switch storage for existing records without a verified migration.
 6. Run the checks in [application QA standards](standards/TESTING_AND_QA_STANDARDS.md), build with `npm run build`, and deploy only when requested. Verify login, access denial, upload, list and download against the deployed artifact.
 
-Open `/admin/login/` for sign-in and `/admin/` for the template library. To change to the official email, replace the old address in the correct server allowlist and restart. Ensure the new address can receive OTP mail before removing the old one.
+To rotate an owner, add the new address to the environment’s owner list, check Staging mail eligibility where relevant and restart. Verify OTP sign-in and owner access before removing the previous address. Restart after the final change.
 
 ## Upload verification, 19 December 2026
 

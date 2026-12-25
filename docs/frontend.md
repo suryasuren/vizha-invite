@@ -48,7 +48,7 @@ Original stylesheets remain in `public/` and load in their original order for ea
 
 Original source artwork and dimensions are retained. Selected presentation images use responsive delivery; persisted invitation documents and full-resolution export sources remain intact. SVG symbols, shell components, dialogs, navigation and the footer are shared. Source artwork and previous design references live outside `public/`.
 
-Keep the CSS cascade, font files, responsive breakpoints and editor geometry unchanged unless a design change is explicitly requested. The studio header has a compact phone layout so Preview and Add to cart remain reachable at 320px without horizontal overflow.
+Follow the [visual preservation rule](standards/MASTER_ENGINEERING_STANDARDS.md#applying-overlapping-standards) for the CSS cascade, font files, responsive breakpoints and editor geometry. The studio header has a compact phone layout so Preview and Add to cart remain reachable at 320px without horizontal overflow.
 
 ## Data, privacy and security
 

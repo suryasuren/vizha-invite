@@ -1,0 +1,33 @@
+{
+  "fields": [
+    {
+      "id": "couple.groom",
+      "use": "personal",
+      "group": "Couple",
+      "label": "Groom’s name",
+      "sample": "Mathimaran",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "couple.bride",
+      "use": "personal",
+      "group": "Couple",
+      "label": "Bride’s name",
+      "sample": "Kayalvizhi",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "wedding.date",
+      "use": "personal",
+      "group": "Wedding",
+      "label": "Wedding date",
+      "sample": "2027-01-14",
+      "type": "date",
+      "required": true
+    }
+  ]
+}

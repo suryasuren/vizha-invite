@@ -11,7 +11,7 @@ Applies to the complete web application, database, public/private assets, webhoo
 | Authentication email            | Environment-specific secret/origin, verified sender, intended recipient policy and real delivery acceptance             |
 | Catalogue assets                | Approved public objects, compatible immutable revisions and tested cache/asset references                               |
 | Customer photos / paid archives | Private buckets, scoped reader/writer credentials, ownership/entitlement, expiry and lifecycle validation               |
-| Admin PSDs                      | Explicit admin allowlist, separate private source storage and upload/download integrity acceptance                      |
+| Admin PSDs                      | Configured owners, verified member permissions, private sources and upload/download integrity checks                    |
 | Payment integration             | Reviewed provider mode/merchant/secrets, durable encrypted recovery store, signed webhook route and reconciliation      |
 | Delivery worker                 | Explicit enablement, rendering runtime/fonts/assets, verified sender, encrypted payload keys and private archive access |
 | Schedulers/monitoring           | Webhook processing, cleanup, worker schedule, queue/availability/error alerts and operational ownership                 |
@@ -37,6 +37,8 @@ The existing Production guards require `APP_ENV=production`, appropriate `PRODUC
 Admin owners use `STAGING_ADMIN_EMAILS` / `PRODUCTION_ADMIN_EMAILS`. An empty owner list denies everyone. Apply migration 019 before enabling delegated template access through [Role Management](admin.md#role-management). Hosted sources use the corresponding `ADMIN_STORAGE_*` private bucket settings. Local loopback file storage is development-only. See [admin setup](admin.md) for replacing the initial email and exact module settings.
 
 Follow the existing [backend setup](backend/implementation-plan.md), [invitation publication](INVITATION-PUBLICATION.md), [webhook operations](production-engineering/webhook-operations.md), [payment recovery](production-engineering/payment-recovery.md) and [delivery recovery](production-engineering/delivery-recovery.md). Historical statements in those records must be checked against the current environment before acting.
+
+Use the [request logging guide](production-engineering/request-observability.md) to investigate failed smoke tests or customer reports by request ID. Check the [payment release gates](production-engineering/payment-operations.md) before activating payment operations.
 
 ## Rollback and recovery
 

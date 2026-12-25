@@ -699,7 +699,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -999,7 +999,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -1374,7 +1374,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -1749,7 +1749,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -2472,7 +2472,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -3195,7 +3195,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -3918,7 +3918,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -4288,7 +4288,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -4658,7 +4658,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -5028,7 +5028,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -5377,7 +5377,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -5726,7 +5726,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -6075,7 +6075,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -6424,7 +6424,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -6644,7 +6644,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -7569,14 +7569,14 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
       "id": 748,
       "topic": "Unit Testing",
       "state": "REVALIDATION PENDING",
-      "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+      "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
       "criteria": [
         "The actual package discovery command runs all 246 unit tests with zero failures, skips or TODOs on clean Ubuntu/Node 22 CI. Earlier Batch 1 counts remain historical evidence.",
         "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -7603,7 +7603,7 @@
         },
         {
           "kind": "scope-map",
-          "path": "docs/production-engineering/unit-testing.md",
+          "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
           "conclusion": "Documented"
         },
         {
@@ -7903,7 +7903,7 @@
           "id": 748,
           "topic": "Unit Testing",
           "state": "PRODUCTION IMPLEMENTATION COMPLETE",
-          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
           "criteria": [
             "The actual package discovery command runs 135 unit tests on clean Ubuntu/Node 22 CI, with 135 passes, zero failures, zero skips and zero TODOs.",
             "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -7930,7 +7930,7 @@
             },
             {
               "kind": "scope-map",
-              "path": "docs/production-engineering/unit-testing.md",
+              "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
               "conclusion": "Documented"
             }
           ],
@@ -8047,7 +8047,7 @@
           "id": 748,
           "topic": "Unit Testing",
           "state": "PRODUCTION IMPLEMENTATION COMPLETE",
-          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
           "criteria": [
             "The actual package discovery command runs 138 unit tests on clean Ubuntu/Node 22 CI, with 138 passes, zero failures, zero skips and zero TODOs.",
             "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -8074,7 +8074,7 @@
             },
             {
               "kind": "scope-map",
-              "path": "docs/production-engineering/unit-testing.md",
+              "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
               "conclusion": "Documented"
             },
             {
@@ -8205,7 +8205,7 @@
           "id": 748,
           "topic": "Unit Testing",
           "state": "PRODUCTION IMPLEMENTATION COMPLETE",
-          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
           "criteria": [
             "The actual package discovery command runs 140 unit tests on clean Ubuntu/Node 22 CI, with 140 passes, zero failures, zero skips and zero TODOs.",
             "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -8232,7 +8232,7 @@
             },
             {
               "kind": "scope-map",
-              "path": "docs/production-engineering/unit-testing.md",
+              "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
               "conclusion": "Documented"
             },
             {
@@ -8370,7 +8370,7 @@
           "id": 748,
           "topic": "Unit Testing",
           "state": "PRODUCTION IMPLEMENTATION COMPLETE",
-          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
           "criteria": [
             "The actual package discovery command runs 143 unit tests on clean Ubuntu/Node 22 CI, with 143 passes, zero failures, zero skips and zero TODOs.",
             "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -8397,7 +8397,7 @@
             },
             {
               "kind": "scope-map",
-              "path": "docs/production-engineering/unit-testing.md",
+              "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
               "conclusion": "Documented"
             },
             {
@@ -8546,7 +8546,7 @@
           "id": 748,
           "topic": "Unit Testing",
           "state": "PRODUCTION IMPLEMENTATION COMPLETE",
-          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
           "criteria": [
             "The actual package discovery command runs 143 unit tests on clean Ubuntu/Node 22 CI, with 143 passes, zero failures, zero skips and zero TODOs.",
             "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -8573,7 +8573,7 @@
             },
             {
               "kind": "scope-map",
-              "path": "docs/production-engineering/unit-testing.md",
+              "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
               "conclusion": "Documented"
             },
             {
@@ -8734,7 +8734,7 @@
           "id": 748,
           "topic": "Unit Testing",
           "state": "PRODUCTION IMPLEMENTATION COMPLETE",
-          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
           "criteria": [
             "The actual package discovery command runs 156 unit tests on clean Ubuntu/Node 22 CI, with 156 passes, zero failures, zero skips and zero TODOs.",
             "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -8761,7 +8761,7 @@
             },
             {
               "kind": "scope-map",
-              "path": "docs/production-engineering/unit-testing.md",
+              "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
               "conclusion": "Documented"
             },
             {
@@ -8942,7 +8942,7 @@
           "id": 748,
           "topic": "Unit Testing",
           "state": "PRODUCTION IMPLEMENTATION COMPLETE",
-          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in unit-testing.md; provider integration and overall release are separate controls.",
+          "scope": "Required isolated unit-test gate for current checkout, payment, delivery, browser-lifecycle and safety rules. Coverage map and limitations are documented in https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md; provider integration and overall release are separate controls.",
           "criteria": [
             "The actual package discovery command runs 179 unit tests locally with zero failures, skips or TODOs, and its clean Ubuntu/Node 22 CI step passes for the R2 cutover revision.",
             "Success, malformed input, concurrency, timeout, cancellation and partial-failure behavior are asserted across the documented critical domain controls.",
@@ -8969,7 +8969,7 @@
             },
             {
               "kind": "scope-map",
-              "path": "docs/production-engineering/unit-testing.md",
+              "url": "https://github.com/suryasuren/vizha-invite/blob/9f9376cc3099fde47fbfd759d2a5c74ebfad17cf/docs/production-engineering/unit-testing.md",
               "conclusion": "Documented"
             },
             {
@@ -9246,7 +9246,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -9615,7 +9615,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -9984,7 +9984,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -10490,7 +10490,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -10996,7 +10996,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -11644,7 +11644,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -12023,7 +12023,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -12402,7 +12402,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -12765,7 +12765,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -13224,7 +13224,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -13697,7 +13697,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -14160,7 +14160,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -14656,7 +14656,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -15149,7 +15149,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -15645,7 +15645,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -16141,7 +16141,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -16329,7 +16329,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -16517,7 +16517,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -16705,7 +16705,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -16893,7 +16893,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -17082,7 +17082,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -17270,7 +17270,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -17458,7 +17458,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -17646,7 +17646,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -17835,7 +17835,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18024,7 +18024,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18221,7 +18221,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18285,7 +18285,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18349,7 +18349,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18464,7 +18464,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18580,7 +18580,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18696,7 +18696,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18804,7 +18804,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18899,7 +18899,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -18993,7 +18993,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19089,7 +19089,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19196,7 +19196,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19315,7 +19315,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19414,7 +19414,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19510,7 +19510,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19636,7 +19636,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19725,7 +19725,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19816,7 +19816,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -19985,7 +19985,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20060,7 +20060,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20152,7 +20152,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20232,7 +20232,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20310,7 +20310,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20389,7 +20389,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20467,7 +20467,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20627,7 +20627,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20711,7 +20711,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20787,7 +20787,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20850,7 +20850,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     },
     {
@@ -20938,7 +20938,7 @@
         "checkedAt": "2026-12-04",
         "previousState": "PRODUCTION IMPLEMENTATION COMPLETE",
         "reason": "Recorded source digests no longer match the current source. Historical evidence and hashes are retained; current CI and item-specific acceptance are required.",
-        "reference": "application-audit-2026-12-04.md"
+        "reference": "https://github.com/suryasuren/vizha-invite/blob/94deb1324b4d92482a530fd6428b418c7861c36f/docs/production-engineering/application-audit-2026-12-04.md"
       }
     }
   ]

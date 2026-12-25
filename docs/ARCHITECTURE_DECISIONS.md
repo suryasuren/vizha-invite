@@ -4,13 +4,15 @@ Scope: the entire application. Entries record existing decisions and their trade
 
 ## ADR 001 — One modular Next.js application
 
-Recorded 4 December 2026. Keep the storefront, editor, account/cart and admin within the existing Next.js runtime. Route composition, feature UI, reusable browser services and server modules remain separated. Worker/operator execution has its own operational responsibilities. Top-level `frontend/`, `backend/` and `admin/` provide navigation guides; a physical multi-app migration is not implied by the documentation tree.
+Recorded 4 December 2026. Keep the storefront, editor, account/cart and admin within the existing Next.js runtime. Route composition, feature UI, reusable browser services and server modules remain separated. Worker/operator execution has its own operational responsibilities. The [frontend](frontend.md), [backend](backend/implementation-plan.md) and [admin](admin.md) guides cover the same application.
 
 This reuses identity, contracts, observability and deployment infrastructure. Shared changes can affect multiple journeys, so cross-feature regression checks remain necessary. Split deployables only when ownership/scaling requirements justify their added operational cost.
 
 ## ADR 002 — Verified sessions and explicit admin membership
 
-Reuse Better Auth email OTP and database sessions for customer identity. A separate server-side environment allowlist authorizes the first admin module. Client/profile state cannot grant a role. Membership is currently operator-managed, and storefront/admin share the browser session. A future role-management workflow requires an explicit audited design rather than weakening this boundary.
+The initial admin module shared the storefront’s verified Better Auth email session and relied on configured owners. Client profile data cannot grant a role.
+
+**25 December 2026 update.** Migration `019_admin_roles.sql` adds owner-managed grants and an audit log. Configured owners retain exclusive control of membership. A saved grant allows reading and selected upload, review or publish actions while an owner remains configured. Checking capabilities on each request adds a lookup for members and lets a revocation take effect during an existing session. See [Role Management](admin.md#role-management).
 
 ## ADR 003 — Source PSDs and published editor documents are distinct
 
@@ -85,3 +87,15 @@ Follow-up, same day: a single cart item write now creates and locks the cart in 
 ## ADR 020 — Real-visitor page speed goes to the server log
 
 Recorded 14 December 2026. The browser already measured Core Web Vitals but sent nothing, because no reporting address was configured, and lab Lighthouse runs could not show how fast the site is for real phones on Render. The root layout now names `/api/vitals/`, a same-origin endpoint that validates a strict schema and writes one anonymous `web_vitals` log line per reading (see request observability). It reduces pages to known routes and keeps no account, address or query string. Abuse control is an in-memory per-client and per-instance limit instead of the database rate limit: a reading is not worth a database round trip, and the base request wrapper is used so readings add no operations-storage writes. Alternatives considered: a third-party analytics service (rejected: privacy policy and an extra vendor) and storing readings in Postgres (deferred until log volume or retention proves insufficient). Lab result at the time (local, HTTP/2, simulated slow 4G): every budget passed except mobile LCP on `/` (2.73 s) and `/e-invitations/` (2.51 s), whose image is already small, AVIF, preloaded and high priority; changes that would alter the image or layout were not made. Verified with unit tests, a local browser run logging phone and desktop readings, and rejection checks (other origin 403, extra field 400, non-JSON 415, flood 429). Visible UI is unchanged.
+
+## Historical commit notes
+
+These five Staging commits share the title `updated`. Use the file summaries below for audits and rollback planning. Reverting application code leaves migrations 015 and 016 applied. Follow the [rollback procedure](PRODUCTION_DEPLOYMENT.md#rollback-and-recovery) and preserve shared Git history.
+
+| Commit    | Date        | What changed                                                                                                                                                                                                                                                        |
+| --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `f20eb0e` | 12 Dec 2026 | Personalization included the invitation dialog, quick editor, imported templates and template dates, storefront styles and the loading screen, related browser tests.                                                                                               |
+| `9946ba1` | 12 Dec 2026 | Catalogue tabs and gallery layout (`CatalogueView`, `catalogue-tabs`, page surface).                                                                                                                                                                                |
+| `ff4f157` | 12 Dec 2026 | Site header, menu, announcement bar and site-language switcher, home page and storefront styles.                                                                                                                                                                    |
+| `6221e98` | 13 Dec 2026 | Admin template translations included the translation API routes, background translation jobs, AI translation, review screens, template language handling in the editor and catalogue, test-database tooling. **Migration `015_template_languages.sql`.**            |
+| `e248989` | 13 Dec 2026 | Admin template lifecycle (listing route, archive confirmation, template cards and row menu), public catalogue outage fallback and failure diagnostics (ADR 016), temporary client-address probe (removed in `c2bdc09`). **Migration `016_template_lifecycle.sql`.** |

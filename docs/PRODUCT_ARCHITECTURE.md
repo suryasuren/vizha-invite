@@ -17,7 +17,7 @@ The package uses Next.js App Router, React, TypeScript and existing JavaScript c
 | Payments and webhook processing   | `src/server/payments`, `src/server/jobs/payment-webhooks.ts`                        | Provider verification, persisted payment facts, webhook inbox and recovery |
 | Delivery and downloads            | `src/server/delivery`, `src/app/downloads`, `scripts/operations/delivery-worker.ts` | Job claims, rendering, email, private archives and authorized access       |
 | Customer photos                   | `src/server/uploads`                                                                | Owned private files, integrity manifests and cleanup                       |
-| Admin                             | `src/features/admin`, `src/server/admin`, `src/app/admin`                           | Restricted source-template management; one module today                    |
+| Admin                             | `src/features/admin`, `src/server/admin`, `src/app/admin`                           | PSD lifecycle, role management and owner payment reviews                   |
 | Database                          | `src/server/database`                                                               | Schema, migration history, transactions, environment identity and grants   |
 | Operations                        | `src/server/operations`, `src/server/maintenance`, `scripts`, `.github/workflows`   | Monitoring, cleanup, backup/restore, acceptance and release automation     |
 
@@ -34,7 +34,7 @@ The package uses Next.js App Router, React, TypeScript and existing JavaScript c
 
 ## Admin and publication flow
 
-Admin uses the existing verified email session plus an explicit environment-specific email allowlist. Its APIs repeat authorization, origin and rate checks. A PSD upload stores private bytes and a database manifest; atomic completion creates a **draft** product, category association and priced variant. The admin preparation step verifies source integrity and reuses an exact approved source revision or converts supported PSD layers. After preview review, publication atomically installs an immutable template revision and activates the existing category-linked product. Unsupported conversion remains a private draft. See [publication](INVITATION-PUBLICATION.md) and [admin operation](admin.md).
+Admin uses a verified session, configured owners and database-backed [member permissions](admin.md#role-management). Admin APIs check the required capability, origin and rate limits on each request. A PSD upload stores private bytes and a database manifest; atomic completion creates a **draft** product, category association and priced variant. The admin preparation step verifies source integrity and reuses an exact approved source revision or converts supported PSD layers. After preview review, publication atomically installs an immutable template revision and activates the existing category-linked product. Unsupported conversion remains a private draft. See [publication](INVITATION-PUBLICATION.md) and [admin operation](admin.md).
 
 ## State and storage authorities
 
@@ -55,4 +55,4 @@ Private responses must not enter shared public caches. Immutable public assets m
 
 ## Deployment boundaries
 
-The existing application is one modular Next.js runtime with separate worker/operator responsibilities; it is not a static-only website. It is hosted on Render (`render.yaml`); CI workflows exist in the repository. The top-level `admin/` directory is an operating guide for the admin module, not an independently deployable application. See [deployment](PRODUCTION_DEPLOYMENT.md) for application-wide activation gates.
+The existing application is one modular Next.js runtime with separate worker/operator responsibilities; it is not a static-only website. It is hosted on Render (`render.yaml`); CI workflows exist in the repository. The [admin workspace](admin.md) runs inside this application. See [deployment](PRODUCTION_DEPLOYMENT.md) for application-wide activation gates.

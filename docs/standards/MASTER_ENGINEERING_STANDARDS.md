@@ -1,14 +1,28 @@
 # Vizha Invites engineering standards
 
-Updated 6 December 2026. Applies to this repository.
+Updated 25 December 2026. Applies to this repository.
 
 ## Scope and authority
 
-These standards govern the **entire Vizha Invites application**, including the public storefront and information pages, catalogue, quick personalization, Studio editor, authentication, account, cart, checkout, payments, transaction recovery, notifications, delivery, downloads, customer uploads, admin, APIs, database, infrastructure and operational tooling. They apply to existing functionality, fixes and future modules. Admin is one feature area within this scope.
+The Master Engineering Directive adopted on 6 December 2026 applies to the whole Vizha Invites application, including existing workflows and new modules. Developers and coding agents must read this index and the relevant standards before implementation.
 
-The supplied Master Engineering Directive is the application-wide implementation requirement, explicitly requested on 6 December 2026. Every developer and AI agent must read this document before implementation. These requirements do not certify that every release gate has passed. Module-specific operating instructions and measured evidence belong with the relevant module or runbook.
+Follow [AGENTS.md](../../AGENTS.md), product conventions and the explicit task scope. Preserve assigned product codes and historical purchases. Digital e-invitations use `VI-01-NNNN` across all categories. Leave unassigned product types unnumbered until the owner defines their mapping.
 
-Repository `AGENTS.md`, existing product conventions and explicit task scope remain authoritative. Preserve the established `VI-TT-NNNN` convention: digital invitations use `VI-01-NNNN`, regardless of category. Never allocate product identifiers in the browser or rewrite purchased snapshots.
+## Where to start
+
+- **Every change.** Check the [product architecture](../PRODUCT_ARCHITECTURE.md) and [current gaps](../EXISTING_PRODUCT_ANALYSIS.md). Use the installed Next.js guides specified in AGENTS.md before writing code. Apply the [QA checks](TESTING_AND_QA_STANDARDS.md) appropriate to the affected workflow.
+- **Public website.** Read the [frontend architecture](../frontend.md), [frontend engineering rules](FRONTEND_ENGINEERING_STANDARDS.md), [frontend system design](FRONTEND-SYSTEM-DESIGN.md) and [public website standards](PUBLIC-WEBSITE-STANDARDS.md). All four apply to public website changes. Apply responsive, accessibility, SEO, privacy, performance and recovery checks to the affected journey.
+- **Admin and publication.** Use the [admin guide](../admin.md) for capabilities and [publication guide](../INVITATION-PUBLICATION.md) for PSDs. Check server authorisation and source privacy for each action.
+- **Video templates.** Start with the [v1 contract](video-template-v1/README.md), [Premiere checklist](video-template-v1/AUTHORING.md) and [Jasmine Walk example](video-template-v1/jasmine-walk/README.md). These describe authoring requirements. Website import and rendering are pending.
+- **Operations.** Use the [deployment guide](../PRODUCTION_DEPLOYMENT.md) and [request logging guide](../production-engineering/request-observability.md). Dated audits record observations at the time. Check the target environment before treating a feature as active.
+
+## Applying overlapping standards
+
+Keep approved CSS classes, DOM hierarchy, layout, typography, colours and styling unchanged under the visual rule in AGENTS.md. Limit layout-shift fixes to necessary changes. Match loading and transition geometry to the component being replaced. General design recommendations alone do not authorise restyling.
+
+Optimistic interactions may give immediate, reversible feedback. Confirm saves, cart changes and payment outcomes only after the server accepts them. Preserve the last confirmed state through failures and reconcile uncertain outcomes before retrying.
+
+Use the relevant workflow standard for detailed implementation and acceptance checks. The [release evidence](../EXISTING_PRODUCT_ANALYSIS.md#evidence-already-recorded) records a specific verification scope. Keep local checks, hosted Staging evidence and Production approval separate.
 
 ## Required practices
 
@@ -36,6 +50,7 @@ Maintain a debt register in the existing production-engineering tracker: affecte
 
 | Document                                                          | Responsibility                             |
 | ----------------------------------------------------------------- | ------------------------------------------ |
+| [Video template specification](video-template-v1/README.md)       | Authoring, editable fields and validation  |
 | [Product architecture](../PRODUCT_ARCHITECTURE.md)                | Runtime boundaries and data flow           |
 | [Existing product analysis](../EXISTING_PRODUCT_ANALYSIS.md)      | Inspected implementation and gaps          |
 | [Frontend standards](FRONTEND_ENGINEERING_STANDARDS.md)           | UI state, requests and component ownership |
@@ -51,6 +66,6 @@ Maintain a debt register in the existing production-engineering tracker: affecte
 
 ## Structure
 
-The existing Next.js application already separates `src/features`, `src/server` and route entry points. The admin operating guide is [docs/admin.md](../admin.md). Runtime code stays in its established directories: frontend code in `src/app`, `src/features`, `src/components` and `src/lib`; backend code in `src/server`, `src/app/api` and `scripts`. There are no duplicate applications or separately deployed services. See the architecture map before adding code.
+Keep route entry points in `src/app`, shared UI in `src/components`, features in `src/features` and browser helpers in `src/lib`. Backend modules live in `src/server`, `src/app/api` and `scripts`. Review the [architecture map](../architecture-map.html) before adding infrastructure.
 
-Existing detailed references remain in `docs/frontend.md`, `docs/backend/`, `docs/api/` and `docs/production-engineering/`. Do not replace historical evidence with new unverified claims.
+Use the [API contract](../api/README.md), [backend setup guide](../backend/implementation-plan.md) and [dependency review](../production-engineering/dependency-review.md) for their respective workflows. Preserve historical evidence.

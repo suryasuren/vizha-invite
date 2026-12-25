@@ -1,0 +1,24 @@
+{
+  "specVersion": "1.0.0",
+  "templateKey": "example.wedding",
+  "revision": 1,
+  "title": "Wedding starter",
+  "profile": "core.v1",
+  "locales": ["en-IN"],
+  "width": 1080,
+  "height": 1920,
+  "fps": 24,
+  "frames": 240,
+  "background": "Media/background.mp4",
+  "audio": null,
+  "fonts": [
+    {
+      "id": "names",
+      "path": "Fonts/cormorant.ttf",
+      "index": 0,
+      "weight": 580
+    }
+  ],
+  "preview": "preview.mp4",
+  "thumbnail": "thumbnail.webp"
+}

@@ -4,7 +4,7 @@ Next.js App Router frontend for the invitation storefront and browser-based stud
 
 ## Run locally
 
-Use Node.js 20.9 or newer.
+Use Node.js 22.12.0 or later in the 22.x series to match `.nvmrc`. The supported range in `package.json` is `>=22.12.0 <27`.
 
 ```sh
 npm ci
@@ -75,15 +75,15 @@ Run `npm run test:quality -- seo` to check host rules and metadata locally. Afte
 
 ## Frontend boundaries
 
-Email OTP authentication, profile onboarding, database sessions, authenticated carts and purchase history now use the Node.js/PostgreSQL backend. Google and password login are disabled. Signed-in cart items and their committed personalization are stored only in PostgreSQL. Add/update/remove actions confirm only after the API succeeds. Temporary cart-editor working copies stay in bounded memory until saved; they are not the cart authority. Shortlists, language preferences and standalone Studio projects retain their existing browser-local behavior. Razorpay checkout remains Test Mode; live payment acceptance and automated customer fulfilment are not enabled. The local app is connected to the hosted Supabase Staging database; Production is not provisioned or deployed.
+Email OTP authentication, profile onboarding, database sessions, authenticated carts and purchase history now use the Node.js/PostgreSQL backend. Google and password login are disabled. Signed-in cart items and their committed personalization are stored only in PostgreSQL. Add/update/remove actions confirm only after the API succeeds. Temporary cart-editor working copies stay in bounded memory until saved; they are not the cart authority. Shortlists, language preferences and standalone Studio projects retain their existing browser-local behavior. Razorpay checkout remains Test Mode; live payment acceptance and automated customer fulfilment are not enabled. Local development can use hosted Supabase Staging. Check the configured database identity before running setup or migrations. The Production service in [render.yaml](render.yaml) is commented out.
 
-See [backend setup and release requirements](docs/backend/implementation-plan.md). Local development uses `APP_ENV=staging`, with separate application and migration database credentials in ignored `.env.local`. Run `npm run backend:setup`, `npm run backend:migrate -- --initialize`, then `npm run backend:check`. The setup script requires Homebrew PostgreSQL 16 and starts its own isolated database on port 55432. It does not install PostgreSQL or use a production database.
+See [backend setup and release requirements](docs/backend/implementation-plan.md). Local development uses `APP_ENV=staging`, with separate application and migration database credentials in ignored `.env.local`. For a **new isolated local database** run `npm run backend:setup`, `npm run backend:migrate -- --initialize`, then `npm run backend:check`. For an existing Staging database, use the backend guide and omit `--initialize`. The setup script requires Homebrew PostgreSQL 16 and starts its own isolated database on port 55432. It does not install PostgreSQL or use a production database.
 
 `npm run test:backend` creates and migrates an isolated local test database. When the app uses hosted Staging, tests load the preserved local credentials from ignored `.local/staging/local-test-environment.json`; they never run fixtures against Supabase. Then `npm run test:backend:browser` starts a disposable server on port 5176 and tests desktop/mobile OTP, onboarding, failed-save feedback, stale edits, item removal, personalized quick/Studio restoration in fresh browser contexts, history and logout using captured email delivery. These tests never send real email and do not demonstrate inbox delivery. The earlier preview-only login tests using `123456` are superseded by these tests.
 
 `GET /api/storefront/catalogue/?page=1` supplies the existing renderer contract from database rows. The public `GET /api/catalogue/?category=wedding&page=1` endpoint returns paginated product information, types and categories, without financial reports or customer data. Run `npm run backend:catalogue:report -- --mode=test` for private Staging metrics (use `--mode=live` to report live orders separately; this does not enable live checkout). `--page=2` selects the next 50 products. Amounts are strings in paise; refunds are explicitly labelled proportional order allocations. `npm run backend:catalogue:backfill` fills provable legacy line finances in Staging only and reports any missing facts. A private admin template library is available at `/admin/`; no public reporting endpoint is enabled.
 
-Read [frontend architecture](docs/frontend.md) before extending a controller or editor tool. The mandatory rules remain [CLAUDE.md](CLAUDE.md), [PUBLIC-WEBSITE-STANDARDS.md](docs/standards/PUBLIC-WEBSITE-STANDARDS.md), and [FRONTEND-SYSTEM-DESIGN.md](docs/standards/FRONTEND-SYSTEM-DESIGN.md).
+Read the [frontend architecture](docs/frontend.md) before extending a controller or editor tool. Follow the [public website workflow](docs/standards/MASTER_ENGINEERING_STANDARDS.md#where-to-start).
 
 ## Product artwork storage
 
@@ -125,7 +125,11 @@ The ledger adapter must implement atomic unique claims on `(orderId, itemId)`, p
 
 Validation: `node --test tests/unit/invitation-delivery.test.mjs` covers page preservation, different cart items, duplicate fulfillment, failure isolation, unsafe links, provider failures and test-only recipient restrictions. Preview rendering additionally checks real fonts, images, QR scanning and narrow-email layout. Email-client inbox testing and actual Resend delivery remain pending credentials.
 
-[AGENTS.md](AGENTS.md) points coding agents to the installed Next.js version’s local documentation.
+## Contributing
+
+Use [AGENTS.md](AGENTS.md) for repository rules and installed Next.js guides. [CLAUDE.md](CLAUDE.md) directs public website work to the same standards.
+
+Write a descriptive commit title such as “Show cart totals after a price edit”. Enable the [commit hook](.githooks/commit-msg) once per clone with `git config core.hooksPath .githooks`. It rejects vague titles like `updated` and `wip` and accepts generated merge, revert, `fixup!` and `squash!` titles. Reserve `git commit --no-verify` for emergencies. See the [historical commit notes](docs/ARCHITECTURE_DECISIONS.md#historical-commit-notes) when planning a rollback.
 
 ## Razorpay test payments
 
@@ -133,4 +137,4 @@ See [Razorpay Test Mode setup and recovery](docs/razorpay-test-payments.md). The
 
 ## Application-wide engineering standards
 
-See [MASTER_ENGINEERING_STANDARDS.md](docs/standards/MASTER_ENGINEERING_STANDARDS.md) for standards covering the entire application (storefront, editor, accounts, commerce, delivery, admin, database and infrastructure), and [admin/README.md](docs/admin.md) for the E Invite Templates workflow and setup.
+Start with the [master engineering standards](docs/standards/MASTER_ENGINEERING_STANDARDS.md). The [admin guide](docs/admin.md) covers E Invite Templates and Role Management. For new video masters, follow the [video template specification](docs/standards/video-template-v1/README.md) and [Premiere handoff checklist](docs/standards/video-template-v1/AUTHORING.md).

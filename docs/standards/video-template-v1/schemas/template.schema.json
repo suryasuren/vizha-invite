@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vizha Video Template 1.0.0 — Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "templateKey",
+    "revision",
+    "title",
+    "profile",
+    "locales",
+    "width",
+    "height",
+    "fps",
+    "frames",
+    "background",
+    "audio",
+    "fonts",
+    "preview",
+    "thumbnail"
+  ],
+  "properties": {
+    "specVersion": {
+      "const": "1.0.0"
+    },
+    "templateKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "profile": {
+      "enum": ["core.v1", "jasmine.v1"]
+    },
+    "locales": {
+      "type": "array",
+      "items": {
+        "enum": ["en-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "hi-IN"]
+      },
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true
+    },
+    "width": {
+      "const": 1080
+    },
+    "height": {
+      "const": 1920
+    },
+    "fps": {
+      "enum": [24, 25, 30, 50, 60]
+    },
+    "frames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18000
+    },
+    "background": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 90,
+      "pattern": "^Media/[a-z0-9-]+\\.mp4$"
+    },
+    "audio": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90,
+          "pattern": "^Audio/[a-z0-9-]+\\.wav$"
+        }
+      ]
+    },
+    "fonts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "index"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90,
+            "pattern": "^Fonts/[a-z0-9-]+\\.(ttf|otf|ttc)$"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 40
+    },
+    "preview": {
+      "const": "preview.mp4"
+    },
+    "thumbnail": {
+      "const": "thumbnail.webp"
+    }
+  }
+}

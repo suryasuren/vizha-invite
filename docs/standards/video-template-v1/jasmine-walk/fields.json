@@ -1,0 +1,210 @@
+{
+  "fields": [
+    {
+      "id": "couple.groom",
+      "use": "personal",
+      "group": "Couple",
+      "label": "Groom’s name",
+      "sample": "Mathimaran",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "couple.bride",
+      "use": "personal",
+      "group": "Couple",
+      "label": "Bride’s name",
+      "sample": "Kayalvizhi",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "couple.join",
+      "use": "wording",
+      "group": "Couple",
+      "label": "Joining text",
+      "sample": "&",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "couple.mark",
+      "use": "wording",
+      "group": "Couple",
+      "label": "Pendant mark",
+      "sample": "&",
+      "type": "character",
+      "required": false,
+      "maxLength": 1
+    },
+    {
+      "id": "family.groom",
+      "use": "personal",
+      "group": "Family",
+      "label": "Groom’s parents",
+      "sample": "Raman & Meenakshi",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "family.bride",
+      "use": "personal",
+      "group": "Family",
+      "label": "Bride’s parents",
+      "sample": "Sundaram & Revathi",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "wedding.date",
+      "use": "personal",
+      "group": "Wedding",
+      "label": "Wedding date",
+      "sample": "2027-01-14",
+      "type": "date",
+      "required": true
+    },
+    {
+      "id": "wedding.venue",
+      "use": "personal",
+      "group": "Wedding",
+      "label": "Venue",
+      "sample": "Raja Rajan Mahal",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "wedding.city",
+      "use": "personal",
+      "group": "Wedding",
+      "label": "City",
+      "sample": "Coimbatore",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "wedding.time",
+      "use": "personal",
+      "group": "Wedding",
+      "label": "Time",
+      "sample": "",
+      "type": "time",
+      "required": false
+    },
+    {
+      "id": "reception.date",
+      "use": "personal",
+      "group": "Reception",
+      "label": "Reception date",
+      "sample": "2027-01-15",
+      "type": "date",
+      "required": true
+    },
+    {
+      "id": "reception.time",
+      "use": "personal",
+      "group": "Reception",
+      "label": "Time",
+      "sample": "18:30",
+      "type": "time",
+      "required": true
+    },
+    {
+      "id": "reception.venue",
+      "use": "personal",
+      "group": "Reception",
+      "label": "Venue",
+      "sample": "Anandha Mahal",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "reception.city",
+      "use": "personal",
+      "group": "Reception",
+      "label": "City",
+      "sample": "Coimbatore",
+      "type": "text",
+      "required": true,
+      "maxLength": 100
+    },
+    {
+      "id": "opening.heading",
+      "use": "wording",
+      "group": "Wording",
+      "label": "Opening",
+      "sample": "Save the Date",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "blessing.first",
+      "use": "wording",
+      "group": "Wording",
+      "label": "Blessing line 1",
+      "sample": "With the blessings of the Almighty",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "blessing.second",
+      "use": "wording",
+      "group": "Wording",
+      "label": "Blessing line 2",
+      "sample": "and our beloved elders,",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "invitation.first",
+      "use": "wording",
+      "group": "Wording",
+      "label": "Invitation line 1",
+      "sample": "We request the pleasure of",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "invitation.second",
+      "use": "wording",
+      "group": "Wording",
+      "label": "Invitation line 2",
+      "sample": "your company at the wedding of",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "wedding.heading",
+      "use": "wording",
+      "group": "Wording",
+      "label": "Wedding heading",
+      "sample": "THE WEDDING",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    },
+    {
+      "id": "reception.heading",
+      "use": "wording",
+      "group": "Wording",
+      "label": "Reception heading",
+      "sample": "RECEPTION",
+      "type": "text",
+      "required": false,
+      "maxLength": 100
+    }
+  ]
+}

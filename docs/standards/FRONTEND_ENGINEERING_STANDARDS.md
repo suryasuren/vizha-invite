@@ -10,9 +10,9 @@ Use the server as authority for sessions, committed carts, catalogue availabilit
 
 ## Visible behavior
 
-Preserve the approved UI, content hierarchy, brand, dimensions and interaction conventions unless the task explicitly calls for a change. Scope feature CSS and avoid global selector leakage. Reuse fonts, icons, dialogs, notifications and shared motion; do not add competing systems for routine feature work.
+Follow the [shared visual and optimistic update rules](MASTER_ENGINEERING_STANDARDS.md#applying-overlapping-standards). Scope feature CSS and avoid global selector leakage. Reuse fonts, icons, dialogs, notifications and shared motion.
 
-Every data-dependent view must distinguish loading, empty, partial, error and success. Content loading uses layout-matched skeleton shimmer instead of generic activity indicators. Reserve image space and stable text geometry, respect reduced motion, and stop placeholders on failure. For uploads/exports, show real progress or accurate pending text. Never simulate successful actions or invent catalogue/account data as a runtime fallback.
+Every data-dependent view must distinguish loading, empty, partial, error and success. Use the [shared loading rules](MASTER_ENGINEERING_STANDARDS.md#required-practices) with layout-matched skeleton shimmer. Reserve image space and stable text geometry, respect reduced motion, and stop placeholders on failure. For uploads/exports, show real progress or accurate pending text. Never simulate successful actions or invent catalogue/account data as a runtime fallback.
 
 Account order/saved-design and Studio artwork placeholders share trusted markup in `src/lib/loading-skeleton.js` and reuse their loaded card/grid classes. Cart loading uses the real cart layout and summary with inert controls until authoritative data resolves; it does not mount a separate three-column approximation. Admin placeholders reuse the template identity/cover and responsive table cells. Navigation retains the outgoing page, marks the selected link busy and shimmers inside that link; it never covers navigation with a generic page overlay. Page startup failure removes loading-only surfaces and exposes the existing retry action. Deferred-image shimmer ends on load, error, removal, disposal or the 15-second deadline; its animation must not transform the image itself.
 

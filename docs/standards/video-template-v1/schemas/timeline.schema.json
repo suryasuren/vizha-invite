@@ -1,0 +1,281 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vizha Video Template 1.0.0 — Timeline",
+  "definitions": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$"
+    },
+    "frame": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18000
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenes", "layers"],
+  "properties": {
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "start", "label"],
+        "properties": {
+          "id": {
+            "$ref": "#/definitions/id"
+          },
+          "start": {
+            "$ref": "#/definitions/frame"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "field",
+              "start",
+              "hold",
+              "release",
+              "end",
+              "motion",
+              "x",
+              "y",
+              "kind",
+              "format",
+              "font",
+              "size",
+              "minSize",
+              "tracking",
+              "maxWidth",
+              "align",
+              "color",
+              "drift",
+              "override"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$"
+              },
+              "field": {
+                "$ref": "#/definitions/id"
+              },
+              "start": {
+                "$ref": "#/definitions/frame"
+              },
+              "hold": {
+                "$ref": "#/definitions/frame"
+              },
+              "release": {
+                "$ref": "#/definitions/frame"
+              },
+              "end": {
+                "$ref": "#/definitions/frame"
+              },
+              "motion": {
+                "enum": [
+                  "still",
+                  "fade",
+                  "rise",
+                  "focus",
+                  "touch",
+                  "clasp",
+                  "arch",
+                  "silk",
+                  "garden",
+                  "lamp",
+                  "pool",
+                  "engrave"
+                ]
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1080
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1920
+              },
+              "kind": {
+                "const": "text"
+              },
+              "format": {
+                "enum": [
+                  "plain",
+                  "initial",
+                  "longDate",
+                  "upperDate",
+                  "weekday",
+                  "fullDate",
+                  "clock",
+                  "cityTime"
+                ]
+              },
+              "timeField": {
+                "$ref": "#/definitions/id"
+              },
+              "prefix": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "suffix": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              "font": {
+                "$ref": "#/definitions/id"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "minSize": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "tracking": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 50
+              },
+              "maxWidth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1080
+              },
+              "align": {
+                "enum": ["left", "center", "right"]
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 7,
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "drift": {
+                "type": "number",
+                "minimum": -0.2,
+                "maximum": 0.2
+              },
+              "override": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "field",
+              "start",
+              "hold",
+              "release",
+              "end",
+              "motion",
+              "x",
+              "y",
+              "kind",
+              "width",
+              "height",
+              "fit"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*$"
+              },
+              "field": {
+                "$ref": "#/definitions/id"
+              },
+              "start": {
+                "$ref": "#/definitions/frame"
+              },
+              "hold": {
+                "$ref": "#/definitions/frame"
+              },
+              "release": {
+                "$ref": "#/definitions/frame"
+              },
+              "end": {
+                "$ref": "#/definitions/frame"
+              },
+              "motion": {
+                "enum": [
+                  "still",
+                  "fade",
+                  "rise",
+                  "focus",
+                  "touch",
+                  "clasp",
+                  "arch",
+                  "silk",
+                  "garden",
+                  "lamp",
+                  "pool",
+                  "engrave"
+                ]
+              },
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1080
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1920
+              },
+              "kind": {
+                "const": "photo"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1080
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1920
+              },
+              "fit": {
+                "enum": ["contain", "cover"]
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 256
+    }
+  }
+}
