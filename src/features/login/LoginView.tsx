@@ -24,7 +24,7 @@ const formats = [
     image: "reel",
     name: "Video",
     title: "Video invitations",
-    description: null,
+    description: "Explore invitation films with music and motion.",
     icon: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Z M10 8.5l5.5 3.5-5.5 3.5Z",
   },
   {

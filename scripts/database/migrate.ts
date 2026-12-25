@@ -122,6 +122,8 @@ try {
     "admin_translation_jobs",
     "admin_template_events",
     "admin_members",
+    "admin_video_drafts",
+    "admin_video_publications",
     "admin_access_events",
   ];
   const privileges = await client.query(

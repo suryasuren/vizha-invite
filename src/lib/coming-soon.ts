@@ -1,6 +1,5 @@
 const messages: Record<string, string> = {
   printed: "Printed cards are coming soon. Explore our e-invitations for now.",
-  videos: "Video invites are coming soon. Explore our e-invitations for now.",
   "web-invites":
     "Wedding websites are coming soon. Explore our e-invitations for now.",
   "video-3d":

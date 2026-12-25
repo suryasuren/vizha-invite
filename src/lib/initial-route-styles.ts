@@ -18,7 +18,7 @@ export function initialRouteStyles(pathname: string) {
     return ["/assets/storefront.css", "/login/login.css"];
   if (section === "account") return [...common, "/account/account.css"];
   if (section === "cart") return [...common, "/assets/cart.css"];
-  if (section === "e-invitations")
+  if (section === "e-invitations" || section === "video-invitations")
     return [...common, "/assets/catalogue-gallery.css"];
   if (!section)
     return [
@@ -57,7 +57,7 @@ export function initialRouteFonts(pathname: string) {
         ? [...text, ...brand]
         : section === "cart"
           ? ["latin-font-4", "latin-font-8", ...brand]
-          : section === "e-invitations"
+          : section === "e-invitations" || section === "video-invitations"
             ? ["latin-font-4", ...text, ...brand]
             : !section
               ? [
@@ -70,7 +70,7 @@ export function initialRouteFonts(pathname: string) {
   // Keep phone preloads for navigation, body and action labels. Let small
   // captions and below-fold text request other weights through the stylesheet.
   const deferred =
-    section === "e-invitations"
+    section === "e-invitations" || section === "video-invitations"
       ? ["latin-font-4", "latin-font-6", "latin-font-7", "latin-reference-1"]
       : [];
   return fonts.map((name) => ({

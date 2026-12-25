@@ -32,7 +32,9 @@ test("OpenAPI references resolve and every production route has an operation or 
         assert(operation[field]);
       assert(operation.responses["200"].content["application/json"].schema);
     }
-  assert.equal(ids.size, 43);
+  assert.equal(ids.size, 46);
+  for (const id of ["adminVideos", "adminVideoDetail", "adminVideoChange"])
+    assert(ids.has(id));
   assert.equal(
     document.paths["/api/admin/roles/"].post["x-auth-policy"],
     "admin-session-origin",

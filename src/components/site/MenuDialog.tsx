@@ -44,6 +44,15 @@ export async function MenuDialog({ active }: { active: string }) {
               <use href="#i-arrow"></use>
             </svg>
           </Link>
+          <Link
+            href="/video-invitations/"
+            aria-current={active === "/video-invitations/" ? "page" : undefined}
+          >
+            <span lang={local}>{t.nav.videoInvites}</span>
+            <svg aria-hidden="true">
+              <use href="#i-arrow" />
+            </svg>
+          </Link>
           <a href="#collection" data-info="language">
             Explore by language{" "}
             <svg aria-hidden="true">

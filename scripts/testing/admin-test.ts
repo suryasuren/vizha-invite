@@ -9,6 +9,7 @@ await withIsolatedTestDatabase(async (env) => {
       "node_modules/tsx/dist/cli.mjs",
       "--test",
       "tests/backend/admin-templates.test.ts",
+      "tests/backend/admin-videos.test.ts",
       "tests/backend/admin-roles.test.ts",
       "tests/backend/admin-publication.test.ts",
       "tests/backend/admin-translations.test.ts",

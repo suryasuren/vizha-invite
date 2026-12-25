@@ -2,6 +2,36 @@ const readLimit =
   "120 per 60 seconds per account; catalogue uses the trusted client address.";
 export const operations = [
   [
+    "/admin/videos/",
+    "get",
+    "adminVideos",
+    null,
+    "adminVideos",
+    "admin-session",
+    "240 per minute per admin account.",
+    "Video drafts, review status and available categories for this storage scope.",
+  ],
+  [
+    "/admin/videos/{id}/",
+    "get",
+    "adminVideoDetail",
+    null,
+    "adminVideoDetail",
+    "admin-session",
+    "240 per minute per admin account.",
+    "Validated field and placement metadata for an authorised preview.",
+  ],
+  [
+    "/admin/videos/",
+    "post",
+    "adminVideoChange",
+    "adminVideoChange",
+    "adminVideoChange",
+    "admin-session-origin",
+    "720 writes and 6 preparations per minute per admin account.",
+    "Upload a private video package in resumable chunks, prepare a proof, select a 5–10 second public clip, review rights and cover, publish or withdraw a listing.",
+  ],
+  [
     "/admin/roles/",
     "post",
     "adminRoleChange",

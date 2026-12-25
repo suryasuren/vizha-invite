@@ -46,7 +46,7 @@ test("public metadata never falls back to localhost or an empty sitemap", () => 
   ]) {
     assert.throws(() => searchOrigin({ ...production, SITE_URL }));
   }
-  assert.equal(new Set(publicRoutes).size, 8);
+  assert.equal(new Set(publicRoutes).size, 9);
   for (const path of publicRoutes)
     assert(!privatePrefixes.some((prefix) => path.startsWith(prefix)));
 });

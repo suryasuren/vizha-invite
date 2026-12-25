@@ -1,0 +1,8 @@
+fonttools==4.60.2
+imageio-ffmpeg==0.6.0
+jsonschema==4.23.0
+numpy==2.0.2
+opencv-python-headless==4.10.0.84
+Pillow==11.3.0
+regex==2024.11.6
+av==13.1.0

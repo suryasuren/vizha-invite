@@ -6,6 +6,9 @@ import {
   heroSizes,
   heroSourceSet,
 } from "@/features/storefront/hero-slides";
+import { templateStorage } from "@/server/admin/storage";
+import { featuredVideos } from "@/server/commerce/video-catalogue";
+import { reportFailure } from "@/server/observability.js";
 import { backend } from "@/server/runtime";
 import { assertDatabaseIdentity } from "@/server/database/pool";
 import { publicStorefrontCatalogue } from "@/server/commerce/catalogue";
@@ -40,6 +43,19 @@ export default async function Page() {
   const catalogueRequest = publicStorefrontCatalogue(pool, () =>
     assertDatabaseIdentity(pool, config),
   );
+  const videosRequest = assertDatabaseIdentity(pool, config)
+    .then(async () => {
+      const store = templateStorage(config, "video");
+      try {
+        return await featuredVideos(pool, store.scope);
+      } finally {
+        store.close();
+      }
+    })
+    .catch((error) => {
+      reportFailure(error);
+      return [];
+    });
   const nextHero = (await cookies()).get(heroSlideCookie)?.value;
   const initialSlide = Math.max(
     0,
@@ -53,7 +69,10 @@ export default async function Page() {
     imageSizes: heroSizes,
     fetchPriority: "high",
   });
-  const catalogue = await catalogueRequest;
+  const [catalogue, videos] = await Promise.all([
+    catalogueRequest,
+    videosRequest,
+  ]);
   return (
     <>
       <PageSurface
@@ -67,7 +86,11 @@ export default async function Page() {
           "/assets/hero-invitation-formats.css",
         ]}
       >
-        <HomeView initialSlide={initialSlide} products={catalogue.products} />
+        <HomeView
+          videos={videos}
+          initialSlide={initialSlide}
+          products={catalogue.products}
+        />
         <CatalogueSnapshot data={catalogue} />
       </PageSurface>
       <script

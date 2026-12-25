@@ -1,9 +1,20 @@
-import { UpcomingTemplates } from "../UpcomingTemplates";
+import { AdminFooter } from "@/features/admin/AdminFooter";
+import { AdminSidebar } from "@/features/admin/AdminSidebar";
+import { VideoTemplates } from "@/features/admin/VideoTemplates";
+import { requireTemplateAdmin } from "../requireTemplateAdmin";
 
-const title = "Video Template";
-export const metadata = { title: `${title} — Vizha Invites` };
+export const metadata = { title: "Video Templates — Vizha Invites" };
 export const dynamic = "force-dynamic";
 
-export default function VideoTemplatesPage() {
-  return <UpcomingTemplates title={title} image="/login/reel.webp" />;
+export default async function VideoTemplatesPage() {
+  const { user, access } = await requireTemplateAdmin();
+  return (
+    <>
+      <div className="admin-workspace">
+        <AdminSidebar email={user.email} access={access} />
+        <VideoTemplates access={access} />
+      </div>
+      <AdminFooter owner={access.owner} />
+    </>
+  );
 }

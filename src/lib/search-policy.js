@@ -2,6 +2,7 @@
 export const publicRoutes = [
   "/",
   "/e-invitations/",
+  "/video-invitations/",
   "/help/",
   "/about/",
   "/privacy/",

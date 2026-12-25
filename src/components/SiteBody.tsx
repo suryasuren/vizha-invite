@@ -58,7 +58,7 @@ export function SiteBody({ children }: { children: ReactNode }) {
       ? "admin"
       : section === "studio"
         ? undefined
-        : section === "e-invitations"
+        : section === "e-invitations" || section === "video-invitations"
           ? "collection"
           : section === "login" || section === "account" || section === "cart"
             ? section

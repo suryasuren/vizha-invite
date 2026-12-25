@@ -4,7 +4,7 @@ Start the existing app with `npm run dev`, then open <http://127.0.0.1:5173/admi
 
 Open **E Invite Templates** at `/admin/` to browse, search and filter designs. With Upload access, choose **Add template**, enter the name, INR price and category, and select a PSD up to 300 MiB. Saving creates a private draft. Retry in the dialog or select the same PSD after a refresh to resume your own upload. The file digest identifies saved parts. Closing the dialog preserves progress. **Discard upload** applies to unfinished work. Only owners can download original PSDs or confirm **Delete template** on a saved draft.
 
-**Video Template** and **Web Invite Template** currently show “Coming soon”. Use the [video authoring checklist](standards/video-template-v1/AUTHORING.md) to prepare new masters. The upload workflow above applies to PSDs only.
+In **Video Template**, upload a [prepared ZIP](standards/video-template-v1/AUTHORING.md) with a title and price. Open **Preview** on a ready draft and select a field to see changes in the film. Choose **Render preview** to save a watermarked proof. Use **Card clip** to set the start and duration of the 5–10 second excerpt. Check it with **Play clip**, then **Save clip**. Publishers can also adjust this on a published listing. Select **Review & publish** to choose a category and cover, confirm rights and publish the unwatermarked 720 × 1280 clip and the full watermarked customer editor to `/video-invitations/`. Only owners can unpublish. See [video operations](standards/video-template-v1/OPERATIONS.md) for separate reviewer and publisher steps, live editing and worker setup. **Web Invite Template** remains a placeholder.
 
 ## Role Management
 

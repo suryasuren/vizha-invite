@@ -37,6 +37,9 @@ export function SiteFooter({ account = false }: { account?: boolean } = {}) {
               <Link prefetch={false} href="/e-invitations/">
                 Digital invitations
               </Link>
+              <Link prefetch={false} href="/video-invitations/">
+                Video invitations
+              </Link>
               <Link prefetch={false} href="/e-invitations/?occasion=wedding">
                 Wedding
               </Link>

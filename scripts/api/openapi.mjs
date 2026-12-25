@@ -117,6 +117,14 @@ for (const [
       description:
         "One active category slug; unknown valid slug returns an empty page.",
     });
+  if (operationId === "adminVideos")
+    parameters.push({
+      name: "page",
+      in: "query",
+      schema: { type: "integer", minimum: 1, maximum: 10000, default: 1 },
+      description:
+        "Up to 20 video templates per page, ordered by last update. Duplicate parameters are rejected.",
+    });
   if (operationId === "adminTemplates")
     parameters.push(
       {
@@ -242,20 +250,22 @@ for (const [
       };
   }
   const bodyBytes =
-    input === "adminTemplateChunk"
-      ? 701000
-      : operationId === "putPhotoChunk"
-        ? 700000
-        : [
-              "replaceCart",
-              "saveCartItem",
-              "removeCartItem",
-              "createPaymentOrder",
-            ].includes(operationId)
-          ? 4194304
-          : auth === "webhook"
-            ? 1048576
-            : 16384;
+    input === "adminVideoChange"
+      ? 4195328
+      : input === "adminTemplateChunk"
+        ? 701000
+        : operationId === "putPhotoChunk"
+          ? 700000
+          : [
+                "replaceCart",
+                "saveCartItem",
+                "removeCartItem",
+                "createPaymentOrder",
+              ].includes(operationId)
+            ? 4194304
+            : auth === "webhook"
+              ? 1048576
+              : 16384;
   (paths[`/api${path}`] ||= {})[method] = {
     operationId,
     summary: operationId.replace(/([A-Z])/g, " $1"),

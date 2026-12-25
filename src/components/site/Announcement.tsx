@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { requestSiteLanguage } from "@/server/site-language";
 
-export async function Announcement() {
+export async function Announcement({
+  video = false,
+}: { video?: boolean } = {}) {
   const { language, t } = await requestSiteLanguage();
   return (
     <>
@@ -12,7 +14,13 @@ export async function Announcement() {
         lang={language}
       >
         <p>
-          {`${t.announcement.text} `}
+          {video ? (
+            <span lang="en">
+              Watch previews of our invitation films.{" "}
+            </span>
+          ) : (
+            `${t.announcement.text} `
+          )}
           <Link href="/e-invitations/">
             {t.announcement.browse} <span aria-hidden="true">→</span>
           </Link>

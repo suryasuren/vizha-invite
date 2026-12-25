@@ -11,30 +11,47 @@ import {
 import { BackendError, type BackendConfig } from "../environment";
 import { TEMPLATE_CHUNK_BYTES } from "../../features/admin/contracts";
 
+import { VIDEO_PART } from "../../features/admin/video-contracts";
 export const digest = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
 export type TemplateStorage = {
   scope: string;
   put(id: string, part: number, bytes: Buffer): Promise<void>;
   read(id: string, part: number): Promise<Buffer>;
-  putDerived(id: string, hash: string, bytes: Buffer): Promise<void>;
-  readDerived(id: string, hash: string): Promise<Buffer>;
+  putDerived(
+    id: string,
+    hash: string,
+    bytes: Buffer,
+    kind?: "video-part",
+  ): Promise<void>;
+  readDerived(
+    id: string,
+    hash: string,
+    onProgress?: (prefix: Buffer) => void,
+  ): Promise<Buffer>;
   remove(id: string): Promise<void>;
   close(): void;
 };
-function key(id: string, part?: number) {
-  if (
-    !/^[a-f0-9-]{36}$/.test(id) ||
-    (part !== undefined && (!Number.isInteger(part) || part < 0 || part > 599))
-  )
-    throw Error("Invalid template object key");
-  return `admin-templates/${id}/${part === undefined ? "" : part}`;
-}
-function derivedKey(id: string, hash: string) {
-  if (!/^[a-f0-9]{64}$/.test(hash)) throw Error("Invalid derived asset hash");
-  return key(id) + "derived/" + hash;
-}
-export function templateStorage(config: BackendConfig): TemplateStorage {
+export function templateStorage(
+  config: BackendConfig,
+  kind: "psd" | "video" = "psd",
+): TemplateStorage {
+  const video = kind === "video";
+  const maxBytes = video ? VIDEO_PART : TEMPLATE_CHUNK_BYTES;
+  function key(id: string, part?: number) {
+    if (
+      !/^[a-f0-9-]{36}$/.test(id) ||
+      (part !== undefined &&
+        (!Number.isInteger(part) || part < 0 || part > (video ? 682 : 599)))
+    )
+      throw Error("Invalid template object key");
+    return `${video ? "admin-videos" : "admin-templates"}/${id}/${part === undefined ? "" : part}`;
+  }
+  function derivedKey(id: string, hash: string) {
+    if (!/^[a-f0-9]{64}$/.test(hash)) throw Error("Invalid derived asset hash");
+    return key(id) + "derived/" + hash;
+  }
+
   const prefix = config.environment.toUpperCase();
   const env = (name: string) =>
     process.env[`${prefix}_ADMIN_STORAGE_${name}`]?.trim() || "";
@@ -46,7 +63,12 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
         503,
         "UNAVAILABLE",
       );
-    const root = path.resolve(process.cwd(), ".local/private-template-files");
+    const root = video
+      ? path.resolve(
+          process.env.HOME || process.cwd(),
+          ".vizha/private-video-staging",
+        )
+      : path.resolve(process.cwd(), ".local/private-template-files");
     return {
       scope: `local:${root}`,
       async put(id, part, bytes) {
@@ -105,8 +127,7 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
     maxAttempts: 1,
     requestChecksumCalculation: "WHEN_REQUIRED",
   });
-  // Each request moves at most one 512 KiB part. 60 s keeps it bounded while
-  // allowing slow admin uplinks (12 s failed parts at ~50 KB/s).
+  // Bound each immutable part request, independently of the total upload size.
   const signal = () => AbortSignal.timeout(60000);
   const store: TemplateStorage = {
     scope: `s3:${endpoint}/${bucket}`,
@@ -151,17 +172,13 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
       deadline.addEventListener("abort", cancel, { once: true });
       try {
         deadline.throwIfAborted();
-        if (
-          !result.ContentLength ||
-          result.ContentLength > TEMPLATE_CHUNK_BYTES
-        )
+        if (!result.ContentLength || result.ContentLength > maxBytes)
           throw Error("Invalid template part length");
         const chunks: Buffer[] = [];
         let length = 0;
         for await (const chunk of stream) {
           length += chunk.length;
-          if (length > TEMPLATE_CHUNK_BYTES)
-            throw Error("Template part too large");
+          if (length > maxBytes) throw Error("Template part too large");
           chunks.push(Buffer.from(chunk));
         }
         if (length !== result.ContentLength)
@@ -172,7 +189,7 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
         stream.destroy();
       }
     },
-    async putDerived(id, hash, bytes) {
+    async putDerived(id, hash, bytes, kind) {
       if (bytes.length > 10 * 1024 * 1024 || digest(bytes) !== hash)
         throw Error("Invalid derived asset");
       await client.send(
@@ -180,14 +197,19 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
           Bucket: bucket,
           Key: derivedKey(id, hash),
           Body: bytes,
-          ContentType: "image/webp",
+          ContentType:
+            kind === "video-part"
+              ? "application/octet-stream"
+              : video && bytes.toString("ascii", 8, 12) !== "WEBP"
+                ? "application/json"
+                : "image/webp",
           ContentLength: bytes.length,
           CacheControl: "private, no-store",
         }),
         { abortSignal: signal() },
       );
     },
-    async readDerived(id, hash) {
+    async readDerived(id, hash, onProgress) {
       const deadline = signal();
       const result = await client.send(
         new GetObjectCommand({ Bucket: bucket, Key: derivedKey(id, hash) }),
@@ -200,15 +222,16 @@ export function templateStorage(config: BackendConfig): TemplateStorage {
       try {
         if (!result.ContentLength || result.ContentLength > 10 * 1024 * 1024)
           throw Error("Invalid artwork size");
-        const chunks: Buffer[] = [];
+        const bytes = Buffer.alloc(result.ContentLength);
         let size = 0;
         for await (const chunk of stream) {
+          if (size + chunk.length > bytes.length)
+            throw Error("Artwork size mismatch");
+          bytes.set(chunk, size);
           size += chunk.length;
-          if (size > result.ContentLength) throw Error("Artwork size mismatch");
-          chunks.push(Buffer.from(chunk));
+          onProgress?.(bytes.subarray(0, size));
         }
-        const bytes = Buffer.concat(chunks);
-        if (bytes.length !== result.ContentLength || digest(bytes) !== hash)
+        if (size !== bytes.length || digest(bytes) !== hash)
           throw Error("Artwork integrity mismatch");
         return bytes;
       } finally {

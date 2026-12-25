@@ -26,7 +26,7 @@ export function SiteShell({
       <IconLibrary />
       {showHeader && (
         <>
-          <Announcement />
+          <Announcement video={active === "/video-invitations/"} />
           <SiteHeader active={active} />
         </>
       )}

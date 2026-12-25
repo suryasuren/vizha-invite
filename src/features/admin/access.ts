@@ -1,7 +1,7 @@
 export const permissions = {
   upload: {
     label: "Upload",
-    description: "Upload PSD files and prepare draft templates.",
+    description: "Upload PSD files and video packages and prepare drafts.",
   },
   review: {
     label: "Review",

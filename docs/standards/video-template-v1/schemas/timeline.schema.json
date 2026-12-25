@@ -159,6 +159,7 @@
                 "minimum": 1,
                 "maximum": 500
               },
+              "stroke": { "type": "integer", "minimum": 0, "maximum": 4 },
               "tracking": {
                 "type": "number",
                 "minimum": -10,

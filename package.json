@@ -45,6 +45,7 @@
     "backend:cleanup": "tsx scripts/database/cleanup.ts",
     "backend:delivery:status": "tsx scripts/operations/delivery-status.ts",
     "backend:delivery:worker": "tsx scripts/operations/delivery-worker.ts",
+    "backend:video:worker": "tsx scripts/operations/video-worker.ts",
     "backend:catalogue:build-assets": "node scripts/templates/build-invitation-assets.mjs",
     "backend:catalogue:publish": "tsx scripts/templates/publish-invitation.mjs",
     "backend:schema:check": "node scripts/database/schema-manifest.mjs",

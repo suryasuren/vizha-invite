@@ -41,7 +41,7 @@
       "maxLength": 100
     },
     "profile": {
-      "enum": ["core.v1", "jasmine.v1"]
+      "enum": ["core.v1", "motion.v1"]
     },
     "locales": {
       "type": "array",

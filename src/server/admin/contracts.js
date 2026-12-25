@@ -55,7 +55,61 @@ const rights = z.strictObject({
   review: z.boolean(),
   publish: z.boolean(),
 });
+const videoId = z.uuid();
+const sha = z.string().regex(/^[a-f0-9]{64}$/);
+const edit = z.strictObject({
+  id: z.string().regex(/^[a-z][a-z0-9.]{0,63}$/),
+  value: z.string().max(400),
+});
 export const adminRequestSchemas = {
+  adminVideoChange: z.discriminatedUnion("action", [
+    z.strictObject({
+      action: z.literal("clip"),
+      id: videoId,
+      proof: videoId,
+      publication: videoId.nullable(),
+      start: z.number().int().min(0).max(295),
+      duration: z.number().int().min(5).max(10),
+    }),
+    z.strictObject({
+      action: z.literal("review"),
+      id: videoId,
+      proof: videoId,
+      category: videoId,
+      cover: z.string().min(4).max(320000),
+      rights: z.literal(true),
+      publish: z.boolean(),
+    }),
+    z.strictObject({
+      action: z.enum(["publish", "unpublish"]),
+      id: videoId,
+      publication: videoId,
+    }),
+    z.strictObject({
+      action: z.literal("start"),
+      title: clean.max(120),
+      price: z.string().max(12),
+      bytes: z.number().int().min(30).max(2147483648),
+      sha256: sha,
+    }),
+    z.strictObject({
+      action: z.literal("part"),
+      id: videoId,
+      index: z.number().int().min(0).max(682),
+      sha256: sha,
+      base64: z.string().min(4).max(4194304),
+    }),
+    z.strictObject({
+      action: z.enum(["finish", "discard", "retry"]),
+      id: videoId,
+    }),
+    z.strictObject({
+      action: z.literal("proof"),
+      id: videoId,
+      values: z.array(edit).max(128),
+      overrides: z.array(edit).max(512),
+    }),
+  ]),
   adminRoleChange: z.discriminatedUnion("action", [
     z.strictObject({ action: z.literal("invite"), email: memberEmail, rights }),
     z.strictObject({
@@ -114,6 +168,61 @@ export const adminRequestSchemas = {
   }),
 };
 export const adminResponseSchemas = {
+  adminVideoChange: z.strictObject({
+    id: videoId,
+    parts: z.array(z.number().int()),
+  }),
+  adminVideos: z.strictObject({
+    hasMore: z.boolean(),
+    categories: z.array(z.strictObject({ id: videoId, name: z.string() })),
+    drafts: z.array(
+      z.strictObject({
+        id: videoId,
+        title: z.string(),
+        price: z.number().int(),
+        state: z.string(),
+        own: z.boolean(),
+        error: z.string().nullable(),
+        revision: z.number().int().nullable(),
+        proof: videoId.nullable(),
+        publication: videoId.nullable(),
+        category: videoId.nullable(),
+        published: z.boolean(),
+        clipStart: z.number().int().nullable(),
+        clipDuration: z.number().int().nullable(),
+        clipPending: z.boolean(),
+        placements: z.number().int(),
+        count: z.number().int(),
+        updated: z.string(),
+      }),
+    ),
+  }),
+  adminVideoDetail: z.strictObject({
+    fps: z.number().int(),
+    frames: z.number().int(),
+    revision: z.number().int(),
+    fields: z.array(
+      z.strictObject({
+        id: z.string(),
+        label: z.string(),
+        group: z.string(),
+        type: z.string(),
+        required: z.boolean(),
+        sample: z.string(),
+        value: z.string(),
+      }),
+    ),
+    layers: z.array(
+      z.strictObject({
+        id: z.string(),
+        field: z.string(),
+        start: z.number().int(),
+        override: z.boolean(),
+        replacement: z.string().nullable(),
+        resolved: z.string(),
+      }),
+    ),
+  }),
   adminRoleChange: z.strictObject({
     delivery: z.enum(["none", "sent", "local", "restricted", "unavailable"]),
   }),

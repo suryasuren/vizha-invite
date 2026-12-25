@@ -606,14 +606,14 @@ export default function initialize(scope, services) {
       document.body.classList.add("dialog-open");
       return;
     }
+    if (view === "videos") {
+      scope.navigate("/video-invitations/", false);
+      return;
+    }
     const messages = {
       printed: [
         "Something worth keeping.",
         "Printed cards are planned for a future launch. Explore the digital collection for now; printing, delivery and physical orders are not available on this preview.",
-      ],
-      videos: [
-        "Video invitations",
-        "A celebration announcement told through film. This homepage currently showcases our e-invitation card collection.",
       ],
       "video-3d": [
         "3D video invitations",

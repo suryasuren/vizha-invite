@@ -86,6 +86,7 @@ function wait(milliseconds, signal) {
 // minute), the translation review (a large template document, or a
 // language saved with its card image) and publishing with languages.
 function longestWait(method, path) {
+  if (method === "POST" && path === "/api/admin/videos/") return 90000;
   const template = "^/api/admin/templates/[a-f0-9-]{36}/";
   const is = (pattern) => new RegExp(template + pattern + "$").test(path);
   if (method === "POST" && is("complete/")) return 245000;

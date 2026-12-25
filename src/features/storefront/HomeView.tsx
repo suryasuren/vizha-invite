@@ -3,6 +3,8 @@ import { LiveLink } from "@/components/LiveLink";
 import { IntentLink } from "@/components/IntentLink";
 import Link from "next/link";
 import { HeroSlideshow } from "./HeroSlideshow";
+import { FeaturedVideos } from "./FeaturedVideos";
+import type { FeaturedVideo } from "@/server/commerce/video-catalogue";
 import { SupportSection } from "./SupportSection";
 import { SiteShell } from "@/components/site/SiteShell";
 import { requestSiteLanguage } from "@/server/site-language";
@@ -21,9 +23,11 @@ const homeOccasions: HomeOccasion[] = [
 
 export async function HomeView({
   products,
+  videos,
   initialSlide,
 }: {
   products: Invitation[];
+  videos: FeaturedVideo[];
   initialSlide: number;
 }) {
   const { language, t } = await requestSiteLanguage();
@@ -75,7 +79,10 @@ export async function HomeView({
                   </div>
                 </li>{" "}
                 <li>
-                  <div className="vh-invite-format">
+                  <Link
+                    className="vh-invite-format is-available"
+                    href="/video-invitations/"
+                  >
                     <svg aria-hidden="true">
                       <use href="#i-video"></use>
                     </svg>
@@ -84,8 +91,8 @@ export async function HomeView({
                       <br />
                       invitation
                     </strong>
-                    <span>Coming soon</span>
-                  </div>
+                    <span>Watch previews</span>
+                  </Link>
                 </li>{" "}
                 <li>
                   <div className="vh-invite-format">
@@ -303,6 +310,9 @@ export async function HomeView({
             ></p>{" "}
           </div>{" "}
         </section>{" "}
+        {videos.length > 0 && (
+          <FeaturedVideos videos={videos} language={language} />
+        )}
         <section
           className="vz-section vz-section-alt hw-section"
           id="invitation-steps"
@@ -615,12 +625,13 @@ export async function HomeView({
                 </article>
               </li>{" "}
               <li>
-                <article
-                  className="vz-format-tile vz-format-soon vz-format-tile--film"
+                <Link
+                  href="/video-invitations/"
+                  className="vz-format-tile vz-format-tile--film"
                   aria-labelledby="format-film-title"
                 >
                   <div className="vz-format-soon-top">
-                    <span className="vz-format-status">Coming soon</span>
+                    <span className="vz-format-status">Watch previews</span>
                     <div className="vz-format-art">
                       <svg
                         viewBox="0 0 140 90"
@@ -682,7 +693,7 @@ export async function HomeView({
                       "Your celebration, brought to life with movement and music."
                     }
                   </p>
-                </article>
+                </Link>
               </li>{" "}
               <li>
                 <article
