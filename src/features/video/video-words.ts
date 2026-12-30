@@ -20,55 +20,62 @@ export type Placement = {
   end: number;
 };
 
-const weekday = new Intl.DateTimeFormat("en-GB", {
-  weekday: "long",
-  timeZone: "UTC",
-});
-const longDate = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const characters = new Intl.Segmenter("en", { granularity: "grapheme" });
+export type VideoLanguage = "en" | "ta" | "hi" | "te" | "kn" | "ml";
+const locales: Record<VideoLanguage, string> = {
+  en: "en-IN",
+  ta: "ta-IN",
+  hi: "hi-IN",
+  te: "te-IN",
+  kn: "kn-IN",
+  ml: "ml-IN",
+};
 const clean = (v: string) => v.trim().normalize("NFC");
 
-function clock(value: string) {
+function clock(value: string, language: VideoLanguage) {
   if (!value) return "";
-  const [hour, minute] = value.split(":");
-  return (
-    (Number(hour) % 12 || 12) +
-    ":" +
-    minute +
-    (Number(hour) >= 12 ? " PM" : " AM")
-  );
+  return new Intl.DateTimeFormat(locales[language], {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date("2000-01-01T" + value + ":00Z"));
 }
 
 export function wording(
   layer: Placement,
   fields: Record<string, string>,
   overrides: Record<string, string>,
+  language: VideoLanguage = "en",
 ) {
   if (Object.hasOwn(overrides, layer.id)) return clean(overrides[layer.id]);
   const fmt = layer.format;
   let text = clean(fields[layer.field] ?? "");
   if (fmt === "cityTime")
-    text = [text, clock(fields[layer.timeField!] ?? "")]
+    text = [text, clock(fields[layer.timeField!] ?? "", language)]
       .filter(Boolean)
       .join("   ·   ");
-  else if (fmt === "clock") text = clock(text);
+  else if (fmt === "clock") text = clock(text, language);
   else if (fmt === "initial")
-    text = characters.segment(text).containing(0)?.segment ?? "";
+    text =
+      new Intl.Segmenter(locales[language], { granularity: "grapheme" })
+        .segment(text)
+        .containing(0)?.segment ?? "";
   else if (text && fmt !== "plain") {
     const date = new Date(text + "T00:00:00Z");
     if (!Number.isFinite(date.getTime())) return "";
-    const day = weekday.format(date),
-      full = longDate.format(date);
+    const day = new Intl.DateTimeFormat(locales[language], {
+      weekday: "long",
+      timeZone: "UTC",
+    }).format(date);
+    const full = new Intl.DateTimeFormat(locales[language], {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
     text = {
       weekday: day,
       longDate: full,
       fullDate: day + ", " + full,
-      upperDate: full.toUpperCase(),
+      upperDate: full.toLocaleUpperCase(locales[language]),
     }[fmt];
   }
   return text ? clean((layer.prefix ?? "") + text + (layer.suffix ?? "")) : "";

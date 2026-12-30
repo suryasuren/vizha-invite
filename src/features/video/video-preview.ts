@@ -2,7 +2,7 @@ import {
   readResponseBytes,
   decodeResponseText,
 } from "@/lib/browser/response-body.js";
-import { wording, type Placement } from "./video-words";
+import { wording, type Placement, type VideoLanguage } from "./video-words";
 
 type Title = Placement & {
   font: string;
@@ -18,6 +18,85 @@ type Title = Placement & {
   drift: number;
   stroke?: number;
 };
+export type VideoFontStyle = string;
+export const videoLanguageFont: Record<VideoLanguage, string | undefined> = {
+  en: undefined,
+  ta: "Vizha UI Tamil",
+  hi: "Vizha UI Devanagari",
+  te: "Vizha UI Telugu",
+  kn: "Vizha UI Kannada",
+  ml: "Vizha UI Malayalam",
+};
+export type ScriptFontStyle = {
+  id: string;
+  title: string;
+  description: string;
+  family: string;
+  weight: number;
+};
+const serifFamily: Record<Exclude<VideoLanguage, "en">, string> = {
+  ta: "Noto Serif Tamil",
+  hi: "Noto Serif Devanagari",
+  te: "Noto Serif Telugu",
+  kn: "Noto Serif Kannada",
+  ml: "Noto Serif Malayalam",
+};
+const sansFamily: Record<Exclude<VideoLanguage, "en">, string> = {
+  ta: "Noto Sans Tamil",
+  hi: "Noto Sans Devanagari",
+  te: "Noto Sans Telugu",
+  kn: "Noto Sans Kannada",
+  ml: "Noto Sans Malayalam",
+};
+export function scriptFontStyles(language: VideoLanguage): ScriptFontStyle[] {
+  if (language === "en") return [];
+  const serif = serifFamily[language];
+  const sans = sansFamily[language];
+  return [
+    {
+      id: "script-serif",
+      title: "Classic serif",
+      description: "Traditional letterforms",
+      family: serif,
+      weight: 400,
+    },
+    {
+      id: "script-serif-refined",
+      title: "Refined serif",
+      description: "Elegant and balanced",
+      family: serif,
+      weight: 600,
+    },
+    {
+      id: "script-serif-bold",
+      title: "Bold serif",
+      description: "A stronger presence",
+      family: serif,
+      weight: 700,
+    },
+    language === "ta"
+      ? {
+          id: "script-catamaran",
+          title: "Tamil display",
+          description: "Distinct Tamil lettering",
+          family: "Catamaran",
+          weight: 400,
+        }
+      : {
+          id: "script-sans",
+          title: "Modern sans",
+          description: "Clean and simple",
+          family: sans,
+          weight: 400,
+        },
+  ];
+}
+export function selectedScriptFontStyle(
+  language: VideoLanguage,
+  style: VideoFontStyle,
+) {
+  return scriptFontStyles(language).find((choice) => choice.id === style);
+}
 export type EditorField = {
   id: string;
   label: string;
@@ -84,8 +163,21 @@ function fit(
   layout: LiveLayout,
   row: Title,
   text: string,
+  style: VideoFontStyle = "template",
+  language: VideoLanguage = "en",
 ) {
-  const font = layout.fonts.get(row.font)!;
+  const original = layout.fonts.get(row.font)!;
+  const scriptStyle = selectedScriptFontStyle(language, style);
+  const selected =
+    style === "template"
+      ? original
+      : scriptStyle
+        ? { family: scriptStyle.family, weight: scriptStyle.weight }
+        : (layout.fonts.get(style.slice("font:".length)) ?? original);
+  const fallback = videoLanguageFont[language];
+  const font = fallback
+    ? { ...selected, family: `${selected.family}, "${fallback}"` }
+    : selected;
   ctx.letterSpacing = row.tracking + "px";
   function measure(size: number) {
     ctx.font = font.weight + " " + size + "px " + font.family;
@@ -116,7 +208,11 @@ function fit(
 }
 
 // Check repeated names and dates against every scene, including offscreen ones.
-export function createFitCheck(layout: LiveLayout) {
+export function createFitCheck(
+  layout: LiveLayout,
+  style: VideoFontStyle = "template",
+  language: VideoLanguage = "en",
+) {
   const ctx = document.createElement("canvas").getContext("2d");
   // Keep at most one measurement per placement. Only remeasure changed lines.
   const cache = new Map<string, { text: string; overflow: boolean }>();
@@ -124,12 +220,14 @@ export function createFitCheck(layout: LiveLayout) {
     const ids = new Set<string>();
     if (!ctx) return ids;
     for (const row of layout.layers) {
-      const text = wording(row, fields, {});
+      const text = wording(row, fields, {}, language);
       let result = cache.get(row.id);
       if (result?.text !== text) {
         result = {
           text,
-          overflow: !!text && fit(ctx, layout, row, text).width > row.maxWidth,
+          overflow:
+            !!text &&
+            fit(ctx, layout, row, text, style, language).width > row.maxWidth,
         };
         cache.set(row.id, result);
       }
@@ -148,11 +246,13 @@ export function compositor(
   layout: LiveLayout,
   fields: Record<string, string>,
   overrides: Record<string, string>,
+  style: VideoFontStyle = "template",
+  language: VideoLanguage = "en",
 ) {
   const cache = new Map<string, ReturnType<typeof fit>>();
   const lines = layout.layers.map((row) => ({
     row,
-    text: wording(row, fields, overrides),
+    text: wording(row, fields, overrides, language),
   }));
   return (frame: number) => {
     ctx.clearRect(0, 0, 540, 960);
@@ -161,7 +261,8 @@ export function compositor(
       if (!text || frame < r.start || frame >= r.end) continue;
       ctx.save();
       ctx.scale(0.5, 0.5);
-      const metrics = cache.get(r.id) ?? fit(ctx, layout, r, text);
+      const metrics =
+        cache.get(r.id) ?? fit(ctx, layout, r, text, style, language);
       cache.set(r.id, metrics);
       ctx.font = metrics.font;
       ctx.letterSpacing = r.tracking + "px";

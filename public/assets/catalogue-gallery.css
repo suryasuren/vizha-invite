@@ -30,16 +30,16 @@ body[data-page=collection] .collection-toolbar {position:relative;top:auto;displ
 body[data-page=collection] .filter-tabs {display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;width:auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:3px;margin:-3px}
 @media(hover:hover) and (pointer:fine) {body[data-page=collection] .filter-tabs {scrollbar-width:thin;scrollbar-color:#e3d3cf transparent}}
 body[data-page=collection] .filter-tabs button {display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:38px;padding:0 17px;border:0;border-radius:999px;background:none;color:#272426;font:800 10px/1.4 var(--ec-text);white-space:nowrap;cursor:pointer}
-body[data-page=collection] .filter-tabs button[aria-selected=true] {background:var(--ec-wine);color:#fff;font-weight:800;box-shadow:0 3px 7px #79132f12}
+body[data-page=collection] .filter-tabs button[aria-selected=true],body[data-page=collection] .filter-tabs button[aria-pressed=true] {background:var(--ec-wine);color:#fff;font-weight:800;box-shadow:0 3px 7px #79132f12}
 body[data-page=collection] .filter-tabs button:hover {background:#f2e6e5;color:var(--ec-wine)}
-body[data-page=collection] .filter-tabs button[aria-selected=true]:hover {background:#5b1126;color:#fff}
+body[data-page=collection] .filter-tabs button[aria-selected=true]:hover,body[data-page=collection] .filter-tabs button[aria-pressed=true]:hover {background:#5b1126;color:#fff}
 body[data-page=collection] .filter-tabs.has-tab-indicator {position:relative;isolation:isolate}
 body[data-page=collection] .ec-tab-indicator {position:absolute;pointer-events:none;border-radius:999px;background:var(--ec-wine);box-shadow:0 3px 7px #79132f12;transform-origin:0 0}
 body[data-page=collection] .filter-tabs.has-tab-indicator button {position:relative;z-index:1}
 body[data-page=collection] .filter-tabs.has-tab-indicator button[aria-selected=true] {background:transparent;box-shadow:none}
 /* Tab count: a plain number centred beside the label (not superscript-like). */
 .ec-tab-count {display:inline-flex;align-items:center;height:20px;color:var(--ec-wine);font:700 12px/1 var(--ec-text);font-variant-numeric:tabular-nums lining-nums;opacity:1}
-body[data-page=collection] .filter-tabs button[aria-selected=true] .ec-tab-count {color:#fff}
+body[data-page=collection] .filter-tabs button[aria-selected=true] .ec-tab-count,body[data-page=collection] .filter-tabs button[aria-pressed=true] .ec-tab-count {color:#fff}
 .ec-toolbar-actions {display:flex;align-items:center;gap:0;flex:none;min-height:36px;padding:0 10px 0 5px;border:1px solid #f3e8e2;border-radius:999px;background:#fffdfa;box-shadow:0 2px 5px #6e253305;color:var(--ec-wine)}
 .ec-filter-toggle {display:grid;place-items:center;width:30px;height:34px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
 .ec-filter-toggle svg {width:15px;height:15px}

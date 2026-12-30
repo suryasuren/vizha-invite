@@ -92,7 +92,7 @@
   align-items: stretch;
   min-height: 38px;
   margin-left: 6px;
-  border: 1px solid rgba(214, 198, 186, 0.9);
+  border: 1px solid rgba(214, 198, 186, 0.38);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.7);
   color: var(--ink, #30232a);

@@ -47,8 +47,19 @@ const config: NextConfig = {
       : ".next",
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
-  serverExternalPackages: ["pdfkit"],
+  serverExternalPackages: [
+    "pdfkit",
+    "@cloudrumbles/indic-transliterate",
+    "onnxruntime-node",
+  ],
   outputFileTracingIncludes: {
+    "/api/transliterate": [
+      "./node_modules/@cloudrumbles/indic-transliterate/models/**/*",
+      "./node_modules/onnxruntime-node/dist/**/*",
+      "./node_modules/onnxruntime-node/lib/**/*",
+      "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**/*",
+      "./node_modules/onnxruntime-common/**/*",
+    ],
     "/api/admin/templates/*/complete": [
       "./src/server/admin/validate-psd.mjs",
       "./node_modules/ag-psd/**/*",

@@ -51,16 +51,30 @@ export default async function Page({
         skipLabel="Skip to videos"
       >
         <main id="main" className={styles.page}>
-          <div className={styles.inner}>
+          <header className="ec-hero">
+            <span className="ec-hero-foliage ec-hero-foliage-left" aria-hidden="true" />
+            <span className="ec-hero-foliage ec-hero-foliage-right" aria-hidden="true" />
+            <svg className="ec-hero-wave" viewBox="0 0 680 200" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="ec-wave-fill" x1="0" y1="1" x2="1" y2="0">
+                  <stop stopColor="#fcf8f4" />
+                  <stop offset=".55" stopColor="#f6e7d9" />
+                  <stop offset="1" stopColor="#fdfaf8" />
+                </linearGradient>
+              </defs>
+              <path d="M0 200C200 200 225 170 310 98S425 71 482 42S558-6 680 21V200Z" fill="url(#ec-wave-fill)" />
+            </svg>
+            <div className="ec-hero-inner">
+              <img className="ec-hero-lotus" src="/login/reel.webp" alt="" width="960" height="640" />
+              <div className="ec-intro">
+                <h1 id="collection-title">Video invitations</h1>
+                <p>Invitation films for every celebration.</p>
+              </div>
+            </div>
+          </header>
+          <div className={`${styles.inner} container`}>
             {data?.items.length ? (
               <>
-                <h1
-                  className={
-                    data.items.length === 1 ? styles.single : undefined
-                  }
-                >
-                  Video invitations
-                </h1>
                 <VideoCatalogue items={data.items} />
                 {(page > 1 || data.more) && (
                   <nav aria-label="Video pages" className={styles.pages}>

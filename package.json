@@ -86,6 +86,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "3.1172.0",
     "@aws-sdk/s3-request-presigner": "3.1172.0",
+    "@cloudrumbles/indic-transliterate": "1.2.2",
     "@next/env": "16.4.6",
     "@noble/hashes": "2.4.0",
     "ag-psd": "34.2.3",

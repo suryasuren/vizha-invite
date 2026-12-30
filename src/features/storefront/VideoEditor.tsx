@@ -3,10 +3,25 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { PreviewPlayer } from "../video/PreviewPlayer";
 import { useVideoPreview } from "../video/useVideoPreview";
-import { type EditorField, createFitCheck } from "../video/video-preview";
+import {
+  type EditorField,
+  type VideoFontStyle,
+  createFitCheck,
+  scriptFontStyles,
+  videoLanguageFont,
+} from "../video/video-preview";
+import type { VideoLanguage } from "../video/video-words";
 import styles from "./VideoEditor.module.css";
 
 const noOverrides = {};
+const videoLanguages: { id: VideoLanguage; label: string; name: string }[] = [
+  { id: "en", label: "English", name: "English" },
+  { id: "ta", label: "தமிழ்", name: "Tamil" },
+  { id: "hi", label: "हिन्दी", name: "Hindi" },
+  { id: "te", label: "తెలుగు", name: "Telugu" },
+  { id: "kn", label: "ಕನ್ನಡ", name: "Kannada" },
+  { id: "ml", label: "മലയാളം", name: "Malayalam" },
+];
 type Values = Record<string, string>;
 const money = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -14,39 +29,27 @@ const money = new Intl.NumberFormat("en-IN", {
   minimumFractionDigits: 0,
 });
 
-const stepIcons = new Map([
-  ["couple", "M12 21 3.6 12.7A5.6 5.6 0 0 1 12 5.3a5.6 5.6 0 0 1 8.4 7.4Z"],
-  [
-    "family",
-    "M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 4.3a4 4 0 0 1 0 7.4M18 14.3a5 5 0 0 1 4 4.9v.8",
-  ],
-  [
-    "wedding",
-    "M13 14a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0Zm9 0a5.5 5.5 0 1 1-11 0 5.5 5.5 0 1 1 11 0ZM12 2v3m-5-1 1.5 2m8.5-2-1.5 2",
-  ],
-  [
-    "reception",
-    "M10 4c1.1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8Zm9-2v6m-3-3h6m-3 12v4m-2-2h4",
-  ],
-  [
-    "wording",
-    "M3 21 7 17m0 0v-5l8.5-8.5a3.54 3.54 0 0 1 5 5L12 17H7Zm0 0 7-7m-2 7h9",
-  ],
-  [
-    "review",
-    "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
-  ],
-]);
-
-function display(field: EditorField, value: string) {
+function display(
+  field: EditorField,
+  value: string,
+  language: VideoLanguage = "en",
+) {
   if (!value) return "—";
+  const locale = {
+    en: "en-GB",
+    ta: "ta-IN",
+    hi: "hi-IN",
+    te: "te-IN",
+    kn: "kn-IN",
+    ml: "ml-IN",
+  }[language];
   if (field.type === "date")
-    return new Date(value + "T00:00:00Z").toLocaleDateString("en-GB", {
+    return new Date(value + "T00:00:00Z").toLocaleDateString(locale, {
       dateStyle: "long",
       timeZone: "UTC",
     });
   if (field.type === "time")
-    return new Date("2000-01-01T" + value + "Z").toLocaleTimeString("en-IN", {
+    return new Date("2000-01-01T" + value + "Z").toLocaleTimeString(locale, {
       timeStyle: "short",
       timeZone: "UTC",
     });
@@ -102,6 +105,79 @@ function PreviewLoading({
   );
 }
 
+function TransliterationSuggestions({
+  value,
+  language,
+  onSelect,
+}: {
+  value: string;
+  language: VideoLanguage;
+  onSelect: (word: string, replacement: string) => void;
+}) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const match = value.match(/([a-z]+(?:['-][a-z]+)*)$/i);
+  const word = match?.[1] ?? "";
+
+  useEffect(() => {
+    if (language === "en" || !word) {
+      setSuggestions([]);
+      return;
+    }
+    const controller = new AbortController();
+    setSuggestions([]);
+    const timer = window.setTimeout(() => {
+      void fetch("/api/transliterate/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ word, language }),
+        signal: controller.signal,
+      })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data: { suggestions?: unknown } | null) => {
+          if (!Array.isArray(data?.suggestions)) return;
+          setSuggestions(
+            [
+              ...new Set(
+                data.suggestions.filter(
+                  (item): item is string => typeof item === "string",
+                ),
+              ),
+            ].slice(0, 5),
+          );
+        })
+        .catch(() => {});
+    }, 180);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [language, word]);
+
+  if (!suggestions.length) return null;
+  const langName =
+    videoLanguages.find((item) => item.id === language)?.name ?? "";
+  return (
+    <div
+      className={styles.transliterationSuggestions}
+      role="group"
+      aria-label={`${langName} suggestions`}
+    >
+      {suggestions.map((suggestion) => (
+        <button
+          key={suggestion}
+          type="button"
+          lang={language}
+          className={styles.transliterationSuggestion}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => onSelect(word, suggestion)}
+        >
+          {suggestion}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function VideoEditor({
   url,
   initial,
@@ -115,6 +191,8 @@ export default function VideoEditor({
 }) {
   const [edited, setEdited] = useState<Values>(initial ?? {});
   const [step, setStep] = useState(0);
+  const [fontStyle, setFontStyle] = useState<VideoFontStyle>("template");
+  const [language, setLanguage] = useState<VideoLanguage>("en");
   const heading = useRef<HTMLHeadingElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -134,6 +212,8 @@ export default function VideoEditor({
     undefined,
     edited,
     noOverrides,
+    fontStyle,
+    language,
   );
   const form = layout?.form;
   // Start one range stream alongside the layout. Wait for the fonts before playing.
@@ -204,11 +284,15 @@ export default function VideoEditor({
     }
     return Array.from(map);
   }, [form]);
-  const checkFit = useMemo(() => layout && createFitCheck(layout), [layout]);
+  const checkFit = useMemo(
+    () => layout && createFitCheck(layout, fontStyle, language),
+    [layout, fontStyle, language],
+  );
   const oversized = useMemo(() => checkFit?.(fields), [checkFit, fields]);
-  const active = groups[step];
-  const reviewing = !!form && !active;
-  const steps = [...groups.map(([group]) => group), "Review"];
+  const styleStep = step === 0;
+  const active = groups[step - 1];
+  const reviewing = !!form && step === groups.length + 1;
+  const steps = ["Font style", ...groups.map(([group]) => group), "Review"];
   const problem = (f: EditorField) =>
     f.required && !fields[f.id].trim()
       ? "This field is required."
@@ -216,6 +300,66 @@ export default function VideoEditor({
         ? "Shorten this text to fit the scene."
         : "";
   const issue = groups.findIndex(([, list]) => list.some((f) => problem(f)));
+  const stepComplete = (index: number) =>
+    index === 0
+      ? step > 0
+      : index <= groups.length &&
+        index < step &&
+        !groups[index - 1][1].some((f) => problem(f));
+  const templateFont = layout?.layers[0]
+    ? layout.fonts.get(layout.layers[0].font)
+    : undefined;
+  const usedFontStyles = useMemo(() => {
+    if (!layout) return [];
+    const seen = new Set<string>();
+    return layout.layers.flatMap((layer, index) => {
+      const font = layout.fonts.get(layer.font);
+      if (!font || seen.has(font.family)) return [];
+      seen.add(font.family);
+      const title = layer.font
+        .split(/[._-]+/)
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+      return [
+        {
+          id: `font:${layer.font}`,
+          title: title || `Invitation font ${index + 1}`,
+          description: "Font used in this invitation",
+          family: font.family,
+          weight: font.weight,
+        },
+      ];
+    });
+  }, [layout]);
+  const fontStyles = useMemo(
+    () => [
+      {
+        id: "template",
+        title: "Template style",
+        description: "Keep the original lettering",
+        family: templateFont?.family ?? "Georgia, serif",
+        weight: templateFont?.weight ?? 400,
+      },
+      ...(language === "en"
+        ? usedFontStyles.slice(0, 4)
+        : scriptFontStyles(language)),
+    ],
+    [language, templateFont, usedFontStyles],
+  );
+  const selectedLanguage =
+    videoLanguages.find((choice) => choice.id === language) ??
+    videoLanguages[0];
+  const selectedFontStyle =
+    fontStyles.find((choice) => choice.id === fontStyle) ?? fontStyles[0];
+  const fontSample = {
+    en: "Aa & Bb",
+    ta: "அ ஆ கா",
+    hi: "अ आ का",
+    te: "అ ఆ కా",
+    kn: "ಅ ಆ ಕಾ",
+    ml: "അ ആ കാ",
+  }[language];
 
   useEffect(() => {
     const el = video.current;
@@ -233,7 +377,8 @@ export default function VideoEditor({
   }
   function move(index: number) {
     setStep(index);
-    if (groups[index]) jump({ field: groups[index][1][0].id });
+    if (index > 0 && groups[index - 1])
+      jump({ field: groups[index - 1][1][0].id });
     else video.current?.pause();
     requestAnimationFrame(() => {
       if (!scroll.current?.contains(document.activeElement))
@@ -245,7 +390,7 @@ export default function VideoEditor({
   }
   if (failed || layout === null || (layout && !form))
     return (
-      <div className={styles.body}>
+      <div className={styles.body} lang={language}>
         <div className={styles.media}>
           <video
             className={styles.player}
@@ -268,7 +413,7 @@ export default function VideoEditor({
       </div>
     );
   return (
-    <div className={styles.body}>
+    <div className={styles.body} lang={language}>
       <div className={styles.media}>
         <PreviewPlayer
           styles={styles}
@@ -304,7 +449,7 @@ export default function VideoEditor({
           onSubmit={(e) => {
             e.preventDefault();
             if (!reviewing) move(step + 1);
-            else if (issue >= 0) move(issue);
+            else if (issue >= 0) move(issue + 1);
             else restart();
           }}
         >
@@ -320,87 +465,200 @@ export default function VideoEditor({
                 aria-current={step === i ? "step" : undefined}
                 aria-label={label}
                 title={label}
-                data-complete={
-                  i < step && !groups[i][1].some((f) => problem(f))
-                }
+                data-complete={stepComplete(i)}
                 onClick={() => move(i)}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="19"
-                  height="19"
-                  stroke="currentColor"
-                  strokeWidth="1.65"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d={
-                      stepIcons.get(label.toLowerCase()) ??
-                      "M5 3h14v18H5ZM9 8h6m-6 4h6m-6 4h3"
-                    }
-                  />
-                </svg>
-                <span>{label}</span>
+                <span className={styles.stepMarker} aria-hidden="true">
+                  {stepComplete(i) ? "✓" : String(i + 1).padStart(2, "0")}
+                </span>
+                <span className={styles.stepLabel}>{label}</span>
               </button>
             ))}
           </nav>
           <div key={step} className={styles.scroll} ref={scroll}>
+            <div
+              className={styles.selectionSummary}
+              aria-label={`Language: ${selectedLanguage.name}. Font style: ${selectedFontStyle.title}.`}
+            >
+              <span className={styles.selectionItem}>
+                <small>Language</small>
+                <strong lang={selectedLanguage.id}>
+                  {selectedLanguage.label}
+                </strong>
+              </span>
+              <span className={styles.selectionDivider} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.selectionItem}>
+                <small>Font</small>
+                <strong>{selectedFontStyle.title}</strong>
+              </span>
+              {!styleStep && (
+                <button type="button" onClick={() => move(0)}>
+                  Change
+                </button>
+              )}
+            </div>
             <div className={styles.title}>
               <h3 tabIndex={-1} ref={heading}>
-                {reviewing ? "Review your invitation" : active[0]}
+                {styleStep
+                  ? "Font style"
+                  : reviewing
+                    ? "Review your invitation"
+                    : active?.[0]}
               </h3>
               <span>
                 Step {step + 1} of {steps.length}
               </span>
             </div>
             <p className={styles.hint}>
-              {reviewing
-                ? "Check each detail before playing your personalised preview."
-                : "Select a field to see it in the video. Your edits appear live."}
+              {styleStep
+                ? "Choose a language and font for your video."
+                : reviewing
+                  ? "Check each detail before playing your personalised preview."
+                  : "Select a field to see it in the video. Your edits appear live."}
             </p>
-            {active ? (
+            {styleStep ? (
+              <>
+                <section
+                  className={styles.languageSection}
+                  aria-label="Language"
+                >
+                  <h4>Language</h4>
+                  <p>Used throughout the video.</p>
+                  <div
+                    className={styles.languageGrid}
+                    role="group"
+                    aria-label="Choose video language"
+                  >
+                    {videoLanguages.map((choice) => (
+                      <button
+                        key={choice.id}
+                        type="button"
+                        lang={choice.id}
+                        aria-pressed={language === choice.id}
+                        onClick={() => {
+                          const nextStyles =
+                            choice.id === "en"
+                              ? usedFontStyles
+                              : scriptFontStyles(choice.id);
+                          if (
+                            choice.id !== language &&
+                            fontStyle !== "template" &&
+                            !nextStyles.some((style) => style.id === fontStyle)
+                          )
+                            setFontStyle("template");
+                          setLanguage(choice.id);
+                        }}
+                      >
+                        <span>{choice.label}</span>
+                        {choice.id !== "en" && <small>{choice.name}</small>}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section className={styles.fontStyles} aria-label="Font style">
+                  <h4>Font style</h4>
+                  <div
+                    className={styles.fontStyleGrid}
+                    role="group"
+                    aria-label="Choose a font style"
+                  >
+                    {fontStyles.map((choice) => (
+                      <button
+                        type="button"
+                        key={choice.id}
+                        className={styles.fontStyleCard}
+                        data-template-default={
+                          choice.id === "template" ? "true" : undefined
+                        }
+                        aria-pressed={fontStyle === choice.id}
+                        onClick={() => setFontStyle(choice.id)}
+                      >
+                        <span
+                          className={styles.fontStyleSample}
+                          style={{
+                            fontFamily: [
+                              choice.family,
+                              choice.id === "template"
+                                ? videoLanguageFont[language]
+                                : undefined,
+                            ]
+                              .filter(Boolean)
+                              .join(", "),
+                            fontWeight: choice.weight,
+                          }}
+                          lang={language}
+                          aria-hidden="true"
+                        >
+                          {fontSample}
+                        </span>
+                        <strong>{choice.title}</strong>
+                        <small>{choice.description}</small>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </>
+            ) : active ? (
               <div className={styles.fields}>
                 {active[1].map((f) => {
                   const warning = problem(f);
                   return (
-                    <label key={f.id}>
-                      <span>
-                        {f.label}
-                        {!f.required && <small>Optional</small>}
-                      </span>
-                      <input
-                        required={f.required}
-                        type={
-                          f.type === "date" || f.type === "time"
-                            ? f.type
-                            : "text"
-                        }
-                        maxLength={f.type === "character" ? 1 : 100}
-                        value={fields[f.id]}
-                        aria-invalid={!!warning}
-                        aria-describedby={warning ? "error-" + f.id : undefined}
-                        onFocus={(e) => {
-                          jump({ field: f.id });
-                          if (
-                            e.target.type === "text" &&
-                            !Object.hasOwn(edited, f.id)
-                          )
-                            e.target.select();
-                        }}
-                        onChange={(e) => {
-                          jump({ field: f.id });
-                          update({ ...edited, [f.id]: e.target.value });
-                        }}
-                      />
+                    <div className={styles.field} key={f.id}>
+                      <label htmlFor={"video-field-" + f.id}>
+                        <span>
+                          {f.label}
+                          {!f.required && <small>Optional</small>}
+                        </span>
+                        <input
+                          id={"video-field-" + f.id}
+                          required={f.required}
+                          type={
+                            f.type === "date" || f.type === "time"
+                              ? f.type
+                              : "text"
+                          }
+                          maxLength={f.type === "character" ? 1 : 100}
+                          value={fields[f.id]}
+                          aria-invalid={!!warning}
+                          aria-describedby={
+                            warning ? "error-" + f.id : undefined
+                          }
+                          onFocus={(e) => {
+                            jump({ field: f.id });
+                            if (
+                              e.target.type === "text" &&
+                              !Object.hasOwn(edited, f.id)
+                            )
+                              e.target.select();
+                          }}
+                          onChange={(e) => {
+                            jump({ field: f.id });
+                            update({ ...edited, [f.id]: e.target.value });
+                          }}
+                        />
+                      </label>
+                      {f.type !== "date" && f.type !== "time" && (
+                        <TransliterationSuggestions
+                          value={fields[f.id]}
+                          language={language}
+                          onSelect={(word, replacement) => {
+                            const value = fields[f.id];
+                            const next =
+                              value.slice(0, value.length - word.length) +
+                              replacement;
+                            jump({ field: f.id });
+                            update({ ...edited, [f.id]: next });
+                          }}
+                        />
+                      )}
                       {warning && (
                         <small className={styles.warning} id={"error-" + f.id}>
                           {warning}
                         </small>
                       )}
-                    </label>
+                    </div>
                   );
                 })}
               </div>
@@ -412,7 +670,7 @@ export default function VideoEditor({
                       <strong>{name}</strong>
                       <button
                         type="button"
-                        onClick={() => move(i)}
+                        onClick={() => move(i + 1)}
                         aria-label={"Edit " + name}
                       >
                         Edit
@@ -425,7 +683,7 @@ export default function VideoEditor({
                           <dd
                             className={problem(f) ? styles.warning : undefined}
                           >
-                            {problem(f) || display(f, fields[f.id])}
+                            {problem(f) || display(f, fields[f.id], language)}
                           </dd>
                         </div>
                       ))}
@@ -469,9 +727,11 @@ export default function VideoEditor({
                 ? issue >= 0
                   ? "Check details"
                   : "Play from start"
-                : step === groups.length - 1
-                  ? "Review invitation"
-                  : "Next"}
+                : step === 0
+                  ? `Next: ${groups[0]?.[0] ?? "Review"}`
+                  : step === groups.length
+                    ? "Review invitation"
+                    : "Next"}
               {!reviewing && (
                 <svg
                   width="17"

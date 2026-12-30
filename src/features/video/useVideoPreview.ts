@@ -1,13 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { VideoMeta } from "../admin/video-contracts";
-import { compositor, loadLayout, type LiveLayout } from "./video-preview";
+import {
+  compositor,
+  loadLayout,
+  selectedScriptFontStyle,
+  videoLanguageFont,
+  type LiveLayout,
+  type VideoFontStyle,
+} from "./video-preview";
 import { editFrame, type Target } from "./video-words";
+import type { VideoLanguage } from "./video-words";
 
 export function useVideoPreview(
   urls: { layout: string; film: string; proof?: string },
   admin: VideoMeta | undefined,
   edited: Record<string, string>,
   overrides: Record<string, string>,
+  style: VideoFontStyle = "template",
+  language: VideoLanguage = "en",
 ) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -58,12 +68,21 @@ export function useVideoPreview(
     if (!meta || !el || !live || !layout) return;
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
-    const draw = compositor(ctx, layout, fields, overrides);
+    const draw = compositor(ctx, layout, fields, overrides, style, language);
+    const scriptFont = videoLanguageFont[language];
+    const selectedScriptStyle = selectedScriptFontStyle(language, style);
+    const fontsToLoad = [
+      scriptFont && `600 16px "${scriptFont}"`,
+      selectedScriptStyle &&
+        `${selectedScriptStyle.weight} 16px "${selectedScriptStyle.family}"`,
+    ].filter((font): font is string => !!font);
+    let languageFontsReady = fontsToLoad.length === 0;
     let last = -1;
     let handle = 0;
     const supportsVideoFrames =
       typeof el.requestVideoFrameCallback === "function";
     function paint(time: number) {
+      if (!languageFontsReady) return;
       const frame = Math.min(
         meta!.frames - 1,
         Math.floor(time * meta!.fps + 0.0001),
@@ -117,7 +136,20 @@ export function useVideoPreview(
     el.addEventListener("play", play);
     el.addEventListener("pause", stop);
     el.addEventListener("ended", sync);
-    show();
+    if (fontsToLoad.length) {
+      void Promise.all(
+        fontsToLoad.map((font) => document.fonts.load(font)),
+      ).then(
+        () => {
+          languageFontsReady = true;
+          show();
+        },
+        () => {
+          languageFontsReady = true;
+          show();
+        },
+      );
+    } else show();
     return () => {
       stop();
       el.removeEventListener("loadedmetadata", show);
@@ -126,7 +158,7 @@ export function useVideoPreview(
       el.removeEventListener("pause", stop);
       el.removeEventListener("ended", sync);
     };
-  }, [meta, layout, live, target, fields, overrides]);
+  }, [meta, layout, live, target, fields, overrides, style, language]);
 
   function jump(next: Target) {
     setSaved(false);
