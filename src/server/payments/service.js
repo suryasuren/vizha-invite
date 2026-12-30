@@ -98,21 +98,61 @@ export function prepareOrder(payload, products = []) {
         );
       ids.add(item.id);
       const product = products.find((p) => p.id === item.design);
-      if (!product || product.format !== "digital")
-        throw new PaymentError(
-          "This checkout supports available digital invitations only. Printed shipping is not yet configured.",
-        );
       if (
-        !["basic", "studio"].includes(item.origin) ||
-        !["ta", "te", "kn", "ml", "hi", "en"].includes(item.language)
+        !product ||
+        !["digital", "digital-e-invitation", "video-invitation"].includes(
+          product.format,
+        )
       )
-        throw new PaymentError("Please review your invitation before paying.");
-      try {
-        item = validatePersonalization(item);
-      } catch {
         throw new PaymentError(
-          "This invitation’s saved content is invalid. Reopen it from your cart before paying.",
+          "This checkout supports available digital and video invitations only. Printed shipping is not configured.",
         );
+      if (!["ta", "te", "kn", "ml", "hi", "en"].includes(item.language))
+        throw new PaymentError("Please review your invitation before paying.");
+      if (product.format === "video-invitation") {
+        if (
+          item.origin !== "video" ||
+          item.videoId !== product.videoId ||
+          !item.fields ||
+          typeof item.fields !== "object" ||
+          Array.isArray(item.fields)
+        )
+          throw new PaymentError(
+            "Reopen and save this video invitation before paying.",
+          );
+        if (
+          item.language !== "en" ||
+          (item.fontStyle || "template") !== "template"
+        )
+          throw new PaymentError(
+            "Final video delivery currently supports English with the template lettering.",
+          );
+        const fields = Object.fromEntries(
+          Object.entries(item.fields).filter(
+            ([key, value]) =>
+              typeof key === "string" &&
+              key.length <= 100 &&
+              typeof value === "string" &&
+              value.length <= 500,
+          ),
+        );
+        if (Object.keys(fields).length !== Object.keys(item.fields).length)
+          throw new PaymentError(
+            "This video invitation contains invalid wording.",
+          );
+        item = { ...item, fields, fontStyle: item.fontStyle || "template" };
+      } else {
+        if (!["basic", "studio"].includes(item.origin))
+          throw new PaymentError(
+            "Please review your invitation before paying.",
+          );
+        try {
+          item = validatePersonalization(item);
+        } catch {
+          throw new PaymentError(
+            "This invitation’s saved content is invalid. Reopen it from your cart before paying.",
+          );
+        }
       }
       prices.push(product.price);
       return {
@@ -131,6 +171,13 @@ export function prepareOrder(payload, products = []) {
           : {}),
         language: item.language,
         origin: item.origin,
+        ...(item.origin === "video"
+          ? {
+              videoId: product.videoId,
+              fields: item.fields,
+              fontStyle: item.fontStyle || "template",
+            }
+          : {}),
         basic: item.basic || null,
         document: item.document || null,
       };

@@ -16,6 +16,7 @@ type CheckoutProduct = {
   format: string;
   price: number;
   unitAmount: number;
+  videoId?: string | null;
 };
 
 export async function checkoutProducts(db: Pool | PoolClient, ids: number[]) {
@@ -27,12 +28,12 @@ export async function checkoutProducts(db: Pool | PoolClient, ids: number[]) {
     );
   const { rows } = await db.query<CheckoutProduct>(
     `SELECT p.legacy_design_id AS id,p.id AS "catalogProductId",v.id AS "variantId",
-      p.code,v.sku,p.name,'digital' AS format,v.unit_amount AS "unitAmount",
-      v.unit_amount::float8 / 100 AS price
+      p.code,v.sku,p.name,t.code AS format,v.unit_amount AS "unitAmount",
+      v.unit_amount::float8 / 100 AS price,p.metadata->>'videoId' AS "videoId"
      FROM products p JOIN product_types t ON t.id=p.type_id
      JOIN product_variants v ON v.product_id=p.id AND v.is_default
      WHERE p.legacy_design_id=ANY($1::integer[]) AND p.status='active'
-       AND t.status='available' AND t.code='digital-e-invitation'
+       AND t.status='available' AND t.code IN ('digital-e-invitation','video-invitation')
        AND v.status='active' AND v.currency='INR'`,
     [ids],
   );
@@ -49,7 +50,7 @@ export async function publicCatalogue(pool: Pool, page = 1, category?: string) {
        WHERE l.product_id=p.id AND c.status='active'),'[]'::jsonb) AS categories
      FROM products p JOIN product_types t ON t.id=p.type_id
      JOIN product_variants v ON v.product_id=p.id AND v.is_default AND v.status='active'
-     WHERE p.status='active' AND t.status='available' AND ($2::text IS NULL OR EXISTS(
+     WHERE p.status='active' AND t.status='available' AND t.code='digital-e-invitation' AND ($2::text IS NULL OR EXISTS(
        SELECT 1 FROM product_category_links l JOIN product_categories c ON c.id=l.category_id
        WHERE l.product_id=p.id AND c.slug=$2 AND c.status='active'))
      ORDER BY p.created_at DESC,p.code DESC,p.id DESC LIMIT 51 OFFSET $1`,
@@ -82,6 +83,7 @@ type StorefrontProduct = {
   status: string;
   available: boolean;
   url: string;
+  videoId?: string | null;
 };
 
 // metadata.languageImages: { hi: "<card artwork URL>" } for the languages a
@@ -164,6 +166,9 @@ export async function storefrontCatalogue(
       status: row.status,
       available: row.available,
       url: "#collection",
+      ...(row.type_code === "video-invitation"
+        ? { videoId: row.metadata.videoId || null }
+        : {}),
     };
   });
   return {

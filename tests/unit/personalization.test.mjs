@@ -103,6 +103,27 @@ test("studio snapshots retain layout, text, pages and editor origin", () => {
   assert.equal(saved.document.pages[0].layers[0].text, "Second page");
   assert.equal(store.list().length, 1);
 });
+
+test("video cart snapshots preserve their published template and wording", () => {
+  const { store } = setup();
+  const item = {
+    version: 1,
+    id: "e9cc3285-77b3-4f4b-9847-8e471dbf8599",
+    design: 1000000,
+    language: "en",
+    origin: "video",
+    videoId: "0435c56c-c3a0-46c2-868e-5c3d7d0fca7d",
+    fields: { bride: "Asha", groom: "Ravi" },
+    fontStyle: "template",
+    updatedAt: 1,
+  };
+  store.add(item);
+  assert.deepEqual(store.item(item.id).fields, item.fields);
+  assert.equal(store.item(item.id).videoId, item.videoId);
+  assert.throws(() =>
+    store.add({ ...item, id: "bad-video", fields: { bride: 12 } }),
+  );
+});
 test("stale editors cannot overwrite another tab’s cart changes", () => {
   const { store } = setup(),
     item = fresh();

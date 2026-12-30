@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { VideoCover, useVideoPreview } from "./VideoPreview";
 import type { VideoListing } from "@/server/commerce/video-catalogue";
 import styles from "./VideoCatalogue.module.css";
@@ -11,6 +11,54 @@ const price = new Intl.NumberFormat("en-IN", {
 export function VideoCatalogue({ items }: { items: VideoListing[] }) {
   const { play, viewer } = useVideoPreview();
   const [category, setCategory] = useState("all");
+  useEffect(() => {
+    const editId = new URLSearchParams(window.location.search).get("edit");
+    const item = items.find((video) => video.id === editId);
+    if (!item) return;
+    const cartItemId = new URLSearchParams(window.location.search).get("cartItem");
+    const controller = new AbortController();
+    void fetch("/api/cart/", {
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load the saved invitation.");
+        return (await response.json()) as {
+          items?: Array<{
+            id: string;
+            origin?: string;
+            videoId?: string;
+            fields?: Record<string, string>;
+            language?: "en" | "ta" | "hi" | "te" | "kn" | "ml";
+            fontStyle?: string;
+          }>;
+        };
+      })
+      .then((cart) => {
+        if (controller.signal.aborted) return;
+        const saved = cart.items?.find(
+          (entry) =>
+            (!cartItemId || entry.id === cartItemId) &&
+            entry.origin === "video" &&
+            entry.videoId === item.id,
+        );
+        play(
+          item,
+          saved
+            ? {
+                fields: saved.fields ?? {},
+                language: saved.language,
+                fontStyle: saved.fontStyle,
+              }
+            : undefined,
+        );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) play(item);
+      });
+    return () => controller.abort();
+  }, [items, play]);
   const categories = useMemo(
     () => [...new Set(items.map((item) => item.category))],
     [items],

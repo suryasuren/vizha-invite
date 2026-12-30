@@ -70,7 +70,7 @@ export function validateInvitation(value, validateDocument) {
     !validId(value.id) ||
     !Number.isSafeInteger(value.design) ||
     !languages.includes(value.language) ||
-    !["basic", "studio"].includes(value.origin)
+    !["basic", "studio", "video"].includes(value.origin)
   )
     throw Error(
       "This saved invitation could not be opened. Your other invitations are still safe.",
@@ -80,6 +80,24 @@ export function validateInvitation(value, validateDocument) {
     (!value.basic || typeof value.basic !== "object")
   )
     throw Error("This invitation’s wording is unavailable.");
+  if (
+    value.origin === "video" &&
+    (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value.videoId || "",
+    ) ||
+      !value.fields ||
+      typeof value.fields !== "object" ||
+      Array.isArray(value.fields) ||
+      value.document ||
+      value.basic ||
+      Object.entries(value.fields).some(
+        ([key, text]) =>
+          key.length > 100 || typeof text !== "string" || text.length > 500,
+      ) ||
+      (value.fontStyle !== undefined &&
+        (typeof value.fontStyle !== "string" || value.fontStyle.length > 80)))
+  )
+    throw Error("This video invitation’s saved wording could not be opened.");
   if (value.document) {
     value.document = validateDocument(value.document);
     if (

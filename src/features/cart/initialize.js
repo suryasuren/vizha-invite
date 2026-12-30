@@ -153,6 +153,23 @@ export async function initialize(scope) {
     const p = find(item.design);
     if (!p)
       return `<li class="cart-item" data-cart-item="${esc(item.id)}"><p>This design is unavailable. Your personalization is still saved.</p><button type="button" data-cart-remove="${esc(item.id)}">Remove invitation</button></li>`;
+    if (item.origin === "video" && p.format === "video-invitation")
+      return `<li class="cart-item cart-video-item" data-cart-item="${esc(item.id)}">
+        <div class="cart-art">
+          <div class="cart-artwork cart-video-artwork" aria-hidden="true" inert>
+            <img class="cart-video-poster" src="${esc(assetURL(p.image))}" alt="" width="360" height="640" loading="lazy">
+          </div>
+          <a class="cart-preview-trigger" href="/video-invitations/${esc(item.videoId)}/preview/" aria-label="Watch the ${esc(p.name)} video preview">
+            <span class="cart-preview-badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.3c.7.4.7 1.3 0 1.7l-9.1 5.3c-.7.4-1.6-.1-1.6-.9z"/></svg><span>Watch preview</span></span>
+          </a>
+        </div>
+        <div class="cart-item-copy">
+          <h3>${esc(p.name)}</h3>
+          <p>Personalised video · 1080p · ${esc(services.InvitationLocale.labels[item.language] || item.language)}</p>
+          <strong>${money(Math.round(p.price * 100))}</strong>
+        </div>
+        <div class="cart-item-actions"><a class="button cart-item-edit" href="/video-invitations/?edit=${encodeURIComponent(item.videoId)}&cartItem=${encodeURIComponent(item.id)}" title="Edit invitation" aria-label="Edit ${esc(p.name)} again"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4-.8L19 8l-3-3L5 16z"/></svg></a><button type="button" class="text-link cart-item-remove" title="Remove invitation" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(p.name)} from cart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div>
+      </li>`;
     const art = item.document
       ? core.markup(
           [item.document, ...(item.document.pages || [])].sort(

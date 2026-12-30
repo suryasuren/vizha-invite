@@ -11,10 +11,13 @@ export const money = (paise) => inr.format(paise / 100);
 
 export function deliveryFor(products) {
   return {
-    hasDigital: products.some((product) => product?.format === "digital"),
+    hasDigital: products.some((product) =>
+      ["digital", "video-invitation"].includes(product?.format),
+    ),
     requiresShipping: products.some((product) => product?.format === "printed"),
     unknown: products.some(
-      (product) => !["digital", "printed"].includes(product?.format),
+      (product) =>
+        !["digital", "video-invitation", "printed"].includes(product?.format),
     ),
   };
 }

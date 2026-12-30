@@ -47,7 +47,9 @@ export function useVideoPreview(
       try {
         const result = await loadLayout(
           urls.layout,
-          AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+          // Keep the editor from sitting on its loading state for half a minute
+          // when a saved preview asset is slow or the connection stalls.
+          AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
           urls.proof ? undefined : () => setLayoutRead(true),
         );
         if (controller.signal.aborted) return result.dispose();

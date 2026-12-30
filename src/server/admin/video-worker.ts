@@ -14,7 +14,7 @@ import { adminResponseSchemas } from "./contracts.js";
 class Rejected extends Error {}
 async function runRenderer(
   dir: string,
-  mode: "both" | "live" | "proof" | "sample" | "clip",
+  mode: "both" | "live" | "proof" | "sample" | "clip" | "order",
 ) {
   const env: NodeJS.ProcessEnv = {
     NODE_ENV: "production",
@@ -37,14 +37,17 @@ async function runRenderer(
       [resolve("scripts/video/process.py"), dir, mode],
       { env, cwd: dir, stdio: "ignore", detached: true },
     );
-    const deadline = setTimeout(() => {
-      if (child.pid)
-        try {
-          process.kill(-child.pid, "SIGKILL");
-        } catch {
-          /* already exited */
-        }
-    }, 1200000);
+    const deadline = setTimeout(
+      () => {
+        if (child.pid)
+          try {
+            process.kill(-child.pid, "SIGKILL");
+          } catch {
+            /* already exited */
+          }
+      },
+      mode === "order" ? 720000 : 1200000,
+    );
     child.once("error", fail);
     child.once("close", (code) => {
       clearTimeout(deadline);
@@ -54,7 +57,7 @@ async function runRenderer(
   });
   const report = JSON.parse(await readFile(join(dir, "result.json"), "utf8"));
   if (report.error) throw new Rejected(report.error);
-  if (mode !== "live" && mode !== "clip")
+  if (mode !== "live" && mode !== "clip" && mode !== "order")
     adminResponseSchemas.adminVideoDetail.parse(report.form);
   return report;
 }
@@ -323,6 +326,87 @@ async function downloadSource(
       );
   } finally {
     await source.close();
+  }
+}
+
+/** Render the immutable paid video snapshot from its currently published source. */
+export async function renderPurchasedVideo(
+  pool: Pool,
+  store: TemplateStorage,
+  publication: string,
+  values: Record<string, string>,
+  language: string,
+  fontStyle: string,
+) {
+  if (language !== "en" || fontStyle !== "template")
+    throw new Rejected(
+      "Final video delivery currently supports English with the template lettering.",
+    );
+  const job = (
+    await pool.query(
+      `SELECT d.*,p.id AS publication_id FROM admin_video_publications p
+     JOIN admin_video_drafts d ON d.id=p.draft_id AND d.storage_scope=p.storage_scope
+       AND d.template_key=p.template_key AND d.proof_id=p.proof_id
+     WHERE p.id=$1 AND p.storage_scope=$2 AND p.published_at IS NOT NULL
+       AND p.rights_confirmed AND d.state='ready'
+       AND d.metadata->>'locale'='en-IN'`,
+      [publication, store.scope],
+    )
+  ).rows[0];
+  if (!job)
+    throw new Rejected(
+      "This video invitation is no longer available for delivery.",
+    );
+  const form = adminResponseSchemas.adminVideoDetail.parse(job.metadata.form);
+  const allowed = new Set(form.fields.map((field) => field.id));
+  if (
+    !values ||
+    typeof values !== "object" ||
+    Array.isArray(values) ||
+    Object.keys(values).length !== allowed.size ||
+    Object.keys(values).some((key) => !allowed.has(key)) ||
+    Object.values(values).some(
+      (value) => typeof value !== "string" || value.length > 500,
+    )
+  )
+    throw new Rejected(
+      "The saved video wording is incomplete or no longer matches this invitation.",
+    );
+  for (const field of form.fields)
+    if (field.required && !values[field.id]?.trim())
+      throw new Rejected(
+        "A required line is missing from the saved video wording.",
+      );
+  const dir = await mkdtemp(join(tmpdir(), "vizha-video-order-"));
+  try {
+    await downloadSource(dir, store, job);
+    await writeFile(join(dir, "request.json"), JSON.stringify({ values }), {
+      mode: 0o600,
+    });
+    const report = await runRenderer(dir, "order");
+    if (
+      report.key !== job.template_key ||
+      report.revision !== job.revision ||
+      report.width !== 1080 ||
+      report.height !== 1920
+    )
+      throw new Rejected(
+        "The final video did not match the published 1080p template.",
+      );
+    const file = await open(join(dir, "final.mp4"), "r");
+    try {
+      const size = (await file.stat()).size;
+      if (size < 30 || size > 13 * 1024 * 1024)
+        throw new Rejected(
+          "The final video exceeds the email attachment size limit.",
+        );
+      const bytes = await readFile(join(dir, "final.mp4"));
+      return bytes;
+    } finally {
+      await file.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 }
 

@@ -41,16 +41,35 @@ const page = z.number().int().min(1).max(10000);
 const timestamp = z.iso.datetime({ offset: true });
 const jsonObject = z.record(z.string(), z.unknown());
 const category = object({ slug: id, name: text });
-export const cartItemSchema = z.looseObject({
-  version: z.literal(1),
-  id: text.regex(/^[a-zA-Z0-9-]{1,80}$/),
-  design: z.number().int().positive(),
-  language: z.enum(["ta", "te", "kn", "ml", "hi", "en"]),
-  origin: z.enum(["basic", "studio"]),
-  basic: z.unknown().optional(),
-  document: z.unknown().optional(),
-  updatedAt: z.number().nonnegative(),
-});
+export const cartItemSchema = z
+  .looseObject({
+    version: z.literal(1),
+    id: text.regex(/^[a-zA-Z0-9-]{1,80}$/),
+    design: z.number().int().positive(),
+    language: z.enum(["ta", "te", "kn", "ml", "hi", "en"]),
+    origin: z.enum(["basic", "studio", "video"]),
+    basic: z.unknown().optional(),
+    document: z.unknown().optional(),
+    videoId: z.uuid().optional(),
+    fields: z.record(z.string().min(1).max(100), text.max(500)).optional(),
+    fontStyle: text.max(80).optional(),
+    updatedAt: z.number().nonnegative(),
+  })
+  .superRefine((item, context) => {
+    if (item.origin === "video" && (!item.videoId || !item.fields))
+      context.addIssue({
+        code: "custom",
+        message: "Video personalization is missing.",
+      });
+    if (
+      item.origin !== "video" &&
+      (item.videoId || item.fields || item.fontStyle)
+    )
+      context.addIssue({
+        code: "custom",
+        message: "Video data does not belong to this invitation.",
+      });
+  });
 export const cartWriteSchema = object({
   revision: money,
   items: z.array(cartItemSchema).max(5),
@@ -189,6 +208,7 @@ const storefrontProduct = object({
   status: id,
   available: z.boolean(),
   url: text,
+  videoId: z.uuid().optional(),
 });
 const profile = object({
   name: text,

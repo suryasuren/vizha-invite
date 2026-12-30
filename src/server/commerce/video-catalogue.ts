@@ -8,8 +8,8 @@ import type { EditorField } from "../../features/video/video-preview";
 const live = `FROM admin_video_publications p
   JOIN admin_video_drafts d ON d.id=p.draft_id AND d.storage_scope=p.storage_scope
     AND d.template_key=p.template_key AND d.proof_id=p.proof_id
-  JOIN product_categories c ON c.id=p.category_id AND c.status='active'
-  WHERE p.storage_scope=$1 AND p.published_at IS NOT NULL AND p.withdrawn_at IS NULL
+  JOIN product_categories c ON c.id=p.category_id AND c.status='active'`;
+const liveWhere = `WHERE p.storage_scope=$1 AND p.published_at IS NOT NULL AND p.withdrawn_at IS NULL
     AND d.state='ready' AND d.metadata->>'locale'='en-IN'
     AND (d.metadata->'clip'->>'duration')::int BETWEEN 5 AND 10`;
 
@@ -22,8 +22,12 @@ export type VideoListing = {
   price: number;
   category: string;
   seconds: number;
+  cartDesign: number;
 };
-export type FeaturedVideo = Pick<VideoListing, "id" | "title" | "seconds"> & {
+export type FeaturedVideo = Pick<
+  VideoListing,
+  "id" | "title" | "seconds" | "cartDesign"
+> & {
   occasion: "wedding" | "engagement" | "celebrations";
   total: number;
 };
@@ -34,18 +38,21 @@ export async function featuredVideos(pool: Pool, scope: string) {
   const result = await pool.query<FeaturedVideo>(
     `
     WITH films AS (
-      SELECT p.id,d.title,p.published_at,
+      SELECT p.id,d.title,p.published_at,product.legacy_design_id AS "cartDesign",
         CASE WHEN c.slug IN ('wedding','reception') THEN 'wedding'
              WHEN c.slug='engagement' THEN 'engagement'
              ELSE 'celebrations' END AS occasion,
         ${filmSeconds} AS seconds
       ${live}
+      JOIN products product ON product.video_publication_id=p.id AND product.status='active'
+      JOIN product_variants v ON v.product_id=product.id AND v.is_default AND v.status='active'
+      ${liveWhere}
     ), ranked AS (
       SELECT *,count(*) OVER (PARTITION BY occasion)::int AS total,
         row_number() OVER (PARTITION BY occasion ORDER BY published_at DESC,id DESC) AS rank
       FROM films
     )
-    SELECT id,title,seconds,occasion,total FROM ranked WHERE rank<=10 ORDER BY published_at DESC,id DESC
+    SELECT id,title,seconds,"cartDesign",occasion,total FROM ranked WHERE rank<=10 ORDER BY published_at DESC,id DESC
   `,
     [scope],
   );
@@ -55,9 +62,13 @@ export async function featuredVideos(pool: Pool, scope: string) {
 export async function publicVideos(pool: Pool, scope: string, page: number) {
   const size = 24;
   const result = await pool.query<VideoListing>(
-    `SELECT p.id,d.title,d.unit_amount AS price,c.name AS category,
+    `SELECT p.id,d.title,v.unit_amount AS price,c.name AS category,
+      product.legacy_design_id AS "cartDesign",
  ${filmSeconds} AS seconds
- ${live} ORDER BY p.published_at DESC,p.id DESC LIMIT $2 OFFSET $3`,
+ ${live}
+ JOIN products product ON product.video_publication_id=p.id AND product.status='active'
+ JOIN product_variants v ON v.product_id=product.id AND v.is_default AND v.status='active'
+ ${liveWhere} ORDER BY p.published_at DESC,p.id DESC LIMIT $2 OFFSET $3`,
     [scope, size + 1, (page - 1) * size],
   );
   return { items: result.rows.slice(0, size), more: result.rows.length > size };
@@ -153,7 +164,7 @@ export async function publicVideoSample(
         await pool.query(
           `SELECT d.metadata->'live' AS proxy, d.unit_amount,
           CASE WHEN $3 THEN d.metadata->'form' END AS form
-         ${live} AND p.id=$2 AND p.rights_confirmed`,
+          ${live} ${liveWhere} AND p.id=$2 AND p.rights_confirmed`,
           [store.scope, id, editor === "layout"],
         )
       ).rows[0];
@@ -180,7 +191,7 @@ export async function publicVideoSample(
         `SELECT d.proof_id,d.metadata->'clip' AS clip,
           CASE WHEN d.metadata->'sample'->>'publication'=p.id::text
             THEN d.metadata->'sample'->>'cover' ELSE p.cover_sha256 END AS cover_sha256
-          ${live} AND p.id=$2`,
+          ${live} ${liveWhere} AND p.id=$2`,
         [store.scope, id],
       )
     ).rows[0];

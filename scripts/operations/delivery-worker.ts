@@ -19,6 +19,9 @@ import {
 } from "../../src/server/delivery/archive-config.js";
 import { privateDeliveryStore } from "../../src/server/delivery/archive-store.js";
 import { publishDeliveryDownload } from "../lib/publish-delivery.mjs";
+import { templateStorage } from "../../src/server/admin/storage";
+import { renderPurchasedVideo } from "../../src/server/admin/video-worker";
+import { prepareVideoDelivery } from "../../src/server/delivery/prepare-video.js";
 
 const args = process.argv.slice(2);
 if (!args.length) {
@@ -34,6 +37,7 @@ if (!args.length) {
   let pool: ReturnType<typeof createPool> | undefined;
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
   let downloads: ReturnType<typeof privateDeliveryStore> | undefined;
+  let videoStore: ReturnType<typeof templateStorage> | undefined;
   const controller = new AbortController();
   const stop = () => controller.abort();
   process.once("SIGTERM", stop);
@@ -70,6 +74,7 @@ if (!args.length) {
         }),
       );
     } else {
+      videoStore = templateStorage(backend, "video");
       browser = await chromium.launch({ timeout: 10000 });
       const activeBrowser = browser;
       const result = await processDeliveryJob(
@@ -78,6 +83,28 @@ if (!args.length) {
           payloads,
           prepare: async (task, signal) => {
             signal.throwIfAborted();
+            if (task.item.origin === "video") {
+              if (!videoStore)
+                throw new Error("Video storage is not configured.");
+              const prepared = await prepareVideoDelivery({
+                ...task,
+                render: (
+                  id: string,
+                  values: Record<string, string>,
+                  language: string,
+                  fontStyle: string,
+                ) =>
+                  renderPurchasedVideo(
+                    pool!,
+                    videoStore!,
+                    id,
+                    values,
+                    language,
+                    fontStyle,
+                  ),
+              });
+              return { itemId: prepared.itemId, message: prepared.message };
+            }
             const prepared = await prepareInvitationDelivery({
               ...task,
               siteURL: settings.siteURL,
@@ -125,6 +152,7 @@ if (!args.length) {
   } finally {
     controller.abort();
     downloads?.close();
+    videoStore?.close();
     await browser?.close().catch(() => {
       process.exitCode = 1;
     });

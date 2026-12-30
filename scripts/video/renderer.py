@@ -233,6 +233,7 @@ def render(
     *,
     live=False,
     sample=None,
+    delivery=False,
 ):
     import av
 
@@ -306,7 +307,7 @@ def render(
         "-preset",
         "fast",
         "-crf",
-        "20" if live else "18" if proof else "15",
+        "22" if delivery else "20" if live else "18" if proof else "15",
         *(["-g", str(t["fps"])] if live else []),
         "-threads",
         "4",

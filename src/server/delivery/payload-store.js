@@ -29,12 +29,17 @@ export function validateDeliveryPayload(value) {
   let attachmentBytes = 0;
   const names = new Set();
   for (const file of message.attachments) {
+    const image =
+      typeof file?.filename === "string" && file.filename.endsWith(".png");
+    const video =
+      typeof file?.filename === "string" && file.filename.endsWith(".mp4");
     if (
       !file ||
       typeof file.filename !== "string" ||
-      !/^[a-zA-Z0-9_-]{1,160}\.png$/.test(file.filename) ||
+      !/^[a-zA-Z0-9_-]{1,160}\.(?:png|mp4)$/.test(file.filename) ||
       names.has(file.filename) ||
-      file.content_type !== "image/png" ||
+      (image && file.content_type !== "image/png") ||
+      (video && file.content_type !== "video/mp4") ||
       typeof file.content !== "string" ||
       !file.content ||
       file.content.length % 4 !== 0 ||

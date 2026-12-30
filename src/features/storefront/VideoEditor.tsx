@@ -114,17 +114,20 @@ function TransliterationSuggestions({
   language: VideoLanguage;
   onSelect: (word: string, replacement: string) => void;
 }) {
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestionState, setSuggestionState] = useState<{
+    key: string;
+    items: string[];
+  }>({ key: "", items: [] });
   const match = value.match(/([a-z]+(?:['-][a-z]+)*)$/i);
   const word = match?.[1] ?? "";
+  const key = language + ":" + word.toLowerCase();
+  const suggestions = suggestionState.key === key ? suggestionState.items : [];
 
   useEffect(() => {
     if (language === "en" || !word) {
-      setSuggestions([]);
       return;
     }
     const controller = new AbortController();
-    setSuggestions([]);
     const timer = window.setTimeout(() => {
       void fetch("/api/transliterate/", {
         method: "POST",
@@ -135,15 +138,16 @@ function TransliterationSuggestions({
         .then((response) => (response.ok ? response.json() : null))
         .then((data: { suggestions?: unknown } | null) => {
           if (!Array.isArray(data?.suggestions)) return;
-          setSuggestions(
-            [
+          setSuggestionState({
+            key,
+            items: [
               ...new Set(
                 data.suggestions.filter(
                   (item): item is string => typeof item === "string",
                 ),
               ),
             ].slice(0, 5),
-          );
+          });
         })
         .catch(() => {});
     }, 180);
@@ -151,9 +155,9 @@ function TransliterationSuggestions({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [language, word]);
+  }, [key, language, word]);
 
-  if (!suggestions.length) return null;
+  if (language === "en" || !word || !suggestions.length) return null;
   const langName =
     videoLanguages.find((item) => item.id === language)?.name ?? "";
   return (
@@ -181,19 +185,33 @@ function TransliterationSuggestions({
 export default function VideoEditor({
   url,
   initial,
+  initialLanguage = "en",
+  initialFontStyle = "template",
   remember,
   retry,
+  addToCart,
 }: {
   url: string;
   initial?: Values;
+  initialLanguage?: VideoLanguage;
+  initialFontStyle?: VideoFontStyle;
   remember: (next: Values) => void;
   retry: () => void;
+  addToCart: (
+    values: Values,
+    language: VideoLanguage,
+    fontStyle: VideoFontStyle,
+  ) => Promise<void>;
 }) {
   const [edited, setEdited] = useState<Values>(initial ?? {});
   const [step, setStep] = useState(0);
   const [previewExpanded, setPreviewExpanded] = useState(true);
-  const [fontStyle, setFontStyle] = useState<VideoFontStyle>("template");
-  const [language, setLanguage] = useState<VideoLanguage>("en");
+  const [fontStyle, setFontStyle] = useState<VideoFontStyle>(initialFontStyle);
+  const [language, setLanguage] = useState<VideoLanguage>(initialLanguage);
+  const [cartState, setCartState] = useState<
+    "idle" | "saving" | "added" | "error"
+  >("idle");
+  const [cartMessage, setCartMessage] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
@@ -390,6 +408,22 @@ export default function VideoEditor({
         ?.querySelector('[aria-current="step"]')
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
+  }
+  async function saveToCart() {
+    setCartState("saving");
+    setCartMessage("");
+    try {
+      await addToCart(fields, language, fontStyle);
+      setCartState("added");
+      setCartMessage("Added to your cart.");
+    } catch (error) {
+      setCartState("error");
+      setCartMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not add this video to your cart.",
+      );
+    }
   }
   if (failed || layout === null || (layout && !form))
     return (
@@ -791,7 +825,26 @@ export default function VideoEditor({
                 </svg>
               )}
             </button>
+            {reviewing && issue < 0 && (
+              <button
+                type="button"
+                className={`${styles.primary} ${styles.cartAction}`}
+                disabled={cartState === "saving"}
+                onClick={() => void saveToCart()}
+              >
+                {cartState === "saving"
+                  ? "Adding…"
+                  : cartState === "added"
+                    ? "Add again"
+                    : "Add to cart"}
+              </button>
+            )}
           </div>
+          {cartMessage && (
+            <p role={cartState === "error" ? "alert" : "status"}>
+              {cartMessage}
+            </p>
+          )}
         </form>
       )}
     </div>

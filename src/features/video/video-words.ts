@@ -36,6 +36,7 @@ function clock(value: string, language: VideoLanguage) {
   return new Intl.DateTimeFormat(locales[language], {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "UTC",
   }).format(new Date("2000-01-01T" + value + ":00Z"));
 }
 

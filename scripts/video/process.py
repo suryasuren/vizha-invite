@@ -69,6 +69,12 @@ def process(folder, mode="both"):
         return {"selection": make_clip(folder, **selection)}
     root = folder / "assets"
     t, fields, rows, inventory = validate(folder / "source.zip", root)
+    if mode == "order":
+        request = json.loads((folder / "request.json").read_text())
+        final = folder / "final.mp4"
+        render(root, final, request.get("values"), request.get("overrides"), proof=False, live=False, delivery=True)
+        video(final, t, output=True)
+        return {"key": t["templateKey"], "revision": t["revision"], "width": 1080, "height": 1920}
     if mode in ("both", "live"):
         layout = folder / "layout.json"
         if write_layout(root, t, rows, layout):

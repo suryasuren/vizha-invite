@@ -799,6 +799,7 @@
   border-top: 1px solid var(--line);
   padding: 18px var(--panel);
   justify-content: flex-start;
+  flex-wrap: wrap;
 }
 .actions button {
   font-size: 14px;
@@ -840,6 +841,10 @@
     background-color 220ms ease,
     box-shadow 280ms ease,
     transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.shell .actions .cartAction {
+  margin-left: 0;
+  white-space: nowrap;
 }
 .shell .primary:not(:disabled):hover {
   background: #78142f;
@@ -1237,8 +1242,7 @@
 }
 @media (max-width: 600px) {
   .shell:has(.body[data-preview="compact"]) {
-    background-size: 100%
-      calc(var(--head) + max(116px, min(14dvh, 128px)));
+    background-size: 100% calc(var(--head) + max(116px, min(14dvh, 128px)));
   }
   .shell:has(.body[data-preview="expanded"]) {
     background-size: 100% calc(var(--head) + min(34dvh, 340px));

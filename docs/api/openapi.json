@@ -6512,11 +6512,33 @@
                   "type": "string",
                   "enum": [
                     "basic",
-                    "studio"
+                    "studio",
+                    "video"
                   ]
                 },
                 "basic": {},
                 "document": {},
+                "videoId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "fields": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "fontStyle": {
+                  "type": "string",
+                  "maxLength": 80
+                },
                 "updatedAt": {
                   "type": "number",
                   "minimum": 0
@@ -6586,11 +6608,33 @@
                 "type": "string",
                 "enum": [
                   "basic",
-                  "studio"
+                  "studio",
+                  "video"
                 ]
               },
               "basic": {},
               "document": {},
+              "videoId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "fields": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              },
+              "fontStyle": {
+                "type": "string",
+                "maxLength": 80
+              },
               "updatedAt": {
                 "type": "number",
                 "minimum": 0
@@ -8314,11 +8358,33 @@
                   "type": "string",
                   "enum": [
                     "basic",
-                    "studio"
+                    "studio",
+                    "video"
                   ]
                 },
                 "basic": {},
                 "document": {},
+                "videoId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "fields": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "fontStyle": {
+                  "type": "string",
+                  "maxLength": 80
+                },
                 "updatedAt": {
                   "type": "number",
                   "minimum": 0
@@ -8472,6 +8538,11 @@
                 },
                 "url": {
                   "type": "string"
+                },
+                "videoId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               },
               "required": [
@@ -8552,11 +8623,33 @@
                   "type": "string",
                   "enum": [
                     "basic",
-                    "studio"
+                    "studio",
+                    "video"
                   ]
                 },
                 "basic": {},
                 "document": {},
+                "videoId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "fields": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "fontStyle": {
+                  "type": "string",
+                  "maxLength": 80
+                },
                 "updatedAt": {
                   "type": "number",
                   "minimum": 0
@@ -8907,6 +9000,11 @@
                 },
                 "url": {
                   "type": "string"
+                },
+                "videoId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               },
               "required": [

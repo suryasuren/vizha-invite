@@ -51,8 +51,42 @@ export async function checkoutCartItems(
       rows.map((row) => itemSchema.parse(row.snapshot)),
       true,
     );
+    const products = await checkoutProducts(
+      client,
+      items.map((item) => item.design),
+    );
     return items.map((item) => {
-      if (!item.document)
+      const product = products.find(
+        (candidate) => candidate.id === item.design,
+      );
+      if (!product)
+        throw new BackendError(
+          "This invitation is no longer available.",
+          409,
+          "INVALID_CART",
+        );
+      if (item.origin === "video") {
+        if (
+          product.format !== "video-invitation" ||
+          item.videoId !== product.videoId
+        )
+          throw new BackendError(
+            "Reopen this video invitation before paying.",
+            409,
+            "INVALID_CART",
+          );
+        if (
+          item.language !== "en" ||
+          (item.fontStyle || "template") !== "template"
+        )
+          throw new BackendError(
+            "Final video delivery currently supports English with the template lettering.",
+            400,
+            "INVALID_CART",
+          );
+        return item;
+      }
+      if (product.format !== "digital-e-invitation" || !item.document)
         throw new BackendError(
           "Reopen and save this invitation before paying so its complete layout is preserved.",
           409,
@@ -137,10 +171,26 @@ export async function mutateCartItem(
         (item.origin === "basic" &&
           (!item.basic || typeof item.basic !== "object")) ||
         (item.origin === "studio" &&
-          (!item.document || typeof item.document !== "object"))
+          (!item.document || typeof item.document !== "object")) ||
+        (item.origin === "video" &&
+          (!item.videoId ||
+            !item.fields ||
+            typeof item.fields !== "object" ||
+            item.document ||
+            item.basic))
       )
         throw new BackendError(
           "Invitation personalization is missing.",
+          400,
+          "INVALID_CART",
+        );
+      if (
+        item.origin === "video" &&
+        (item.language !== "en" ||
+          (item.fontStyle || "template") !== "template")
+      )
+        throw new BackendError(
+          "Final video delivery currently supports English with the template lettering.",
           400,
           "INVALID_CART",
         );
@@ -148,6 +198,17 @@ export async function mutateCartItem(
       if (!product)
         throw new BackendError(
           "This invitation is no longer available.",
+          400,
+          "INVALID_CART",
+        );
+      if (
+        (item.origin === "video" &&
+          (product.format !== "video-invitation" ||
+            item.videoId !== product.videoId)) ||
+        (item.origin !== "video" && product.format !== "digital-e-invitation")
+      )
+        throw new BackendError(
+          "This invitation is no longer available for purchase.",
           400,
           "INVALID_CART",
         );
@@ -162,7 +223,7 @@ export async function mutateCartItem(
       const [frozen] = await freezeBasicDocuments(client, [item]);
       const snapshot: Record<string, unknown> = {
         ...item,
-        ...validatePersonalization(frozen),
+        ...(item.origin === "video" ? frozen : validatePersonalization(frozen)),
         updatedAt: Math.max(Date.now(), (previous?.updatedAt || 0) + 1),
       };
       delete snapshot.cartRevision;
@@ -201,7 +262,13 @@ export async function saveCart(pool: Pool, userId: string, input: unknown) {
       (i) =>
         (i.origin === "basic" && (!i.basic || typeof i.basic !== "object")) ||
         (i.origin === "studio" &&
-          (!i.document || typeof i.document !== "object")),
+          (!i.document || typeof i.document !== "object")) ||
+        (i.origin === "video" &&
+          (!i.videoId ||
+            !i.fields ||
+            typeof i.fields !== "object" ||
+            i.basic ||
+            i.document)),
     )
   )
     throw new BackendError(
@@ -214,9 +281,33 @@ export async function saveCart(pool: Pool, userId: string, input: unknown) {
       client,
       items.map((item) => item.design),
     );
-    if (items.some((item) => !products.some((p) => p.id === item.design)))
+    if (
+      items.some((item) => {
+        const product = products.find((p) => p.id === item.design);
+        return (
+          !product ||
+          (item.origin === "video"
+            ? product.format !== "video-invitation" ||
+              product.videoId !== item.videoId
+            : product.format !== "digital-e-invitation")
+        );
+      })
+    )
       throw new BackendError(
         "One of these invitations is no longer available.",
+        400,
+        "INVALID_CART",
+      );
+    if (
+      items.some(
+        (item) =>
+          item.origin === "video" &&
+          (item.language !== "en" ||
+            (item.fontStyle || "template") !== "template"),
+      )
+    )
+      throw new BackendError(
+        "Final video delivery currently supports English with the template lettering.",
         400,
         "INVALID_CART",
       );
@@ -245,7 +336,7 @@ export async function saveCart(pool: Pool, userId: string, input: unknown) {
     const frozenItems = await freezeBasicDocuments(client, items);
     const snapshots = frozenItems.map((item) => {
       const snapshot: Record<string, unknown> = {
-        ...validatePersonalization(item),
+        ...(item.origin === "video" ? item : validatePersonalization(item)),
         updatedAt: Math.max(
           Date.now(),
           (previousVersions.get(item.id) || 0) + 1,

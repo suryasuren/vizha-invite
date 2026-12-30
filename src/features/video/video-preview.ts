@@ -124,13 +124,15 @@ export async function loadLayout(
 ) {
   const response = await fetch(url, { signal, cache: "no-store" });
   if (response.status !== 200) throw Error("No live preview");
+  // Signal that the layout request has reached the server before consuming the
+  // packed font and lettering payload. These assets can be large on mobile.
+  onLayoutRead?.();
   const data = JSON.parse(
     decodeResponseText(
       await readResponseBytes(response, 11 * 1024 ** 2, signal),
     ),
   ) as Layout;
   signal.throwIfAborted();
-  onLayoutRead?.();
   const prefix = "Vizha" + crypto.randomUUID().replaceAll("-", "");
   const faces = await Promise.all(
     data.sources.map(({ data }, index) => {

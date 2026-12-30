@@ -150,10 +150,26 @@ const validators = {
         item1["design"] > 0 &&
         ["ta", "te", "kn", "ml", "hi", "en"].includes(item1["language"]) &&
         typeof item1["language"] === "string" &&
-        ["basic", "studio"].includes(item1["origin"]) &&
+        ["basic", "studio", "video"].includes(item1["origin"]) &&
         typeof item1["origin"] === "string" &&
         (!Object.hasOwn(item1, "basic") || true) &&
         (!Object.hasOwn(item1, "document") || true) &&
+        (!Object.hasOwn(item1, "videoId") ||
+          (typeof item1["videoId"] === "string" &&
+            pattern0.test(item1["videoId"]))) &&
+        (!Object.hasOwn(item1, "fields") ||
+          (isObject(item1["fields"]) &&
+            Object.entries(item1["fields"]).every(
+              ([key3, entry3]) =>
+                typeof key3 === "string" &&
+                key3.length >= 1 &&
+                key3.length <= 100 &&
+                typeof entry3 === "string" &&
+                entry3.length <= 500,
+            ))) &&
+        (!Object.hasOwn(item1, "fontStyle") ||
+          (typeof item1["fontStyle"] === "string" &&
+            item1["fontStyle"].length <= 80)) &&
         Number.isFinite(item1["updatedAt"]) &&
         item1["updatedAt"] >= 0,
     ) &&
@@ -219,7 +235,10 @@ const validators = {
         typeof item1["status"] === "string" &&
         item1["status"].length >= 1 &&
         typeof item1["available"] === "boolean" &&
-        typeof item1["url"] === "string",
+        typeof item1["url"] === "string" &&
+        (!Object.hasOwn(item1, "videoId") ||
+          (typeof item1["videoId"] === "string" &&
+            pattern0.test(item1["videoId"]))),
     ),
   cartWrite: (value) =>
     isObject(value) &&
@@ -240,10 +259,26 @@ const validators = {
         item1["design"] > 0 &&
         ["ta", "te", "kn", "ml", "hi", "en"].includes(item1["language"]) &&
         typeof item1["language"] === "string" &&
-        ["basic", "studio"].includes(item1["origin"]) &&
+        ["basic", "studio", "video"].includes(item1["origin"]) &&
         typeof item1["origin"] === "string" &&
         (!Object.hasOwn(item1, "basic") || true) &&
         (!Object.hasOwn(item1, "document") || true) &&
+        (!Object.hasOwn(item1, "videoId") ||
+          (typeof item1["videoId"] === "string" &&
+            pattern0.test(item1["videoId"]))) &&
+        (!Object.hasOwn(item1, "fields") ||
+          (isObject(item1["fields"]) &&
+            Object.entries(item1["fields"]).every(
+              ([key3, entry3]) =>
+                typeof key3 === "string" &&
+                key3.length >= 1 &&
+                key3.length <= 100 &&
+                typeof entry3 === "string" &&
+                entry3.length <= 500,
+            ))) &&
+        (!Object.hasOwn(item1, "fontStyle") ||
+          (typeof item1["fontStyle"] === "string" &&
+            item1["fontStyle"].length <= 80)) &&
         Number.isFinite(item1["updatedAt"]) &&
         item1["updatedAt"] >= 0,
     ),
@@ -379,7 +414,10 @@ const validators = {
         typeof item1["status"] === "string" &&
         item1["status"].length >= 1 &&
         typeof item1["available"] === "boolean" &&
-        typeof item1["url"] === "string",
+        typeof item1["url"] === "string" &&
+        (!Object.hasOwn(item1, "videoId") ||
+          (typeof item1["videoId"] === "string" &&
+            pattern0.test(item1["videoId"]))),
     ) &&
     Number.isSafeInteger(value["page"]) &&
     value["page"] >= 1 &&

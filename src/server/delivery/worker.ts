@@ -17,7 +17,10 @@ type Invitation = {
   name: string;
   language: string;
   origin: string;
-  document: Record<string, unknown>;
+  document?: Record<string, unknown>;
+  videoId?: string;
+  fields?: Record<string, string>;
+  fontStyle?: string;
   basic?: Record<string, unknown>;
 };
 type DeliveryTask = {
@@ -63,7 +66,7 @@ export async function processDeliveryJob(
   signal?: AbortSignal,
 ) {
   if (signal?.aborted) return { status: "stopped" as const };
-  const lease = await claimDeliveryJob(pool, 180);
+  const lease = await claimDeliveryJob(pool, 900);
   if (!lease) return { status: "idle" as const };
   let requesting = false;
   const preparation = new AbortController();
@@ -82,17 +85,20 @@ export async function processDeliveryJob(
     if (!row) return { status: "lease-lost" as const, jobId: lease.id };
     const email = mailbox(row.billing_snapshot?.email);
     const name = row.billing_snapshot?.name;
-    if (
-      !email ||
-      typeof name !== "string" ||
-      !name.trim() ||
-      !row.snapshot.document
-    )
+    if (!email || typeof name !== "string" || !name.trim() || !row.snapshot)
       throw Error("Incomplete immutable delivery snapshot.");
-    const item = validatePersonalization({
-      ...row.snapshot,
-      id: lease.itemId,
-    }) as Invitation;
+    const item =
+      row.snapshot.origin === "video"
+        ? ({ ...row.snapshot, id: lease.itemId } as Invitation)
+        : (validatePersonalization({
+            ...row.snapshot,
+            id: lease.itemId,
+          }) as Invitation);
+    if (
+      item.origin === "video" &&
+      (!item.videoId || !item.fields || typeof item.fields !== "object")
+    )
+      throw Error("Incomplete immutable video delivery snapshot.");
     if (item.design !== row.product_id)
       throw Error("Delivery design mismatch.");
     const task: DeliveryTask = {
@@ -109,10 +115,13 @@ export async function processDeliveryJob(
       if (signal?.aborted) stop();
     });
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        preparation.abort();
-        reject(Error("Delivery preparation timed out."));
-      }, 90000);
+      timer = setTimeout(
+        () => {
+          preparation.abort();
+          reject(Error("Delivery preparation timed out."));
+        },
+        row.snapshot.origin === "video" ? 840000 : 90000,
+      );
     });
     const prepare = async () => {
       const existing = await dependencies.payloads.get(lease.id);

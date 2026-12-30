@@ -55,20 +55,15 @@ function compile(schema, value = "value", depth = 0) {
           : `(!Object.hasOwn(${value}, ${JSON.stringify(key)}) || ${check})`,
       );
     }
-    if (
-      schema.additionalProperties &&
-      Object.keys(schema.additionalProperties).length
-    )
-      throw Error(
-        "Typed record values need a reviewed browser compiler extension",
-      );
-    if (
-      schema.propertyNames &&
-      JSON.stringify(schema.propertyNames) !== '{"type":"string"}'
-    )
-      throw Error(
-        "Constrained record keys need a reviewed browser compiler extension",
-      );
+    if (schema.additionalProperties && Object.keys(schema.additionalProperties).length) {
+      const name = `key${depth}`;
+      const entry = `entry${depth}`;
+      const nameCheck = schema.propertyNames
+        ? compile(schema.propertyNames, name, depth + 1)
+        : "true";
+      const entryCheck = compile(schema.additionalProperties, entry, depth + 1);
+      terms.push(`Object.entries(${value}).every(([${name}, ${entry}]) => ${nameCheck} && ${entryCheck})`);
+    }
   } else if (schema.type === "array") {
     terms.push(`Array.isArray(${value})`);
     if (schema.minItems !== undefined)

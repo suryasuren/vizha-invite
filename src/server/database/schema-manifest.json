@@ -19,5 +19,6 @@
   "018_template_upload_integrity.sql": "89e99e497ededac1f12b785cd33fcf354dfa4dd378643faf83ff8ea6a7ecc94b",
   "019_admin_roles.sql": "8d8f7fcfeec54325d7aa0511aa90464e5fb10f49e5f5f0e51a712abb760ab738",
   "020_video_drafts.sql": "8177d45b1f72948bc567c285a3425aa5104e655d6bf5388fde3dbcc3c5ed1bc8",
-  "021_video_publications.sql": "ae2249c333cee7034d11c6e89b334037dd04c97713bf0d7e4bc48363af48fafc"
+  "021_video_publications.sql": "ae2249c333cee7034d11c6e89b334037dd04c97713bf0d7e4bc48363af48fafc",
+  "022_video_commerce.sql": "dc5743fa126dd2507fa5dc2a13c4bfce022080727b2fe598981d63a95469fb07"
 }

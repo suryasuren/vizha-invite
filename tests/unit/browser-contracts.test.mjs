@@ -74,7 +74,8 @@ test("browser contracts contain no runtime validation framework and stay small",
     ),
     "utf8",
   );
-  assert(source.length < 30000);
+  // Video cart snapshots add a bounded, typed wording map to the shared cart DTO.
+  assert(source.length < 31000);
   assert.doesNotMatch(source, /\bimport\b|\beval\s*\(|new Function/);
 });
 
