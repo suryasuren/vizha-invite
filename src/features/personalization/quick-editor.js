@@ -34,6 +34,8 @@ export function initializeQuickEditor(
     invitationDialog,
     onBack,
     initialWording,
+    readDraft,
+    writeDraft,
   },
 ) {
   const $ = (selector) => scope.querySelector(selector);
@@ -110,6 +112,7 @@ export function initializeQuickEditor(
     if (isImportedTemplate(product))
       active.document = importedDocument(content, product);
     store.saveWorking(active);
+    writeDraft?.(product.id, active.language, active.basic);
     unsaved = false;
   }
   function field(key, label, value, limit = 500) {
@@ -267,9 +270,10 @@ export function initializeQuickEditor(
     item ||= remembered;
     previewItem = null;
     product = p;
+    const savedDraft = !item ? readDraft?.(p.id, language) : null;
     content = wording(
       sample(p, language),
-      item ? item.basic : initialWording?.(p),
+      item ? item.basic : savedDraft || initialWording?.(p),
     );
     active = item || createInvitation(p.id, language, textSnapshot(content));
     dialog.dataset.invitationEditId = active.id;

@@ -444,18 +444,67 @@ export default function initialize(scope, services) {
       const draft = {};
       for (const field of draftFields)
         if (typeof raw[field] === "string")
-          draft[field] = raw[field].slice(0, 180);
+          draft[field] = raw[field].slice(0, 2000);
       if (
         Array.isArray(raw.people) &&
         raw.people.length > 0 &&
         raw.people.length <= 2 &&
         raw.people.every((name) => typeof name === "string")
       )
-        draft.people = raw.people.map((name) => name.slice(0, 60));
+        draft.people = raw.people.map((name) => name.slice(0, 180));
+      for (const field of ["detailLabels", "templateValues"]) {
+        const values = raw[field];
+        if (!values || typeof values !== "object" || Array.isArray(values))
+          continue;
+        draft[field] = Object.fromEntries(
+          Object.entries(values)
+            .filter(
+              ([key, value]) =>
+                /^[\w:.-]{1,160}$/u.test(key) && typeof value === "string",
+            )
+            .slice(0, 100)
+            .map(([key, value]) => [key, value.slice(0, 2000)]),
+        );
+      }
       invitationDrafts.set(key, draft);
       return draft;
     } catch {
       return null;
+    }
+  }
+  function writeInvitationDraft(id, language, value) {
+    const key = invitationDraftKey(id, language);
+    const draft = {};
+    for (const field of draftFields)
+      if (typeof value?.[field] === "string")
+        draft[field] = value[field].slice(0, 2000);
+    if (
+      Array.isArray(value?.people) &&
+      value.people.length > 0 &&
+      value.people.length <= 2
+    )
+      draft.people = value.people.map((name) =>
+        typeof name === "string" ? name.slice(0, 180) : "",
+      );
+    for (const field of ["detailLabels", "templateValues"]) {
+      const values = value?.[field];
+      if (!values || typeof values !== "object" || Array.isArray(values))
+        continue;
+      draft[field] = Object.fromEntries(
+        Object.entries(values)
+          .filter(
+            ([key, text]) =>
+              /^[\w:.-]{1,160}$/u.test(key) && typeof text === "string",
+          )
+          .slice(0, 100)
+          .map(([key, text]) => [key, text.slice(0, 2000)]),
+      );
+    }
+    invitationDrafts.set(key, draft);
+    try {
+      localStorage.setItem(key, JSON.stringify(draft));
+    } catch {
+      // Keep the live in-memory draft if browser storage is unavailable.
     }
   }
   function showPersonalize(p, language) {
@@ -478,9 +527,10 @@ export default function initialize(scope, services) {
     escapeHTML,
     formatPrice: (amount) => formatPrice({ price: amount }),
     fit: fitEditorWording,
-    readDraft: readInvitationDraft,
     initialWording: featuredWording,
     invitationDialog,
+    readDraft: readInvitationDraft,
+    writeDraft: writeInvitationDraft,
     onBack: (product, language) => showPreview(product, undefined, language),
   });
   services.VizhaPersonalization = quickEditor;

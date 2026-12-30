@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import type { VideoListing } from "@/server/commerce/video-catalogue";
 import styles from "./VideoCatalogue.module.css";
 import editor from "./VideoEditor.module.css";
+import { readVideoDraft, writeVideoDraft } from "./video-drafts.js";
 
 const VideoEditor = dynamic(() => import("./VideoEditor"), {
   loading: () => (
@@ -149,8 +150,11 @@ export function useVideoPreview() {
           <VideoEditor
             key={attempt}
             url={sample(selected.id)}
-            initial={drafts.get(selected.id)}
-            remember={(values) => drafts.set(selected.id, values)}
+            initial={drafts.get(selected.id) ?? readVideoDraft(localStorage, selected.id)}
+            remember={(values) => {
+              const next = writeVideoDraft(localStorage, selected.id, values);
+              drafts.set(selected.id, next ?? values);
+            }}
             retry={() => setAttempt((n) => n + 1)}
           />
         </div>

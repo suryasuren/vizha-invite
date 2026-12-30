@@ -102,6 +102,24 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
   }
   try {
     await check(
+      "basic wording draft restores after reopening the invitation",
+      async () => {
+        await open();
+        const designId = await page
+          .locator("#content-dialog")
+          .getAttribute("data-product-id");
+        await page.evaluate((id) => {
+          localStorage.removeItem(`vizha-invitation-draft-v1:${id}:ta`);
+        }, designId);
+        const name = page.locator("#quick-template-p1-layer-14");
+        await name.fill("Persisted test name");
+        await page.locator(".dialog-close").click();
+        await open();
+        assert.equal(await name.inputValue(), "Persisted test name");
+        await page.locator(".dialog-close").click();
+      },
+    );
+    await check(
       "calendar selection, leap days and Escape preserve the editor",
       async () => {
         await open();
