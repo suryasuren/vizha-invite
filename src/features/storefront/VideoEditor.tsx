@@ -191,6 +191,7 @@ export default function VideoEditor({
 }) {
   const [edited, setEdited] = useState<Values>(initial ?? {});
   const [step, setStep] = useState(0);
+  const [previewExpanded, setPreviewExpanded] = useState(true);
   const [fontStyle, setFontStyle] = useState<VideoFontStyle>("template");
   const [language, setLanguage] = useState<VideoLanguage>("en");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -377,6 +378,8 @@ export default function VideoEditor({
   }
   function move(index: number) {
     setStep(index);
+    if (window.matchMedia("(max-width: 600px)").matches)
+      setPreviewExpanded(true);
     if (index > 0 && groups[index - 1])
       jump({ field: groups[index - 1][1][0].id });
     else video.current?.pause();
@@ -413,30 +416,58 @@ export default function VideoEditor({
       </div>
     );
   return (
-    <div className={styles.body} lang={language}>
+    <div
+      className={styles.body}
+      lang={language}
+      data-preview={previewExpanded ? "expanded" : "compact"}
+    >
       <div className={styles.media}>
-        <PreviewPlayer
-          styles={styles}
-          video={video}
-          canvas={canvas}
-          live={!!form}
-          seconds={form && form.frames / form.fps}
-          poster={url + "?cover=1"}
-          loading={(metadata, playable, position) => (
-            <PreviewLoading
-              video={video}
-              retry={retry}
-              // Four independent readiness checks. The film can buffer while fonts load.
-              progress={
-                position > 0 && form
-                  ? null
-                  : [layoutRead, form, metadata, playable].filter(Boolean)
-                      .length * 25
-              }
-            />
-          )}
-          onError={onError}
-        />
+        <div className={styles.previewDock}>
+          <PreviewPlayer
+            styles={styles}
+            video={video}
+            canvas={canvas}
+            live={!!form}
+            seconds={form && form.frames / form.fps}
+            poster={url + "?cover=1"}
+            loading={(metadata, playable, position) => (
+              <PreviewLoading
+                video={video}
+                retry={retry}
+                // Four independent readiness checks. The film can buffer while fonts load.
+                progress={
+                  position > 0 && form
+                    ? null
+                    : [layoutRead, form, metadata, playable].filter(Boolean)
+                        .length * 25
+                }
+              />
+            )}
+            onError={onError}
+          />
+          <button
+            className={styles.previewToggle}
+            type="button"
+            aria-label={
+              previewExpanded
+                ? "Minimize video preview"
+                : "Expand video preview"
+            }
+            aria-expanded={previewExpanded}
+            onClick={() => setPreviewExpanded((expanded) => !expanded)}
+          >
+            <span className={styles.previewPrompt}>
+              {previewExpanded ? "Minimize" : "Expand to watch"}
+            </span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              {previewExpanded ? (
+                <path d="m5 12 5-5 5 5" />
+              ) : (
+                <path d="m5 8 5 5 5-5" />
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
       {!form ? (
         <div className={styles.loading} role="status">
@@ -475,7 +506,17 @@ export default function VideoEditor({
               </button>
             ))}
           </nav>
-          <div key={step} className={styles.scroll} ref={scroll}>
+          <div
+            key={step}
+            className={styles.scroll}
+            ref={scroll}
+            onScroll={(event) => {
+              if (!window.matchMedia("(max-width: 600px)").matches) return;
+              const top = event.currentTarget.scrollTop;
+              if (top <= 2) setPreviewExpanded(true);
+              else if (top > 28) setPreviewExpanded(false);
+            }}
+          >
             <div
               className={styles.selectionSummary}
               aria-label={`Language: ${selectedLanguage.name}. Font style: ${selectedFontStyle.title}.`}
@@ -723,15 +764,17 @@ export default function VideoEditor({
               className={styles.primary}
               disabled={!!active && active[1].some((f) => problem(f))}
             >
-              {reviewing
-                ? issue >= 0
-                  ? "Check details"
-                  : "Play from start"
-                : step === 0
-                  ? `Next: ${groups[0]?.[0] ?? "Review"}`
-                  : step === groups.length
-                    ? "Review invitation"
-                    : "Next"}
+              <span>
+                {reviewing
+                  ? issue >= 0
+                    ? "Check details"
+                    : "Play from start"
+                  : step === 0
+                    ? `Next: ${groups[0]?.[0] ?? "Review"}`
+                    : step === groups.length
+                      ? "Review invitation"
+                      : "Next"}
+              </span>
               {!reviewing && (
                 <svg
                   width="17"
