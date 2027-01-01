@@ -20,6 +20,7 @@ export function deliveryWorkerConfig(backend, env = process.env) {
     RESEND_API_KEY: value("RESEND_API_KEY"),
     RESEND_FROM: value("EMAIL_FROM"),
     RESEND_TEST_EMAIL: value("TEST_EMAIL"),
+    RESEND_TEST_FROM: value("EMAIL_FROM"),
     RESEND_REPLY_TO: value("REPLY_TO"),
   };
   const checked = deliverySettings(sender);

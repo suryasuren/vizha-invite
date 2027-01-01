@@ -110,6 +110,11 @@ export async function initialize(scope) {
       delivery.hasDigital && !delivery.requiresShipping && !delivery.unknown;
     checkoutDetails = digital && !Object.keys(errors).length ? details : null;
     $("#cart-delivery-note").hidden = !checkoutDetails;
+    $("#cart-delivery-note p").firstChild.textContent = items.some(
+      (item) => item.origin === "video",
+    )
+      ? "Only approved test accounts receive videos by email."
+      : "Test checkout saves this order without sending invitations.";
     $("#cart-delivery-email").textContent = checkoutDetails?.email || "";
     $("#cart-profile-required").hidden = !digital || Boolean(checkoutDetails);
   }

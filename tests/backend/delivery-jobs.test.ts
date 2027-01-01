@@ -13,7 +13,13 @@ import {
   transaction,
   assertDatabaseIdentity,
 } from "../../src/server/database/pool";
-import { commerceHooks } from "../../src/server/commerce/orders";
+import { stagingVideoRecipient } from "../../src/server/delivery/staging";
+import { prepareVideoDelivery } from "../../src/server/delivery/prepare-video.js";
+import { createResendSender } from "../../src/server/delivery/resend.js";
+import {
+  commerceHooks,
+  purchaseHistory,
+} from "../../src/server/commerce/orders";
 import {
   syncDeliveryJobs,
   claimDeliveryJob,
@@ -110,6 +116,296 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
       [userId, "Delivery Test", `${userId}@example.com`],
     );
     await clearQueue();
+    await t.test(
+      "staging requires an explicit test environment and a single allowlisted mailbox",
+      () => {
+        const recipient = "operator@example.com";
+        const backend = { ...config, emailAllowlist: [recipient] };
+        const env = {
+          ...process.env,
+          APP_ENV: "staging",
+          RAZORPAY_MODE: "test",
+          EMAIL_DELIVERY_MODE: "test",
+          STAGING_VIDEO_TEST_DELIVERY: "true",
+          STAGING_DELIVERY_TEST_EMAIL: recipient,
+        };
+        assert.equal(stagingVideoRecipient(backend, env), recipient);
+        assert.equal(
+          stagingVideoRecipient({ ...backend, environment: "production" }, env),
+          null,
+        );
+        for (const override of [
+          { APP_ENV: "production" },
+          { RAZORPAY_MODE: "live" },
+          { EMAIL_DELIVERY_MODE: "live" },
+          { STAGING_VIDEO_TEST_DELIVERY: "false" },
+          { STAGING_DELIVERY_TEST_EMAIL: "wrong@example.com" },
+          { STAGING_DELIVERY_TEST_EMAIL: "" },
+        ])
+          assert.equal(
+            stagingVideoRecipient(backend, { ...env, ...override }),
+            null,
+          );
+      },
+    );
+
+    await t.test(
+      "test video capture to encrypted MP4, verified recipient and provider acknowledgement",
+      async () => {
+        const email = `${userId}@example.com`;
+        const testHooks = commerceHooks(
+          pool,
+          { ...config, emailAllowlist: [email] },
+          {
+            ...process.env,
+            APP_ENV: "staging",
+            RAZORPAY_MODE: "test",
+            EMAIL_DELIVERY_MODE: "test",
+            STAGING_VIDEO_TEST_DELIVERY: "true",
+            STAGING_DELIVERY_TEST_EMAIL: email,
+          },
+        );
+        const videoId = randomUUID();
+        const video = {
+          id: randomUUID(),
+          name: "Wedding",
+          origin: "video",
+          language: "en",
+          design: 1,
+          fields: { name: "Meera and Anand" },
+          videoId,
+          fontStyle: "template",
+        };
+        const makeOrder = async (
+          billing = email,
+          owner = userId,
+          mixed = false,
+        ) => {
+          const id = randomUUID();
+          const items = mixed
+            ? [
+                structuredClone(video),
+                { ...video, id: randomUUID(), origin: "studio" },
+              ]
+            : [structuredClone(video)];
+          const total = items.length * 24900;
+          const record = {
+            userId: owner,
+            orderId: `order_${id}`,
+            receipt: `receipt_${id}`,
+            mode: "test",
+            currency: "INR",
+            totals: { subtotal: total, discount: 0, tax: 0, total },
+            details: { name: "Buyer", email: billing },
+            items,
+          };
+          const payment = {
+            id: `pay_${id}`,
+            amount: total,
+            currency: "INR",
+            status: "captured",
+          };
+          await testHooks.onOrder(record);
+          return {
+            record,
+            payment,
+            capture: () =>
+              testHooks.onReconciled(record, { status: "paid", payment }),
+            refund: () =>
+              testHooks.onReconciled(record, {
+                status: "refunded",
+                payment: {
+                  ...payment,
+                  status: "refunded",
+                  amount_refunded: total,
+                },
+              }),
+          };
+        };
+        const mp4 = Buffer.concat([
+          Buffer.alloc(4),
+          Buffer.from("ftyp"),
+          Buffer.alloc(32),
+        ]);
+        let renders = 0;
+        let sends = 0;
+        const keys: string[] = [];
+        let response = 429;
+        const send = createResendSender(
+          {
+            EMAIL_DELIVERY_MODE: "test",
+            RESEND_TEST_EMAIL: email,
+            RESEND_API_KEY: "fixture",
+            RESEND_TEST_FROM: "Vizha <invites@staging.example.com>",
+          },
+          async (_url, options) => {
+            sends++;
+            const body = JSON.parse(String(options?.body));
+            assert.deepEqual(body.to, [email]);
+            assert.equal(body.from, "Vizha <invites@staging.example.com>");
+            assert.equal(body.attachments.length, 1);
+            assert.equal(body.attachments[0].content, mp4.toString("base64"));
+            keys.push(new Headers(options?.headers).get("Idempotency-Key")!);
+            return Response.json(
+              { id: "accepted_video" },
+              { status: response },
+            );
+          },
+        );
+        const prepare: Parameters<
+          typeof processDeliveryJob
+        >[1]["prepare"] = async (task) =>
+          prepareVideoDelivery({
+            ...task,
+            render: async (
+              id: string,
+              fields: object,
+              language: string,
+              font: string,
+            ) => {
+              renders++;
+              assert.deepEqual(
+                [id, fields, language, font],
+                [videoId, video.fields, "en", "template"],
+              );
+              return mp4;
+            },
+          });
+        const stored = deliveryPayloadStore({
+          environment: "staging",
+          dataKey: "c".repeat(64),
+          pool,
+        });
+        const run = () =>
+          processDeliveryJob(pool, {
+            testRecipient: email,
+            prepare,
+            send,
+            payloads: stored,
+          });
+        const previous = await makeOrder();
+        await hooks.onReconciled(previous.record, {
+          status: "paid",
+          payment: previous.payment,
+        });
+        await previous.capture();
+        await (await makeOrder("other@example.com")).capture();
+        const other = randomUUID();
+        await pool.query(
+          'INSERT INTO users(id,name,email,"emailVerified") VALUES($1,$2,$3,true)',
+          [other, "Other", other + "@example.com"],
+        );
+        await (await makeOrder(email, other)).capture();
+        const current = await makeOrder(email, userId, true);
+        await testHooks.onReconciled(current.record, { status: "pending" });
+        await assert.rejects(
+          testHooks.onReconciled(current.record, {
+            status: "paid",
+            payment: { ...current.payment, status: "authorized" },
+          }),
+        );
+        assert.equal((await run()).status, "idle");
+        await Promise.all([current.capture(), current.capture()]);
+        current.record.items[0].fields.name = "A later edit";
+        assert.equal(await claimDeliveryJob(pool), null);
+        assert.equal(
+          await claimDeliveryJob(pool, 120, "other@example.com"),
+          null,
+        );
+        const results = await Promise.all([run(), run()]);
+        assert.deepEqual(results.map((r) => r.status).sort(), [
+          "idle",
+          "rate-limited",
+        ]);
+        const jobId = results.find((r) => r.jobId)!.jobId!;
+        assert.equal((await state(jobId)).failure_code, "RATE_LIMITED");
+        const encrypted = (
+          await pool.query(
+            "SELECT value FROM object_store WHERE store='invitation-payloads-staging-v1' AND key=$1",
+            [jobId],
+          )
+        ).rows[0].value;
+        assert.ok(
+          !encrypted.includes(email) &&
+            !encrypted.includes(mp4.toString("base64")),
+        );
+        assert.equal((await run()).status, "idle");
+        await pool.query(
+          "UPDATE delivery_jobs SET available_at=now() WHERE id=$1",
+          [jobId],
+        );
+        response = 200;
+        assert.equal((await run()).status, "accepted");
+        assert.equal(
+          (await state(jobId)).provider_message_id,
+          "accepted_video",
+        );
+        assert.deepEqual(keys, [
+          `invitation-job/${jobId}`,
+          `invitation-job/${jobId}`,
+        ]);
+        assert.equal(renders, 1);
+        await current.capture();
+        assert.equal((await run()).status, "idle");
+        const history = await purchaseHistory(pool, userId, 1, {
+          q: current.record.orderId,
+        });
+        assert.equal(
+          history.orders[0].items.filter(
+            (i: { videoDelivery?: string }) => i.videoDelivery === "accepted",
+          ).length,
+          1,
+        );
+        const cancelled = await makeOrder();
+        await cancelled.capture();
+        assert.equal(
+          (
+            await processDeliveryJob(pool, {
+              testRecipient: email,
+              prepare: async (task, signal) => {
+                await cancelled.refund();
+                return prepare(task, signal);
+              },
+              send,
+            })
+          ).status,
+          "lease-lost",
+        );
+        const revoked = await makeOrder();
+        await revoked.capture();
+        assert.equal(
+          (
+            await processDeliveryJob(pool, {
+              testRecipient: email,
+              prepare: async (task, signal) => {
+                await pool.query(
+                  'UPDATE users SET "emailVerified"=false WHERE id=$1',
+                  [userId],
+                );
+                return prepare(task, signal);
+              },
+              send,
+            })
+          ).status,
+          "lease-lost",
+        );
+        assert.equal(sends, 2);
+        await pool.query('UPDATE users SET "emailVerified"=true WHERE id=$1', [
+          userId,
+        ]);
+        await clearQueue();
+        for (const code of [422, 503]) {
+          response = code;
+          await (await makeOrder()).capture();
+          const failed = await run();
+          assert.equal(
+            (await state(failed.jobId!)).state,
+            code === 422 ? "dead" : "uncertain",
+          );
+          assert.equal((await run()).status, "idle");
+        }
+      },
+    );
     await t.test(
       "only live captured purchases enqueue once per item; rollback leaves no intent",
       async () => {

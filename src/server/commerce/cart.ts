@@ -1,5 +1,7 @@
 import { freezeBasicDocuments } from "./template-snapshots";
 import type { Pool } from "pg";
+import { videoOrderInput } from "./video-wording";
+import { adminResponseSchemas } from "../admin/contracts.js";
 import { checkoutProducts, storefrontCatalogue } from "./catalogue";
 import { BackendError } from "../environment";
 import { transaction } from "../database/pool";
@@ -55,6 +57,29 @@ export async function checkoutCartItems(
       client,
       items.map((item) => item.design),
     );
+    const videos = items.filter((item) => item.origin === "video");
+    if (videos.length) {
+      const { rows: forms } = await client.query(
+        `SELECT p.id, d.metadata->'form' AS form FROM admin_video_publications p
+         JOIN admin_video_drafts d ON d.id=p.draft_id AND d.storage_scope=p.storage_scope
+          AND d.proof_id=p.proof_id AND d.template_key=p.template_key
+         WHERE p.id=ANY($1::uuid[]) AND p.published_at IS NOT NULL AND p.withdrawn_at IS NULL
+           AND p.rights_confirmed AND d.state='ready' AND d.metadata->>'locale'='en-IN'`,
+        [videos.map((item) => item.videoId)],
+      );
+      for (const item of videos) {
+        const form = adminResponseSchemas.adminVideoDetail.safeParse(
+          forms.find((row) => row.id === item.videoId)?.form,
+        );
+        if (!form.success)
+          throw new BackendError(
+            "Reopen this video invitation before paying.",
+            409,
+            "INVALID_CART",
+          );
+        videoOrderInput(form.data, item.fields);
+      }
+    }
     return items.map((item) => {
       const product = products.find(
         (candidate) => candidate.id === item.design,

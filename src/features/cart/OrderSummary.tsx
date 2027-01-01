@@ -110,7 +110,7 @@ export function OrderSummary() {
         Check payment status
       </button>
       <p className="cart-payment-note">
-        Razorpay test mode · No charge or delivery.
+        Razorpay test mode · No real charge.
         <br />
         Paying saves your order and shares your contact details with Razorpay.{" "}
         <Link href="/privacy/">Privacy details</Link>

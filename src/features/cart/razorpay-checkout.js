@@ -101,7 +101,7 @@ export function initializeRazorpay(scope, { prepare, onPaid, onPriceChange }) {
     if (result.status === "paid") {
       completed = true;
       say(
-        `Test payment confirmed. Reference: ${result.paymentId}. Your purchase is saved in order history. No real money was charged; live delivery has not been started.`,
+        `Test payment confirmed. Reference: ${result.paymentId}. Your purchase is saved in order history. No real money was charged. View your order for delivery details.`,
       );
       try {
         await onPaid?.(result);

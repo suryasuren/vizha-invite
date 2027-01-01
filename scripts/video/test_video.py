@@ -1,6 +1,9 @@
 """Small input tests. No real designs, files, customers or network access."""
 
 import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -8,7 +11,7 @@ import warnings
 from zipfile import ZipFile, ZipInfo
 
 from intake import extract, unique
-from renderer import Invalid, resolve
+from renderer import Invalid, resolve, delivery_rates
 
 
 class IntakeTests(unittest.TestCase):
@@ -21,6 +24,164 @@ class IntakeTests(unittest.TestCase):
                     z.writestr(name, b"example")
             with self.assertRaises(Invalid):
                 extract(root / "upload.zip", root / "assets")
+
+    def test_missing_visible_fields_never_fall_back_to_a_sample(self):
+        from process import purchased_values
+
+        fields = [dict(id=k, sample="sample") for k in ("name", "city", "time")]
+        rows = [
+            dict(id="title", field="name"),
+            dict(id="location", field="city", timeField="time"),
+        ]
+        request = dict(values={"name": "Meera"}, overrides={"location": "Our home"})
+        self.assertEqual(purchased_values(fields, rows, request)["name"], "Meera")
+        with self.assertRaises(Invalid):
+            purchased_values(
+                fields, rows, dict(values={"name": "Meera", "city": "Chennai"})
+            )
+        with self.assertRaises(Invalid):
+            purchased_values(
+                fields, rows, dict(values={}, overrides=request["overrides"])
+            )
+
+    def test_delivery_budget(self):
+        for seconds in (1, 15, 65, 300):
+            for audio in (True, False):
+                video, sound = delivery_rates(seconds * 30, 30, audio)
+                self.assertGreater(video, 0)
+                self.assertEqual(bool(sound), audio)
+                self.assertLessEqual(
+                    ((seconds + 1) * video + seconds * sound) * 1000 / 8, 12 * 1024**2
+                )
+
+    @unittest.skipUnless(
+        os.environ.get("VIZHA_REAL_CLAMAV") == "true",
+        "requires current ClamAV definitions",
+    )
+    def test_purchased_video(self):
+        import av
+        import imageio_ffmpeg
+        import numpy as np
+        from PIL import Image
+        from pack import pack
+        from process import process
+
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            export = root / "export"
+            (export / "Fonts").mkdir(parents=True)
+            (export / "Media").mkdir()
+            fonts = (
+                Path(__file__).resolve().parents[2]
+                / "src/server/commerce/invoice-fonts"
+            )
+            shutil.copy(fonts / "Capriola-Regular.ttf", export / "Fonts/test.ttf")
+            shutil.copy(fonts / "capriola-OFL.txt", export / "Fonts/test-ofl.txt")
+            Image.new("RGB", (540, 960)).save(export / "thumbnail.webp")
+            for path, size in [
+                ("Media/base.mp4", "1080x1920"),
+                ("preview.mp4", "540x960"),
+            ]:
+                subprocess.run(
+                    [
+                        imageio_ffmpeg.get_ffmpeg_exe(),
+                        "-loglevel",
+                        "error",
+                        "-f",
+                        "lavfi",
+                        "-i",
+                        f"color=black:size={size}:rate=24:duration=1",
+                        "-vf",
+                        "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709",
+                        "-c:v",
+                        "libx264",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-colorspace",
+                        "bt709",
+                        "-color_primaries",
+                        "bt709",
+                        "-color_trc",
+                        "bt709",
+                        str(export / path),
+                    ],
+                    check=True,
+                    timeout=30,
+                )
+            template = dict(
+                specVersion="1.0.0",
+                templateKey="test.film",
+                revision=1,
+                title="Test film",
+                profile="core.v1",
+                locales=["en-IN"],
+                width=1080,
+                height=1920,
+                fps=24,
+                frames=24,
+                background="Media/base.mp4",
+                audio=None,
+                fonts=[dict(id="test", path="Fonts/test.ttf", index=0)],
+                preview="preview.mp4",
+                thumbnail="thumbnail.webp",
+            )
+            fields = [
+                dict(
+                    id="name",
+                    use="personal",
+                    group="Test",
+                    label="Name",
+                    type="text",
+                    required=True,
+                    sample="I",
+                    maxLength=40,
+                )
+            ]
+            layer = dict(
+                id="title",
+                field="name",
+                start=0,
+                hold=0,
+                release=24,
+                end=24,
+                motion="still",
+                x=540,
+                y=960,
+                kind="text",
+                format="plain",
+                font="test",
+                size=80,
+                minSize=48,
+                tracking=0,
+                maxWidth=1000,
+                align="center",
+                color="#ffffff",
+                drift=0,
+                override=False,
+            )
+            timeline = dict(
+                scenes=[dict(id="first", start=0, label="Title")], layers=[layer]
+            )
+            for name, data in [
+                ("template", template),
+                ("fields", dict(fields=fields)),
+                ("timeline", timeline),
+            ]:
+                (export / (name + ".json")).write_text(json.dumps(data))
+            pack(export, root / "source.zip")
+            (root / "request.json").write_text(
+                json.dumps({"values": {"name": "Meera and Anand"}})
+            )
+            report = process(root, "order")
+            self.assertEqual((report["width"], report["height"]), (1080, 1920))
+            self.assertLess((root / "final.mp4").stat().st_size, 13 * 1024**2)
+            with av.open(str(root / "final.mp4")) as film:
+                frame = next(film.decode(video=0)).to_ndarray(format="gray")
+                self.assertEqual(frame.shape, (1920, 1080))
+                # The purchased line spans the centre. The one-letter sample cannot.
+                y, x = np.where(frame > 150)
+                self.assertGreater(x.max() - x.min(), 400)
+                self.assertLess(np.abs(y - 960).max(), 90)
 
     def test_reject_unsafe_archive(self):
         for name in (

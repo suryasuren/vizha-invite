@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import type { Pool } from "pg";
 import { VIDEO_PART } from "../../features/admin/video-contracts";
+import { videoOrderInput } from "../commerce/video-wording";
 import { transaction } from "../database/pool";
 import { digest, type TemplateStorage } from "./storage";
 import { startupHashes } from "./video-media";
@@ -14,7 +15,8 @@ import { adminResponseSchemas } from "./contracts.js";
 class Rejected extends Error {}
 async function runRenderer(
   dir: string,
-  mode: "both" | "live" | "proof" | "sample" | "clip" | "order",
+  mode: "both" | "live" | "proof" | "sample" | "clip" | "order" | "check",
+  signal?: AbortSignal,
 ) {
   const env: NodeJS.ProcessEnv = {
     NODE_ENV: "production",
@@ -32,35 +34,50 @@ async function runRenderer(
     TMPDIR: dir,
   };
   await new Promise<void>((ok, fail) => {
+    signal?.throwIfAborted();
     const child = spawn(
       process.env.VIDEO_PYTHON || "python3",
       [resolve("scripts/video/process.py"), dir, mode],
       { env, cwd: dir, stdio: "ignore", detached: true },
     );
+    const terminate = () => {
+      if (child.pid)
+        try {
+          process.kill(-child.pid, "SIGKILL");
+        } catch {
+          /* already exited */
+        }
+    };
+    signal?.addEventListener("abort", terminate, { once: true });
     const deadline = setTimeout(
-      () => {
-        if (child.pid)
-          try {
-            process.kill(-child.pid, "SIGKILL");
-          } catch {
-            /* already exited */
-          }
-      },
-      mode === "order" ? 720000 : 1200000,
+      terminate,
+      mode === "check" ? 60000 : mode === "order" ? 720000 : 1200000,
     );
     child.once("error", fail);
     child.once("close", (code) => {
       clearTimeout(deadline);
+      signal?.removeEventListener("abort", terminate);
       if (code === 0) ok();
       else fail(Error("Video processor unavailable"));
     });
   });
   const report = JSON.parse(await readFile(join(dir, "result.json"), "utf8"));
   if (report.error) throw new Rejected(report.error);
+  if (mode === "check") return report;
   if (mode !== "live" && mode !== "clip" && mode !== "order")
     adminResponseSchemas.adminVideoDetail.parse(report.form);
   return report;
 }
+export async function checkVideoRuntime(signal?: AbortSignal) {
+  const dir = await mkdtemp(join(tmpdir(), "vizha-video-check-"));
+  try {
+    const report = await runRenderer(dir, "check", signal);
+    if (!report.ready) throw Error("Video tooling unavailable.");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 async function saveProof(
   file: string,
   store: TemplateStorage,
@@ -298,6 +315,7 @@ async function downloadSource(
     parts: Record<string, string>;
     source_sha256: string;
   },
+  signal?: AbortSignal,
 ) {
   const id = job.id;
   const source = await open(join(dir, "source.zip"), "wx", 0o600);
@@ -305,6 +323,7 @@ async function downloadSource(
   try {
     const parts = Math.ceil(Number(job.bytes) / VIDEO_PART);
     for (let i = 0; i < parts; i += 3) {
+      signal?.throwIfAborted();
       const batch = await Promise.all(
         Array.from({ length: Math.min(3, parts - i) }, (_, j) =>
           store.read(id, i + j),
@@ -337,7 +356,9 @@ export async function renderPurchasedVideo(
   values: Record<string, string>,
   language: string,
   fontStyle: string,
+  signal?: AbortSignal,
 ) {
+  signal?.throwIfAborted();
   if (language !== "en" || fontStyle !== "template")
     throw new Rejected(
       "Final video delivery currently supports English with the template lettering.",
@@ -347,7 +368,7 @@ export async function renderPurchasedVideo(
       `SELECT d.*,p.id AS publication_id FROM admin_video_publications p
      JOIN admin_video_drafts d ON d.id=p.draft_id AND d.storage_scope=p.storage_scope
        AND d.template_key=p.template_key AND d.proof_id=p.proof_id
-     WHERE p.id=$1 AND p.storage_scope=$2 AND p.published_at IS NOT NULL
+     WHERE p.id=$1 AND p.storage_scope=$2 AND p.published_at IS NOT NULL AND p.withdrawn_at IS NULL
        AND p.rights_confirmed AND d.state='ready'
        AND d.metadata->>'locale'='en-IN'`,
       [publication, store.scope],
@@ -358,32 +379,14 @@ export async function renderPurchasedVideo(
       "This video invitation is no longer available for delivery.",
     );
   const form = adminResponseSchemas.adminVideoDetail.parse(job.metadata.form);
-  const allowed = new Set(form.fields.map((field) => field.id));
-  if (
-    !values ||
-    typeof values !== "object" ||
-    Array.isArray(values) ||
-    Object.keys(values).length !== allowed.size ||
-    Object.keys(values).some((key) => !allowed.has(key)) ||
-    Object.values(values).some(
-      (value) => typeof value !== "string" || value.length > 500,
-    )
-  )
-    throw new Rejected(
-      "The saved video wording is incomplete or no longer matches this invitation.",
-    );
-  for (const field of form.fields)
-    if (field.required && !values[field.id]?.trim())
-      throw new Rejected(
-        "A required line is missing from the saved video wording.",
-      );
+  const input = videoOrderInput(form, values);
   const dir = await mkdtemp(join(tmpdir(), "vizha-video-order-"));
   try {
-    await downloadSource(dir, store, job);
-    await writeFile(join(dir, "request.json"), JSON.stringify({ values }), {
+    await downloadSource(dir, store, job, signal);
+    await writeFile(join(dir, "request.json"), JSON.stringify(input), {
       mode: 0o600,
     });
-    const report = await runRenderer(dir, "order");
+    const report = await runRenderer(dir, "order", signal);
     if (
       report.key !== job.template_key ||
       report.revision !== job.revision ||

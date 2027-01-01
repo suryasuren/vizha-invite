@@ -67,3 +67,19 @@ test("video delivery rejects a mismatched product and malformed MP4", async () =
     /valid MP4/,
   );
 });
+
+test("video attachments fit the encoded email budget and keep bounded names", async () => {
+  const prepared = await prepareVideoDelivery({
+    ...task,
+    product: { ...task.product, name: "A".repeat(200) },
+    render: async () => mp4,
+  });
+  assert.doesNotThrow(() => validateDeliveryPayload(prepared));
+  await assert.rejects(
+    prepareVideoDelivery({
+      ...task,
+      render: async () => Buffer.concat([mp4, Buffer.alloc(14 * 1024 ** 2)]),
+    }),
+    /size limit/,
+  );
+});

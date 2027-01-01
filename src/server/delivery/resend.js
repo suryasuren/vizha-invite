@@ -1,6 +1,14 @@
 import { attachmentBudget, deliverySettings, mailbox } from "./config.js";
 import { readRequestBody } from "../request-body.js";
 
+export class DeliveryRejection extends Error {
+  constructor(status) {
+    super(`Email provider rejected the request (HTTP ${status}).`);
+    this.status = status;
+    this.retryable = status === 429;
+  }
+}
+
 export function createResendSender(env = process.env, request = fetch) {
   const config = deliverySettings(env);
   if (config.errors.length) throw new Error(config.errors.join(" "));
@@ -53,6 +61,9 @@ export function createResendSender(env = process.env, request = fetch) {
     });
     if (!response.ok) {
       void response.body?.cancel().catch(() => {});
+      // Timeouts, conflicts and server failures may follow provider acceptance.
+      if ([400, 401, 403, 404, 413, 422, 429].includes(response.status))
+        throw new DeliveryRejection(response.status);
       const error = new Error(
         `Email provider rejected the request (HTTP ${response.status}).`,
       );

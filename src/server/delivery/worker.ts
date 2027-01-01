@@ -1,14 +1,17 @@
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { validatePersonalization } from "../../lib/invitation-document.js";
+import { DeliveryRejection } from "./resend.js";
 import { mailbox } from "./config.js";
 import { validateDeliveryPayload } from "./payload-store.js";
 import {
+  deliveryEligibility,
   claimDeliveryJob,
   beginDeliverySend,
   acceptDeliverySend,
   failDeliveryPreparation,
   holdUncertainDelivery,
+  recordDeliveryRejection,
 } from "./jobs";
 
 type Invitation = {
@@ -40,6 +43,7 @@ type Message = {
   attachments: { filename: string; content: string; content_type: string }[];
 };
 type Dependencies = {
+  testRecipient?: string;
   payloads: {
     get: (
       jobId: string,
@@ -66,7 +70,7 @@ export async function processDeliveryJob(
   signal?: AbortSignal,
 ) {
   if (signal?.aborted) return { status: "stopped" as const };
-  const lease = await claimDeliveryJob(pool, 900);
+  const lease = await claimDeliveryJob(pool, 900, dependencies.testRecipient);
   if (!lease) return { status: "idle" as const };
   let requesting = false;
   const preparation = new AbortController();
@@ -78,11 +82,14 @@ export async function processDeliveryJob(
       `SELECT o.id,o.receipt,o.billing_snapshot,i.snapshot,i.product_id,i.product_name
        FROM delivery_jobs j JOIN order_items i ON i.id=j.order_item_id JOIN orders o ON o.id=i.order_id
        WHERE j.id=$1 AND j.lease_token=$2 AND j.state='leased' AND j.lease_until>now()
-         AND o.status='paid' AND o.mode='live'`,
-      [lease.id, lease.token],
+         AND ${deliveryEligibility("$3")}`,
+      [lease.id, lease.token, lease.testRecipient],
     );
     const row = rows[0];
-    if (!row) return { status: "lease-lost" as const, jobId: lease.id };
+    if (!row) {
+      await failDeliveryPreparation(pool, lease);
+      return { status: "lease-lost" as const, jobId: lease.id };
+    }
     const email = mailbox(row.billing_snapshot?.email);
     const name = row.billing_snapshot?.name;
     if (!email || typeof name !== "string" || !name.trim() || !row.snapshot)
@@ -147,12 +154,28 @@ export async function processDeliveryJob(
     )
       throw Error("Delivery recipient or invitation mismatch.");
     validateDeliveryPayload(delivery);
+    if (item.origin === "video") {
+      const [file] = delivery.message.attachments;
+      if (
+        delivery.message.attachments.length !== 1 ||
+        file.content_type !== "video/mp4" ||
+        file.content.length < 40 ||
+        Buffer.from(file.content.slice(0, 12), "base64").toString(
+          "ascii",
+          4,
+          8,
+        ) !== "ftyp"
+      )
+        throw Error("Invalid prepared video attachment.");
+    }
     preparation.signal.throwIfAborted();
     const digest = createHash("sha256")
       .update(JSON.stringify(delivery.message))
       .digest("hex");
-    if (!(await beginDeliverySend(pool, lease, digest)))
+    if (!(await beginDeliverySend(pool, lease, digest))) {
+      await failDeliveryPreparation(pool, lease);
       return { status: "lease-lost" as const, jobId: lease.id };
+    }
     requesting = true;
     const sendTimeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
@@ -174,13 +197,25 @@ export async function processDeliveryJob(
       return { status: "needs-reconciliation" as const, jobId: lease.id };
     }
     return { status: "accepted" as const, jobId: lease.id };
-  } catch {
+  } catch (error) {
+    if (requesting && error instanceof DeliveryRejection) {
+      await recordDeliveryRejection(pool, lease, error.retryable);
+      return {
+        status:
+          error.retryable && lease.attempts < 5
+            ? ("rate-limited" as const)
+            : ("rejected" as const),
+        jobId: lease.id,
+      };
+    }
     if (requesting) await holdUncertainDelivery(pool, lease);
     else await failDeliveryPreparation(pool, lease);
     return {
       status: requesting
         ? ("needs-reconciliation" as const)
-        : ("preparation-failed" as const),
+        : lease.attempts >= 5
+          ? ("dead" as const)
+          : ("preparation-failed" as const),
       jobId: lease.id,
     };
   } finally {

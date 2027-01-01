@@ -193,12 +193,18 @@ try {
         name,
         JSON.stringify({
           ...invitations[age],
+          ...(age === 0 ? { origin: "video" } : {}),
           productCode: "VI-01-0001",
           quantity: 1,
           unitAmount: 24900,
         }),
       ],
     );
+    if (age === 0)
+      await pool.query(
+        "INSERT INTO delivery_jobs(order_item_id) SELECT id FROM order_items WHERE order_id=$1",
+        [order.id],
+      );
     if (status === "paid") {
       await transaction(pool, (client) => recordFinancials(client, order.id));
       await pool.query(
@@ -728,6 +734,7 @@ try {
         );
         assert.match(await paid.innerText(), /Payment ID\s+pay_/);
         assert.match(await paid.innerText(), /No money charged/);
+        assert.match(await paid.innerText(), /video email queued/);
         assert.equal(
           await paid.evaluate((card) => card.scrollWidth <= card.clientWidth),
           true,

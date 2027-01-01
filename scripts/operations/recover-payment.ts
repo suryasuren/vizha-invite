@@ -40,7 +40,7 @@ try {
     config: payments,
     store,
     api,
-    ...commerceHooks(pool),
+    ...commerceHooks(pool, environment),
   });
   const result = await service.recoverClaim(
     fingerprint,

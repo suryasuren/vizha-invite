@@ -27,7 +27,7 @@ export default async function paymentWebhooks() {
       config: payments,
       store: paymentStore(payments, undefined, { signal }),
       api,
-      ...commerceHooks(pool),
+      ...commerceHooks(pool, environment),
     });
     const [result, checked, report, disputes] = await Promise.all([
       processWebhookBatch(

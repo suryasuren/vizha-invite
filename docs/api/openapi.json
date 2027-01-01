@@ -9278,6 +9278,19 @@
                         "type": "integer",
                         "exclusiveMinimum": 0,
                         "maximum": 9007199254740991
+                      },
+                      "videoDelivery": {
+                        "type": "string",
+                        "enum": [
+                          "not_queued",
+                          "queued",
+                          "leased",
+                          "sending",
+                          "accepted",
+                          "uncertain",
+                          "dead",
+                          "cancelled"
+                        ]
                       }
                     },
                     "required": [

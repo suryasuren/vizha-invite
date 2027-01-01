@@ -374,7 +374,22 @@ export const responseSchemas = {
             }),
           ),
           items: z.array(
-            object({ name: text, productId: z.number().int().positive() }),
+            object({
+              name: text,
+              productId: z.number().int().positive(),
+              videoDelivery: z
+                .enum([
+                  "not_queued",
+                  "queued",
+                  "leased",
+                  "sending",
+                  "accepted",
+                  "uncertain",
+                  "dead",
+                  "cancelled",
+                ])
+                .optional(),
+            }),
           ),
         }),
       )

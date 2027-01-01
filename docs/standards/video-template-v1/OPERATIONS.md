@@ -37,7 +37,7 @@ Each review records the actor, rights confirmation, proof, cover and category. O
 
 ## Customer editor
 
-The editor loads on demand. The template’s field groups determine the steps. Selecting a field pauses at a readable frame and updates linked appearances in the browser. The Review step shows all values and supports replay from the beginning. Closing and reopening the same design on the same page restores local edits. Leaving or refreshing the page clears them. There is no video checkout, order storage or fulfilment in this workflow.
+The editor loads on demand. The template’s field groups determine the steps. Selecting a field pauses at a readable frame and updates linked appearances in the browser. The Review step shows all values and supports replay from the beginning. Checkout saves English wording with the template lettering in the purchased snapshot. Independently edited placements retain their own text. See [staging video tests](../../production-engineering/delivery-recovery.md#staging-video-tests) for the separate delivery worker and test email configuration.
 
 The editor uses the publication URL with `?editor=layout` for the customer form and web lettering data and `?editor=film` for the 540 × 960 video. The worker bakes the diagonal watermark into that video. Each request checks the publication, storage scope and current proof. Withdrawing a listing disables both endpoints. If the editor assets cannot load, the visitor can retry or watch the approved short clip. Never substitute the clean full film.
 

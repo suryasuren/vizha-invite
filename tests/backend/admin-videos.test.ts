@@ -2,6 +2,8 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
+import { checkoutCartItems, saveCart } from "../../src/server/commerce/cart";
+import { videoOrderInput } from "../../src/server/commerce/video-wording";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
 import { changeVideo, videoRoute } from "../../src/server/admin/videos";
@@ -342,6 +344,7 @@ test("Video review, publication, limited public access and permanent URL withdra
         locale: "en-IN",
         form: {
           frames: 240,
+          revision: 1,
           fps: 24,
           fields: [
             {
@@ -359,12 +362,27 @@ test("Video review, publication, limited public access and permanent URL withdra
               group: "Wording",
               type: "text",
               required: false,
+              sample: "hidden",
               value: "hidden",
             },
           ],
           layers: [
-            { id: "name", replacement: null },
-            { id: "intro", replacement: "Join us" },
+            {
+              id: "name",
+              field: "couple",
+              start: 0,
+              resolved: "Approved names",
+              override: false,
+              replacement: null,
+            },
+            {
+              id: "intro",
+              field: "greeting",
+              start: 24,
+              resolved: "Join us",
+              override: true,
+              replacement: "Join us",
+            },
           ],
         },
         private: "hidden",
@@ -561,6 +579,48 @@ test("Video review, publication, limited public access and permanent URL withdra
   assert.equal(payload.form.fields[0].value, "Approved names");
   assert.equal(payload.form.fields[1].value, "Join us");
   assert.equal(payload.layers[1].field, payload.form.fields[1].id);
+  const videoItem = {
+    version: 1,
+    id: randomUUID(),
+    design: items[0].cartDesign,
+    language: "en",
+    origin: "video",
+    fontStyle: "template",
+    videoId: publication,
+    updatedAt: 1,
+    fields: {
+      couple: "Meera and Anand",
+      [payload.form.fields[1].id]: "See you there",
+    },
+  };
+  const cart = await saveCart(pool, user, { revision: 0, items: [videoItem] });
+  const selected = await checkoutCartItems(pool, user, cart.items);
+  const form = (
+    await pool.query(
+      "SELECT metadata->'form' AS form FROM admin_video_drafts WHERE id=$1",
+      [id],
+    )
+  ).rows[0].form;
+  assert.deepEqual(videoOrderInput(form, selected[0].fields), {
+    values: { couple: "Meera and Anand" },
+    overrides: { intro: "See you there" },
+  });
+  const incomplete = await saveCart(pool, user, {
+    revision: cart.revision,
+    items: [{ ...videoItem, fields: { couple: "" } }],
+  });
+  await assert.rejects(
+    checkoutCartItems(pool, user, incomplete.items),
+    /wording/,
+  );
+  assert.throws(
+    () =>
+      videoOrderInput(form, {
+        ...videoItem.fields,
+        "placement:name": "forged",
+      }),
+    /wording/,
+  );
   assert.doesNotMatch(
     JSON.stringify(payload),
     new RegExp(["hidden", proof, proxyId, id].join("|")),

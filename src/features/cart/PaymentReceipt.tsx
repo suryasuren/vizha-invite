@@ -73,7 +73,7 @@ export function PaymentReceipt() {
         Download invoice
       </a>
       <p id="receipt-notice">
-        No money was charged. No invitation will be sent.
+        No money was charged. View your order for delivery details.
       </p>
     </section>
   );

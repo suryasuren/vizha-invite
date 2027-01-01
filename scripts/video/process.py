@@ -4,7 +4,7 @@ from pathlib import Path
 import json, sys, os, subprocess
 import av
 import imageio_ffmpeg
-from intake import validate, video, Invalid
+from intake import validate, video, Invalid, scan
 from renderer import render
 from preview import write_layout
 
@@ -63,7 +63,35 @@ def make_clip(folder, start=0, duration=None):
     return dict(start=start, duration=duration)
 
 
+def purchased_values(fields, rows, request):
+    # Only a layer explicitly approved for independent editing can hide a field.
+    # Never substitute a sample for any visible line, including secondary times.
+    overrides = request.get("overrides", {})
+    values = request.get("values")
+    used = set()
+    for row in rows:
+        if row["id"] in overrides:
+            continue
+        used.add(row["field"])
+        if "timeField" in row:
+            used.add(row["timeField"])
+    if not isinstance(values, dict) or set(values) != used:
+        raise Invalid("The saved fields do not match the purchased video.")
+    return {f["id"]: values[f["id"]] if f["id"] in used else f["sample"] for f in fields}
+
+
 def process(folder, mode="both"):
+    if mode == "check":
+        # Test scanner freshness and actual encoder availability without touching customer files.
+        probe = folder / "probe.txt"
+        probe.write_text("Vizha video delivery runtime check")
+        scan(probe)
+        encoders = subprocess.check_output(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-encoders"], timeout=10
+        )
+        if b"libx264 " not in encoders or b" aac " not in encoders:
+            raise RuntimeError("Missing delivery encoders")
+        return {"ready": True}
     if mode == "clip":
         selection = json.loads((folder / "request.json").read_text())
         return {"selection": make_clip(folder, **selection)}
@@ -72,7 +100,10 @@ def process(folder, mode="both"):
     if mode == "order":
         request = json.loads((folder / "request.json").read_text())
         final = folder / "final.mp4"
-        render(root, final, request.get("values"), request.get("overrides"), proof=False, live=False, delivery=True)
+        render(
+            root, final, purchased_values(fields, rows, request),
+            request.get("overrides"), proof=False, live=False, delivery=True,
+        )
         video(final, t, output=True)
         return {"key": t["templateKey"], "revision": t["revision"], "width": 1080, "height": 1920}
     if mode in ("both", "live"):

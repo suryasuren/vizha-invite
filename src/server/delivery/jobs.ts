@@ -22,17 +22,32 @@ export const deliveryHeld = `EXISTS (
     (bool_or(v.reason='cancellation') OR sum(v.amount)>=CASE WHEN v.item_id IS NULL THEN parent.amount ELSE f.amount END)
 )`;
 
+// Bind the same mode, account, billing address and settled payment at every
+// boundary. A staging worker can never claim a live job (or vice versa).
+export function deliveryEligibility(recipient: "$2" | "$3" | "$5") {
+  return `o.status='paid' AND (
+    (${recipient}::text IS NULL AND o.mode='live') OR
+    (o.mode='test' AND i.snapshot->>'origin'='video'
+     AND lower(o.billing_snapshot->>'email')=${recipient}
+     AND EXISTS (SELECT 1 FROM users u WHERE u.id=o.user_id
+       AND u."emailVerified" AND lower(u.email)=${recipient})
+     AND EXISTS (SELECT 1 FROM payments p WHERE p.order_id=o.id
+       AND p.status='captured' AND p.amount=o.amount AND p.currency=o.currency
+       AND p.refunded_amount<p.amount)))`;
+}
+
 export async function syncDeliveryJobs(
   client: PoolClient,
   orderId: string,
   ledger = true,
+  testRecipient: string | null = null,
 ) {
   await client.query(
     `INSERT INTO delivery_jobs(order_item_id)
      SELECT i.id FROM order_items i JOIN orders o ON o.id=i.order_id
-     WHERE o.id=$1 AND o.mode='live' AND o.status='paid'
+     WHERE o.id=$1 AND ${deliveryEligibility("$2")}
      ON CONFLICT(order_item_id) DO NOTHING`,
-    [orderId],
+    [orderId, testRecipient],
   );
   await client.query(
     `UPDATE delivery_jobs j SET state=CASE WHEN j.state='sending' THEN 'uncertain' ELSE 'cancelled' END,
@@ -50,11 +65,13 @@ type DeliveryLease = {
   orderId: string;
   itemId: string;
   attempts: number;
+  testRecipient: string | null;
 };
 
 export async function claimDeliveryJob(
   pool: Pool,
   leaseSeconds = 120,
+  testRecipient: string | null = null,
 ): Promise<DeliveryLease | null> {
   if (
     !Number.isInteger(leaseSeconds) ||
@@ -68,15 +85,15 @@ export async function claimDeliveryJob(
        SELECT j.id,i.order_id FROM delivery_jobs j JOIN order_items i ON i.id=j.order_item_id
        JOIN orders o ON o.id=i.order_id
        WHERE j.state='queued' AND j.available_at<=now() AND j.attempts<5
-         AND o.mode='live' AND o.status='paid' AND NOT ${deliveryHeld} AND NOT ${itemFullyRefunded}
+         AND ${deliveryEligibility("$3")} AND NOT ${deliveryHeld} AND NOT ${itemFullyRefunded}
        ORDER BY j.available_at,j.id FOR UPDATE OF j SKIP LOCKED LIMIT 1
      ) UPDATE delivery_jobs j SET state='leased',attempts=j.attempts+1,lease_token=$1,
          lease_until=now()+$2*interval '1 second',updated_at=now()
        FROM next WHERE j.id=next.id
        RETURNING j.id,j.lease_token AS token,next.order_id AS "orderId",j.order_item_id AS "itemId",j.attempts`,
-    [token, leaseSeconds],
+    [token, leaseSeconds, testRecipient],
   );
-  return rows[0] ?? null;
+  return rows[0] ? { ...rows[0], testRecipient } : null;
 }
 
 export async function beginDeliverySend(
@@ -91,12 +108,19 @@ export async function beginDeliverySend(
       "SELECT status,mode FROM orders WHERE id=$1 FOR UPDATE",
       [lease.orderId],
     );
-    if (rows[0]?.status !== "paid" || rows[0]?.mode !== "live") return false;
+    if (rows[0]?.status !== "paid") return false;
     const result = await client.query(
       `UPDATE delivery_jobs j SET state='sending',payload_sha256=$3,updated_at=now()
-       FROM order_items i WHERE j.id=$1 AND j.lease_token=$2 AND j.state='leased'
+       FROM order_items i JOIN orders o ON o.id=i.order_id
+       WHERE ${deliveryEligibility("$5")} AND j.id=$1 AND j.lease_token=$2 AND j.state='leased'
          AND j.lease_until>now() AND i.id=j.order_item_id AND i.order_id=$4 AND NOT ${deliveryHeld} AND NOT ${itemFullyRefunded}`,
-      [lease.id, lease.token, payloadSha256, lease.orderId],
+      [
+        lease.id,
+        lease.token,
+        payloadSha256,
+        lease.orderId,
+        lease.testRecipient,
+      ],
     );
     return result.rowCount === 1;
   });
@@ -131,18 +155,39 @@ export async function failDeliveryPreparation(
   return result.rowCount === 1;
 }
 
-export async function recoverExpiredDeliveries(pool: Pool, batchSize = 100) {
+export async function recordDeliveryRejection(
+  pool: Pool,
+  lease: DeliveryLease,
+  retry: boolean,
+) {
+  await pool.query(
+    `UPDATE delivery_jobs SET state=CASE WHEN $3 AND attempts<5 THEN 'queued' ELSE 'dead' END,
+       available_at=now()+least(3600,30*power(2,attempts-1))*interval '1 second',
+       lease_token=NULL,lease_until=NULL,
+       failure_code=CASE WHEN $3 THEN 'RATE_LIMITED' ELSE 'SEND_REJECTED' END,updated_at=now()
+     WHERE id=$1 AND lease_token=$2 AND state='sending' AND lease_until>now()`,
+    [lease.id, lease.token, retry],
+  );
+}
+
+export async function recoverExpiredDeliveries(
+  pool: Pool,
+  batchSize = 100,
+  mode?: "test" | "live",
+) {
   if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000)
     throw Error("Delivery recovery batch must be between 1 and 1000.");
   const result = await pool.query(
-    `WITH expired AS (SELECT id FROM delivery_jobs WHERE state IN ('leased','sending') AND lease_until<=now()
-       ORDER BY lease_until,id FOR UPDATE SKIP LOCKED LIMIT $1)
+    `WITH expired AS (SELECT j.id FROM delivery_jobs j JOIN order_items i ON i.id=j.order_item_id
+       JOIN orders o ON o.id=i.order_id WHERE j.state IN ('leased','sending') AND j.lease_until<=now()
+       AND ($2::text IS NULL OR o.mode=$2)
+       ORDER BY j.lease_until,j.id FOR UPDATE OF j SKIP LOCKED LIMIT $1)
      UPDATE delivery_jobs SET state=CASE WHEN state='sending' THEN 'uncertain' WHEN attempts>=5 THEN 'dead' ELSE 'queued' END,
        available_at=now()+least(3600,30*power(2,attempts-1))*interval '1 second',
        failure_code=CASE WHEN state='sending' THEN 'SEND_OUTCOME_UNKNOWN' ELSE 'LEASE_EXPIRED' END,
        lease_token=NULL,lease_until=NULL,updated_at=now()
      WHERE id IN (SELECT id FROM expired)`,
-    [batchSize],
+    [batchSize, mode ?? null],
   );
   return result.rowCount;
 }

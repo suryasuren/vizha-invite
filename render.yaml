@@ -51,6 +51,12 @@ services:
         value: test
       - key: EMAIL_DELIVERY_MODE
         value: test
+      # Only new paid videos owned by this verified, allowlisted account.
+      # The separate video worker holds the delivery secrets.
+      - key: STAGING_VIDEO_TEST_DELIVERY
+        value: "true"
+      - key: STAGING_DELIVERY_TEST_EMAIL
+        value: vizhainvites2026@gmail.com
       - key: STAGING_EMAIL_FROM
         value: Vizha Invites Staging <noreply@staging-mail.vizhainvites.com>
       - key: STAGING_SUPABASE_PROJECT_REF

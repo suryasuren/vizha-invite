@@ -106,7 +106,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         );
         const note = page.locator("#cart-delivery-note");
         assert(await note.isVisible());
-        assert.match(await note.innerText(), /within an hour of payment/i);
+        assert.match(
+          await note.innerText(),
+          /saves this order without sending invitations/i,
+        );
         assert.equal(
           await page.locator("#cart-delivery-email").textContent(),
           email,

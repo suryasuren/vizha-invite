@@ -1,3 +1,6 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import { recoverExpiredDeliveries } from "../../src/server/delivery/jobs";
+import { stagingVideoRecipient } from "../../src/server/delivery/staging";
 import nextEnv from "@next/env";
 import { chromium } from "playwright";
 import { backendConfig } from "../../src/server/environment";
@@ -20,17 +23,23 @@ import {
 import { privateDeliveryStore } from "../../src/server/delivery/archive-store.js";
 import { publishDeliveryDownload } from "../lib/publish-delivery.mjs";
 import { templateStorage } from "../../src/server/admin/storage";
-import { renderPurchasedVideo } from "../../src/server/admin/video-worker";
+import {
+  checkVideoRuntime,
+  renderPurchasedVideo,
+} from "../../src/server/admin/video-worker";
 import { prepareVideoDelivery } from "../../src/server/delivery/prepare-video.js";
 
 const args = process.argv.slice(2);
 if (!args.length) {
   console.log(
-    "No delivery processed. Use --check to validate worker configuration or --process to handle one paid/live job. Hosted scheduling is separate.",
+    "No delivery processed. Use --check to validate worker configuration or --process to handle one eligible job, or --watch for staging video delivery.",
   );
-} else if (args.length !== 1 || !["--check", "--process"].includes(args[0])) {
+} else if (
+  args.length !== 1 ||
+  !["--check", "--process", "--watch"].includes(args[0])
+) {
   console.error(
-    "Usage: npm run backend:delivery:worker -- [--check|--process]",
+    "Usage: npm run backend:delivery:worker -- [--check|--process|--watch]",
   );
   process.exitCode = 1;
 } else {
@@ -46,7 +55,20 @@ if (!args.length) {
     nextEnv.loadEnvConfig(process.cwd(), true);
     const backend = backendConfig();
     const settings = deliveryWorkerConfig(backend);
+    const testRecipient = stagingVideoRecipient(backend);
+    const watch = args[0] === "--watch";
+    if (backend.environment === "staging" && !testRecipient)
+      throw Error(
+        "Staging video delivery requires an allowlisted test mailbox and test modes.",
+      );
+    if (watch && !testRecipient)
+      throw Error("Watch mode is restricted to staging video tests.");
+    if (testRecipient) {
+      videoStore = templateStorage(backend, "video");
+      await checkVideoRuntime(controller.signal);
+    }
     if (
+      !testRecipient &&
       process.env[
         `${backend.environment.toUpperCase()}_DELIVERY_ARCHIVE_ENABLED`
       ] === "true"
@@ -54,9 +76,9 @@ if (!args.length) {
       downloads = privateDeliveryStore(
         deliveryArchiveConfig(backend.environment, "writer"),
       );
-    const payloads = deliveryPayloadStore(settings.payloads);
-    const send = createResendSender(settings.sender);
     pool = createPool(backend);
+    const payloads = deliveryPayloadStore({ ...settings.payloads, pool });
+    const send = createResendSender(settings.sender);
     await assertDatabaseIdentity(pool, backend);
     await assertDatabaseSchema(pool);
     await pool.query("SELECT id FROM delivery_jobs LIMIT 0");
@@ -65,6 +87,7 @@ if (!args.length) {
         JSON.stringify({
           environment: backend.environment,
           configuration: "valid",
+          videoRuntime: testRecipient ? "verified" : "not-tested",
           database: "verified",
           providerAndStorageAccess: "not-tested",
           privateDownloads: deliveryArchiveCredentialStatus(
@@ -74,74 +97,109 @@ if (!args.length) {
         }),
       );
     } else {
-      videoStore = templateStorage(backend, "video");
-      browser = await chromium.launch({ timeout: 10000 });
+      if (!testRecipient) {
+        videoStore = templateStorage(backend, "video");
+        browser = await chromium.launch({ timeout: 10000 });
+      }
       const activeBrowser = browser;
-      const result = await processDeliveryJob(
-        pool,
-        {
-          payloads,
-          prepare: async (task, signal) => {
-            signal.throwIfAborted();
-            if (task.item.origin === "video") {
-              if (!videoStore)
-                throw new Error("Video storage is not configured.");
-              const prepared = await prepareVideoDelivery({
+      const processOne = () =>
+        processDeliveryJob(
+          pool!,
+          {
+            testRecipient: testRecipient ?? undefined,
+            payloads,
+            prepare: async (task, signal) => {
+              signal.throwIfAborted();
+              if (task.item.origin === "video") {
+                if (!videoStore)
+                  throw new Error("Video storage is not configured.");
+                const prepared = await prepareVideoDelivery({
+                  ...task,
+                  render: (
+                    id: string,
+                    values: Record<string, string>,
+                    language: string,
+                    fontStyle: string,
+                  ) =>
+                    renderPurchasedVideo(
+                      pool!,
+                      videoStore!,
+                      id,
+                      values,
+                      language,
+                      fontStyle,
+                      signal,
+                    ),
+                });
+                return { itemId: prepared.itemId, message: prepared.message };
+              }
+              if (!activeBrowser || testRecipient)
+                throw Error("Expected a video invitation.");
+              const prepared = await prepareInvitationDelivery({
                 ...task,
+                siteURL: settings.siteURL,
+                downloadURL: undefined,
+                publishDownload: downloads
+                  ? (
+                      pages: Parameters<
+                        typeof publishDeliveryDownload
+                      >[0]["pages"],
+                    ) =>
+                      publishDeliveryDownload({
+                        itemId: task.item.id,
+                        pages,
+                        siteURL: settings.siteURL,
+                        storage: downloads!,
+                        signal,
+                      })
+                  : undefined,
                 render: (
-                  id: string,
-                  values: Record<string, string>,
-                  language: string,
-                  fontStyle: string,
+                  document: Parameters<typeof renderDelivery>[1],
+                  options: object,
                 ) =>
-                  renderPurchasedVideo(
-                    pool!,
-                    videoStore!,
-                    id,
-                    values,
-                    language,
-                    fontStyle,
-                  ),
+                  renderDelivery(activeBrowser, document, {
+                    ...options,
+                    signal,
+                  }),
               });
               return { itemId: prepared.itemId, message: prepared.message };
-            }
-            const prepared = await prepareInvitationDelivery({
-              ...task,
-              siteURL: settings.siteURL,
-              downloadURL: undefined,
-              publishDownload: downloads
-                ? (
-                    pages: Parameters<
-                      typeof publishDeliveryDownload
-                    >[0]["pages"],
-                  ) =>
-                    publishDeliveryDownload({
-                      itemId: task.item.id,
-                      pages,
-                      siteURL: settings.siteURL,
-                      storage: downloads!,
-                      signal,
-                    })
-                : undefined,
-              render: (
-                document: Parameters<typeof renderDelivery>[1],
-                options: object,
-              ) =>
-                renderDelivery(activeBrowser, document, { ...options, signal }),
-            });
-            return { itemId: prepared.itemId, message: prepared.message };
+            },
+            send,
           },
-          send,
-        },
-        controller.signal,
-      );
-      console.log(
-        JSON.stringify({
-          environment: backend.environment,
-          status: result.status,
-        }),
-      );
-      if (!["idle", "accepted"].includes(result.status)) process.exitCode = 1;
+          controller.signal,
+        );
+      do {
+        try {
+          if (watch) {
+            await assertDatabaseIdentity(pool, backend);
+            const recovered = await recoverExpiredDeliveries(pool, 100, "test");
+            if (recovered)
+              console.log(
+                JSON.stringify({ event: "delivery.recovered", recovered }),
+              );
+          }
+          const result = await processOne();
+          if (!watch || result.status !== "idle")
+            console.log(
+              JSON.stringify({
+                environment: backend.environment,
+                status: result.status,
+                jobId: result.jobId,
+              }),
+            );
+          if (!watch && !["idle", "accepted"].includes(result.status))
+            process.exitCode = 1;
+          if (watch && result.status === "idle")
+            await sleep(10000, undefined, { signal: controller.signal });
+        } catch (error) {
+          if (!watch) throw error;
+          if (controller.signal.aborted) break;
+          console.error("Delivery worker unavailable. Retrying in 30 seconds.");
+          await sleep(30000, undefined, { signal: controller.signal }).catch(
+            () => {},
+          );
+        }
+      } while (watch && !controller.signal.aborted);
     }
   } catch (error) {
     reportFailure(error);

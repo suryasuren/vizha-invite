@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { mkdir, readFile, writeFile, link, unlink } from "node:fs/promises";
 import { join } from "node:path";
-import { getStore } from "../storage/blobs.js";
+import { postgresStore } from "../storage/blobs.js";
 import { attachmentBudget, mailbox } from "./config.js";
 
 const payloadLimit = attachmentBudget + 2 * 1024 * 1024;
@@ -58,7 +58,7 @@ export function validateDeliveryPayload(value) {
 }
 
 /**
- * @param {{environment: string, dataKey: string, keyId?: string, previousKeys?: Record<string, string>, storage?: string}} options
+ * @param {{environment: string, dataKey: string, keyId?: string, previousKeys?: Record<string, string>, storage?: string, pool?: import("pg").Pool}} options
  * @param {string} [directory]
  */
 export function deliveryPayloadStore(
@@ -68,6 +68,7 @@ export function deliveryPayloadStore(
     keyId = "initial",
     previousKeys = {},
     storage = "postgres",
+    pool,
   },
   directory,
 ) {
@@ -92,7 +93,10 @@ export function deliveryPayloadStore(
   )
     throw Error("Private delivery storage is not configured.");
   const namespace = `invitation-payloads-${environment}-v1`;
-  const remote = storage !== "local" ? getStore({ name: namespace }) : null;
+  const remote =
+    storage !== "local"
+      ? postgresStore(namespace, pool ? async () => pool : undefined)
+      : null;
   const key = Buffer.from(dataKey, "hex");
   const keys = new Map(
     Object.entries({ ...previousKeys, [keyId]: dataKey }).map(

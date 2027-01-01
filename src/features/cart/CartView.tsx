@@ -115,7 +115,7 @@ export function CartView({ signedOut = false }: { signedOut?: boolean }) {
                 height="52"
               />
               <p>
-                We’ll email your invitation within an hour of payment.
+                Only approved test accounts receive videos by email.
                 <strong id="cart-delivery-email">
                   <span className="vz-skeleton-block" aria-hidden="true">
                     &nbsp;

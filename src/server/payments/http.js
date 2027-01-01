@@ -78,7 +78,7 @@ export async function handlePayment(request, action) {
       config,
       store,
       api: razorpayClient(config),
-      ...commerceHooks(runtime.pool),
+      ...commerceHooks(runtime.pool, runtime.config),
       loadProducts: async (payload) => {
         if (!Array.isArray(payload?.items) || payload.items.length > 5)
           throw new PaymentError(

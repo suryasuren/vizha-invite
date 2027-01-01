@@ -531,7 +531,19 @@ const validators = {
             typeof item3["name"] === "string" &&
             Number.isSafeInteger(item3["productId"]) &&
             item3["productId"] <= 9007199254740991 &&
-            item3["productId"] > 0,
+            item3["productId"] > 0 &&
+            (!Object.hasOwn(item3, "videoDelivery") ||
+              ([
+                "not_queued",
+                "queued",
+                "leased",
+                "sending",
+                "accepted",
+                "uncertain",
+                "dead",
+                "cancelled",
+              ].includes(item3["videoDelivery"]) &&
+                typeof item3["videoDelivery"] === "string")),
         ),
     ),
   paymentConfig: (value) =>

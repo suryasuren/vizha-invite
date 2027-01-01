@@ -223,6 +223,15 @@ def core(layer, row, mask, i):
     motion.mark(layer, stamp, x, y, tuple(bytes.fromhex(row["color"][1:])), amount)
 
 
+def delivery_rates(frames, fps, audio):
+    # Allow for the MP4 container and encoder bursts below the 13 MiB file cap.
+    # Bound CRF by the duration, reserving one second for the VBV buffer.
+    seconds = frames / fps
+    audio_kbps = 128 if audio else 0
+    video_kbps = int((12 * 1024**2 * 8 / 1000 - audio_kbps * seconds) / (seconds + 1))
+    return min(12000, video_kbps), audio_kbps
+
+
 def render(
     root,
     out,
@@ -322,8 +331,12 @@ def render(
         "-movflags",
         "+faststart",
     ]
+    audio_rate = 256
+    if delivery:
+        rate, audio_rate = delivery_rates(t["frames"], t["fps"], t["audio"])
+        encoding += ["-maxrate", f"{rate}k", "-bufsize", f"{rate}k"]
     if t["audio"]:
-        encoding += ["-map", "2:a", "-c:a", "aac", "-b:a", "256k"]
+        encoding += ["-map", "2:a", "-c:a", "aac", "-b:a", f"{audio_rate}k"]
     cmd += ["-map", "[out]", *encoding, str(out)]
     if sample is not None:
         cmd += ["-map", "[sample]", *encoding, str(sample)]

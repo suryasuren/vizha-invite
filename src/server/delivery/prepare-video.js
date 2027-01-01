@@ -19,7 +19,7 @@ export async function prepareVideoDelivery({ order, item, product, render }) {
   );
   if (!Buffer.isBuffer(bytes) || bytes.length < 30)
     throw new Error("The rendered invitation is not a valid MP4 video.");
-  if (bytes.length > attachmentBudget)
+  if (4 * Math.ceil(bytes.length / 3) > attachmentBudget)
     throw new Error(
       "The 1080p video is outside the email attachment size limit.",
     );
@@ -31,7 +31,8 @@ export async function prepareVideoDelivery({ order, item, product, render }) {
     product.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || "invitation";
+      .replace(/^-|-$/g, "")
+      .slice(0, 150) || "invitation";
   const filename = `${slug}-1080p.mp4`;
   const safeName = order.customer.name
     .replace(/[\r\n]/g, " ")

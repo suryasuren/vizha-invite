@@ -24,7 +24,10 @@ export function deliverySettings(env = process.env) {
     errors.push(
       "Set RESEND_TEST_EMAIL to the email address on your Resend account.",
     );
-  const from = mode === "test" ? testSender : env.RESEND_FROM?.trim();
+  const from =
+    mode === "test"
+      ? env.RESEND_TEST_FROM?.trim() || testSender
+      : env.RESEND_FROM?.trim();
   const fromEmail = mailbox(from);
   if (!fromEmail || (mode === "live" && fromEmail.endsWith("@resend.dev")))
     errors.push(

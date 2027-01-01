@@ -198,6 +198,23 @@ export function initializeAccountData(scope) {
               : order.status.charAt(0).toUpperCase() + order.status.slice(1);
         if (first && !filtered && order === result.orders[0])
           showRecent(order, date, canInvoice, status);
+        const videoStates = {
+          not_queued: "not scheduled for this test order",
+          queued: "queued",
+          leased: "preparing",
+          sending: "sending",
+          accepted: "accepted by email provider",
+          uncertain: "send unconfirmed, contact support before retrying",
+          dead: "failed, contact support without paying again",
+          cancelled: "cancelled",
+        };
+        const delivery = order.items
+          .filter((item) => item.videoDelivery)
+          .map(
+            (item) =>
+              `${item.name} video email ${videoStates[item.videoDelivery]}`,
+          )
+          .join(" · ");
         const count = order.items.length;
         const name = order.items[0]?.name || "Invitation order";
         const names = order.items.map((item) => item.name).join(", ") || name;
@@ -229,7 +246,7 @@ export function initializeAccountData(scope) {
             <div class="order-details">
               <dl>
                 ${field("Order ID", order.orderId)}
-                ${order.mode === "test" ? field("Test order", "No money charged") : ""}
+                ${order.mode === "test" ? field("Test order", delivery ? "No money charged · " + delivery : "No money charged") : ""}
                 ${order.status === "pending" ? field("Payment", "We’re confirming your payment. Please don’t pay again.") : ""}
                 ${order.status === "failed" ? field("Payment", "If your account was debited, check the status in your cart before retrying.") : ""}
                 ${order.payments
