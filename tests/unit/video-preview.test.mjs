@@ -73,3 +73,45 @@ test("Seek to fully visible linked text, respecting the current scene and overri
     18,
   );
 });
+
+const { startupPercent, bufferedPercent } = await tsImport(
+  "../../src/features/video/preview-progress.ts",
+  import.meta.url,
+);
+
+test("Live startup counts layout and media independently, a proof needs only media", () => {
+  const loading = { layoutRead: false, ready: false };
+  const media = { time: 0, duration: 0, waiting: true };
+  assert.equal(startupPercent(loading, media), 0);
+  media.duration = 42;
+  assert.equal(startupPercent(loading, media), 25);
+  assert.equal(
+    startupPercent({ ...loading, proof: true, ready: true }, media),
+    50,
+  );
+  media.waiting = false;
+  assert.equal(startupPercent(loading, media), 50);
+  assert.equal(
+    startupPercent({ ...loading, proof: true, ready: true }, media),
+    100,
+  );
+  loading.layoutRead = true;
+  assert.equal(startupPercent(loading, media), 75);
+  loading.ready = true;
+  assert.equal(startupPercent(loading, media), 100);
+  media.time = 4;
+  media.waiting = true;
+  assert.equal(startupPercent(loading, media), null);
+});
+
+test("Buffering counts separate ranges after a seek without counting the gap", () => {
+  const ranges = {
+    length: 2,
+    start: (i) => [0, 24][i],
+    end: (i) => [8, 31][i],
+  };
+  assert.equal(bufferedPercent(ranges, 42), 35);
+  assert.equal(bufferedPercent(ranges, NaN), 0);
+  assert.equal(bufferedPercent(ranges, 0), 0);
+  assert.equal(bufferedPercent(ranges, 14.99), 100);
+});

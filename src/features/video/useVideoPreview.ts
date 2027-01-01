@@ -21,12 +21,17 @@ export function useVideoPreview(
 ) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [layout, setLayout] = useState<LiveLayout | null>();
+  const [loadedLayout, setLayout] = useState<LiveLayout | null>();
+  const [attempt, setAttempt] = useState(0);
+  // A rejected stream may finish before the layout request. A late layout
+  // response must never switch playback back to that broken stream.
+  const [filmFailed, setFilmFailed] = useState(false);
+  const layout = filmFailed ? null : loadedLayout;
   const [layoutRead, setLayoutRead] = useState(false);
   const [target, setTarget] = useState<Target>();
   const [overflow, setOverflow] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, showSaved] = useState(false);
   const meta = admin ?? layout?.form;
   const fields = useMemo(
     () =>
@@ -36,9 +41,11 @@ export function useVideoPreview(
     [meta, edited],
   );
   const live = layout && !saved;
-  const src = layout === undefined ? undefined : live ? urls.film : urls.proof;
+  const src = (saved || layout === null) && urls.proof ? urls.proof : urls.film;
+  const proof = src === urls.proof;
 
   useEffect(() => {
+    if (filmFailed) return;
     const controller = new AbortController();
     let current: LiveLayout | undefined;
     // Skip a mount that has already been discarded before starting either transfer.
@@ -50,7 +57,9 @@ export function useVideoPreview(
           // Keep the editor from sitting on its loading state for half a minute
           // when a saved preview asset is slow or the connection stalls.
           AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
-          urls.proof ? undefined : () => setLayoutRead(true),
+          () => {
+            if (!controller.signal.aborted) setLayoutRead(true);
+          },
         );
         if (controller.signal.aborted) return result.dispose();
         current = result;
@@ -63,7 +72,7 @@ export function useVideoPreview(
       controller.abort();
       current?.dispose();
     };
-  }, [urls.layout, urls.proof]);
+  }, [urls.layout, attempt, filmFailed]);
 
   useEffect(() => {
     const el = video.current;
@@ -162,6 +171,19 @@ export function useVideoPreview(
     };
   }, [meta, layout, live, target, fields, overrides, style, language]);
 
+  function setSaved(value: boolean) {
+    if (saved !== value) setFailed(false);
+    showSaved(value);
+  }
+  function retry() {
+    setFailed(false);
+    setFilmFailed(false);
+    setLayoutRead(false);
+    setLayout(undefined);
+    setOverflow(false);
+    if (layout === null) showSaved(false);
+    setAttempt((n) => n + 1);
+  }
   function jump(next: Target) {
     setSaved(false);
     setTarget(next);
@@ -177,8 +199,8 @@ export function useVideoPreview(
     void el.play().catch(() => {});
   }
   function onError() {
-    if (live) setLayout(null);
-    else setFailed(true);
+    if (proof) setFailed(true);
+    else setFilmFailed(true);
   }
   return {
     video,
@@ -187,6 +209,9 @@ export function useVideoPreview(
     layout,
     layoutRead,
     src,
+    proof,
+    retry,
+    attempt,
     live,
     jump,
     restart,

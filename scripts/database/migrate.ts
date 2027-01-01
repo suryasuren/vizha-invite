@@ -188,6 +188,7 @@ try {
     "publish_admin_template(uuid,text)",
     "delete_admin_template(uuid,text)",
     "list_admin_template(uuid,text,boolean)",
+    "public.sync_video_product(uuid)",
   ]) {
     await client.query(
       `REVOKE ALL ON FUNCTION ${fn} FROM PUBLIC; GRANT EXECUTE ON FUNCTION ${fn} TO ${quoted}`,

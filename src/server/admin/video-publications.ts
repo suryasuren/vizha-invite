@@ -4,7 +4,6 @@ import type { z } from "zod";
 import type { AdminAccess } from "../../features/admin/access";
 import { transaction } from "../database/pool";
 import { BackendError } from "../environment";
-import { syncVideoProduct } from "../commerce/video-products";
 import type { adminRequestSchemas } from "./contracts.js";
 import { digest, type TemplateStorage } from "./storage";
 
@@ -143,7 +142,7 @@ export async function changePublication(
         "UPDATE admin_video_publications SET withdrawn_at=now(),withdrawn_by=$2 WHERE id=$1",
         [current.id, user],
       );
-      await syncVideoProduct(db, current.id, false);
+      await db.query("SELECT public.sync_video_product($1)", [current.id]);
     } else {
       if (current?.published_at || draft.locale !== "en-IN") throw stale;
       const category =
@@ -187,7 +186,7 @@ export async function changePublication(
             );
           throw error;
         }
-        await syncVideoProduct(db, publication!, true);
+        await db.query("SELECT public.sync_video_product($1)", [publication]);
       }
     }
     await db.query(

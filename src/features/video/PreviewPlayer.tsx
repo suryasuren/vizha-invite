@@ -1,4 +1,6 @@
-import { useState, type RefObject, type ReactNode } from "react";
+import { useEffect, useState, type RefObject } from "react";
+import { startupPercent } from "./preview-progress";
+import { PreviewLoading } from "./PreviewLoading";
 
 function timestamp(seconds: number) {
   return (
@@ -24,13 +26,15 @@ export function PreviewPlayer({
   seconds?: number;
   video: RefObject<HTMLVideoElement | null>;
   canvas: RefObject<HTMLCanvasElement | null>;
-  src?: string;
+  src: string;
   live: boolean;
-  loading?: (
-    metadataReady: boolean,
-    playable: boolean,
-    position: number,
-  ) => ReactNode;
+  loading: {
+    layoutRead: boolean;
+    ready: boolean;
+    proof?: boolean;
+    failed?: boolean;
+    retry: () => void;
+  };
   onError: () => void;
 }) {
   const [time, setTime] = useState(0);
@@ -38,28 +42,52 @@ export function PreviewPlayer({
   const [paused, setPaused] = useState(true);
   const [muted, setMuted] = useState(false);
   const [waiting, setWaiting] = useState(true);
-  const preparing = !!loading && !live;
+  const preparing = !loading.ready || !!loading.failed;
+  // Start one range stream alongside the layout. Wait for the fonts before playing.
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) el.src = src;
+    });
+    return () => {
+      cancelled = true;
+      if (el.hasAttribute("src")) {
+        el.removeAttribute("src");
+        el.load();
+      }
+    };
+  }, [src, video]);
+
   function toggle() {
     const el = video.current;
     if (!el || preparing) return;
     if (el.paused)
       void el.play().catch((error) => {
-        if (error.name !== "AbortError") onError();
+        if (
+          video.current === el &&
+          error.name !== "AbortError" &&
+          error.name !== "NotAllowedError"
+        )
+          onError();
       });
     else el.pause();
   }
   return (
     <div className={styles.stage}>
-      <div className={styles.player} aria-busy={waiting || preparing}>
+      <div
+        className={styles.player}
+        aria-busy={!loading.failed && (waiting || preparing)}
+      >
         <video
           ref={video}
           poster={poster}
-          src={src}
           playsInline
           preload="auto"
           disablePictureInPicture
           aria-label={
-            live || poster ? "Live video preview" : "Private video proof"
+            loading.proof ? "Private video proof" : "Live video preview"
           }
           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
           onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
@@ -71,13 +99,26 @@ export function PreviewPlayer({
           onSeeking={() => setWaiting(true)}
           onSeeked={(e) => setWaiting(e.currentTarget.readyState < 2)}
           onClick={toggle}
-          onError={onError}
+          onError={(event) => {
+            if (
+              event.currentTarget === video.current &&
+              event.currentTarget.error
+            )
+              onError();
+          }}
           muted={muted}
         />
         {live && (
           <canvas width={540} height={960} ref={canvas} aria-hidden="true" />
         )}
-        {(waiting || preparing) && loading?.(duration > 0, !waiting, time)}
+        {(waiting || preparing) && (
+          <PreviewLoading
+            video={video}
+            failed={!!loading.failed}
+            retry={loading.retry}
+            progress={startupPercent(loading, { duration, waiting, time })}
+          />
+        )}
       </div>
       <div className={styles.controls}>
         <button

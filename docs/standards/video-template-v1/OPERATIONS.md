@@ -23,6 +23,10 @@ The worker creates a separate 720 × 1280 MP4 with the chosen frames and audio. 
 
 ## Publish a video sample
 
+Apply migration 023 with the normal migration runner before deploying the matching backend. It grants the application role permission to execute `public.sync_video_product(uuid)`. Keep direct catalogue writes and video ID allocation restricted. Publication and withdrawal update the video, its product and its default variant in one transaction. A failed transaction leaves the last committed state intact. Check the draft status before retrying a failed request.
+
+Run `npm run test:admin` against the disposable local database to check role boundaries, publishing, withdrawal and republication. For a full video test, set `VIDEO_TEST_ZIP` to an absolute path to a private test ZIP with at least ten seconds of footage and set `VIZHA_REAL_CLAMAV=true` with current scanner definitions. The default test scanner accepts PSD fixtures only.
+
 1. Select **Review & publish** on a ready draft. Play the catalogue sample and check the title, price, English wording, field count and placements. Changes made in the live editor require **Render preview** before review.
 2. Choose an active category. Pause on a clear frame and select **Use current frame**. Verify the small cover beside the player. The server validates the image, encodes it as WebP and stores it with the proof.
 3. Confirm rights to the footage, music, fonts and sample details. Select **Publish video**. With separate roles, a reviewer selects **Review** and **Approve for publishing** first. A publisher then opens **Publish** and confirms the approved sample and cover.

@@ -243,13 +243,21 @@ function Preview({
   }, [meta]);
   const proof =
     "/admin/video-templates/" + draft.id + "/proof/?v=" + draft.proof;
+  const fieldsFailed = !meta && !!error;
   const { video, canvas, ...player } = useVideoPreview(
     { layout: proof + "&asset=layout", film: proof + "&asset=live", proof },
     meta,
     edited,
     overrides,
   );
+  function retryPreview() {
+    if (!meta) setError("");
+    player.retry();
+  }
   useEffect(() => {
+    // Reload missing fields only. Retrying a stream must keep local edits
+    // and independent placement overrides intact.
+    if (meta) return;
     const controller = new AbortController();
     adminAPI<VideoMeta>(
       path + draft.id + "/",
@@ -258,6 +266,7 @@ function Preview({
       controller.signal,
     )
       .then((meta) => {
+        if (controller.signal.aborted) return;
         setMeta(meta);
         setOverrides(
           Object.fromEntries(
@@ -271,26 +280,36 @@ function Preview({
         if (!controller.signal.aborted) setError(errorMessage(e));
       });
     return () => controller.abort();
-  }, [draft.id]);
+  }, [draft.id, meta, player.attempt]);
+  function previewStatus() {
+    if (player.failed) return "Unable to load the saved proof.";
+    if (player.layout === null)
+      return "Live preview unavailable. Showing the saved proof.";
+    if (player.saved) return "Showing the last rendered proof.";
+    if (fieldsFailed) return "Unable to load the invitation fields.";
+    if (!meta || !player.layout) return "Loading live preview…";
+    if (player.overflow)
+      return "This line may not fit. Shorten it before rendering.";
+    return review
+      ? "Live edits · Choose Render preview to save."
+      : "Watermarked live preview";
+  }
   return (
     <Modal
       wide
       title={draft.title}
       help={
         <span role="status">
-          {player.failed
-            ? "Unable to load the video. Reopen the preview to retry."
-            : player.layout === undefined
-              ? "Loading live preview…"
-              : player.layout === null
-                ? "Live preview unavailable. Render a preview to see changes."
-                : player.saved
-                  ? "Showing the last rendered proof."
-                  : player.overflow
-                    ? "This line may not fit. Shorten it before rendering."
-                    : review
-                      ? "Live edits · Choose Render preview to save."
-                      : "Watermarked live preview"}
+          {previewStatus()}
+          {player.layout === null && !player.failed && (
+            <button
+              type="button"
+              className={styles.switchProof}
+              onClick={retryPreview}
+            >
+              Retry live preview
+            </button>
+          )}
           {player.layout && (
             <button
               type="button"
@@ -332,14 +351,34 @@ function Preview({
         <div className={"admin-dialog-body " + styles.preview}>
           <PreviewPlayer
             styles={styles}
-            key={player.src}
+            key={player.attempt + player.src}
             video={video}
             canvas={canvas}
             src={player.src}
             live={!!player.live}
+            seconds={meta && meta.frames / meta.fps}
+            loading={{
+              ready: player.proof || (!!meta && !!player.live),
+              layoutRead: player.layoutRead,
+              proof: player.proof,
+              failed: player.failed || (fieldsFailed && !player.proof),
+              retry: retryPreview,
+            }}
             onError={player.onError}
           />
           <div className={styles.fields}>
+            {!meta &&
+              (error ? (
+                <button
+                  type="button"
+                  className="admin-secondary"
+                  onClick={retryPreview}
+                >
+                  Retry loading fields
+                </button>
+              ) : (
+                <span role="status">Loading invitation fields…</span>
+              ))}
             {meta && (
               <>
                 <strong>

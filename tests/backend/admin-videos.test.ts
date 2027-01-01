@@ -161,18 +161,20 @@ test(
       owner: false,
       upload: false,
     };
+    const { frames, fps } = draft.metadata.form;
+    const seconds = Math.floor(frames / fps);
     const selection = {
       action: "clip" as const,
       id,
       proof: draft.proof_id,
       publication: null,
-      start: 4,
-      duration: 6,
+      start: seconds >= 16 ? 8 : 4,
+      duration: seconds >= 16 ? 8 : 6,
     };
     await assert.rejects(
       changePublication(pool, store, user, reviewer, {
         ...selection,
-        start: 5,
+        start: seconds - selection.duration + 1,
       }),
       /ends within/,
     );
@@ -193,8 +195,8 @@ test(
       )
     ).rows[0];
     assert.equal(changed.requested, null);
-    assert.equal(changed.metadata.clip.duration, 6);
-    assert.equal(changed.metadata.clip.start, 4);
+    assert.equal(changed.metadata.clip.duration, selection.duration);
+    assert.equal(changed.metadata.clip.start, selection.start);
     assert.deepEqual(changed.metadata.sample, draft.metadata.sample);
     const sample = draft.metadata.sample;
     const first = await store.readDerived(draft.proof_id, sample.hashes[0]);
@@ -228,6 +230,40 @@ test(
       chunks.get(draft.proof_id + 0)?.toString("ascii", 4, 8),
       "ftyp",
     );
+    // Exercise the single-step reviewer/publisher action on the rendered proof.
+    const sharp = (await import("sharp")).default;
+    const cover = await sharp({
+      create: { width: 360, height: 640, channels: 3, background: "navy" },
+    })
+      .jpeg()
+      .toBuffer();
+    const category = (
+      await pool.query(
+        "SELECT id FROM product_categories WHERE status='active' AND slug='wedding'",
+      )
+    ).rows[0].id;
+    await changePublication(
+      pool,
+      store,
+      user,
+      { ...reviewer, publish: true },
+      {
+        action: "review",
+        publish: true,
+        rights: true,
+        cover: cover.toString("base64"),
+        category,
+        id,
+        proof: draft.proof_id,
+      },
+    );
+    const { publicVideos } =
+      await import("../../src/server/commerce/video-catalogue");
+    const result = await publicVideos(pool, store.scope, 1);
+    assert.equal(result.items.length, 1);
+    assert.equal(result.items[0].seconds, seconds);
+    assert.equal(result.items[0].price, 89900);
+    assert(result.items[0].cartDesign >= 1000000);
   },
 );
 
@@ -426,15 +462,46 @@ test("Video review, publication, limited public access and permanent URL withdra
   assert.equal((await sample(publication, "?editor=layout")).status, 404);
   assert.deepEqual(await featuredVideos(pool, scope), []);
   const publish = { action: "publish" as const, id, publication };
+  // Use the same read-only catalogue role as the deployed application.
+  const {
+    rows: [rights],
+  } = await pool.query(`
+    SELECT has_function_privilege('public.sync_video_product(uuid)','EXECUTE') AS sync,
+           has_sequence_privilege('video_product_design_id','USAGE') AS allocate,
+           has_table_privilege('products','INSERT') AS create_product,
+           has_table_privilege('product_variants','UPDATE') AS edit_price,
+           has_table_privilege('product_types','UPDATE') AS edit_type`);
+  assert.deepEqual(rights, {
+    sync: true,
+    allocate: false,
+    create_product: false,
+    edit_price: false,
+    edit_type: false,
+  });
+  const sync = () =>
+    pool.query("SELECT public.sync_video_product($1)", [publication]);
+  await assert.rejects(sync(), { code: "P0002" }); // Reviewed, not published.
+  const listing = async () =>
+    (
+      await pool.query(
+        `SELECT p.legacy_design_id AS design, p.status AS product, v.status AS variant, v.unit_amount AS price
+       FROM products p JOIN product_variants v ON v.product_id=p.id AND v.is_default
+      WHERE p.video_publication_id=$1`,
+        [publication],
+      )
+    ).rows;
+  assert.deepEqual(await listing(), []);
   await assert.rejects(
     changePublication(pool, store, user, reviewer, publish),
     /permission/,
   );
   await changePublication(pool, store, user, publisher, publish);
+  await sync();
   await assert.rejects(render(), /Unpublish/);
   await store.putDerived(proof, digest(excerpt), excerpt);
   const { items } = await publicVideos(pool, scope, 1);
   assert.deepEqual(Object.keys(items[0]).sort(), [
+    "cartDesign",
     "category",
     "id",
     "price",
@@ -442,9 +509,20 @@ test("Video review, publication, limited public access and permanent URL withdra
     "title",
   ]);
   assert.equal(items[0].seconds, 10);
+  assert(items[0].cartDesign >= 1000000);
+  assert.equal(items[0].price, 15000);
+  assert.deepEqual(await listing(), [
+    {
+      design: items[0].cartDesign,
+      product: "active",
+      variant: "active",
+      price: 15000,
+    },
+  ]);
   assert.deepEqual(await featuredVideos(pool, scope), [
     {
       id: publication,
+      cartDesign: items[0].cartDesign,
       title: "Test film",
       seconds: 10,
       occasion: "wedding",
@@ -559,6 +637,14 @@ test("Video review, publication, limited public access and permanent URL withdra
     /permission/,
   );
   await changePublication(pool, store, user, owner, withdraw);
+  assert.deepEqual(await listing(), [
+    {
+      design: items[0].cartDesign,
+      product: "archived",
+      variant: "archived",
+      price: 15000,
+    },
+  ]);
   assert.deepEqual(await featuredVideos(pool, scope), []);
   assert.equal((await sample(publication, "?cover=1")).status, 404);
   assert.equal((await sample(publication, "?editor=layout")).status, 404);
@@ -572,7 +658,10 @@ test("Video review, publication, limited public access and permanent URL withdra
     publish: true,
   });
   assert.equal((await sample(publication)).status, 404);
-  const next = (await publicVideos(pool, scope, 1)).items[0].id;
+  const republished = (await publicVideos(pool, scope, 1)).items[0];
+  const next = republished.id;
+  assert.notEqual(republished.cartDesign, items[0].cartDesign);
+  assert.equal(republished.price, 15000);
   assert.notEqual(
     await (await sample(next, "?cover=1")).text(),
     "approved poster",

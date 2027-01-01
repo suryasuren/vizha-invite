@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PreviewPlayer } from "../video/PreviewPlayer";
 import { useVideoPreview } from "../video/useVideoPreview";
 import {
@@ -54,55 +54,6 @@ function display(
       timeZone: "UTC",
     });
   return value;
-}
-
-function PreviewLoading({
-  video,
-  progress,
-  retry,
-}: {
-  video: RefObject<HTMLVideoElement | null>;
-  progress: number | null;
-  retry: () => void;
-}) {
-  const [slow, setSlow] = useState(false);
-  const [buffered, setBuffered] = useState(0);
-  const buffering = progress === null;
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSlow(true), 12000);
-    return () => window.clearTimeout(timer);
-  }, []);
-  useEffect(() => {
-    const el = video.current;
-    if (!buffering || !el) return;
-    function measure() {
-      if (!el?.duration) return;
-      const ranges = el.buffered;
-      let seconds = 0;
-      for (let i = 0; i < ranges.length; i++)
-        seconds += ranges.end(i) - ranges.start(i);
-      setBuffered(Math.min(100, Math.floor((seconds / el.duration) * 100)));
-    }
-    measure();
-    el.addEventListener("progress", measure);
-    return () => el.removeEventListener("progress", measure);
-  }, [buffering, video]);
-  const label = buffering ? "Video buffered" : "Preparing preview";
-  const percent = progress ?? buffered;
-  return (
-    <div className={styles.progress} data-buffering={buffering}>
-      <div>
-        <span>{label}</span>
-        <strong>{percent}%</strong>
-        <progress aria-label={label} max={100} value={percent} />
-        {slow && (
-          <button type="button" onClick={retry}>
-            Retry loading
-          </button>
-        )}
-      </div>
-    </div>
-  );
 }
 
 function TransliterationSuggestions({
@@ -235,22 +186,6 @@ export default function VideoEditor({
     language,
   );
   const form = layout?.form;
-  // Start one range stream alongside the layout. Wait for the fonts before playing.
-  useEffect(() => {
-    const el = video.current;
-    if (!el) return;
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) el.src = url + "?editor=film";
-    });
-    return () => {
-      cancelled = true;
-      if (el.hasAttribute("src")) {
-        el.removeAttribute("src");
-        el.load();
-      }
-    };
-  }, [url, video]);
   // The on-screen keyboard can cover a fixed dialog without resizing 100dvh.
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -382,13 +317,13 @@ export default function VideoEditor({
 
   useEffect(() => {
     const el = video.current;
-    if (!el || !src) return;
+    if (!el || !src || !form) return;
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       void el.play().catch(() => {}); // Playback stays available through the controls.
     return () => {
       el.pause();
     };
-  }, [src, video]);
+  }, [src, video, form]);
 
   function update(next: Values) {
     setEdited(next);
@@ -464,19 +399,8 @@ export default function VideoEditor({
             live={!!form}
             seconds={form && form.frames / form.fps}
             poster={url + "?cover=1"}
-            loading={(metadata, playable, position) => (
-              <PreviewLoading
-                video={video}
-                retry={retry}
-                // Four independent readiness checks. The film can buffer while fonts load.
-                progress={
-                  position > 0 && form
-                    ? null
-                    : [layoutRead, form, metadata, playable].filter(Boolean)
-                        .length * 25
-                }
-              />
-            )}
+            src={src}
+            loading={{ layoutRead, ready: !!form, retry }}
             onError={onError}
           />
           <button

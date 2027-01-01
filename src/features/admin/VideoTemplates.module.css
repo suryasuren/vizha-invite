@@ -192,27 +192,6 @@
   cursor: pointer;
   accent-color: var(--admin-accent);
 }
-.player[aria-busy="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: linear-gradient(100deg, #ac859180, #fff, #ac859180);
-  background-size: 200% 100%;
-  animation: buffer 1.3s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes buffer {
-  to {
-    background-position: -200% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .player[aria-busy="true"]::after {
-    animation: none;
-  }
-}
-
 .review {
   display: grid;
   align-content: center;
