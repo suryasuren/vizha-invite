@@ -1,3 +1,8 @@
+import {
+  seedAdminOrders,
+  signedOutcome,
+  testSigningSecret,
+} from "./order-fixture";
 import { psdFixture } from "./psd-fixture";
 import sharp from "sharp";
 import { digest } from "../../src/server/admin/storage";
@@ -20,6 +25,7 @@ await withIsolatedTestDatabase(async (env) => {
   Object.assign(env, {
     STAGING_APP_ORIGIN: "http://127.0.0.1:5177",
     STAGING_ADMIN_EMAILS: email,
+    STAGING_RESEND_WEBHOOK_SECRET: testSigningSecret,
     STAGING_ADMIN_STORAGE_BUCKET: "",
     VIZHA_BACKEND_TEST: "true",
     // Deterministic translations: the AI is never called by tests.
@@ -227,6 +233,298 @@ await withIsolatedTestDatabase(async (env) => {
       .getByRole("heading", { name: "Your template library starts here" })
       .waitFor();
     await check(page, "empty-390");
+    const orders = await context.newPage();
+    orders.setDefaultTimeout(15000);
+    orders.on("pageerror", (error) => errors.push(error.message));
+    await orders.goto(config.origin + "/admin/");
+    await orders.getByRole("link", { name: "Orders", exact: true }).click();
+    await orders.getByText("No orders yet.").waitFor();
+    const user = await pool.query("SELECT id FROM users WHERE email=$1", [
+      email,
+    ]);
+    await seedAdminOrders(pool, user.rows[0].id);
+    const orderRows = orders.locator("tbody tr");
+    const shimmer = orders.locator("tbody .vz-skeleton-block");
+    const measureOrders = () =>
+      orders
+        .locator(
+          '[aria-label="Order results"], table, tbody tr, tbody tr:first-child td',
+        )
+        .evaluateAll((nodes) =>
+          nodes.map((node) => [node.clientWidth, node.clientHeight]),
+        );
+    const loadingSizes = new Map<
+      number,
+      Awaited<ReturnType<typeof measureOrders>>
+    >();
+    const holdOrders = async (repeatOrder = false) => {
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await orders.route(
+        "**/api/admin/orders/",
+        async (route) => {
+          await gate;
+          if (!repeatOrder) return route.continue();
+          const response = await route.fetch();
+          const json = await response.json();
+          json.orders.push(json.orders[0]);
+          await route.fulfill({ response, json });
+        },
+        { times: 1 },
+      );
+      return release;
+    };
+    const releaseFirst = await holdOrders();
+    try {
+      await orders.getByRole("button", { name: "Refresh orders" }).click();
+      await shimmer.first().waitFor();
+      assert.equal(await orderRows.count(), 10);
+      assert.equal(await shimmer.count(), 70);
+      assert.equal(await orders.locator("tbody button").count(), 0);
+      assert(
+        await orders
+          .getByRole("button", { name: "Next", exact: true })
+          .isDisabled(),
+      );
+      const animation = () =>
+        shimmer
+          .first()
+          .evaluate((el) => getComputedStyle(el, "::after").animationName);
+      assert.equal(await animation(), "vz-shimmer");
+      await orders.emulateMedia({ reducedMotion: "reduce" });
+      assert.equal(await animation(), "none");
+      for (const width of [1840, 390]) {
+        await orders.setViewportSize({ width, height: 950 });
+        await check(orders, "orders-loading-" + width);
+        loadingSizes.set(width, await measureOrders());
+      }
+    } finally {
+      releaseFirst();
+      await orders.emulateMedia({ reducedMotion: "no-preference" });
+    }
+    await orders.getByText("1–10 of 13 orders").waitFor();
+    assert.equal(await shimmer.count(), 0);
+    const firstIds = await orders
+      .locator("tbody td:nth-child(2)")
+      .allTextContents();
+    assert.equal(new Set(firstIds).size, 10);
+    assert.deepEqual(await orders.locator("thead th").allTextContents(), [
+      "Customer",
+      "Order ID",
+      "Invitation Time",
+      "Invitation Code",
+      "Paid Status",
+      "Delivery Status",
+      "Action",
+    ]);
+    assert.equal(await orders.locator("tbody tr").count(), 10);
+    assert.equal(
+      await orders
+        .locator("tbody tr")
+        .nth(2)
+        .locator("td")
+        .nth(3)
+        .textContent(),
+      "VZH-V-AB1234567890CDEF",
+    );
+    for (const width of [1840, 1440, 1024, 768, 390, 320]) {
+      await orders.setViewportSize({ width, height: 950 });
+      await check(orders, "orders-" + width);
+      if (loadingSizes.has(width))
+        assert.deepEqual(
+          await measureOrders(),
+          loadingSizes.get(width),
+          "Loading table matches orders at " + width,
+        );
+      assert(
+        await orders
+          .locator("tbody tr")
+          .evaluateAll((rows) =>
+            rows.every(
+              (row) =>
+                row.getBoundingClientRect().height < 60 &&
+                row.children.length === 7,
+            ),
+          ),
+      );
+    }
+    await orders.setViewportSize({ width: 1600, height: 1000 });
+    const details = orders.getByRole("button", {
+      name: "View details for order_VizhaDemo200",
+    });
+    const dialog = orders.getByRole("dialog", { name: "Order details" });
+    const firstOrder = orders.locator("tbody tr").first();
+    const orderId = firstOrder.locator("td").nth(1);
+    assert.equal(
+      await orderId.locator("button, a, [aria-expanded]").count(),
+      0,
+    );
+    const rowHeight = await firstOrder.evaluate(
+      (row) => row.getBoundingClientRect().height,
+    );
+    await orderId.click();
+    assert.equal(await dialog.count(), 0);
+    assert.equal(await orders.locator("tbody tr").count(), 10);
+    assert.equal(await orders.locator("tbody [colspan]").count(), 0);
+    assert.equal(
+      await firstOrder.evaluate((row) => row.getBoundingClientRect().height),
+      rowHeight,
+    );
+    await details.click();
+    await dialog.getByText("Amount paid").waitFor();
+    const moreDetails = dialog.locator("summary");
+    const preview = await dialog.innerText();
+    assert(preview.includes("Temple Wedding Special"));
+    assert(preview.includes("Silk & Gold"));
+    assert(preview.includes("₹941.64"));
+    assert(preview.includes("Unconfirmed"));
+    assert(preview.includes("Will try again"));
+    assert(
+      !/pay_demo0|order_VizhaDemo|Payment breakdown|VI-01-0008|Attempts/.test(
+        preview,
+      ),
+    );
+    assert.equal(await orders.locator("tbody tr").count(), 10);
+    await check(orders, "orders-details");
+    await moreDetails.click();
+    await dialog.getByText("Payment breakdown").waitFor();
+    await dialog.getByText("pay_demo0").waitFor();
+    assert((await dialog.innerText()).includes("VI-01-0008"));
+    await check(orders, "orders-details-more");
+    await orders.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+    assert(
+      await details.evaluate((button) => button === document.activeElement),
+    );
+    await orders.setViewportSize({ width: 390, height: 844 });
+    const secondDetails = orders.getByRole("button", {
+      name: "View details for order_VizhaDemo202",
+    });
+    await secondDetails.click();
+    await dialog.getByText("Delivery failed").first().waitFor();
+    assert(!(await dialog.innerText()).includes("pay_demo0"));
+    assert(!(await dialog.innerText()).includes("pay_demo2"));
+    await dialog.getByText("No real charge").waitFor();
+    await dialog.getByText("Paid after refund").waitFor();
+    assert((await dialog.innerText()).includes("₹814.82"));
+    assert(
+      await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    );
+    await check(orders, "orders-details-mobile");
+    const information = dialog.getByRole("region", {
+      name: "Order information",
+    });
+    await dialog.getByText("Test order", { exact: true }).waitFor();
+    assert((await information.innerText()).includes("English"));
+    await moreDetails.click();
+    await dialog.getByText("pay_demo2").waitFor();
+    assert(
+      await information.evaluate(
+        (node) => node.scrollWidth <= node.clientWidth,
+      ),
+    );
+    for (const label of ["Payment breakdown", "Net paid", "Receipt"]) {
+      const target = dialog.getByText(label, { exact: true });
+      await target.scrollIntoViewIfNeeded();
+      assert(
+        await target.evaluate((node) => {
+          const area = node.closest('[role="region"]')!.getBoundingClientRect();
+          const bounds = node.getBoundingClientRect();
+          return bounds.top >= area.top && bounds.bottom <= area.bottom;
+        }),
+      );
+    }
+    await dialog.getByRole("button", { name: "Close order details" }).click();
+    await dialog.waitFor({ state: "detached" });
+    assert(
+      await secondDetails.evaluate(
+        (button) => button === document.activeElement,
+      ),
+    );
+    await orders.setViewportSize({ width: 1600, height: 1000 });
+    for (const [id, label] of [
+      [201, "Awaiting payment"],
+      [203, "Payment failed"],
+      [204, "Refunded in full"],
+    ] as const) {
+      await orders
+        .getByRole("button", { name: "View details for order_VizhaDemo" + id })
+        .click();
+      await dialog
+        .getByRole("heading", { name: id === 204 ? label : "Order total" })
+        .waitFor();
+      const summary = await dialog.innerText();
+      assert(summary.includes(label));
+      assert(!summary.includes("Amount paid"));
+      await orders.keyboard.press("Escape");
+      await dialog.waitFor({ state: "detached" });
+    }
+    const releaseLast = await holdOrders(true);
+    try {
+      await orders.getByRole("button", { name: "Next", exact: true }).click();
+      await shimmer.first().waitFor();
+      assert.equal(await orderRows.count(), 3);
+      assert.equal(await orders.locator("tbody button").count(), 0);
+    } finally {
+      releaseLast();
+    }
+    await orders.getByText("11–13 of 13 orders").waitFor();
+    const lastIds = await orders
+      .locator("tbody td:nth-child(2)")
+      .allTextContents();
+    assert.equal(lastIds.length, 3);
+    assert.equal(new Set([...firstIds, ...lastIds]).size, 13);
+    await orders.getByRole("button", { name: /Video invites/ }).click();
+    await orders.getByText("1–7 of 7 orders").waitFor();
+    await orders.getByLabel("Order date").selectOption("7");
+    await orders.getByText("1–2 of 2 orders").waitFor();
+    await orders.getByLabel("Payment mode").selectOption("test");
+    await orders.getByText("1–1 of 1 order").waitFor();
+    await orders.getByLabel("Search orders").fill("missing order");
+    await orders.getByText("No orders match your filters.").waitFor();
+    await orders.getByRole("button", { name: "Clear filters" }).click();
+    await orders.getByText("1–10 of 13 orders").waitFor();
+    const searchOrders = orders.getByLabel("Search orders");
+    const searches: string[] = [];
+    orders.on("request", (request) => {
+      if (request.url().endsWith("/api/admin/orders/"))
+        searches.push(request.postDataJSON().q);
+    });
+    await orders.getByRole("button", { name: /^All 13/ }).click();
+    await searchOrders.fill("pay");
+    await searchOrders.fill("pay_retry");
+    await orders.getByText("1–1 of 1 order").waitFor();
+    assert.deepEqual(searches, ["pay_retry"]);
+    assert.equal(await orderRows.count(), 1);
+    await orders.route("**/api/admin/orders/", (route) => route.abort(), {
+      times: 1,
+    });
+    await orders.getByRole("button", { name: "Refresh orders" }).click();
+    const retryOrders = orders.getByRole("button", { name: "Try again" });
+    await retryOrders.waitFor();
+    assert.equal(await shimmer.count(), 0);
+    await retryOrders.click();
+    await orders.getByText("1–1 of 1 order").waitFor();
+    const receiptEvent = signedOutcome("email.delivered");
+    const response = await orders.request.post(
+      config.origin + "/api/delivery/webhook/",
+      {
+        headers: receiptEvent.headers,
+        data: receiptEvent.body,
+      },
+    );
+    assert.equal(response.status(), 200);
+    await orders.getByRole("button", { name: "Refresh orders" }).click();
+    await orders.getByText("1 of 2 delivered").waitFor();
+    await details.click();
+    await dialog.getByText("Delivered", { exact: true }).first().waitFor();
+    await check(orders, "orders-details-confirmed");
+    await moreDetails.click();
+    await dialog.getByText("Delivered on").waitFor();
+    await orders.close();
+
     const inviteArt = page.locator(
       '.admin-empty img[src="/assets/hero-mandap.webp"]',
     );
@@ -615,6 +913,7 @@ await withIsolatedTestDatabase(async (env) => {
       name: "Admin navigation",
     });
     let pendingHeight = 0;
+    let videoHeight = 0;
     await team.route(
       "**/admin/web-invite-templates/**",
       async (route) => {
@@ -631,6 +930,12 @@ await withIsolatedTestDatabase(async (env) => {
       ["Web Invite Template", "web-invite-templates", 390],
     ] as const) {
       await team.setViewportSize({ width, height: 900 });
+      if (slug === "web-invite-templates") {
+        await team.getByText("No video templates yet").waitFor();
+        videoHeight = await team.evaluate(
+          () => document.documentElement.scrollHeight,
+        );
+      }
       await navigation.getByRole("link", { name: title, exact: true }).click();
       await team.waitForURL(config.origin + `/admin/${slug}/`);
       await team.getByRole("heading", { name: title, exact: true }).waitFor();
@@ -641,6 +946,31 @@ await withIsolatedTestDatabase(async (env) => {
       );
       await check(team, `${slug}-${width}`);
     }
+    assert.equal(
+      pendingHeight,
+      videoHeight,
+      "Navigation preserves the video library height",
+    );
+    // The video upload library can scroll on mobile. Use the short Web Invite
+    // placeholder to check the viewport-height invariant while Orders loads.
+    assert.equal(
+      await team.evaluate(() => document.documentElement.scrollHeight),
+      900,
+    );
+    pendingHeight = 0;
+    await team.route(
+      "**/admin/orders/**",
+      async (route) => {
+        await team.locator(".vz-route-progress").waitFor({ state: "attached" });
+        pendingHeight = await team.evaluate(
+          () => document.documentElement.scrollHeight,
+        );
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    await navigation.getByRole("link", { name: "Orders", exact: true }).click();
+    await team.waitForURL(config.origin + "/admin/orders/");
     assert.equal(
       pendingHeight,
       900,
@@ -683,6 +1013,12 @@ await withIsolatedTestDatabase(async (env) => {
       .getByRole("button", { name: "Verify and continue", exact: true })
       .click();
     await member.waitForURL(config.origin + "/admin/");
+    await member.goto(config.origin + "/admin/orders/");
+    await member.waitForURL(config.origin + "/admin/");
+    assert.equal(
+      await member.getByRole("link", { name: "Orders", exact: true }).count(),
+      0,
+    );
     await member.goto(config.origin + "/admin/roles/");
     await member.waitForURL(config.origin + "/admin/");
     await member.locator("article.admin-card").first().waitFor();

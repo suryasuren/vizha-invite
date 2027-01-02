@@ -6,6 +6,25 @@ Open **E Invite Templates** at `/admin/` to browse, search and filter designs. W
 
 In **Video Template**, upload a [prepared ZIP](standards/video-template-v1/AUTHORING.md) with a title and price. Open **Preview** on a ready draft and select a field to see changes in the film. Choose **Render preview** to save a watermarked proof. Use **Card clip** to set the start and duration of the 5–10 second excerpt. Check it with **Play clip**, then **Save clip**. Publishers can also adjust this on a published listing. Select **Review & publish** to choose a category and cover, confirm rights and publish the unwatermarked 720 × 1280 clip and the full watermarked customer editor to `/video-invitations/`. Only owners can unpublish. See [video operations](standards/video-template-v1/OPERATIONS.md) for separate reviewer and publisher steps, live editing and worker setup. **Web Invite Template** remains a placeholder.
 
+## Orders
+
+Workspace owners can open **Orders** at `/admin/orders/`. The list shows ten orders per page, newest first. Search by name, email, phone, order ID, receipt, payment ID, invitation code or design name. **Invitation Time** is the order placement date and time in IST. For a multi-invitation order, the first code appears with the count of additional invitations. Choose **View details** in the Action column to see the customer, each invitation’s delivery status and a payment summary. Open **More details** for contact information, the payment breakdown, reference numbers and delivery attempts. Refresh to check for changes.
+
+- Type counts follow the date, search, payment status and mode filters. An order with both types appears in both tabs and counts once under **All**.
+- Each period includes today in India and uses the order placement date. Its count reflects the other filters. Choose **Live** to exclude test purchases.
+- For refunded orders, **More details** shows the amount before refunds under **Paid** and the remaining amount under **Net paid**. A test payment represents a simulation.
+- **Delivered** means the recipient’s mail server accepted the message. Inbox placement and reading are unknown. **Unconfirmed** means no verified outcome is available. **Delayed** means Resend is retrying. **Not delivered** means Resend reported a bounce, suppression or send failure. **Not sent** indicates a paid order with no delivery job. Check each invitation under **View details** for mixed orders and **More details** for the event time in IST.
+
+The read-only `POST /api/admin/orders/` endpoint keeps customer searches out of URLs. It validates the owner session and origin for every request. It returns counts and up to ten orders from the same database snapshot, without invitation wording or artwork. No changes to orders, payments or delivery jobs are available here.
+
+### Email delivery confirmation
+
+1. Deploy the web app with the delivery endpoint. In [Resend Webhooks](https://resend.com/webhooks), add the public HTTPS endpoint for the matching sending environment. For staging use `https://staging.vizhainvites.com/api/delivery/webhook/` including the trailing slash.
+2. Select `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.failed` and `email.suppressed`. Save that endpoint’s signing secret in the web service as `STAGING_RESEND_WEBHOOK_SECRET` or `PRODUCTION_RESEND_WEBHOOK_SECRET`. Keep secrets separate. Restart the service with its updated configuration. The sender key stays on the worker.
+3. Verify a legitimate test delivery on staging. Confirm the webhook received HTTP 200, then refresh Orders and check the corresponding invitation. Older messages remain unconfirmed unless a matching signed outcome arrives. Never send another invitation solely to update a status.
+
+The endpoint verifies the [Resend signature](https://resend.com/docs/webhooks/verify-webhooks-requests) over the raw body. The existing private PostgreSQL object store retains one status and event time per hashed message ID and recipient pair. Only matching accepted jobs use these outcomes. A notification may arrive before the send acknowledgement. Repeated events do not create extra rows or delivery attempts. The endpoint does not store raw events or mutate the send queue. If disabled, existing confirmations remain available and new events return HTTP 503.
+
 ## Role Management
 
 Configured owners can open **Role Management** at `/admin/roles/` in the sidebar, choose **Invite member**, enter an email and select any combination of permissions. Leave all boxes clear for read-only access. Use **Edit access** to change permissions or the member menu to remove access. Changes affect the next server request, including for an existing session. Reload an open workspace to refresh its controls.

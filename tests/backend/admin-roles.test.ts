@@ -13,6 +13,13 @@ import {
   sendAdminInvitation,
 } from "../../src/server/admin/roles";
 import { requireAdmin } from "../../src/server/admin/authorization";
+import { searchOrders } from "../../src/server/admin/orders";
+import { handleDeliveryWebhook } from "../../src/server/delivery/webhook";
+import {
+  seedAdminOrders,
+  signedOutcome,
+  testSigningSecret,
+} from "../../scripts/testing/order-fixture";
 import { readOnly } from "../../src/features/admin/access";
 
 const { config, pool } = backend();
@@ -56,7 +63,7 @@ async function signIn(address: string) {
     .join("; ");
 }
 
-test("OTP sessions use only current delegated permissions, including on direct requests", async () => {
+test("OTP sessions use only current delegated permissions, including on direct requests", async (t) => {
   const boss = await signIn(owner);
   const member = await signIn(email);
   const change = (body: unknown, cookie = boss, origin = config.origin) =>
@@ -105,6 +112,10 @@ test("OTP sessions use only current delegated permissions, including on direct r
   );
   const invited = await change(grant);
   assert.equal(invited.status, 200);
+  await t.test(
+    "Order search counts orders once and only reports captured money",
+    () => checkOrders(boss, member),
+  );
   assert(["restricted", "local"].includes((await invited.json()).delivery));
   assert.equal((await change(grant)).status, 409);
   assert.equal(await api("session"), 200);
@@ -314,3 +325,185 @@ test("a saved role allows admin OTP delivery only for the granted address with a
   });
   assert.deepEqual(sent, [recipient]);
 });
+
+async function checkOrders(boss: string, member: string) {
+  const filters = {
+    page: 1,
+    kind: "all",
+    mode: "all",
+    status: "all",
+    days: 0,
+    q: "",
+  };
+  const search = (
+    overrides: object = {},
+    cookie = boss,
+    origin = config.origin,
+  ) =>
+    searchOrders(
+      new Request(config.origin + "/api/admin/orders/", {
+        method: "POST",
+        headers: { cookie, origin, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...filters, ...overrides }),
+      }),
+    );
+  assert.equal((await search({}, "")).status, 401);
+  assert.equal((await search({}, member)).status, 403);
+  assert.equal((await search({}, boss, "https://other.invalid")).status, 403);
+  for (const bad of [
+    { days: 8 },
+    { kind: "other" },
+    { page: 0 },
+    { page: 1.2 },
+    { status: "charged" },
+    { limit: 200 },
+    { q: "a".repeat(101) },
+  ])
+    assert.equal((await search(bad)).status, 400);
+  const { user } = await requireAdmin(new Headers({ cookie: boss }));
+  await seedAdminOrders(pool, user.id);
+  async function get(overrides: object = {}) {
+    const result = await search({ q: "@example.test", ...overrides });
+    assert.equal(result.status, 200);
+    assert.match(result.headers.get("cache-control")!, /no-store/);
+    const body = await result.text();
+    assert(!body.includes("private-"));
+    return JSON.parse(body);
+  }
+  const first = await get();
+  assert.deepEqual(first.counts, { all: 13, card: 7, video: 7 });
+  assert.deepEqual(first.periods, {
+    0: 13,
+    7: 4,
+    15: 6,
+    30: 8,
+    60: 10,
+    90: 12,
+  });
+  assert.equal(first.orders.length, 10);
+  assert.equal(first.orders[0].items.length, 2);
+  const notify = (event: ReturnType<typeof signedOutcome>) =>
+    handleDeliveryWebhook(
+      new Request(config.origin + "/api/delivery/webhook/", {
+        method: "POST",
+        ...event,
+      }),
+    );
+  const time = Date.now() - 30000;
+  const event = signedOutcome("email.delivered", { time });
+  const receipt = async () => (await get()).orders[0].items[0];
+  assert.equal((await receipt()).delivery, "accepted");
+  process.env.STAGING_RESEND_WEBHOOK_SECRET = "";
+  assert.equal((await notify(event)).status, 503);
+  process.env.STAGING_RESEND_WEBHOOK_SECRET = testSigningSecret;
+  assert.equal(
+    (await notify({ ...event, body: event.body + " " })).status,
+    401,
+  );
+  assert.equal(
+    (
+      await notify(
+        signedOutcome("email.delivered", {
+          timestamp: Math.floor(Date.now() / 1000) - 400,
+        }),
+      )
+    ).status,
+    401,
+  );
+  assert.equal(
+    (await notify({ ...event, body: "x".repeat(65537) })).status,
+    413,
+  );
+  assert.equal(
+    (
+      await notify(
+        signedOutcome("email.delivered", {
+          recipient: "different@example.test",
+        }),
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await notify(signedOutcome("email.delivered", { message: randomUUID() })))
+      .status,
+    200,
+  );
+  assert.equal((await notify(signedOutcome("email.sent"))).status, 200);
+  assert.equal((await receipt()).delivery, "accepted");
+  assert.equal(
+    (
+      await notify(
+        signedOutcome("email.delivery_delayed", { time: time - 1000 }),
+      )
+    ).status,
+    200,
+  );
+  assert.equal((await receipt()).delivery, "delayed");
+  for (const response of await Promise.all([notify(event), notify(event)]))
+    assert.equal(response.status, 200);
+  await notify(signedOutcome("email.delivery_delayed", { time: time + 1000 }));
+  await notify(signedOutcome("email.bounced", { time: time - 1000 }));
+  const delivered = await receipt();
+  assert.equal(delivered.delivery, "delivered");
+  assert.equal(Date.parse(delivered.updated), time);
+  assert.equal(delivered.attempts, 1);
+  for (const [index, outcome] of [
+    "bounced",
+    "failed",
+    "suppressed",
+  ].entries()) {
+    await notify(
+      signedOutcome("email." + outcome, { time: time + 2000 + index }),
+    );
+    await notify(event);
+    assert.equal((await receipt()).delivery, outcome);
+  }
+  const stored = await pool.query(
+    "SELECT key,value FROM object_store WHERE store='resend-outcomes'",
+  );
+  assert.equal(stored.rows.length, 3);
+  assert(
+    stored.rows.every(
+      (row) =>
+        /^[0-9a-f]{64}$/.test(row.key) &&
+        ["delivered", "suppressed"].includes(row.value),
+    ),
+  );
+  const job = await pool.query(
+    "SELECT state,attempts FROM delivery_jobs WHERE provider_message_id=$1",
+    [JSON.parse(event.body).data.email_id],
+  );
+  assert.deepEqual(job.rows, [{ state: "accepted", attempts: 1 }]);
+  assert.equal(first.orders[0].captured, 94164);
+  assert.equal(first.orders[0].paymentId, "pay_demo0");
+  assert.equal(first.orders[1].captured, 0);
+  assert.equal(first.orders[1].items[0].kind, "card");
+  const legacy = await pool.query(
+    "SELECT code FROM products WHERE legacy_design_id=1",
+  );
+  assert.equal(first.orders[1].items[0].code, legacy.rows[0].code);
+  assert.equal(first.orders[2].items[0].code, "VZH-V-AB1234567890CDEF");
+  assert.equal((await get({ q: "vzh-v-ab1234567890cdef" })).counts.all, 7);
+  assert.equal(first.orders[2].items[0].kind, "video");
+  assert.equal(first.orders[2].refunded, 1000);
+  assert.equal(first.orders[2].items[0].delivery, "dead");
+  assert.equal(first.orders[3].captured, 0);
+  assert.equal(first.orders[4].refunded, 82482);
+  const second = await get({ page: 2 });
+  assert.equal(second.orders.length, 3);
+  assert.equal(second.orders[0].orderId, "order_VizhaDemo210");
+  assert.deepEqual((await get({ page: 3 })).counts, first.counts);
+  assert.equal((await get({ kind: "video", days: 7 })).orders.length, 2);
+  assert.equal((await get({ kind: "card", days: 15 })).orders.length, 4);
+  assert.equal((await get({ status: "paid", mode: "test" })).orders.length, 1);
+  for (const q of [
+    "MEERA",
+    "pay_retry",
+    "demo-receipt-0",
+    "order_VizhaDemo200",
+  ])
+    assert.equal((await get({ q })).counts.all, 1);
+  assert.equal((await get({ q: "silk & gold" })).counts.video, 1);
+  assert.equal((await get({ q: "%_" })).counts.all, 0);
+}

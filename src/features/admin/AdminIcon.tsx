@@ -9,6 +9,7 @@ export type AdminIconName =
   | "logout"
   | "chevron"
   | "plus"
+  | "orders"
   | "grid"
   | "video"
   | "globe"
@@ -22,6 +23,7 @@ export function AdminIcon({ name }: { name: AdminIconName }) {
     logout: "M9 3H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5M8 10h10m-4-4 4 4-4 4",
     chevron: "m5 8 5 5 5-5",
     plus: "M3 10h14M10 3v14",
+    orders: "M4 2.5h12v15l-3-2-3 2-3-2-3 2zM7 6h6M7 9h6M7 12h3",
     grid: "M3 3h5v6H3zM12 3h5v4h-5zM3 13h5v4H3zM12 11h5v6h-5z",
     video:
       "M4 3h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 7l5 3-5 3z",

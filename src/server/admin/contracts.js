@@ -61,7 +61,54 @@ const edit = z.strictObject({
   id: z.string().regex(/^[a-z][a-z0-9.]{0,63}$/),
   value: z.string().max(400),
 });
+const orderStatus = z.enum([
+  "created",
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+]);
+const orderMode = z.enum(["live", "test"]);
+const nonnegative = z.number().int().nonnegative();
+const orderTime = z.iso.datetime({ offset: true });
+const orderItem = z.strictObject({
+  code: z.string().nullable(),
+  name: z.string(),
+  kind: z.enum(["card", "video", "unknown"]),
+  language: z.string().nullable(),
+  delivery: z
+    .enum([
+      "queued",
+      "leased",
+      "sending",
+      "accepted",
+      "delivered",
+      "delayed",
+      "bounced",
+      "failed",
+      "suppressed",
+      "uncertain",
+      "dead",
+      "cancelled",
+    ])
+    .nullable(),
+  updated: orderTime.nullable(),
+  attempts: nonnegative.nullable(),
+  failure: z.string().nullable(),
+});
 export const adminRequestSchemas = {
+  adminOrders: z.strictObject({
+    page: z.number().int().min(1).max(1000000),
+    q: z
+      .string()
+      .trim()
+      .max(100)
+      .regex(/^[^\x00-\x1f\x7f]*$/),
+    kind: z.enum(["all", "card", "video"]),
+    days: z.literal([0, 7, 15, 30, 60, 90]),
+    status: z.union([z.literal("all"), orderStatus]),
+    mode: z.union([z.literal("all"), orderMode]),
+  }),
   adminVideoChange: z.discriminatedUnion("action", [
     z.strictObject({
       action: z.literal("clip"),
@@ -168,6 +215,45 @@ export const adminRequestSchemas = {
   }),
 };
 export const adminResponseSchemas = {
+  adminOrders: z.strictObject({
+    counts: z.strictObject({
+      all: nonnegative,
+      card: nonnegative,
+      video: nonnegative,
+    }),
+    periods: z.strictObject({
+      0: nonnegative,
+      7: nonnegative,
+      15: nonnegative,
+      30: nonnegative,
+      60: nonnegative,
+      90: nonnegative,
+    }),
+    orders: z
+      .array(
+        z.strictObject({
+          orderId: z.string(),
+          receipt: z.string(),
+          mode: orderMode,
+          status: orderStatus,
+          createdAt: orderTime,
+          paidAt: orderTime.nullable(),
+          name: z.string(),
+          email: z.string(),
+          phone: z.string(),
+          subtotal: nonnegative,
+          discount: nonnegative,
+          tax: nonnegative,
+          amount: nonnegative,
+          captured: nonnegative,
+          refunded: nonnegative,
+          paymentId: z.string().nullable(),
+          method: z.string().nullable(),
+          items: z.array(orderItem),
+        }),
+      )
+      .max(10),
+  }),
   adminVideoChange: z.strictObject({
     id: videoId,
     parts: z.array(z.number().int()),

@@ -727,6 +727,8 @@ export function validateAPIResponse(path, method, data) {
     return validators.paymentStatus(data);
   if (method === "POST" && path === "/api/payments/verify/")
     return validators.paymentStatus(data);
+  if (method === "POST" && path === "/api/delivery/webhook/")
+    return validators.webhook(data);
   if (method === "POST" && path === "/api/payments/webhook/")
     return validators.webhook(data);
   if (method === "POST" && path === "/api/vitals/")

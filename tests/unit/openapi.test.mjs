@@ -32,7 +32,19 @@ test("OpenAPI references resolve and every production route has an operation or 
         assert(operation[field]);
       assert(operation.responses["200"].content["application/json"].schema);
     }
-  assert.equal(ids.size, 46);
+  assert.equal(ids.size, 49);
+  assert.equal(
+    document.paths["/api/delivery/webhook/"].post["x-auth-policy"],
+    "resend-webhook",
+  );
+  assert.equal(
+    document.paths["/api/admin/orders/"].post["x-auth-policy"],
+    "admin-session-origin",
+  );
+  assert.equal(
+    document.components.schemas.adminOrdersResponse.properties.orders.maxItems,
+    10,
+  );
   for (const id of ["adminVideos", "adminVideoDetail", "adminVideoChange"])
     assert(ids.has(id));
   assert.equal(

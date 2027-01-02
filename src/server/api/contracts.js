@@ -140,6 +140,14 @@ export const requestSchemas = {
     }),
     coupon: text.nullable().optional(),
   }),
+  resendEvent: z.looseObject({
+    type: text.min(1).max(80),
+    created_at: z.iso.datetime({ offset: true }),
+    data: z.looseObject({
+      email_id: z.uuid(),
+      to: z.array(text.max(512)).min(1).max(50),
+    }),
+  }),
   webhook: z.looseObject({
     event: text.min(1).max(100),
     payload: jsonObject.optional(),

@@ -100,6 +100,16 @@ export function AdminSidebar({
           </Link>
           {access.owner && (
             <Link
+              href="/admin/orders/"
+              prefetch={false}
+              aria-current={path === "/admin/orders" ? "page" : undefined}
+            >
+              <AdminIcon name="orders" />
+              Orders
+            </Link>
+          )}
+          {access.owner && (
+            <Link
               href="/admin/roles/"
               prefetch={false}
               aria-current={path === "/admin/roles" ? "page" : undefined}

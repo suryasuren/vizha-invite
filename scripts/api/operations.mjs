@@ -32,6 +32,16 @@ export const operations = [
     "Upload a private video package in resumable chunks, prepare a proof, select a 5–10 second public clip, review rights and cover, publish or withdraw a listing.",
   ],
   [
+    "/admin/orders/",
+    "post",
+    "adminOrders",
+    "adminOrders",
+    "adminOrders",
+    "admin-session-origin",
+    "240 reads per minute per owner.",
+    "Owner-only search. Read-only POST keeps customer searches out of URLs. Ten orders per page, newest first. Periods include today in India. Each order counts once per applicable invitation type.",
+  ],
+  [
     "/admin/roles/",
     "post",
     "adminRoleChange",
@@ -440,6 +450,16 @@ export const operations = [
     "onboarded-origin",
     "1 per second per account/action.",
     "HMAC plus provider reconciliation; repeated confirmations cannot duplicate purchases.",
+  ],
+  [
+    "/delivery/webhook/",
+    "post",
+    "deliveryWebhook",
+    "resendEvent",
+    "webhook",
+    "resend-webhook",
+    "Configure an ingress limit at the edge. Only signed notifications can write.",
+    "Verify the original bytes and a five-minute signing window. Store one outcome per message and recipient. Duplicate or late notifications cannot restart delivery.",
   ],
   [
     "/payments/webhook/",

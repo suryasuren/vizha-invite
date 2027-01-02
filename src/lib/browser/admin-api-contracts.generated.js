@@ -1,21 +1,130 @@
 // Generated from shared response schemas. Run npm run api:browser:write.
 const pattern0 = new RegExp(
-  "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+  "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
 );
 const pattern1 = new RegExp(
-  "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+  "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
 );
 const pattern2 = new RegExp(
-  "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+  "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
 );
 const pattern3 = new RegExp("^[a-f0-9]{64}$");
 const isObject = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const validators = {
+  adminOrders: (value) =>
+    isObject(value) &&
+    isObject(value["counts"]) &&
+    Number.isSafeInteger(value["counts"]["all"]) &&
+    value["counts"]["all"] >= 0 &&
+    value["counts"]["all"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["card"]) &&
+    value["counts"]["card"] >= 0 &&
+    value["counts"]["card"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["counts"]["video"]) &&
+    value["counts"]["video"] >= 0 &&
+    value["counts"]["video"] <= 9007199254740991 &&
+    isObject(value["periods"]) &&
+    Number.isSafeInteger(value["periods"]["0"]) &&
+    value["periods"]["0"] >= 0 &&
+    value["periods"]["0"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["periods"]["7"]) &&
+    value["periods"]["7"] >= 0 &&
+    value["periods"]["7"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["periods"]["15"]) &&
+    value["periods"]["15"] >= 0 &&
+    value["periods"]["15"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["periods"]["30"]) &&
+    value["periods"]["30"] >= 0 &&
+    value["periods"]["30"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["periods"]["60"]) &&
+    value["periods"]["60"] >= 0 &&
+    value["periods"]["60"] <= 9007199254740991 &&
+    Number.isSafeInteger(value["periods"]["90"]) &&
+    value["periods"]["90"] >= 0 &&
+    value["periods"]["90"] <= 9007199254740991 &&
+    Array.isArray(value["orders"]) &&
+    value["orders"].length <= 10 &&
+    value["orders"].every(
+      (item1) =>
+        isObject(item1) &&
+        typeof item1["orderId"] === "string" &&
+        typeof item1["receipt"] === "string" &&
+        ["live", "test"].includes(item1["mode"]) &&
+        typeof item1["mode"] === "string" &&
+        ["created", "pending", "paid", "failed", "refunded"].includes(
+          item1["status"],
+        ) &&
+        typeof item1["status"] === "string" &&
+        typeof item1["createdAt"] === "string" &&
+        pattern0.test(item1["createdAt"]) &&
+        ((typeof item1["paidAt"] === "string" &&
+          pattern0.test(item1["paidAt"])) ||
+          item1["paidAt"] === null) &&
+        typeof item1["name"] === "string" &&
+        typeof item1["email"] === "string" &&
+        typeof item1["phone"] === "string" &&
+        Number.isSafeInteger(item1["subtotal"]) &&
+        item1["subtotal"] >= 0 &&
+        item1["subtotal"] <= 9007199254740991 &&
+        Number.isSafeInteger(item1["discount"]) &&
+        item1["discount"] >= 0 &&
+        item1["discount"] <= 9007199254740991 &&
+        Number.isSafeInteger(item1["tax"]) &&
+        item1["tax"] >= 0 &&
+        item1["tax"] <= 9007199254740991 &&
+        Number.isSafeInteger(item1["amount"]) &&
+        item1["amount"] >= 0 &&
+        item1["amount"] <= 9007199254740991 &&
+        Number.isSafeInteger(item1["captured"]) &&
+        item1["captured"] >= 0 &&
+        item1["captured"] <= 9007199254740991 &&
+        Number.isSafeInteger(item1["refunded"]) &&
+        item1["refunded"] >= 0 &&
+        item1["refunded"] <= 9007199254740991 &&
+        (typeof item1["paymentId"] === "string" ||
+          item1["paymentId"] === null) &&
+        (typeof item1["method"] === "string" || item1["method"] === null) &&
+        Array.isArray(item1["items"]) &&
+        item1["items"].every(
+          (item3) =>
+            isObject(item3) &&
+            (typeof item3["code"] === "string" || item3["code"] === null) &&
+            typeof item3["name"] === "string" &&
+            ["card", "video", "unknown"].includes(item3["kind"]) &&
+            typeof item3["kind"] === "string" &&
+            (typeof item3["language"] === "string" ||
+              item3["language"] === null) &&
+            (([
+              "queued",
+              "leased",
+              "sending",
+              "accepted",
+              "delivered",
+              "delayed",
+              "bounced",
+              "failed",
+              "suppressed",
+              "uncertain",
+              "dead",
+              "cancelled",
+            ].includes(item3["delivery"]) &&
+              typeof item3["delivery"] === "string") ||
+              item3["delivery"] === null) &&
+            ((typeof item3["updated"] === "string" &&
+              pattern0.test(item3["updated"])) ||
+              item3["updated"] === null) &&
+            ((Number.isSafeInteger(item3["attempts"]) &&
+              item3["attempts"] >= 0 &&
+              item3["attempts"] <= 9007199254740991) ||
+              item3["attempts"] === null) &&
+            (typeof item3["failure"] === "string" || item3["failure"] === null),
+        ),
+    ),
   adminVideoChange: (value) =>
     isObject(value) &&
     typeof value["id"] === "string" &&
-    pattern0.test(value["id"]) &&
+    pattern1.test(value["id"]) &&
     Array.isArray(value["parts"]) &&
     value["parts"].every(
       (item1) =>
@@ -31,7 +140,7 @@ const validators = {
       (item1) =>
         isObject(item1) &&
         typeof item1["id"] === "string" &&
-        pattern0.test(item1["id"]) &&
+        pattern1.test(item1["id"]) &&
         typeof item1["name"] === "string",
     ) &&
     Array.isArray(value["drafts"]) &&
@@ -39,7 +148,7 @@ const validators = {
       (item1) =>
         isObject(item1) &&
         typeof item1["id"] === "string" &&
-        pattern0.test(item1["id"]) &&
+        pattern1.test(item1["id"]) &&
         typeof item1["title"] === "string" &&
         Number.isSafeInteger(item1["price"]) &&
         item1["price"] >= -9007199254740991 &&
@@ -52,13 +161,13 @@ const validators = {
           item1["revision"] <= 9007199254740991) ||
           item1["revision"] === null) &&
         ((typeof item1["proof"] === "string" &&
-          pattern0.test(item1["proof"])) ||
+          pattern1.test(item1["proof"])) ||
           item1["proof"] === null) &&
         ((typeof item1["publication"] === "string" &&
-          pattern0.test(item1["publication"])) ||
+          pattern1.test(item1["publication"])) ||
           item1["publication"] === null) &&
         ((typeof item1["category"] === "string" &&
-          pattern0.test(item1["category"])) ||
+          pattern1.test(item1["category"])) ||
           item1["category"] === null) &&
         typeof item1["published"] === "boolean" &&
         ((Number.isSafeInteger(item1["clipStart"]) &&
@@ -124,11 +233,11 @@ const validators = {
   adminSession: (value) =>
     isObject(value) &&
     typeof value["email"] === "string" &&
-    pattern1.test(value["email"]),
+    pattern2.test(value["email"]),
   adminUpload: (value) =>
     isObject(value) &&
     typeof value["id"] === "string" &&
-    pattern0.test(value["id"]) &&
+    pattern1.test(value["id"]) &&
     ["uploading", "complete", "deleting"].includes(value["state"]) &&
     typeof value["state"] === "string" &&
     Array.isArray(value["parts"]) &&
@@ -136,7 +245,7 @@ const validators = {
       (item1) => Number.isSafeInteger(item1) && item1 >= 0 && item1 <= 599,
     ) &&
     ((typeof value["productId"] === "string" &&
-      pattern0.test(value["productId"])) ||
+      pattern1.test(value["productId"])) ||
       value["productId"] === null),
   adminTemplates: (value) =>
     isObject(value) &&
@@ -146,7 +255,7 @@ const validators = {
       (item1) =>
         isObject(item1) &&
         typeof item1["id"] === "string" &&
-        pattern0.test(item1["id"]) &&
+        pattern1.test(item1["id"]) &&
         typeof item1["name"] === "string" &&
         ["uploading", "deleting"].includes(item1["state"]) &&
         typeof item1["state"] === "string" &&
@@ -156,7 +265,7 @@ const validators = {
         item1["unitAmount"] <= 9007199254740991 &&
         item1["unitAmount"] > 0 &&
         typeof item1["categoryId"] === "string" &&
-        pattern0.test(item1["categoryId"]),
+        pattern1.test(item1["categoryId"]),
     ) &&
     Array.isArray(value["templates"]) &&
     value["templates"].length <= 20 &&
@@ -164,7 +273,7 @@ const validators = {
       (item1) =>
         isObject(item1) &&
         typeof item1["id"] === "string" &&
-        pattern0.test(item1["id"]) &&
+        pattern1.test(item1["id"]) &&
         typeof item1["code"] === "string" &&
         typeof item1["name"] === "string" &&
         typeof item1["category"] === "string" &&
@@ -176,7 +285,7 @@ const validators = {
         item1["bytes"] <= 9007199254740991 &&
         item1["bytes"] > 0 &&
         typeof item1["createdAt"] === "string" &&
-        pattern2.test(item1["createdAt"]) &&
+        pattern0.test(item1["createdAt"]) &&
         ["draft", "ready", "published", "archived"].includes(item1["status"]) &&
         typeof item1["status"] === "string" &&
         (typeof item1["revision"] === "string" || item1["revision"] === null) &&
@@ -208,7 +317,7 @@ const validators = {
       (item1) =>
         isObject(item1) &&
         typeof item1["id"] === "string" &&
-        pattern0.test(item1["id"]) &&
+        pattern1.test(item1["id"]) &&
         typeof item1["name"] === "string",
     ) &&
     Number.isSafeInteger(value["page"]) &&
@@ -232,7 +341,7 @@ const validators = {
   adminTemplateTranslationJob: (value) =>
     isObject(value) &&
     typeof value["id"] === "string" &&
-    pattern0.test(value["id"]) &&
+    pattern1.test(value["id"]) &&
     ["ta", "en", "hi", "kn", "te", "ml"].includes(value["language"]) &&
     typeof value["language"] === "string" &&
     ["queued", "running", "done", "failed"].includes(value["state"]) &&
@@ -302,6 +411,8 @@ export function validateAPIResponse(path, method, data) {
     return validators.adminVideoDetail(data);
   if (method === "POST" && path === "/api/admin/videos/")
     return validators.adminVideoChange(data);
+  if (method === "POST" && path === "/api/admin/orders/")
+    return validators.adminOrders(data);
   if (method === "POST" && path === "/api/admin/roles/")
     return validators.adminRoleChange(data);
   if (

@@ -361,6 +361,130 @@
         "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
       }
     },
+    "/api/admin/orders/": {
+      "post": {
+        "operationId": "adminOrders",
+        "summary": "admin Orders",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Must match the configured application origin. Cross-site fetches are rejected."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/adminOrdersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/adminOrdersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "admin-session-origin",
+        "x-rate-policy": "240 reads per minute per owner.",
+        "x-idempotency-policy": "Owner-only search. Read-only POST keeps customer searches out of URLs. Ten orders per page, newest first. Periods include today in India. Each order counts once per applicable invitation type.",
+        "x-body-limit-bytes": 16384,
+        "x-timeout-policy": "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
+      }
+    },
     "/api/admin/roles/": {
       "post": {
         "operationId": "adminRoleChange",
@@ -5446,6 +5570,136 @@
         "x-production-checkout": "Disabled until production payment and delivery release acceptance."
       }
     },
+    "/api/delivery/webhook/": {
+      "post": {
+        "operationId": "deliveryWebhook",
+        "summary": "delivery Webhook",
+        "security": [
+          {
+            "resendSignature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Omit for compatibility version 1. Unsupported explicit versions are rejected before any business operation."
+          },
+          {
+            "name": "svix-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "svix-timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/resendEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation; existing v1 fields retained.",
+            "headers": {
+              "X-API-Version": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "1"
+                  ]
+                }
+              },
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Server-generated correlation identifier. Incoming values are ignored."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store, private"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/webhookResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "408": {
+            "$ref": "#/components/responses/Error408"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-auth-policy": "resend-webhook",
+        "x-rate-policy": "Configure an ingress limit at the edge. Only signed notifications can write.",
+        "x-idempotency-policy": "Verify the original bytes and a five-minute signing window. Store one outcome per message and recipient. Duplicate or late notifications cannot restart delivery.",
+        "x-body-limit-bytes": 65536,
+        "x-timeout-policy": "Request body deadline 15 seconds. PostgreSQL connection timeout 5 seconds and statement timeout 15 seconds."
+      }
+    },
     "/api/payments/webhook/": {
       "post": {
         "operationId": "paymentWebhook",
@@ -5689,10 +5943,149 @@
         "x-body-limit-bytes": 16384,
         "x-timeout-policy": "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry."
       }
+    },
+    "/api/transliterate/": {
+      "post": {
+        "operationId": "transliterate",
+        "summary": "Suggest transliterations for a single word",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/transliterateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Up to five suggestions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/transliterateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid word or language.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/transliterateResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-site request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/transliterateResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Suggestions unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/transliterateResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-policy": "Public. Cross-site browser requests are rejected.",
+        "x-rate-policy": "No route-specific limit.",
+        "x-idempotency-policy": "Read only.",
+        "x-timeout-policy": "No handler-specific deadline."
+      }
     }
   },
   "components": {
     "schemas": {
+      "adminOrdersRequest": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "all",
+              "card",
+              "video"
+            ]
+          },
+          "days": {
+            "type": "number",
+            "enum": [
+              0,
+              7,
+              15,
+              30,
+              60,
+              90
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "all"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "created",
+                  "pending",
+                  "paid",
+                  "failed",
+                  "refunded"
+                ]
+              }
+            ]
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "all"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "test"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "page",
+          "q",
+          "kind",
+          "days",
+          "status",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
       "adminVideoChangeRequest": {
         "oneOf": [
           {
@@ -6828,6 +7221,51 @@
         ],
         "additionalProperties": {}
       },
+      "resendEventRequest": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "email_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "to": {
+                "minItems": 1,
+                "maxItems": 50,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            "required": [
+              "email_id",
+              "to"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "created_at",
+          "data"
+        ],
+        "additionalProperties": {}
+      },
       "webhookRequest": {
         "type": "object",
         "properties": {
@@ -6962,6 +7400,304 @@
           "network",
           "metrics",
           "longTasks"
+        ],
+        "additionalProperties": false
+      },
+      "adminOrdersResponse": {
+        "type": "object",
+        "properties": {
+          "counts": {
+            "type": "object",
+            "properties": {
+              "all": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "card": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "video": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "all",
+              "card",
+              "video"
+            ],
+            "additionalProperties": false
+          },
+          "periods": {
+            "type": "object",
+            "properties": {
+              "0": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "7": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "15": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "30": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "60": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "90": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "0",
+              "7",
+              "15",
+              "30",
+              "60",
+              "90"
+            ],
+            "additionalProperties": false
+          },
+          "orders": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orderId": {
+                  "type": "string"
+                },
+                "receipt": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "test"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "created",
+                    "pending",
+                    "paid",
+                    "failed",
+                    "refunded"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "paidAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "subtotal": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "discount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "tax": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "captured": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "refunded": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "paymentId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "card",
+                          "video",
+                          "unknown"
+                        ]
+                      },
+                      "language": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "delivery": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "leased",
+                              "sending",
+                              "accepted",
+                              "delivered",
+                              "delayed",
+                              "bounced",
+                              "failed",
+                              "suppressed",
+                              "uncertain",
+                              "dead",
+                              "cancelled"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "updated": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "attempts": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "failure": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "name",
+                      "kind",
+                      "language",
+                      "delivery",
+                      "updated",
+                      "attempts",
+                      "failure"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "orderId",
+                "receipt",
+                "mode",
+                "status",
+                "createdAt",
+                "paidAt",
+                "name",
+                "email",
+                "phone",
+                "subtotal",
+                "discount",
+                "tax",
+                "amount",
+                "captured",
+                "refunded",
+                "paymentId",
+                "method",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "counts",
+          "periods",
+          "orders"
         ],
         "additionalProperties": false
       },
@@ -9581,6 +10317,46 @@
           "received"
         ],
         "additionalProperties": false
+      },
+      "transliterateRequest": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[a-zA-Z]+(?:['-][a-zA-Z]+)*$"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "hi",
+              "te",
+              "kn",
+              "ml"
+            ]
+          }
+        },
+        "required": [
+          "word",
+          "language"
+        ]
+      },
+      "transliterateResponse": {
+        "type": "object",
+        "properties": {
+          "suggestions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "suggestions"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -10026,6 +10802,12 @@
         "in": "cookie",
         "name": "__Secure-vizha-production.session_token",
         "description": "HttpOnly, Secure, SameSite=Lax. Staging uses vizha-staging; local HTTP omits __Secure-. Tokens are never returned in JSON."
+      },
+      "resendSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "svix-signature",
+        "description": "Resend signature over the event ID, signing timestamp and exact raw body."
       },
       "webhookSignature": {
         "type": "apiKey",

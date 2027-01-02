@@ -176,6 +176,14 @@ for (const [
           "Fetch one editor design and its current document. Requires page 1 and cannot combine with summary=true. Unknown designs return an empty result. Availability is still checked at purchase.",
       },
     );
+  if (auth === "resend-webhook")
+    for (const name of ["svix-id", "svix-timestamp"])
+      parameters.push({
+        name,
+        in: "header",
+        required: true,
+        schema: { type: "string" },
+      });
   if (auth === "webhook")
     parameters.push({
       name: "x-razorpay-event-id",
@@ -250,31 +258,35 @@ for (const [
       };
   }
   const bodyBytes =
-    input === "adminVideoChange"
-      ? 4195328
-      : input === "adminTemplateChunk"
-        ? 701000
-        : operationId === "putPhotoChunk"
-          ? 700000
-          : [
-                "replaceCart",
-                "saveCartItem",
-                "removeCartItem",
-                "createPaymentOrder",
-              ].includes(operationId)
-            ? 4194304
-            : auth === "webhook"
-              ? 1048576
-              : 16384;
+    auth === "resend-webhook"
+      ? 65536
+      : input === "adminVideoChange"
+        ? 4195328
+        : input === "adminTemplateChunk"
+          ? 701000
+          : operationId === "putPhotoChunk"
+            ? 700000
+            : [
+                  "replaceCart",
+                  "saveCartItem",
+                  "removeCartItem",
+                  "createPaymentOrder",
+                ].includes(operationId)
+              ? 4194304
+              : auth === "webhook"
+                ? 1048576
+                : 16384;
   (paths[`/api${path}`] ||= {})[method] = {
     operationId,
     summary: operationId.replace(/([A-Z])/g, " $1"),
     security:
-      auth === "webhook"
-        ? [{ webhookSignature: [] }]
-        : cookie
-          ? [{ sessionCookie: [] }]
-          : [],
+      auth === "resend-webhook"
+        ? [{ resendSignature: [] }]
+        : auth === "webhook"
+          ? [{ webhookSignature: [] }]
+          : cookie
+            ? [{ sessionCookie: [] }]
+            : [],
     parameters,
     ...(input
       ? { requestBody: { required: true, content: content(`${input}Request`) } }
@@ -284,16 +296,62 @@ for (const [
     "x-rate-policy": rate,
     "x-idempotency-policy": replay,
     "x-body-limit-bytes": input ? bodyBytes : 0,
-    "x-timeout-policy": path.startsWith("/admin/")
-      ? "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
-      : path.startsWith("/photo-uploads/")
-        ? "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
-        : "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
+    "x-timeout-policy":
+      auth === "resend-webhook"
+        ? "Request body deadline 15 seconds. PostgreSQL connection timeout 5 seconds and statement timeout 15 seconds."
+        : path.startsWith("/admin/")
+          ? "Browser deadlines are 30s by default, 90s for chunk uploads, 245s for source verification, 180s for preparation and up to 120s for translations and publishing. Private storage calls have a 60s deadline. Upload completion is atomic and idempotent."
+          : path.startsWith("/photo-uploads/")
+            ? "Browser request deadline 30 seconds. Request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; each R2 call 10 seconds and all R2 work per invocation 25 seconds including response bodies. A failed write is reconciled from upload status before the user resumes; no blind automatic mutation replay."
+            : "After invocation: request body 15 seconds; PostgreSQL connection 5 seconds and statement 15 seconds; Razorpay headers+body 12 seconds. Platform rejections may be non-JSON. Browser API calls have a separate 15-second deadline; uncertain writes require state reconciliation before retry.",
     "x-production-checkout": path.startsWith("/payments/")
       ? "Disabled until production payment and delivery release acceptance."
       : undefined,
   };
 }
+// The public transliteration handler has its own suggestions response even on
+// errors. Document that wire format without adding it to the admin client.
+addSchema(
+  "transliterateRequest",
+  z.object({
+    word: z
+      .string()
+      .max(40)
+      .regex(/^[a-zA-Z]+(?:['-][a-zA-Z]+)*$/),
+    language: z.enum(["ta", "hi", "te", "kn", "ml"]),
+  }),
+  "input",
+);
+addSchema(
+  "transliterateResponse",
+  z.strictObject({
+    suggestions: z.array(z.string()).max(5),
+  }),
+  "output",
+);
+paths["/api/transliterate/"] = {
+  post: {
+    operationId: "transliterate",
+    summary: "Suggest transliterations for a single word",
+    security: [],
+    requestBody: { required: true, content: content("transliterateRequest") },
+    responses: Object.fromEntries(
+      Object.entries({
+        200: "Up to five suggestions.",
+        400: "Invalid word or language.",
+        403: "Cross-site request.",
+        503: "Suggestions unavailable.",
+      }).map(([status, description]) => [
+        status,
+        { description, content: content("transliterateResponse") },
+      ]),
+    ),
+    "x-auth-policy": "Public. Cross-site browser requests are rejected.",
+    "x-rate-policy": "No route-specific limit.",
+    "x-idempotency-policy": "Read only.",
+    "x-timeout-policy": "No handler-specific deadline.",
+  },
+};
 const document = {
   openapi: "3.1.1",
   info: {
@@ -314,6 +372,13 @@ const document = {
         name: "__Secure-vizha-production.session_token",
         description:
           "HttpOnly, Secure, SameSite=Lax. Staging uses vizha-staging; local HTTP omits __Secure-. Tokens are never returned in JSON.",
+      },
+      resendSignature: {
+        type: "apiKey",
+        in: "header",
+        name: "svix-signature",
+        description:
+          "Resend signature over the event ID, signing timestamp and exact raw body.",
       },
       webhookSignature: {
         type: "apiKey",
@@ -342,5 +407,5 @@ else if ((await readFile(target, "utf8")) !== serialized)
     "API specification is stale. Review contract changes, then run npm run api:spec:write.",
   );
 console.log(
-  `API specification verified: ${operations.length} operations, ${Object.keys(schemas).length} schemas.`,
+  `API specification verified: ${Object.values(paths).reduce((total, path) => total + Object.keys(path).length, 0)} operations, ${Object.keys(schemas).length} schemas.`,
 );
