@@ -1,6 +1,6 @@
 # Razorpay Test Mode integration
 
-This is a one-time digital-invitation payment integration using Razorpay Standard Checkout. It deliberately rejects live keys. Test payment success records the simulated purchase. [Staging video tests](production-engineering/delivery-recovery.md#staging-video-tests) can email the personalized MP4 to one explicitly enabled, verified test account. Other test purchases do not start delivery. It is not a certification or approval for live payments.
+This is a one-time digital-invitation payment integration using Razorpay Standard Checkout. It deliberately rejects live keys. Test payment success records the simulated purchase. [Staging invitation tests](production-engineering/delivery-recovery.md#staging-invitation-tests) can email personalized JPEGs and a PDF for a card or a 1080p MP4 for a video to one explicitly enabled, verified test account. Other test purchases do not start delivery. It is not a certification or approval for live payments.
 
 ## Local setup
 

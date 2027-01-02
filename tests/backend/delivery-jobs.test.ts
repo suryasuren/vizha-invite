@@ -13,7 +13,13 @@ import {
   transaction,
   assertDatabaseIdentity,
 } from "../../src/server/database/pool";
-import { stagingVideoRecipient } from "../../src/server/delivery/staging";
+import { listOrders } from "../../src/server/admin/orders";
+import { handleDeliveryWebhook } from "../../src/server/delivery/webhook";
+import {
+  signedOutcome,
+  testSigningSecret,
+} from "../../scripts/testing/order-fixture";
+import { stagingDeliveryRecipient } from "../../src/server/delivery/staging";
 import { prepareVideoDelivery } from "../../src/server/delivery/prepare-video.js";
 import { createResendSender } from "../../src/server/delivery/resend.js";
 import {
@@ -138,12 +144,16 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           APP_ENV: "staging",
           RAZORPAY_MODE: "test",
           EMAIL_DELIVERY_MODE: "test",
+          STAGING_INVITATION_TEST_DELIVERY: undefined,
           STAGING_VIDEO_TEST_DELIVERY: "true",
           STAGING_DELIVERY_TEST_EMAIL: recipient,
         };
-        assert.equal(stagingVideoRecipient(backend, env), recipient);
+        assert.equal(stagingDeliveryRecipient(backend, env), recipient);
         assert.equal(
-          stagingVideoRecipient({ ...backend, environment: "production" }, env),
+          stagingDeliveryRecipient(
+            { ...backend, environment: "production" },
+            env,
+          ),
           null,
         );
         for (const override of [
@@ -151,11 +161,12 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           { RAZORPAY_MODE: "live" },
           { EMAIL_DELIVERY_MODE: "live" },
           { STAGING_VIDEO_TEST_DELIVERY: "false" },
+          { STAGING_INVITATION_TEST_DELIVERY: "false" },
           { STAGING_DELIVERY_TEST_EMAIL: "wrong@example.com" },
           { STAGING_DELIVERY_TEST_EMAIL: "" },
         ])
           assert.equal(
-            stagingVideoRecipient(backend, { ...env, ...override }),
+            stagingDeliveryRecipient(backend, { ...env, ...override }),
             null,
           );
       },
@@ -173,7 +184,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
             APP_ENV: "staging",
             RAZORPAY_MODE: "test",
             EMAIL_DELIVERY_MODE: "test",
-            STAGING_VIDEO_TEST_DELIVERY: "true",
+            STAGING_INVITATION_TEST_DELIVERY: "true",
             STAGING_DELIVERY_TEST_EMAIL: email,
           },
         );
@@ -354,7 +365,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           [other, "Other", other + "@example.com"],
         );
         await (await makeOrder(email, other)).capture();
-        const current = await makeOrder(email, userId, true);
+        const current = await makeOrder();
         await testHooks.onReconciled(current.record, { status: "pending" });
         await assert.rejects(
           testHooks.onReconciled(current.record, {
@@ -479,8 +490,10 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           payment: { ...mixed.payment, id: "pay_" + id },
         });
         const delivered: string[] = [];
-        const processMixed = () =>
+        const cardMessage = randomUUID();
+        const processMixed = (testRecipient?: string) =>
           processDeliveryJob(pool, {
+            testRecipient,
             prepare: async (task, signal) => {
               if (task.product.format === "video-invitation") {
                 assert.equal(task.product.videoId, videoId);
@@ -503,7 +516,12 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
               delivered.push(
                 message.attachments.map((file) => file.content_type).join(","),
               );
-              return { id: "captured_" + randomUUID() };
+              return {
+                id:
+                  testRecipient && message.attachments.length > 1
+                    ? cardMessage
+                    : randomUUID(),
+              };
             },
           });
         assert.equal((await processMixed()).status, "accepted");
@@ -513,6 +531,71 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           "image/jpeg,application/pdf",
           "video/mp4",
         ]);
+        delivered.length = 0;
+        await Promise.all([mixed.capture(), mixed.capture()]);
+        assert.equal((await processMixed()).status, "idle");
+        assert.equal((await processMixed("other@example.com")).status, "idle");
+        assert.equal((await processMixed(email)).status, "accepted");
+        assert.equal((await processMixed(email)).status, "accepted");
+        await mixed.capture();
+        assert.equal((await processMixed(email)).status, "idle");
+        assert.deepEqual(delivered.sort(), [
+          "image/jpeg,application/pdf",
+          "video/mp4",
+        ]);
+
+        const key = process.env.STAGING_RESEND_WEBHOOK_SECRET;
+        process.env.STAGING_RESEND_WEBHOOK_SECRET = testSigningSecret;
+        try {
+          const event = signedOutcome("email.delivered", {
+            recipient: email,
+            message: cardMessage,
+          });
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const response = await handleDeliveryWebhook(
+              new Request(config.origin + "/api/delivery/webhook/", {
+                method: "POST",
+                ...event,
+              }),
+            );
+            assert.equal(response.status, 200);
+          }
+        } finally {
+          if (key === undefined)
+            delete process.env.STAGING_RESEND_WEBHOOK_SECRET;
+          else process.env.STAGING_RESEND_WEBHOOK_SECRET = key;
+        }
+        const q = mixed.record.orderId;
+        const admin = await listOrders(pool, {
+          q,
+          kind: "all",
+          status: "all",
+          mode: "test",
+          days: 0,
+          page: 1,
+        });
+        assert.equal(admin.orders.length, 1);
+        assert.equal(
+          admin.orders[0].items.find((i) => i.kind === "card")?.delivery,
+          "delivered",
+        );
+        assert.equal(
+          admin.orders[0].items.find((i) => i.kind === "video")?.delivery,
+          "accepted",
+        );
+        const customer = (await purchaseHistory(pool, userId, 1, { q }))
+          .orders[0].items;
+        assert(
+          customer.some(
+            (i: { cardDelivery?: string }) => i.cardDelivery === "delivered",
+          ),
+        );
+        assert(
+          customer.some(
+            (i: { videoDelivery?: string }) => i.videoDelivery === "accepted",
+          ),
+        );
+        assert.equal((await processMixed(email)).status, "idle");
         await pool.query(
           "UPDATE admin_video_publications SET withdrawn_at=now(),withdrawn_by=$2 WHERE id=$1",
           [videoId, userId],

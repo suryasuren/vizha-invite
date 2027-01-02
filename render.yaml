@@ -51,8 +51,8 @@ services:
         value: test
       - key: EMAIL_DELIVERY_MODE
         value: test
-      # Only new paid videos owned by this verified, allowlisted account.
-      # The separate video worker holds the delivery secrets.
+      # New paid cards and videos for one verified, allowlisted account.
+      # The separate delivery worker holds the delivery secrets.
       - key: STAGING_VIDEO_TEST_DELIVERY
         value: "true"
       - key: STAGING_DELIVERY_TEST_EMAIL

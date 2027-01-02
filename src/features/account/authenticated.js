@@ -198,22 +198,27 @@ export function initializeAccountData(scope) {
               : order.status.charAt(0).toUpperCase() + order.status.slice(1);
         if (first && !filtered && order === result.orders[0])
           showRecent(order, date, canInvoice, status);
-        const videoStates = {
+        const deliveryStates = {
           not_queued: "not scheduled for this test order",
           queued: "queued",
           leased: "preparing",
           sending: "sending",
-          accepted: "accepted by email provider",
+          accepted: "sent, awaiting delivery confirmation",
+          delivered: "delivered",
+          delayed: "delayed",
+          bounced: "not delivered",
+          failed: "not delivered",
+          suppressed: "not delivered",
           uncertain: "send unconfirmed, contact support before retrying",
           dead: "failed, contact support without paying again",
           cancelled: "cancelled",
         };
         const delivery = order.items
-          .filter((item) => item.videoDelivery)
-          .map(
-            (item) =>
-              `${item.name} video email ${videoStates[item.videoDelivery]}`,
-          )
+          .filter((item) => item.videoDelivery || item.cardDelivery)
+          .map((item) => {
+            const type = item.videoDelivery ? "video" : "e-invitation";
+            return `${item.name} ${type} email ${deliveryStates[item.videoDelivery || item.cardDelivery]}`;
+          })
           .join(" · ");
         const count = order.items.length;
         const name = order.items[0]?.name || "Invitation order";

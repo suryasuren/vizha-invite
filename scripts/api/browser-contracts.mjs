@@ -75,7 +75,9 @@ function compile(schema, value = "value", depth = 0) {
         `${value}.every(item${depth} => ${compile(schema.items, `item${depth}`, depth + 1)})`,
       );
   } else if (schema.type === "string") {
-    terms.push(`typeof ${value} === "string"`);
+    // Membership in a string-only enum already enforces the primitive type.
+    if (!schema.enum?.every((entry) => typeof entry === "string"))
+      terms.push(`typeof ${value} === "string"`);
     if (schema.minLength !== undefined)
       terms.push(`${value}.length >= ${schema.minLength}`);
     if (schema.maxLength !== undefined)

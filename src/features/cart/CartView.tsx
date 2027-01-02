@@ -115,7 +115,7 @@ export function CartView({ signedOut = false }: { signedOut?: boolean }) {
                 height="52"
               />
               <p>
-                Only approved test accounts receive videos by email.
+                Only approved test accounts receive invitations by email.
                 <strong id="cart-delivery-email">
                   <span className="vz-skeleton-block" aria-hidden="true">
                     &nbsp;

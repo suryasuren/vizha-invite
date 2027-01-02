@@ -108,7 +108,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert(await note.isVisible());
         assert.match(
           await note.innerText(),
-          /saves this order without sending invitations/i,
+          /approved test accounts receive invitations by email/i,
         );
         assert.equal(
           await page.locator("#cart-delivery-email").textContent(),

@@ -10023,6 +10023,29 @@
                           "leased",
                           "sending",
                           "accepted",
+                          "delivered",
+                          "delayed",
+                          "bounced",
+                          "failed",
+                          "suppressed",
+                          "uncertain",
+                          "dead",
+                          "cancelled"
+                        ]
+                      },
+                      "cardDelivery": {
+                        "type": "string",
+                        "enum": [
+                          "not_queued",
+                          "queued",
+                          "leased",
+                          "sending",
+                          "accepted",
+                          "delivered",
+                          "delayed",
+                          "bounced",
+                          "failed",
+                          "suppressed",
                           "uncertain",
                           "dead",
                           "cancelled"

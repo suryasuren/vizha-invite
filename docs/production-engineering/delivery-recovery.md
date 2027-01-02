@@ -4,7 +4,7 @@ The PostgreSQL job remains the send authority. The encrypted payload store is a 
 
 ## Order of operations
 
-1. Claim an eligible paid job using a fenced lease. Staging only claims test videos for the configured account. Production only claims live jobs.
+1. Claim an eligible paid job using a fenced lease. Staging only claims test cards and videos for the configured account. Production only claims live jobs.
 2. Read the immutable purchased invitation and billing recipient from PostgreSQL.
 3. Read the job's existing prepared payload. If absent, render and validate it, insert once, then read it back.
 4. Revalidate recipient/item identity and the bounded message contract.
@@ -13,22 +13,22 @@ The PostgreSQL job remains the send authority. The encrypted payload store is a 
 
 Preparation/storage failures may retry within the existing five-attempt backoff. A crash after provider contact, an expired sending lease, or an unverifiable acknowledgement remains uncertain. No automatic resend is allowed. Provider acceptance is not delivery confirmation.
 
-## Staging video tests
+## Staging invitation tests
 
-A verified Razorpay test capture can send a **real email** to one test account. No real money moves. This uses the existing delivery queue and encrypted object store with no migration or backfill. The first transition to paid creates one job per eligible video in the payment transaction. Pending, failed, fully refunded, unrelated and already paid test orders do not create new work. The worker checks the verified account, billing email, captured amount, currency and refund status before rendering and again before sending.
+A verified Razorpay test capture can send a **real email** to one test account. No real money moves. This uses the existing delivery queue and encrypted object store with no migration or backfill. The first transition to paid creates one job per eligible card or video in the payment transaction. Pending, failed, fully refunded, unrelated and already paid test orders do not create new work. The worker checks the verified account, billing email, captured amount, currency and refund status before rendering and again before sending.
 
 1. Release the same revision to the staging web app, webhook/recovery processes and a separate supervised worker. Check the database identity and schema before enabling delivery. The Render Blueprint configures the web service only.
-2. Set `APP_ENV=staging`, `RAZORPAY_MODE=test`, `EMAIL_DELIVERY_MODE=test`, `STAGING_VIDEO_TEST_DELIVERY=true` and `STAGING_DELIVERY_TEST_EMAIL=vizhainvites2026@gmail.com` in all three environments. Include that exact address in `STAGING_EMAIL_ALLOWLIST`. Other accounts never have their orders redirected to the test address.
-3. On the worker, install Node dependencies with `npm ci --include=dev` and follow the [video runtime setup](../standards/video-template-v1/OPERATIONS.md#run-the-worker) for Python, FFmpeg, ClamAV, private source storage and temporary disk. Install the worker credentials below. Set `STAGING_DELIVERY_ENABLED=true`, a verified staging sender in `STAGING_DELIVERY_EMAIL_FROM`, a dedicated Resend API key, a separate random payload key and a stable key ID. Keep the keys out of the web service. The video worker does not launch Chromium.
-4. Run `npm run backend:delivery:worker -- --check` on that host. It verifies the scanner and encoder runtime as well as database configuration. Then supervise `npm run backend:delivery:worker -- --watch` with restart on failure. It claims one job at a time, polls every ten seconds when idle and recovers expired test leases. The admin preview worker has a different command and workload.
-5. Sign in with the verified test mailbox. Edit an English video with the template lettering, save it to the cart and finish a new test payment. Refresh **Account → Orders → View details** to check the video email state. Verify the matching order reference and one playable, unwatermarked 1080 × 1920 MP4 per video in the inbox. Compare the wording with the purchased edits. An accepted provider request alone does not prove inbox receipt.
+2. Set `APP_ENV=staging`, `RAZORPAY_MODE=test`, `EMAIL_DELIVERY_MODE=test`, `STAGING_INVITATION_TEST_DELIVERY=true` and `STAGING_DELIVERY_TEST_EMAIL=vizhainvites2026@gmail.com` in all three environments. The existing Blueprint uses the legacy switch `STAGING_VIDEO_TEST_DELIVERY` for both formats when the new switch is absent. Include that exact address in `STAGING_EMAIL_ALLOWLIST`. Other accounts never have their orders redirected to the test address.
+3. On the worker, install Node dependencies with `npm ci --include=dev` and follow the [video runtime setup](../standards/video-template-v1/OPERATIONS.md#run-the-worker) for Python, FFmpeg, ClamAV, private source storage and temporary disk. Install the worker credentials below. Set `STAGING_DELIVERY_ENABLED=true`, a verified staging sender in `STAGING_DELIVERY_EMAIL_FROM`, a dedicated Resend API key, a separate random payload key and a stable key ID. Keep the keys out of the web service. For cards, install Google Chrome on macOS or run `npx playwright install chromium` on Linux.
+4. Run `npm run backend:delivery:worker -- --check` on that host. It verifies the card browser, scanner and encoder runtime as well as database configuration. Then supervise `npm run backend:delivery:worker -- --watch` with restart on failure. It claims one job at a time, polls every ten seconds when idle and recovers expired test leases. The admin preview worker has a different command and workload.
+5. Sign in with the verified test mailbox. Personalize a card and an English video and complete a new test payment. Check **Account → Orders → View details** and **Admin → Orders**. Expect separate emails for each invitation. Verify one JPEG per card page and one combined PDF in the card email, and one playable, unwatermarked 1080 × 1920 MP4 in the video email. Compare the wording with the purchased edits. A signed Resend delivery event confirms acceptance by the receiving mail server. It does not confirm that the customer opened the email.
 
 ### Failure and rollback
 
 - Run `npm run backend:delivery:status` on the same environment. Check the worker logs by job ID. Queued work persists across worker outages. Resolve missing storage access, stale scanner signatures or invalid credentials before restarting.
 - Preparation failures and explicit HTTP 429 rejections retry at 30, 60, 120 and 240 seconds with a maximum of five total attempts. A stored payload and its idempotency key are reused. Permanent provider rejection or exhausted retries stop the job. Check the sender, source, key versions and provider record before operator recovery.
 - A timeout, unknown acknowledgement, conflicting response or server failure after submission leaves the outcome uncertain. Check Resend before any operator action. Never replay uncertain sends, delete jobs or pay again to recover an email. A refund cannot recall an already submitted message.
-- To pause, stop the worker and set `STAGING_VIDEO_TEST_DELIVERY=false` on the web and recovery services. Preserve jobs, encrypted payloads and keys. Inspect queued and uncertain work before re-enabling the worker. Rechecking a previously paid test order does not start a new delivery.
+- To pause, stop the worker and set `STAGING_INVITATION_TEST_DELIVERY=false` on the web and recovery services. Preserve jobs, encrypted payloads and keys. Inspect queued and uncertain work before re-enabling the worker. Rechecking a previously paid test order does not start a new delivery.
 
 ## Storage and keys
 

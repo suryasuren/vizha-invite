@@ -166,11 +166,56 @@ try {
     3,
     "each email must contain its purchased wording",
   );
+  const testHooks = commerceHooks(
+    pool,
+    { ...config, emailAllowlist: [recipient] },
+    {
+      APP_ENV: "staging",
+      RAZORPAY_MODE: "test",
+      EMAIL_DELIVERY_MODE: "test",
+      STAGING_INVITATION_TEST_DELIVERY: "true",
+      STAGING_DELIVERY_TEST_EMAIL: recipient,
+    },
+  );
+  const staging = {
+    ...record,
+    mode: "test",
+    orderId: "order_" + randomUUID(),
+    receipt: "test_" + randomUUID(),
+    totals: { subtotal: 49800, discount: 0, tax: 0, total: 49800 },
+    items: [
+      record.items[0],
+      { ...record.items[1], origin: "basic", basic: { templateValues: {} } },
+    ],
+  };
+  const capture = () =>
+    testHooks.onReconciled(staging, {
+      status: "paid",
+      payment: {
+        id: "pay_" + staging.userId,
+        amount: 49800,
+        currency: "INR",
+        status: "captured",
+      },
+    });
+  await capture();
+  await capture();
+  assert.equal((await processDeliveryJob(pool, dependencies)).status, "idle");
+  const stagingWorker = { ...dependencies, testRecipient: recipient };
+  for (let index = 0; index < 2; index++)
+    assert.equal(
+      (await processDeliveryJob(pool, stagingWorker)).status,
+      "accepted",
+    );
+  assert.equal((await processDeliveryJob(pool, stagingWorker)).status, "idle");
+  assert.equal(captured.length, 5);
+  assert.equal(new Set(captured.map((item) => item.key)).size, 5);
   report = {
     status: "PASS",
-    invitations: 3,
-    originalResolutionPages: 6,
-    combinedPDFs: 3,
+    invitations: 5,
+    stagingInvitations: 2,
+    originalResolutionPages: 10,
+    combinedPDFs: 5,
     privatePayloadsReopened: 3,
     duplicateSends: 0,
     provider: "captured; no email sent",

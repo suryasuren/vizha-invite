@@ -41,7 +41,7 @@ export const deliveryProduct = `
 export function deliveryEligibility(recipient: "$2" | "$3" | "$5") {
   return `o.status='paid' AND (
     (${recipient}::text IS NULL AND o.mode='live') OR
-    (o.mode='test' AND i.snapshot->>'origin'='video'
+    (o.mode='test' AND i.snapshot->>'origin' IN ('basic','studio','video')
      AND lower(o.billing_snapshot->>'email')=${recipient}
      AND EXISTS (SELECT 1 FROM users u WHERE u.id=o.user_id
        AND u."emailVerified" AND lower(u.email)=${recipient})

@@ -34,6 +34,23 @@ export const profileInputSchema = z
   .strict();
 
 const object = z.strictObject;
+const orderDelivery = z
+  .enum([
+    "not_queued",
+    "queued",
+    "leased",
+    "sending",
+    "accepted",
+    "delivered",
+    "delayed",
+    "bounced",
+    "failed",
+    "suppressed",
+    "uncertain",
+    "dead",
+    "cancelled",
+  ])
+  .optional();
 const text = z.string();
 const id = text.min(1);
 const money = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -385,18 +402,8 @@ export const responseSchemas = {
             object({
               name: text,
               productId: z.number().int().positive(),
-              videoDelivery: z
-                .enum([
-                  "not_queued",
-                  "queued",
-                  "leased",
-                  "sending",
-                  "accepted",
-                  "uncertain",
-                  "dead",
-                  "cancelled",
-                ])
-                .optional(),
+              videoDelivery: orderDelivery,
+              cardDelivery: orderDelivery,
             }),
           ),
         }),

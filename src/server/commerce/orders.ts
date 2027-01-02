@@ -5,9 +5,10 @@ import {
 } from "../payments/ledger";
 import type { Pool } from "pg";
 import { transaction } from "../database/pool";
-import { stagingVideoRecipient } from "../delivery/staging";
+import { stagingDeliveryRecipient } from "../delivery/staging";
 import { BackendError, type BackendConfig } from "../environment";
 import { recordFinancials } from "./financials";
+import { deliveryOutcomeJoin } from "../delivery/outcomes";
 import { syncDeliveryJobs } from "../delivery/jobs";
 type OrderRecord = {
   userId?: string;
@@ -34,7 +35,7 @@ export function commerceHooks(
   backend?: BackendConfig,
   env: NodeJS.ProcessEnv = process.env,
 ) {
-  const testRecipient = backend ? stagingVideoRecipient(backend, env) : null;
+  const testRecipient = backend ? stagingDeliveryRecipient(backend, env) : null;
   async function onOrder(record: OrderRecord) {
     if (!record.userId) return;
     await transaction(pool, async (client) => {
@@ -333,8 +334,10 @@ export async function purchaseHistory(
     } o.id,o.provider_order_id AS "orderId",o.mode,o.status,o.currency,o.amount,o.subtotal,o.discount,o.tax,o.created_at AS "createdAt",o.paid_at AS "paidAt",
   coalesce((SELECT jsonb_agg(jsonb_build_object('paymentId',p.provider_payment_id,'method',p.method,'amount',p.amount,'status',p.status,'refundedAmount',p.refunded_amount,'verifiedAt',p.verified_at) ORDER BY p.verified_at DESC) FROM payments p WHERE p.order_id=o.id),'[]'::jsonb) AS payments,
   coalesce((SELECT jsonb_agg(jsonb_build_object('name',i.product_name,'productId',i.product_id)
-      || CASE WHEN i.snapshot->>'origin'='video' AND o.mode='test' AND o.status IN ('paid','refunded') THEN jsonb_build_object('videoDelivery',coalesce(j.state,'not_queued'))
-         ELSE '{}'::jsonb END) FROM order_items i LEFT JOIN delivery_jobs j ON j.order_item_id=i.id WHERE i.order_id=o.id),'[]'::jsonb) AS items
+      || CASE WHEN o.mode='test' AND o.status IN ('paid','refunded') AND i.snapshot->>'origin' IN ('video','studio','basic')
+         THEN jsonb_build_object(CASE WHEN i.snapshot->>'origin'='video' THEN 'videoDelivery' ELSE 'cardDelivery' END,
+           coalesce(receipt.value,j.state,'not_queued'))
+         ELSE '{}'::jsonb END) FROM order_items i ${deliveryOutcomeJoin} WHERE i.order_id=o.id),'[]'::jsonb) AS items
   FROM totals LEFT JOIN selected ON true LEFT JOIN orders o ON o.id=selected.id
   ORDER BY o.created_at DESC,o.id DESC`,
     [userId, (page - 1) * 20, q, status],

@@ -133,7 +133,7 @@ Write a descriptive commit title such as â€œShow cart totals after a price editâ
 
 ## Razorpay test payments
 
-See [Razorpay Test Mode setup and recovery](docs/razorpay-test-payments.md). The cart now supports secure test checkout, server verification, encrypted order storage, status recovery and authenticated webhooks. Test payments never trigger live delivery. For the approved staging mailbox, see [automatic video rendering and test email](docs/production-engineering/delivery-recovery.md#staging-video-tests). Run `npm run payments:check` to inspect setup without revealing credentials. Dashboard webhook registration and hosted deployment are separate setup steps.
+See [Razorpay Test Mode setup and recovery](docs/razorpay-test-payments.md). The cart now supports secure test checkout, server verification, encrypted order storage, status recovery and authenticated webhooks. Test payments never trigger live delivery. For the approved staging mailbox, see [automatic card and video delivery](docs/production-engineering/delivery-recovery.md#staging-invitation-tests). Run `npm run payments:check` to inspect setup without revealing credentials. Dashboard webhook registration and hosted deployment are separate setup steps.
 
 ## Application-wide engineering standards
 

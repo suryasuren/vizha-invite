@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { recoverExpiredDeliveries } from "../../src/server/delivery/jobs";
-import { stagingVideoRecipient } from "../../src/server/delivery/staging";
+import { stagingDeliveryRecipient } from "../../src/server/delivery/staging";
 import nextEnv from "@next/env";
 import { chromium } from "playwright";
 import { backendConfig } from "../../src/server/environment";
@@ -32,7 +32,7 @@ import { prepareVideoDelivery } from "../../src/server/delivery/prepare-video.js
 const args = process.argv.slice(2);
 if (!args.length) {
   console.log(
-    "No delivery processed. Use --check to validate worker configuration or --process to handle one eligible job, or --watch for staging video delivery.",
+    "No delivery processed. Use --check to validate worker configuration or --process to handle one eligible job, or --watch for staging invitation delivery.",
   );
 } else if (
   args.length !== 1 ||
@@ -55,14 +55,14 @@ if (!args.length) {
     nextEnv.loadEnvConfig(process.cwd(), true);
     const backend = backendConfig();
     const settings = deliveryWorkerConfig(backend);
-    const testRecipient = stagingVideoRecipient(backend);
+    const testRecipient = stagingDeliveryRecipient(backend);
     const watch = args[0] === "--watch";
     if (backend.environment === "staging" && !testRecipient)
       throw Error(
-        "Staging video delivery requires an allowlisted test mailbox and test modes.",
+        "Staging delivery requires an allowlisted test mailbox and test modes.",
       );
     if (watch && !testRecipient)
-      throw Error("Watch mode is restricted to staging video tests.");
+      throw Error("Watch mode is restricted to staging invitation tests.");
     if (testRecipient) {
       videoStore = templateStorage(backend, "video");
       await checkVideoRuntime(controller.signal);
@@ -82,11 +82,24 @@ if (!args.length) {
     await assertDatabaseIdentity(pool, backend);
     await assertDatabaseSchema(pool);
     await pool.query("SELECT id FROM delivery_jobs LIMIT 0");
+    const cardBrowser = async () => {
+      if (!browser?.isConnected())
+        browser = await chromium.launch({
+          timeout: 10000,
+          channel:
+            testRecipient && process.platform === "darwin"
+              ? "chrome"
+              : undefined,
+        });
+      return browser;
+    };
     if (args[0] === "--check") {
+      await cardBrowser();
       console.log(
         JSON.stringify({
           environment: backend.environment,
           configuration: "valid",
+          cardRuntime: "verified",
           videoRuntime: testRecipient ? "verified" : "not-tested",
           database: "verified",
           providerAndStorageAccess: "not-tested",
@@ -97,11 +110,7 @@ if (!args.length) {
         }),
       );
     } else {
-      if (!testRecipient) {
-        videoStore = templateStorage(backend, "video");
-        browser = await chromium.launch({ timeout: 10000 });
-      }
-      const activeBrowser = browser;
+      if (!testRecipient) videoStore = templateStorage(backend, "video");
       const processOne = () =>
         processDeliveryJob(
           pool!,
@@ -134,8 +143,10 @@ if (!args.length) {
                 });
                 return { itemId: prepared.itemId, message: prepared.message };
               }
-              if (!activeBrowser || testRecipient)
-                throw Error("Expected a video invitation.");
+              if (task.product.format !== "digital-e-invitation")
+                throw Error("Unknown invitation type.");
+              const activeBrowser = await cardBrowser();
+              signal.throwIfAborted();
               const prepared = await prepareInvitationDelivery({
                 ...task,
                 siteURL: settings.siteURL,

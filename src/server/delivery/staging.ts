@@ -1,9 +1,9 @@
 import type { BackendConfig } from "../environment";
 import { mailbox } from "./config.js";
 
-// The web app and the separate video worker must opt in to the same mailbox.
+// The web app and the delivery worker must opt in to the same mailbox.
 // The address is never taken from a checkout request or a provider callback.
-export function stagingVideoRecipient(
+export function stagingDeliveryRecipient(
   backend: Pick<BackendConfig, "environment" | "emailAllowlist">,
   env: NodeJS.ProcessEnv = process.env,
 ) {
@@ -12,7 +12,9 @@ export function stagingVideoRecipient(
     env.APP_ENV === "staging" &&
     env.RAZORPAY_MODE === "test" &&
     env.EMAIL_DELIVERY_MODE === "test" &&
-    env.STAGING_VIDEO_TEST_DELIVERY === "true" &&
+    // Older staging services use the original name for this mailbox switch.
+    (env.STAGING_INVITATION_TEST_DELIVERY ??
+      env.STAGING_VIDEO_TEST_DELIVERY) === "true" &&
     recipient &&
     backend.emailAllowlist.includes(recipient)
     ? recipient

@@ -51,11 +51,9 @@ const validators = {
         typeof item1["orderId"] === "string" &&
         typeof item1["receipt"] === "string" &&
         ["live", "test"].includes(item1["mode"]) &&
-        typeof item1["mode"] === "string" &&
         ["created", "pending", "paid", "failed", "refunded"].includes(
           item1["status"],
         ) &&
-        typeof item1["status"] === "string" &&
         typeof item1["createdAt"] === "string" &&
         pattern0.test(item1["createdAt"]) &&
         ((typeof item1["paidAt"] === "string" &&
@@ -92,10 +90,9 @@ const validators = {
             (typeof item3["code"] === "string" || item3["code"] === null) &&
             typeof item3["name"] === "string" &&
             ["card", "video", "unknown"].includes(item3["kind"]) &&
-            typeof item3["kind"] === "string" &&
             (typeof item3["language"] === "string" ||
               item3["language"] === null) &&
-            (([
+            ([
               "queued",
               "leased",
               "sending",
@@ -108,8 +105,7 @@ const validators = {
               "uncertain",
               "dead",
               "cancelled",
-            ].includes(item3["delivery"]) &&
-              typeof item3["delivery"] === "string") ||
+            ].includes(item3["delivery"]) ||
               item3["delivery"] === null) &&
             ((typeof item3["updated"] === "string" &&
               pattern0.test(item3["updated"])) ||
@@ -228,8 +224,7 @@ const validators = {
     isObject(value) &&
     ["none", "sent", "local", "restricted", "unavailable"].includes(
       value["delivery"],
-    ) &&
-    typeof value["delivery"] === "string",
+    ),
   adminSession: (value) =>
     isObject(value) &&
     typeof value["email"] === "string" &&
@@ -239,7 +234,6 @@ const validators = {
     typeof value["id"] === "string" &&
     pattern1.test(value["id"]) &&
     ["uploading", "complete", "deleting"].includes(value["state"]) &&
-    typeof value["state"] === "string" &&
     Array.isArray(value["parts"]) &&
     value["parts"].every(
       (item1) => Number.isSafeInteger(item1) && item1 >= 0 && item1 <= 599,
@@ -258,7 +252,6 @@ const validators = {
         pattern1.test(item1["id"]) &&
         typeof item1["name"] === "string" &&
         ["uploading", "deleting"].includes(item1["state"]) &&
-        typeof item1["state"] === "string" &&
         (typeof item1["sha256"] === "string" || item1["sha256"] === null) &&
         typeof item1["filename"] === "string" &&
         Number.isSafeInteger(item1["unitAmount"]) &&
@@ -287,7 +280,6 @@ const validators = {
         typeof item1["createdAt"] === "string" &&
         pattern0.test(item1["createdAt"]) &&
         ["draft", "ready", "published", "archived"].includes(item1["status"]) &&
-        typeof item1["status"] === "string" &&
         (typeof item1["revision"] === "string" || item1["revision"] === null) &&
         (typeof item1["preparationError"] === "string" ||
           item1["preparationError"] === null) &&
@@ -328,7 +320,6 @@ const validators = {
     isObject(value) &&
     typeof value["revision"] === "string" &&
     ["ta", "en", "hi", "kn", "te", "ml"].includes(value["from"]) &&
-    typeof value["from"] === "string" &&
     typeof value["occasion"] === "string" &&
     isObject(value["document"]) &&
     isObject(value["languages"]) &&
@@ -343,9 +334,7 @@ const validators = {
     typeof value["id"] === "string" &&
     pattern1.test(value["id"]) &&
     ["ta", "en", "hi", "kn", "te", "ml"].includes(value["language"]) &&
-    typeof value["language"] === "string" &&
     ["queued", "running", "done", "failed"].includes(value["state"]) &&
-    typeof value["state"] === "string" &&
     Number.isSafeInteger(value["attempts"]) &&
     value["attempts"] >= 0 &&
     value["attempts"] <= 3 &&
@@ -355,7 +344,6 @@ const validators = {
   adminTemplateTranslation: (value) =>
     isObject(value) &&
     ["ta", "en", "hi", "kn", "te", "ml"].includes(value["language"]) &&
-    typeof value["language"] === "string" &&
     isObject(value["state"]) &&
     typeof value["state"]["base"] === "string" &&
     Array.isArray(value["state"]["rows"]) &&

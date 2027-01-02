@@ -27,14 +27,12 @@ const validators = {
     ["image/png", "image/jpeg", "image/webp"].includes(
       value["upload"]["mimeType"],
     ) &&
-    typeof value["upload"]["mimeType"] === "string" &&
     typeof value["upload"]["name"] === "string" &&
     value["upload"]["name"].length >= 1 &&
     value["upload"]["name"].length <= 70 &&
     typeof value["upload"]["collection"] === "string" &&
     value["upload"]["collection"].length <= 40 &&
     ["pending", "complete"].includes(value["upload"]["state"]) &&
-    typeof value["upload"]["state"] === "string" &&
     value["upload"]["chunkBytes"] === 524288 &&
     Number.isFinite(value["upload"]["chunkBytes"]) &&
     Array.isArray(value["upload"]["parts"]) &&
@@ -61,14 +59,12 @@ const validators = {
         item1["bytes"] >= 1 &&
         item1["bytes"] <= 5242880 &&
         ["image/png", "image/jpeg", "image/webp"].includes(item1["mimeType"]) &&
-        typeof item1["mimeType"] === "string" &&
         typeof item1["name"] === "string" &&
         item1["name"].length >= 1 &&
         item1["name"].length <= 70 &&
         typeof item1["collection"] === "string" &&
         item1["collection"].length <= 40 &&
         ["pending", "complete"].includes(item1["state"]) &&
-        typeof item1["state"] === "string" &&
         item1["chunkBytes"] === 524288 &&
         Number.isFinite(item1["chunkBytes"]) &&
         Array.isArray(item1["parts"]) &&
@@ -88,9 +84,7 @@ const validators = {
     value["base64"].length <= 699052 &&
     pattern3.test(value["base64"]),
   health: (value) =>
-    isObject(value) &&
-    ["ready", "unavailable"].includes(value["status"]) &&
-    typeof value["status"] === "string",
+    isObject(value) && ["ready", "unavailable"].includes(value["status"]),
   webVitals: (value) =>
     isObject(value) &&
     value["accepted"] === true &&
@@ -119,8 +113,7 @@ const validators = {
         pattern2.test(value["profile"]["onboarding_completed_at"])) ||
         value["profile"] === null) &&
       typeof value["needsOnboarding"] === "boolean" &&
-      ["staging", "production"].includes(value["environment"]) &&
-      typeof value["environment"] === "string"),
+      ["staging", "production"].includes(value["environment"])),
   profile: (value) =>
     isObject(value) &&
     isObject(value["profile"]) &&
@@ -149,9 +142,7 @@ const validators = {
         item1["design"] <= 9007199254740991 &&
         item1["design"] > 0 &&
         ["ta", "te", "kn", "ml", "hi", "en"].includes(item1["language"]) &&
-        typeof item1["language"] === "string" &&
         ["basic", "studio", "video"].includes(item1["origin"]) &&
-        typeof item1["origin"] === "string" &&
         (!Object.hasOwn(item1, "basic") || true) &&
         (!Object.hasOwn(item1, "document") || true) &&
         (!Object.hasOwn(item1, "videoId") ||
@@ -258,9 +249,7 @@ const validators = {
         item1["design"] <= 9007199254740991 &&
         item1["design"] > 0 &&
         ["ta", "te", "kn", "ml", "hi", "en"].includes(item1["language"]) &&
-        typeof item1["language"] === "string" &&
         ["basic", "studio", "video"].includes(item1["origin"]) &&
-        typeof item1["origin"] === "string" &&
         (!Object.hasOwn(item1, "basic") || true) &&
         (!Object.hasOwn(item1, "document") || true) &&
         (!Object.hasOwn(item1, "videoId") ||
@@ -464,7 +453,6 @@ const validators = {
         typeof item1["orderId"] === "string" &&
         item1["orderId"].length >= 1 &&
         ["test", "live"].includes(item1["mode"]) &&
-        typeof item1["mode"] === "string" &&
         typeof item1["status"] === "string" &&
         item1["status"].length >= 1 &&
         typeof item1["currency"] === "string" &&
@@ -500,7 +488,6 @@ const validators = {
                   "failed",
                   "processed",
                 ].includes(item3["status"]) &&
-                typeof item3["status"] === "string" &&
                 Number.isSafeInteger(item3["amount"]) &&
                 item3["amount"] >= 0 &&
                 item3["amount"] <= 9007199254740991 &&
@@ -533,17 +520,37 @@ const validators = {
             item3["productId"] <= 9007199254740991 &&
             item3["productId"] > 0 &&
             (!Object.hasOwn(item3, "videoDelivery") ||
-              ([
+              [
                 "not_queued",
                 "queued",
                 "leased",
                 "sending",
                 "accepted",
+                "delivered",
+                "delayed",
+                "bounced",
+                "failed",
+                "suppressed",
                 "uncertain",
                 "dead",
                 "cancelled",
-              ].includes(item3["videoDelivery"]) &&
-                typeof item3["videoDelivery"] === "string")),
+              ].includes(item3["videoDelivery"])) &&
+            (!Object.hasOwn(item3, "cardDelivery") ||
+              [
+                "not_queued",
+                "queued",
+                "leased",
+                "sending",
+                "accepted",
+                "delivered",
+                "delayed",
+                "bounced",
+                "failed",
+                "suppressed",
+                "uncertain",
+                "dead",
+                "cancelled",
+              ].includes(item3["cardDelivery"])),
         ),
     ),
   paymentConfig: (value) =>
@@ -560,7 +567,6 @@ const validators = {
     ["created", "pending", "paid", "failed", "refunded"].includes(
       value["status"],
     ) &&
-    typeof value["status"] === "string" &&
     typeof value["orderId"] === "string" &&
     value["orderId"].length >= 1 &&
     value["mode"] === "test" &&
@@ -592,7 +598,6 @@ const validators = {
     ["created", "pending", "paid", "failed", "refunded"].includes(
       value["status"],
     ) &&
-    typeof value["status"] === "string" &&
     typeof value["orderId"] === "string" &&
     value["orderId"].length >= 1 &&
     value["mode"] === "test" &&
