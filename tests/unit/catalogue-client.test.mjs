@@ -77,6 +77,28 @@ test("catalogue reuses the server snapshot and fetches only subsequent pages", a
   assert.deepEqual(single.requests, ["/api/storefront/catalogue/?design=1"]);
 });
 
+test("card browsing excludes video covers from cached and subsequent pages", async () => {
+  const video = { id: 2, format: "video-invitation" };
+  const scope = fixture(
+    { page: 1, products: [video, { id: 1, format: "digital" }], hasMore: true },
+    [{ page: 2, products: [{ ...video, id: 3 }, { id: 4 }], hasMore: false }],
+  );
+  const cards = await loadCatalogue(scope);
+  assert.deepEqual(
+    cards.products.map((p) => p.id),
+    [1, 4],
+  );
+  assert.deepEqual(cards.featuredIds, [1, 4]);
+  assert.deepEqual(cards.homeFeaturedIds, [1, 4]);
+
+  const direct = fixture(null, [
+    { page: 1, products: [video], hasMore: false },
+  ]);
+  const lookup = await loadCatalogue(direct, video.id);
+  assert.deepEqual(lookup.products, [product(video)]);
+  assert.deepEqual(lookup.homeFeaturedIds, []);
+});
+
 test("template reads deduplicate, reject revision drift and bound retained documents", async () => {
   const doc = { layers: [], pages: [] };
   const summary = (id) =>

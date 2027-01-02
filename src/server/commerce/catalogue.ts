@@ -108,6 +108,7 @@ export async function storefrontCatalogue(
   designIds?: number[],
   includeDocuments = true,
 ) {
+  // Public browsing lists editable cards. Explicit design lookups also serve video cart items.
   const { rows } = await pool.query(
     `SELECT p.id,p.legacy_design_id,p.code,p.name,p.description,p.preview_image,
     p.template_key,p.metadata,p.status,r.document AS template_document,p.metadata->>'templateRevision' AS template_revision,v.unit_amount,t.code AS type_code,
@@ -118,7 +119,8 @@ export async function storefrontCatalogue(
     LEFT JOIN product_template_revisions r ON $3::boolean AND r.product_id=p.id AND r.revision=p.metadata->>'templateRevision'
     JOIN product_variants v ON v.product_id=p.id AND v.is_default
     WHERE p.legacy_design_id IS NOT NULL AND
-      (($2::integer[] IS NULL AND p.status='active' AND t.status='available' AND v.status='active')
+      (($2::integer[] IS NULL AND t.code='digital-e-invitation'
+        AND p.status='active' AND t.status='available' AND v.status='active')
         OR p.legacy_design_id=ANY($2::integer[]))
     ORDER BY p.created_at DESC,p.code DESC,p.id DESC LIMIT 51 OFFSET $1`,
     [(page - 1) * 50, designIds ?? null, includeDocuments],
@@ -171,12 +173,15 @@ export async function storefrontCatalogue(
         : {}),
     };
   });
+  const featuredIds = products
+    .filter((p) => p.format === "digital")
+    .map((p) => p.id);
   return {
     products,
     page,
     hasMore: rows.length > 50,
-    featuredIds: products.map((p) => p.id),
-    homeFeaturedIds: products.map((p) => p.id),
+    featuredIds,
+    homeFeaturedIds: featuredIds,
   };
 }
 

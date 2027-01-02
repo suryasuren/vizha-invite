@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { testDatabaseName } from "../../scripts/testing/isolated-test-database";
 import { checkoutCartItems, saveCart } from "../../src/server/commerce/cart";
+import {
+  storefrontCatalogue,
+  storefrontSummary,
+} from "../../src/server/commerce/catalogue";
 import { videoOrderInput } from "../../src/server/commerce/video-wording";
 import { backendConfig } from "../../src/server/environment";
 import { createPool } from "../../src/server/database/pool";
@@ -537,6 +541,18 @@ test("Video review, publication, limited public access and permanent URL withdra
       price: 15000,
     },
   ]);
+  const videoDesign = items[0].cartDesign;
+  for (const cards of [
+    await storefrontSummary(pool, 1),
+    await storefrontCatalogue(pool),
+  ]) {
+    assert(!cards.products.some((product) => product.id === videoDesign));
+    assert(!cards.featuredIds.includes(videoDesign));
+    assert(!cards.homeFeaturedIds.includes(videoDesign));
+  }
+  const lookup = await storefrontCatalogue(pool, 1, [videoDesign], false);
+  assert.equal(lookup.products[0].videoId, publication);
+  assert.deepEqual(lookup.homeFeaturedIds, []);
   assert.deepEqual(await featuredVideos(pool, scope), [
     {
       id: publication,

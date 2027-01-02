@@ -7,6 +7,7 @@ export async function loadCatalogue(
 ) {
   const products = [];
   const ids = new Set();
+  const featuredIds = [];
   const deadline = performance.now() + 30000;
   const message =
     "The invitation collection is temporarily unavailable. Please try again.";
@@ -44,7 +45,7 @@ export async function loadCatalogue(
       data.page !== page ||
       typeof data.hasMore !== "boolean" ||
       data.products.length > 50 ||
-      products.length + data.products.length > 1000 ||
+      ids.size + data.products.length > 1000 ||
       bytes > 32 * 1024 * 1024 ||
       (data.hasMore && !data.products.length)
     )
@@ -59,7 +60,10 @@ export async function loadCatalogue(
       )
         throw new Error(message);
       ids.add(product.id);
-      products.push(product);
+      // Older snapshots can contain video covers alongside editable cards.
+      const isCard = product.format.toLowerCase() === "digital";
+      if (isCard) featuredIds.push(product.id);
+      if (isCard || design !== undefined) products.push(product);
     }
     if (firstPageOnly && data.hasMore) return { products, hasMore: true };
     more = data.hasMore === true;
@@ -69,8 +73,8 @@ export async function loadCatalogue(
   }
   return {
     products,
-    featuredIds: products.map((p) => p.id),
-    homeFeaturedIds: products.map((p) => p.id),
+    featuredIds,
+    homeFeaturedIds: featuredIds,
   };
 }
 
