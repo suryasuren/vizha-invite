@@ -3,13 +3,9 @@ import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
 import { headers } from "next/headers";
-import { bundledStyles } from "@/lib/bundled-styles";
-import {
-  initialRouteFonts,
-  initialRouteStyles,
-} from "@/lib/initial-route-styles";
+import { initialRouteFonts } from "@/lib/initial-route-styles";
 import { PerformanceMonitor } from "@/components/PerformanceMonitor";
-import { SiteBody } from "@/components/SiteBody";
+import { RouteStyles, SiteBody } from "@/components/SiteBody";
 import { RouteMotion } from "@/components/RouteMotion";
 import "./fonts.generated.css";
 import "./motion.css";
@@ -74,14 +70,7 @@ export default async function RootLayout({
             __html: 'document.documentElement.classList.add("js")',
           }}
         />
-        {bundledStyles(initialRouteStyles(pathname)).map((href) => (
-          <link
-            key={href}
-            rel="stylesheet"
-            href={href}
-            data-initial-route-style
-          />
-        ))}
+        <RouteStyles />
       </head>
       <SiteBody>
         {children}

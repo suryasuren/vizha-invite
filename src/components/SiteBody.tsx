@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { bundledStyles } from "@/lib/bundled-styles";
+import { initialRouteStyles } from "@/lib/initial-route-styles";
 import { isAdminLogin } from "@/lib/login-destination.js";
 
 const information = new Set([
@@ -12,6 +14,15 @@ const information = new Set([
   "refunds",
   "terms",
 ]);
+
+// Keep a single React owner for the server-rendered links across navigation,
+// route refreshes and effect replays. PageSurface waits for the matching CSS.
+export function RouteStyles() {
+  const pathname = usePathname();
+  return bundledStyles(initialRouteStyles(pathname)).map((href) => (
+    <link key={href} rel="stylesheet" href={href} data-initial-route-style />
+  ));
+}
 
 export function SiteBody({ children }: { children: ReactNode }) {
   useEffect(() => {

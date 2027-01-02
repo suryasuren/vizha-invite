@@ -273,9 +273,6 @@ function Surface({ feature, styles, children, initializer }: Props) {
       },
     });
     return () => {
-      document
-        .querySelectorAll("link[data-initial-route-style]")
-        .forEach((link) => link.remove());
       scope.dispose();
       dismissNotification();
       document.body.classList.remove("dialog-open");
@@ -314,13 +311,10 @@ export function PageSurface(props: Props) {
   return (
     <>
       {/* Next.js scrolls to the top after a navigation only when the new page
-          has a top-level element with a layout box. Everything else here is a
-          <link> or a display:contents wrapper, so without this marker the old
+          has a top-level element with a layout box. The surface uses a
+          display:contents wrapper, so without this marker the old
           scroll position is kept (and clamped to the bottom on shorter pages). */}
       <div aria-hidden="true" style={{ display: "block", height: 0 }} />
-      {styles.map((href) => (
-        <link key={href} rel="stylesheet" href={href} />
-      ))}
       {/* Both storefront pages render per request. Let the router resolve the
           query once instead of streaming a second copy of the entire shop. */}
       {props.feature === "storefront" ? (

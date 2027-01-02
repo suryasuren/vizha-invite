@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { OrderFilters, OrderPage } from "@/server/admin/orders";
+import { useAdminTabIndicator } from "./useAdminTabIndicator";
 import { AdminIcon } from "./AdminIcon";
 import { adminAPI, errorMessage } from "./api";
 import styles from "./AdminOrders.module.css";
@@ -519,6 +520,7 @@ function OrderDetails({
 
 export function AdminOrders() {
   const [filters, setFilters] = useState(initial);
+  const tabBar = useAdminTabIndicator(filters.kind);
   const [selected, setSelected] = useState<Order | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [result, setResult] = useState<{
@@ -631,7 +633,7 @@ export function AdminOrders() {
           </button>
         </div>
       </header>
-      <div className={styles.bar}>
+      <div ref={tabBar} className={styles.bar}>
         <div
           className="admin-status-tabs"
           role="group"

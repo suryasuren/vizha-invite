@@ -1,14 +1,7 @@
 "use client";
 import { accessLabel, type AdminAccess } from "./access";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { BrowserScope } from "@/lib/browser-scope";
-import { initializeTabIndicator } from "@/lib/tab-indicator";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useAdminTabIndicator } from "./useAdminTabIndicator";
 import { BackdropFilters } from "../storefront/BackdropFilters";
 import { heroSourceSet } from "../storefront/hero-slides";
 import { ReviewTemplateDialog } from "./ReviewTemplateDialog";
@@ -65,26 +58,7 @@ export function AdminTemplates({
     [restoring, setRestoring] = useState("");
   const [refresh, setRefresh] = useState(0);
   const addButton = useRef<HTMLButtonElement>(null);
-  const library = useRef<HTMLElement>(null);
-  const moveIndicator = useRef<(() => void) | null>(null);
-  useLayoutEffect(() => {
-    const scope = new BrowserScope(library.current!, () => {});
-    moveIndicator.current = initializeTabIndicator(scope, {
-      container: ".admin-status-tabs",
-      tab: "button",
-      active: 'button[aria-pressed="true"]',
-      className: "admin-status-indicator",
-      group: "admin-status",
-      timing: { duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" },
-    });
-    return () => {
-      moveIndicator.current = null;
-      scope.dispose();
-    };
-  }, []);
-  useLayoutEffect(() => {
-    moveIndicator.current?.();
-  }, [status]);
+  const tabBar = useAdminTabIndicator(status);
   function selectStatus(value: StatusFilter) {
     if (value !== status) setLoading(true);
     setStatus(value);
@@ -307,12 +281,8 @@ export function AdminTemplates({
             </button>
           </div>
         )}
-        <section
-          ref={library}
-          className="admin-library"
-          aria-label="Template library"
-        >
-          <div className="admin-library-bar">
+        <section className="admin-library" aria-label="Template library">
+          <div ref={tabBar} className="admin-library-bar">
             <div
               className="admin-status-tabs"
               role="group"

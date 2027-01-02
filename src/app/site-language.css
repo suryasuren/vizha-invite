@@ -145,7 +145,6 @@
   cursor: pointer;
   outline: none;
   box-shadow: none;
-  min-height: 0;
 }
 .vz-menu .vz-site-language {
   align-self: flex-start;
@@ -164,7 +163,9 @@
   inset: 0;
   border-radius: inherit;
 }
-.vz-site-language .vz-pick-button {
+/* The pill sets the touch target. Keep the label centered inside its border. */
+body[data-page] .vz-site-language .vz-pick .vz-pick-button {
+  min-height: 0;
   height: 100%;
 }
 .vz-site-language .vz-pick-value {

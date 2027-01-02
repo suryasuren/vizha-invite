@@ -180,7 +180,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       },
     );
     await check(
-      "navigation, repeated previews, CSS isolation and browser history preserve one document",
+      "cart refresh, repeated previews, CSS isolation and browser history preserve one document",
       async () => {
         await page.goto(base);
         await ready();
@@ -234,6 +234,43 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page.waitForURL(base + "/");
         await ready();
         assert.equal(new URL(page.url()).pathname, "/");
+
+        const bundle = page.locator(
+          'link[rel="stylesheet"][href^="/assets/style-bundles/"]',
+        );
+        const checkBundle = async (route) => {
+          // History changes the URL before React commits the destination.
+          await page
+            .locator(`body[data-page="${route}"] [data-ready=true]`)
+            .waitFor();
+          assert.equal(await bundle.count(), 1);
+          assert(
+            (await bundle.getAttribute("href")).startsWith(
+              "/assets/style-bundles/" + route + "-",
+            ),
+          );
+        };
+        await checkBundle("home");
+        await page.locator(".cart-action").click();
+        await page.waitForURL(base + "/cart/");
+        await checkBundle("cart");
+        // A full page reload would discard the old React tree and mask the bug.
+        const refresh = page.waitForResponse(
+          (response) =>
+            new URL(response.url()).pathname === "/cart/" &&
+            response.request().headers().rsc === "1",
+        );
+        await page.evaluate(() => window.next.router.refresh());
+        await (await refresh).finished();
+        await page.goBack();
+        await page.waitForURL(base + "/");
+        await checkBundle("home");
+        await page.goForward();
+        await page.waitForURL(base + "/cart/");
+        await checkBundle("cart");
+        await page.goBack();
+        await page.waitForURL(base + "/");
+        await checkBundle("home");
         assert.equal(
           marker,
           await page.evaluate(() => window.navigationMarker),

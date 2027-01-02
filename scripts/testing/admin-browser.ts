@@ -476,16 +476,55 @@ await withIsolatedTestDatabase(async (env) => {
       .allTextContents();
     assert.equal(lastIds.length, 3);
     assert.equal(new Set([...firstIds, ...lastIds]).size, 13);
+    const checkIndicator = async (target: Page) => {
+      const indicator = target.locator(".admin-status-indicator");
+      await indicator.evaluate(async (el) => {
+        await Promise.all(el.getAnimations().map((a) => a.finished));
+      });
+      const selected = target.locator(
+        '.admin-status-tabs [aria-pressed="true"]',
+      );
+      const pill = await indicator.boundingBox();
+      const tab = await selected.boundingBox();
+      assert(pill && tab);
+      for (const key of ["x", "y", "width", "height"] as const)
+        assert(
+          Math.abs(pill[key] - tab[key]) < 1,
+          `Indicator matches selected tab ${key}`,
+        );
+    };
+    const orderIndicator = orders.locator(".admin-status-indicator");
+    await orders.getByRole("button", { name: /E-invitations/ }).click();
+    assert(
+      await orderIndicator.evaluate((el) =>
+        el.getAnimations().some((a) => a.id === "vizha-tab-indicator"),
+      ),
+    );
+    // Interrupt the slide and verify the final selection and results agree.
     await orders.getByRole("button", { name: /Video invites/ }).click();
     await orders.getByText("1–7 of 7 orders").waitFor();
+    await checkIndicator(orders);
     await orders.getByLabel("Order date").selectOption("7");
     await orders.getByText("1–2 of 2 orders").waitFor();
     await orders.getByLabel("Payment mode").selectOption("test");
     await orders.getByText("1–1 of 1 order").waitFor();
     await orders.getByLabel("Search orders").fill("missing order");
     await orders.getByText("No orders match your filters.").waitFor();
+    await orders.emulateMedia({ reducedMotion: "reduce" });
     await orders.getByRole("button", { name: "Clear filters" }).click();
+    assert.equal(
+      await orderIndicator.evaluate((el) => el.getAnimations().length),
+      0,
+    );
     await orders.getByText("1–10 of 13 orders").waitFor();
+    await checkIndicator(orders);
+    assert.equal(
+      await orders
+        .locator("tbody")
+        .evaluate((el) => getComputedStyle(el).animationName),
+      "none",
+    );
+    await orders.emulateMedia({ reducedMotion: "no-preference" });
     const searchOrders = orders.getByLabel("Search orders");
     const searches: string[] = [];
     orders.on("request", (request) => {
@@ -534,18 +573,7 @@ await withIsolatedTestDatabase(async (env) => {
       await page
         .locator('.admin-gallery[aria-busy="false"]')
         .waitFor({ state: "attached" });
-      await indicator.evaluate(async (el) => {
-        await Promise.all(el.getAnimations().map((a) => a.finished));
-      });
-      const selected = page.locator('.admin-status-tabs [aria-pressed="true"]');
-      const pill = await indicator.boundingBox();
-      const tab = await selected.boundingBox();
-      assert(pill && tab);
-      for (const key of ["x", "y", "width", "height"] as const)
-        assert(
-          Math.abs(pill[key] - tab[key]) < 1,
-          `Indicator matches selected tab ${key}`,
-        );
+      await checkIndicator(page);
     };
     // Switch rows, interrupt the slide, then return with the keyboard.
     await page.getByRole("button", { name: /^Archived/ }).click();
