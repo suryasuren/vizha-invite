@@ -165,7 +165,7 @@ export async function initialize(scope) {
         </div>
         <div class="cart-item-copy">
           <h3>${esc(p.name)}</h3>
-          <p>Personalised video · 1080p · ${esc(services.InvitationLocale.labels[item.language] || item.language)}</p>
+          <p>${p.code ? esc(p.code) + " · " : ""}Personalised video · 1080p · ${esc(services.InvitationLocale.labels[item.language] || item.language)}</p>
           <strong>${money(Math.round(p.price * 100))}</strong>
         </div>
         <div class="cart-item-actions"><a class="button cart-item-edit" href="/video-invitations/?edit=${encodeURIComponent(item.videoId)}&cartItem=${encodeURIComponent(item.id)}" title="Edit invitation" aria-label="Edit ${esc(p.name)} again"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l4-.8L19 8l-3-3L5 16z"/></svg></a><button type="button" class="text-link cart-item-remove" title="Remove invitation" data-cart-remove="${esc(item.id)}" aria-label="Remove ${esc(p.name)} from cart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button></div>

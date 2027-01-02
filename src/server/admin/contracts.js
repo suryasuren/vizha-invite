@@ -265,6 +265,7 @@ export const adminResponseSchemas = {
       z.strictObject({
         id: videoId,
         title: z.string(),
+        code: z.string().nullable(),
         price: z.number().int(),
         state: z.string(),
         own: z.boolean(),

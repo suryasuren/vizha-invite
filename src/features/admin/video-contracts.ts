@@ -26,6 +26,7 @@ export type VideoMeta = {
 };
 export type VideoDraft = {
   id: string;
+  code: string | null;
   title: string;
   price: number;
   state: string;

@@ -296,6 +296,7 @@ export async function videoRoute(request: Request, id?: string, proof = false) {
     const rows = await pool.query(
       `SELECT d.id,title,unit_amount AS price,state,created_by=$2 AS own,error,revision,
   p.id AS publication,p.category_id AS category,p.published_at IS NOT NULL AS published,
+  (SELECT code FROM products WHERE video_publication_id=p.id) AS code,
   (metadata->'clip'->>'start')::int AS "clipStart",
   (metadata->'clip'->>'duration')::int AS "clipDuration",
   coalesce(requested->>'kind'='clip',false) AS "clipPending",

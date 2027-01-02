@@ -650,6 +650,7 @@ export function VideoTemplates({ access }: { access: AdminAccess }) {
                 <div>
                   <strong>{d.title}</strong>
                   <small>
+                    {d.code && d.code + " · "}
                     {money.format(d.price / 100)}
                     {d.count > 0 &&
                       " · " + d.count + " fields · v" + d.revision}

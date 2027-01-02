@@ -24,10 +24,18 @@ const itemKind = `CASE i.snapshot->>'origin'
     WHERE p.legacy_design_id=i.product_id
   ),0) END`;
 
-// Prefer the code recorded at checkout. Legacy items may only have a design ID.
+// Keep invoice codes searchable. Show a renumbered design only if its
+// permanent product or publication ID matches the original purchase.
 const codeJoins = `LEFT JOIN order_item_financials f ON f.order_item_id=i.id
   LEFT JOIN products p ON p.legacy_design_id=i.product_id`;
-const itemCode = `coalesce(f.product_code, nullif(i.snapshot->>'productCode',''), p.code)`;
+const checkoutCode = `coalesce(f.product_code, nullif(i.snapshot->>'productCode',''))`;
+const itemCode = `CASE WHEN p.code ~ '^VI-0[1-4]-[0-9]{4}$'
+  AND (f.product_id IS NOT NULL OR i.snapshot->>'catalogProductId' IS NOT NULL
+    OR i.snapshot->>'videoId' IS NOT NULL)
+  AND (f.product_id IS NULL OR f.product_id=p.id)
+  AND (i.snapshot->>'catalogProductId' IS NULL OR i.snapshot->>'catalogProductId'=p.id::text)
+  AND (i.snapshot->>'videoId' IS NULL OR i.snapshot->>'videoId'=p.video_publication_id::text)
+  THEN p.code ELSE coalesce(${checkoutCode},p.code) END`;
 
 // One statement keeps both sets of counts and the page on the same snapshot.
 // Group small keys first. Only fetch billing, payment and job details for the page.
@@ -50,7 +58,9 @@ export async function listOrders(
           o.billing_snapshot->>'name',o.billing_snapshot->>'email',o.billing_snapshot->>'phone')),lower($3))>0
           OR o.id IN (SELECT order_id FROM payments WHERE strpos(lower(provider_payment_id),lower($3))>0)
           OR o.id IN (SELECT i.order_id FROM order_items i ${codeJoins}
-            WHERE strpos(lower(i.product_name),lower($3))>0 OR strpos(lower(${itemCode}),lower($3))>0))
+            WHERE strpos(lower(i.product_name),lower($3))>0
+              OR strpos(lower(${checkoutCode}),lower($3))>0
+              OR strpos(lower(${itemCode}),lower($3))>0))
       GROUP BY o.id
     ), matches AS (
       SELECT id,created_at,age,(kinds & 1)<>0 AS card,(kinds & 2)<>0 AS video,

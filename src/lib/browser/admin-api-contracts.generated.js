@@ -146,6 +146,7 @@ const validators = {
         typeof item1["id"] === "string" &&
         pattern1.test(item1["id"]) &&
         typeof item1["title"] === "string" &&
+        (typeof item1["code"] === "string" || item1["code"] === null) &&
         Number.isSafeInteger(item1["price"]) &&
         item1["price"] >= -9007199254740991 &&
         item1["price"] <= 9007199254740991 &&

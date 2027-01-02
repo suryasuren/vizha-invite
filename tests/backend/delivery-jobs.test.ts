@@ -203,12 +203,14 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           [userId, "delivery-" + videoId, videoId],
         );
         await pool.query("SELECT sync_video_product($1)", [videoId]);
-        const videoDesign = (
+        const { legacy_design_id: videoDesign, code: videoCode } = (
           await pool.query(
-            "SELECT legacy_design_id FROM products WHERE video_publication_id=$1",
+            "SELECT legacy_design_id,code FROM products WHERE video_publication_id=$1",
             [videoId],
           )
-        ).rows[0].legacy_design_id;
+        ).rows[0];
+        const oldCode =
+          "VZH-V-" + videoId.replaceAll("-", "").slice(0, 16).toUpperCase();
         const video = {
           id: randomUUID(),
           name: "Wedding",
@@ -227,7 +229,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           const id = randomUUID();
           const items = mixed
             ? [
-                structuredClone(video),
+                { ...structuredClone(video), productCode: oldCode },
                 {
                   id: randomUUID(),
                   design: 1,
@@ -583,6 +585,21 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           admin.orders[0].items.find((i) => i.kind === "video")?.delivery,
           "accepted",
         );
+        assert.equal(
+          admin.orders[0].items.find((i) => i.kind === "video")?.code,
+          videoCode,
+        );
+        for (const code of [oldCode, videoCode]) {
+          const page = await listOrders(pool, {
+            q: code.toLowerCase(),
+            kind: "video",
+            status: "paid",
+            mode: "test",
+            days: 0,
+            page: 1,
+          });
+          assert.equal(page.orders.filter((o) => o.orderId === q).length, 1);
+        }
         const customer = (await purchaseHistory(pool, userId, 1, { q }))
           .orders[0].items;
         assert(
