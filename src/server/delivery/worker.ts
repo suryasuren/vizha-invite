@@ -3,9 +3,11 @@ import type { Pool } from "pg";
 import { validatePersonalization } from "../../lib/invitation-document.js";
 import { DeliveryRejection } from "./resend.js";
 import { mailbox } from "./config.js";
+import { verifyDeliveryFiles } from "./verify-files.js";
 import { validateDeliveryPayload } from "./payload-store.js";
 import {
   deliveryEligibility,
+  deliveryProduct,
   claimDeliveryJob,
   beginDeliverySend,
   acceptDeliverySend,
@@ -33,7 +35,12 @@ type DeliveryTask = {
     customer: { name: string; email: string };
   };
   item: Invitation;
-  product: { id: number; name: string };
+  product: {
+    id: number;
+    name: string;
+    format: "digital-e-invitation" | "video-invitation";
+    videoId: string | null;
+  };
 };
 type Message = {
   to: string;
@@ -79,8 +86,10 @@ export async function processDeliveryJob(
   try {
     signal?.throwIfAborted();
     const { rows } = await pool.query(
-      `SELECT o.id,o.receipt,o.billing_snapshot,i.snapshot,i.product_id,i.product_name
+      `SELECT o.id,o.receipt,o.billing_snapshot,i.snapshot,i.product_id,i.product_name,
+              dt.code AS format,dp.video_publication_id AS video_id
        FROM delivery_jobs j JOIN order_items i ON i.id=j.order_item_id JOIN orders o ON o.id=i.order_id
+       ${deliveryProduct}
        WHERE j.id=$1 AND j.lease_token=$2 AND j.state='leased' AND j.lease_until>now()
          AND ${deliveryEligibility("$3")}`,
       [lease.id, lease.token, lease.testRecipient],
@@ -95,7 +104,7 @@ export async function processDeliveryJob(
     if (!email || typeof name !== "string" || !name.trim() || !row.snapshot)
       throw Error("Incomplete immutable delivery snapshot.");
     const item =
-      row.snapshot.origin === "video"
+      row.format === "video-invitation"
         ? ({ ...row.snapshot, id: lease.itemId } as Invitation)
         : (validatePersonalization({
             ...row.snapshot,
@@ -111,7 +120,12 @@ export async function processDeliveryJob(
     const task: DeliveryTask = {
       order: { id: row.id, number: row.receipt, customer: { name, email } },
       item,
-      product: { id: row.product_id, name: row.product_name },
+      product: {
+        id: row.product_id,
+        name: row.product_name,
+        format: row.format,
+        videoId: row.video_id,
+      },
     };
     const cancelled = new Promise<never>((_, reject) => {
       stop = () => {
@@ -127,7 +141,7 @@ export async function processDeliveryJob(
           preparation.abort();
           reject(Error("Delivery preparation timed out."));
         },
-        row.snapshot.origin === "video" ? 840000 : 90000,
+        row.format === "video-invitation" ? 840000 : 90000,
       );
     });
     const prepare = async () => {
@@ -140,6 +154,7 @@ export async function processDeliveryJob(
       )
         throw Error("Delivery recipient or invitation mismatch.");
       validateDeliveryPayload(prepared);
+      verifyDeliveryFiles(row.format, prepared.message, lease.itemId);
       preparation.signal.throwIfAborted();
       await dependencies.payloads.insert(lease.id, prepared);
       const stored = await dependencies.payloads.get(lease.id);
@@ -154,20 +169,7 @@ export async function processDeliveryJob(
     )
       throw Error("Delivery recipient or invitation mismatch.");
     validateDeliveryPayload(delivery);
-    if (item.origin === "video") {
-      const [file] = delivery.message.attachments;
-      if (
-        delivery.message.attachments.length !== 1 ||
-        file.content_type !== "video/mp4" ||
-        file.content.length < 40 ||
-        Buffer.from(file.content.slice(0, 12), "base64").toString(
-          "ascii",
-          4,
-          8,
-        ) !== "ftyp"
-      )
-        throw Error("Invalid prepared video attachment.");
-    }
+    verifyDeliveryFiles(row.format, delivery.message, lease.itemId);
     preparation.signal.throwIfAborted();
     const digest = createHash("sha256")
       .update(JSON.stringify(delivery.message))

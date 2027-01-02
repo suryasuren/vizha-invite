@@ -49,6 +49,18 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
     signal?: AbortSignal,
   ) => processJob(database, { payloads, ...dependencies }, signal);
   const hooks = commerceHooks(pool);
+  const cardFiles = () => [
+    {
+      filename: "fixture.jpg",
+      content_type: "image/jpeg",
+      content: Buffer.from([255, 216, 255, 217]).toString("base64"),
+    },
+    {
+      filename: "fixture.pdf",
+      content_type: "application/pdf",
+      content: Buffer.from("%PDF-1.3\n%%EOF").toString("base64"),
+    },
+  ];
   const userId = randomUUID();
   const digest = "a".repeat(64);
   const document = JSON.parse(
@@ -166,12 +178,32 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           },
         );
         const videoId = randomUUID();
+        // Use a real, independent video catalogue entry. Design 1 is a card.
+        await pool.query(
+          `WITH draft AS (
+            INSERT INTO admin_video_drafts(created_by,title,unit_amount,storage_scope,source_sha256,bytes,state,template_key,revision,metadata,proof_id)
+            VALUES($1,'Wedding',24900,$2,repeat('c',64),100,'ready','delivery-test',1,
+              '{"locale":"en-IN","clip":{"duration":6}}',gen_random_uuid())
+            RETURNING *
+          )
+          INSERT INTO admin_video_publications(id,draft_id,storage_scope,template_key,proof_id,cover_sha256,category_id,reviewed_by,rights_confirmed,published_by,published_at)
+          SELECT $3,d.id,d.storage_scope,d.template_key,d.proof_id,repeat('c',64),c.id,$1,true,$1,now()
+          FROM draft d CROSS JOIN product_categories c WHERE c.slug='wedding'`,
+          [userId, "delivery-" + videoId, videoId],
+        );
+        await pool.query("SELECT sync_video_product($1)", [videoId]);
+        const videoDesign = (
+          await pool.query(
+            "SELECT legacy_design_id FROM products WHERE video_publication_id=$1",
+            [videoId],
+          )
+        ).rows[0].legacy_design_id;
         const video = {
           id: randomUUID(),
           name: "Wedding",
           origin: "video",
           language: "en",
-          design: 1,
+          design: videoDesign,
           fields: { name: "Meera and Anand" },
           videoId,
           fontStyle: "template",
@@ -185,7 +217,14 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           const items = mixed
             ? [
                 structuredClone(video),
-                { ...video, id: randomUUID(), origin: "studio" },
+                {
+                  id: randomUUID(),
+                  design: 1,
+                  name: "Silk & Temple",
+                  origin: "studio",
+                  language: "ta",
+                  document,
+                },
               ]
             : [structuredClone(video)];
           const total = items.length * 24900;
@@ -283,6 +322,25 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
             send,
             payloads: stored,
           });
+        for (const patch of [{ design: 1 }, { videoId: randomUUID() }]) {
+          const invalid = await makeOrder();
+          const id = randomUUID();
+          const record = {
+            ...invalid.record,
+            orderId: "order_" + id,
+            receipt: "receipt_" + id,
+            items: [{ ...video, ...patch, id: randomUUID() }],
+          };
+          await testHooks.onOrder(record);
+          await testHooks.onReconciled(record, {
+            status: "paid",
+            payment: { ...invalid.payment, id: "pay_" + id },
+          });
+          assert.equal((await run()).status, "lease-lost");
+          assert.equal(renders, 0);
+          assert.equal(sends, 0);
+          await clearQueue();
+        }
         const previous = await makeOrder();
         await hooks.onReconciled(previous.record, {
           status: "paid",
@@ -306,7 +364,9 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
         );
         assert.equal((await run()).status, "idle");
         await Promise.all([current.capture(), current.capture()]);
-        current.record.items[0].fields.name = "A later edit";
+        const firstItem = current.record.items[0];
+        assert("fields" in firstItem);
+        firstItem.fields.name = "A later edit";
         assert.equal(await claimDeliveryJob(pool), null);
         assert.equal(
           await claimDeliveryJob(pool, 120, "other@example.com"),
@@ -404,6 +464,60 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
           );
           assert.equal((await run()).status, "idle");
         }
+        await clearQueue();
+        const mixed = await makeOrder(email, userId, true);
+        const id = randomUUID();
+        const record = {
+          ...mixed.record,
+          mode: "live",
+          orderId: "order_" + id,
+          receipt: "receipt_" + id,
+        };
+        await hooks.onOrder(record);
+        await hooks.onReconciled(record, {
+          status: "paid",
+          payment: { ...mixed.payment, id: "pay_" + id },
+        });
+        const delivered: string[] = [];
+        const processMixed = () =>
+          processDeliveryJob(pool, {
+            prepare: async (task, signal) => {
+              if (task.product.format === "video-invitation") {
+                assert.equal(task.product.videoId, videoId);
+                return prepare(task, signal);
+              }
+              assert.equal(task.product.format, "digital-e-invitation");
+              assert.equal(task.item.origin, "studio");
+              return {
+                itemId: task.item.id,
+                message: {
+                  to: email,
+                  subject: "Silk & Temple",
+                  text: "Card",
+                  html: "Card",
+                  attachments: cardFiles(),
+                },
+              };
+            },
+            send: async (message) => {
+              delivered.push(
+                message.attachments.map((file) => file.content_type).join(","),
+              );
+              return { id: "captured_" + randomUUID() };
+            },
+          });
+        assert.equal((await processMixed()).status, "accepted");
+        assert.equal((await processMixed()).status, "accepted");
+        assert.equal((await processMixed()).status, "idle");
+        assert.deepEqual(delivered.sort(), [
+          "image/jpeg,application/pdf",
+          "video/mp4",
+        ]);
+        await pool.query(
+          "UPDATE admin_video_publications SET withdrawn_at=now(),withdrawn_by=$2 WHERE id=$1",
+          [videoId, userId],
+        );
+        await pool.query("SELECT sync_video_product($1)", [videoId]);
       },
     );
     await t.test(
@@ -584,7 +698,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
                 subject: "Invitation",
                 html: "<p>Invitation</p>",
                 text: "Invitation",
-                attachments: [],
+                attachments: cardFiles(),
               },
             };
           },
@@ -631,7 +745,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
                 subject: "Invitation",
                 html: "<p>Original rendered wording</p>",
                 text: "Original rendered wording",
-                attachments: [],
+                attachments: cardFiles(),
               },
             };
           },
@@ -705,7 +819,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
             subject: "Invitation",
             html: "<p>Invitation</p>",
             text: "Invitation",
-            attachments: [],
+            attachments: cardFiles(),
           },
         });
         const wrong = await order();
@@ -773,7 +887,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
                 subject: "Invitation",
                 html: "",
                 text: "Invitation",
-                attachments: [],
+                attachments: cardFiles(),
               },
             };
           },
@@ -816,7 +930,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
                     subject: "Invitation",
                     html: "",
                     text: "Invitation",
-                    attachments: [],
+                    attachments: cardFiles(),
                   },
                 };
               },
@@ -882,7 +996,7 @@ test("transactional delivery outbox, lease fencing and ambiguous-send recovery",
                     subject: "Invitation",
                     html: "",
                     text: "Invitation",
-                    attachments: [],
+                    attachments: cardFiles(),
                   },
                 };
               },

@@ -22,6 +22,20 @@ export const deliveryHeld = `EXISTS (
     (bool_or(v.reason='cancellation') OR sum(v.amount)>=CASE WHEN v.item_id IS NULL THEN parent.amount ELSE f.amount END)
 )`;
 
+// Resolve the purchased catalogue type independently of the requested renderer.
+// Check the same identity again when the lease transitions to sending. Do not
+// substitute a different publication or use current marketing names as IDs.
+export const deliveryProduct = `
+  JOIN products dp ON dp.legacy_design_id=i.product_id
+    AND i.snapshot->>'design'=dp.legacy_design_id::text
+    AND (i.snapshot->>'catalogProductId' IS NULL OR i.snapshot->>'catalogProductId'=dp.id::text)
+  JOIN product_types dt ON dt.id=dp.type_id AND (
+    (dt.code='digital-e-invitation' AND i.snapshot->>'origin' IN ('basic','studio')
+      AND dp.video_publication_id IS NULL AND i.snapshot->>'videoId' IS NULL)
+    OR (dt.code='video-invitation' AND i.snapshot->>'origin'='video'
+      AND i.snapshot->>'videoId'=dp.video_publication_id::text)
+  )`;
+
 // Bind the same mode, account, billing address and settled payment at every
 // boundary. A staging worker can never claim a live job (or vice versa).
 export function deliveryEligibility(recipient: "$2" | "$3" | "$5") {
@@ -112,6 +126,7 @@ export async function beginDeliverySend(
     const result = await client.query(
       `UPDATE delivery_jobs j SET state='sending',payload_sha256=$3,updated_at=now()
        FROM order_items i JOIN orders o ON o.id=i.order_id
+       ${deliveryProduct}
        WHERE ${deliveryEligibility("$5")} AND j.id=$1 AND j.lease_token=$2 AND j.state='leased'
          AND j.lease_until>now() AND i.id=j.order_item_id AND i.order_id=$4 AND NOT ${deliveryHeld} AND NOT ${itemFullyRefunded}`,
       [

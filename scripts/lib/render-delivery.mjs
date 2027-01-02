@@ -245,11 +245,12 @@ html,body{margin:0;padding:0;background:white}*{box-sizing:border-box}.studio-ca
       const capture = await tab
         .locator(".studio-card")
         .screenshot({ type: "png", animations: "disabled", scale: "device" });
-      const png = await sharp(capture)
-        .removeAlpha()
-        .png({ compressionLevel: 9, adaptiveFiltering: true })
+      // Scan the exact JPEG that will be attached and embedded in the PDF.
+      const jpeg = await sharp(capture)
+        .flatten({ background: "#fff" })
+        .jpeg({ quality: 95, chromaSubsampling: "4:4:4" })
         .toBuffer();
-      const meta = await sharp(png).metadata();
+      const meta = await sharp(jpeg).metadata();
       for (const qr of page.layers.filter((l) => l.qr && !l.hidden)) {
         const scale = meta.width / page.width,
           radians = (qr.rotation * Math.PI) / 180;
@@ -273,7 +274,7 @@ html,body{margin:0;padding:0;background:white}*{box-sizing:border-box}.studio-ca
         const height = Math.min(meta.height - top, Math.ceil(h + 40));
         if (width <= 0 || height <= 0)
           throw new Error("A venue QR code is outside its page.");
-        const { data, info } = await sharp(png)
+        const { data, info } = await sharp(jpeg)
           .extract({ left, top, width, height })
           .ensureAlpha()
           .raw()
@@ -291,7 +292,7 @@ html,body{margin:0;padding:0;background:white}*{box-sizing:border-box}.studio-ca
       }
       results.push({
         pageId: page.pageId,
-        png,
+        jpeg,
         width: meta.width,
         height: meta.height,
       });

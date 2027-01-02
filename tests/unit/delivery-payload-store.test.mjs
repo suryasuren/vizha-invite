@@ -1,3 +1,4 @@
+import { verifyDeliveryFiles } from "../../src/server/delivery/verify-files.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -152,4 +153,90 @@ test("private payload storage requires explicit configuration and bounded messag
     Object.assign(value.message, change);
     assert.throws(() => validateDeliveryPayload(value));
   }
+});
+
+test("stored deliveries reject mixed products and incomplete JPEG/PDF sets", () => {
+  const jpeg = {
+    filename: "invite.jpg",
+    content_type: "image/jpeg",
+    content: "AAAA",
+  };
+  const pdf = {
+    filename: "invite.pdf",
+    content_type: "application/pdf",
+    content: "AAAA",
+  };
+  const video = {
+    filename: "invite.mp4",
+    content_type: "video/mp4",
+    content: "AAAA",
+  };
+  const check = (attachments) => {
+    const value = payload();
+    value.message.attachments = attachments;
+    validateDeliveryPayload(value);
+  };
+  for (const files of [
+    [jpeg],
+    [pdf],
+    [jpeg, pdf, video],
+    [video, jpeg],
+    [jpeg, { ...pdf, content_type: "image/jpeg" }],
+  ]) {
+    assert.throws(() => check(files));
+  }
+  assert.doesNotThrow(() => check([jpeg, pdf]));
+  assert.doesNotThrow(() => check([video]));
+});
+
+test("the catalogue type controls attachments on initial send and retry", () => {
+  const card = "digital-e-invitation",
+    video = "video-invitation";
+  const mp4 = {
+    filename: "temple-1080p.mp4",
+    content_type: "video/mp4",
+    content: Buffer.concat([
+      Buffer.alloc(4),
+      Buffer.from("ftyp"),
+      Buffer.alloc(32),
+    ]).toString("base64"),
+  };
+  const jpg = {
+    filename: "page.jpg",
+    content_type: "image/jpeg",
+    content: "/9j/2Q==",
+  };
+  const pdf = {
+    filename: "all.pdf",
+    content_type: "application/pdf",
+    content: Buffer.from("%PDF-1.3").toString("base64"),
+  };
+  const check = (format, attachments) =>
+    verifyDeliveryFiles(format, { attachments, text: "", html: "" }, "test");
+  assert.doesNotThrow(() => check(card, [jpg, pdf]));
+  assert.doesNotThrow(() => check(video, [mp4]));
+  for (const wrong of [
+    [mp4],
+    [jpg],
+    [pdf],
+    [mp4, pdf],
+    [],
+    [{ ...jpg, content: mp4.content }, pdf],
+  ]) {
+    assert.throws(() => check(card, wrong));
+  }
+  for (const wrong of [
+    [jpg, pdf],
+    [mp4, jpg],
+    [],
+    [{ ...mp4, content: jpg.content }],
+  ]) {
+    assert.throws(() => check(video, wrong));
+  }
+  assert.throws(() => check("other", [mp4]));
+  const path = "/downloads/invitations/test/";
+  const link = { text: path, html: path, attachments: [] };
+  assert.doesNotThrow(() => verifyDeliveryFiles(card, link, "test"));
+  assert.throws(() => verifyDeliveryFiles(card, link, "other"));
+  assert.throws(() => verifyDeliveryFiles(video, link, "test"));
 });

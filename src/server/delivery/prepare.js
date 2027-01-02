@@ -1,3 +1,5 @@
+import PDFDocument from "pdfkit";
+import sharp from "sharp";
 import { createHash } from "node:crypto";
 import initializeDocument from "../../features/studio/controller/studio-document.js";
 import {
@@ -52,6 +54,33 @@ export function orderedPages(doc) {
   );
 }
 
+async function invitationPDF(pages) {
+  // Embed each final JPEG without re-encoding. Stable metadata keeps retries
+  // byte-identical when an archive was uploaded before a worker interruption.
+  const doc = new PDFDocument({
+    autoFirstPage: false,
+    info: {
+      Title: "Invitation",
+      Author: "Vizha Invites",
+      CreationDate: new Date(0),
+    },
+  });
+  const chunks = [];
+  const finished = new Promise((resolve, reject) => {
+    doc.on("data", (chunk) => chunks.push(chunk));
+    doc.once("error", reject);
+    doc.once("end", () => resolve(Buffer.concat(chunks)));
+  });
+  for (const page of pages) {
+    const width = (page.width * 72) / 300;
+    const height = (page.height * 72) / 300;
+    doc.addPage({ size: [width, height], margin: 0 });
+    doc.image(page.jpeg, 0, 0, { width, height });
+  }
+  doc.end();
+  return finished;
+}
+
 export async function prepareInvitationDelivery({
   order,
   item,
@@ -64,6 +93,10 @@ export async function prepareInvitationDelivery({
   if (
     !order.id ||
     !item.id ||
+    !["basic", "studio"].includes(item.origin) ||
+    item.videoId != null ||
+    product.videoId != null ||
+    !["digital-e-invitation", "digital"].includes(product.format) ||
     !order.customer?.name ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.customer.email)
   )
@@ -73,45 +106,69 @@ export async function prepareInvitationDelivery({
   const doc = resolveDeliveryDocument(item, product);
   const sourcePages = orderedPages(doc);
   const rendered = await render(doc, { basic: item.origin === "basic" });
-  if (rendered.length !== sourcePages.length)
+  if (
+    !rendered.length ||
+    rendered.length > 12 ||
+    rendered.length !== sourcePages.length
+  )
     throw new Error("Not all invitation pages were rendered.");
   const slug =
     product.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || "invitation";
-  const pages = rendered.map((page, i) => {
-    const bytes = Buffer.from(page.png);
+      .replace(/^-|-$/g, "")
+      .slice(0, 150) || "invitation";
+  const pages = [];
+  for (const [i, page] of rendered.entries()) {
+    const { jpeg, width, height } = page;
     if (
-      bytes.length < 24 ||
-      bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
-      bytes.toString("ascii", 12, 16) !== "IHDR"
+      !Buffer.isBuffer(jpeg) ||
+      jpeg.length < 4 ||
+      jpeg.readUInt16BE(0) !== 0xffd8 ||
+      jpeg.readUInt16BE(jpeg.length - 2) !== 0xffd9
     )
-      throw new Error(`Page ${i + 1} is not a PNG image.`);
-    const width = bytes.readUInt32BE(16),
-      height = bytes.readUInt32BE(20);
+      throw new Error(`Page ${i + 1} is not a JPEG image.`);
+    const meta = await sharp(jpeg).metadata();
     if (
       page.pageId !== sourcePages[i].pageId ||
-      width !== page.width ||
-      height !== page.height ||
+      meta.format !== "jpeg" ||
+      meta.width !== width ||
+      meta.height !== height ||
       width < sourcePages[i].width ||
       height < sourcePages[i].height
     )
       throw new Error(
         `Page ${i + 1} is missing, out of order or below original resolution.`,
       );
-    return {
-      filename: `${slug}-page-${String(i + 1).padStart(2, "0")}.png`,
+    pages.push({
+      filename: `${slug}-page-${String(i + 1).padStart(2, "0")}.jpg`,
       width,
       height,
-      content: bytes.toString("base64"),
-    };
-  });
+      jpeg,
+    });
+  }
+  const pdf = await invitationPDF(pages);
+  const pdfFilename = `${slug}.pdf`;
+  const files = [
+    ...pages.map(({ filename, width, height, jpeg }) => ({
+      filename,
+      width,
+      height,
+      content: jpeg.toString("base64"),
+      content_type: "image/jpeg",
+    })),
+    {
+      filename: pdfFilename,
+      content: pdf.toString("base64"),
+      content_type: "application/pdf",
+    },
+  ];
   const attached =
-    pages.reduce((sum, p) => sum + p.content.length, 0) < attachmentBudget;
+    files.reduce((sum, file) => sum + file.content.length, 0) <=
+    attachmentBudget;
   let downloadExpiresAt;
   if (!attached && !downloadURL && publishDownload) {
-    const published = await publishDownload(pages);
+    const published = await publishDownload(files);
     downloadURL = published.url;
     downloadExpiresAt = published.expiresAt;
   }
@@ -124,6 +181,7 @@ export async function prepareInvitationDelivery({
     orderNumber: order.number || order.id,
     invitationName: product.name,
     pages,
+    pdfFilename,
     siteURL,
     downloadURL,
     downloadExpiresAt,
@@ -135,6 +193,7 @@ export async function prepareInvitationDelivery({
   return {
     key: `invitation/${key}`,
     itemId: item.id,
+    pdfFilename,
     pages: pages.map(({ filename, width, height }) => ({
       filename,
       width,
@@ -144,10 +203,10 @@ export async function prepareInvitationDelivery({
       to: order.customer.email,
       ...email,
       attachments: attached
-        ? pages.map(({ filename, content }) => ({
+        ? files.map(({ filename, content, content_type }) => ({
             filename,
             content,
-            content_type: "image/png",
+            content_type,
           }))
         : [],
     },

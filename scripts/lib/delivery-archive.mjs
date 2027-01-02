@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import sharp from "sharp";
 import yazl from "yazl";
 import { archiveLimit } from "../../src/server/delivery/archive-config.js";
 
@@ -17,26 +18,35 @@ export const maximumArchiveBytes = archiveLimit;
 
 export async function withDeliveryArchive(
   pages,
-  useArchive,
+  consumeArchive,
   { signal, temporaryRoot = tmpdir() } = {},
 ) {
   signal?.throwIfAborted();
-  if (!Array.isArray(pages) || !pages.length || pages.length > 12)
+  if (!Array.isArray(pages) || !pages.length)
     throw Error("Invalid delivery page count.");
+  const withPDF = pages.at(-1)?.filename?.endsWith(".pdf");
+  const count = pages.length - (withPDF ? 1 : 0);
+  if (count < 1 || count > 12) throw Error("Invalid delivery page count.");
   const names = new Set();
+  const decoded = [];
   let total = 0;
-  const decoded = pages.map((page) => {
+  for (const [index, page] of pages.entries()) {
+    signal?.throwIfAborted();
+    const pdf = index === count;
+    const ext = pdf ? ".pdf" : withPDF ? ".jpg" : ".png";
     if (
-      !/^[a-zA-Z0-9_-]{1,160}\.png$/.test(page.filename || "") ||
+      !/^[a-zA-Z0-9_-]{1,160}\.(png|jpg|pdf)$/.test(page.filename || "") ||
+      !page.filename.endsWith(ext) ||
       names.has(page.filename) ||
       typeof page.content !== "string" ||
       page.content.length > Math.ceil(maximumArchiveBytes / 3) * 4 ||
-      !Number.isSafeInteger(page.width) ||
-      !Number.isSafeInteger(page.height) ||
-      page.width < 1 ||
-      page.height < 1 ||
-      page.width > 2400 ||
-      page.height > 3200
+      (!pdf &&
+        (!Number.isSafeInteger(page.width) ||
+          !Number.isSafeInteger(page.height) ||
+          page.width < 1 ||
+          page.height < 1 ||
+          page.width > 2400 ||
+          page.height > 3200))
     )
       throw Error("Invalid delivery archive page.");
     names.add(page.filename);
@@ -44,16 +54,26 @@ export async function withDeliveryArchive(
     total += bytes.length;
     if (
       bytes.toString("base64") !== page.content ||
-      bytes.length < 24 ||
-      bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
-      bytes.toString("ascii", 12, 16) !== "IHDR" ||
-      bytes.readUInt32BE(16) !== page.width ||
-      bytes.readUInt32BE(20) !== page.height ||
       total > maximumArchiveBytes
     )
       throw Error("Invalid delivery archive content.");
-    return { filename: page.filename, bytes };
-  });
+    if (pdf) {
+      if (
+        bytes.toString("ascii", 0, 5) !== "%PDF-" ||
+        !bytes.subarray(-16).toString("ascii").trimEnd().endsWith("%%EOF")
+      )
+        throw Error("Invalid delivery archive PDF.");
+    } else {
+      const meta = await sharp(bytes).metadata();
+      if (
+        meta.format !== (withPDF ? "jpeg" : "png") ||
+        meta.width !== page.width ||
+        meta.height !== page.height
+      )
+        throw Error("Invalid delivery archive content.");
+    }
+    decoded.push({ filename: page.filename, bytes });
+  }
   const key = randomBytes(32),
     nonce = randomBytes(12);
   const aad = Buffer.from("vizha-private-delivery-archive-v1");
@@ -130,12 +150,13 @@ export async function withDeliveryArchive(
       });
       return reader;
     };
-    return await useArchive({
+    return await consumeArchive({
       open,
       bytes: length,
       sha256: sha256.digest("hex"),
       contentMD5: md5.digest("base64"),
-      pages: pages.length,
+      pages: count,
+      format: withPDF ? "jpeg-pdf-zip-v2" : "png-zip-v1",
     });
   } finally {
     active = false;

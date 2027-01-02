@@ -3,6 +3,7 @@ import { databaseCatalogue } from "../lib/database-catalogue.mjs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { prepareInvitationDelivery } from "../../src/server/delivery/prepare.js";
+import { verifyDeliveryFiles } from "../../src/server/delivery/verify-files.js";
 import { createResendSender } from "../../src/server/delivery/resend.js";
 import {
   configuredSiteURL,
@@ -63,6 +64,7 @@ try {
             templateDocument: product.templateDocument,
           }),
       });
+      verifyDeliveryFiles("digital-e-invitation", delivery.message, item.id);
       delivery.message.subject = `[Test invitation] ${delivery.message.subject}`;
       const result = dryRun
         ? await send(delivery.message, delivery.key)

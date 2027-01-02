@@ -110,11 +110,12 @@ if (!args.length) {
             payloads,
             prepare: async (task, signal) => {
               signal.throwIfAborted();
-              if (task.item.origin === "video") {
+              if (task.product.format === "video-invitation") {
                 if (!videoStore)
                   throw new Error("Video storage is not configured.");
                 const prepared = await prepareVideoDelivery({
                   ...task,
+                  siteURL: settings.siteURL,
                   render: (
                     id: string,
                     values: Record<string, string>,

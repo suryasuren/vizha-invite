@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import assert from "node:assert/strict";
 import { generatedTestDatabase } from "../../scripts/testing/isolated-test-database.ts";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
@@ -95,12 +96,22 @@ try {
       assert.equal(url, "https://api.resend.com/emails");
       const body = JSON.parse(init.body);
       assert.deepEqual(body.to, [recipient]);
-      assert.equal(body.attachments.length, 2);
-      for (const attachment of body.attachments) {
+      assert.deepEqual(
+        body.attachments.map((file) => file.content_type),
+        ["image/jpeg", "image/jpeg", "application/pdf"],
+      );
+      const pdf = Buffer.from(body.attachments[2].content, "base64");
+      assert.equal(pdf.toString("ascii", 0, 5), "%PDF-");
+      assert(pdf.includes(Buffer.from("/Count 2")));
+      let previous = -1;
+      for (const attachment of body.attachments.slice(0, 2)) {
         const bytes = Buffer.from(attachment.content, "base64");
-        assert.equal(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
-        assert(bytes.readUInt32BE(16) >= document.width);
-        assert(bytes.readUInt32BE(20) >= document.height);
+        const meta = await sharp(bytes).metadata();
+        assert.equal(meta.format, "jpeg");
+        assert(meta.width >= document.width && meta.height >= document.height);
+        const position = pdf.indexOf(bytes);
+        assert(position > previous);
+        previous = position;
       }
       captured.push({
         key: init.headers["Idempotency-Key"],
@@ -131,7 +142,7 @@ try {
       result.jobId,
     );
     assert.equal(durable.message.to, recipient);
-    assert.equal(durable.message.attachments.length, 2);
+    assert.equal(durable.message.attachments.length, 3);
     const row = (
       await pool.query(
         "SELECT state,payload_sha256 FROM delivery_jobs WHERE id=$1",
@@ -159,6 +170,7 @@ try {
     status: "PASS",
     invitations: 3,
     originalResolutionPages: 6,
+    combinedPDFs: 3,
     privatePayloadsReopened: 3,
     duplicateSends: 0,
     provider: "captured; no email sent",

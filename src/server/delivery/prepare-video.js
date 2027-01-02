@@ -1,11 +1,22 @@
 import { createHash } from "node:crypto";
+import { videoInvitationEmail } from "./email.js";
 import { attachmentBudget } from "./config.js";
 
-export async function prepareVideoDelivery({ order, item, product, render }) {
+export async function prepareVideoDelivery({
+  order,
+  item,
+  product,
+  render,
+  siteURL = "https://vizhainvites.com",
+}) {
   if (
     !order?.id ||
     !item?.id ||
     item.origin !== "video" ||
+    typeof item.videoId !== "string" ||
+    !item.videoId.trim() ||
+    product?.format !== "video-invitation" ||
+    product.videoId !== item.videoId ||
     Number(product?.id) !== Number(item.design) ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.customer?.email || "") ||
     !order.customer?.name?.trim()
@@ -34,28 +45,16 @@ export async function prepareVideoDelivery({ order, item, product, render }) {
       .replace(/^-|-$/g, "")
       .slice(0, 150) || "invitation";
   const filename = `${slug}-1080p.mp4`;
-  const safeName = order.customer.name
-    .replace(/[\r\n]/g, " ")
-    .trim()
-    .slice(0, 120);
-  const orderNumber = String(order.number || order.id).replace(/[\r\n]/g, "");
-  const escapeHTML = (text) =>
-    text.replace(
-      /[&<>"']/g,
-      (character) =>
-        ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;",
-        })[character],
-    );
   const message = {
     to: order.customer.email,
-    subject: `Your video invitation · Order ${orderNumber}`,
-    text: `Hello ${safeName},\n\nYour personalized 1080p video invitation is attached to this email.\n\nOrder ${orderNumber}\n${product.name}\n\nVizha Invites`,
-    html: `<p>Hello ${escapeHTML(safeName)},</p><p>Your personalized 1080p video invitation is attached to this email.</p><p>Order ${escapeHTML(orderNumber)}<br>${escapeHTML(product.name)}</p><p>Vizha Invites</p>`,
+    ...videoInvitationEmail({
+      customerName: order.customer.name,
+      orderNumber: order.number || order.id,
+      invitationName: product.name,
+      siteURL,
+      filename,
+      bytes: bytes.length,
+    }),
     attachments: [
       {
         filename,

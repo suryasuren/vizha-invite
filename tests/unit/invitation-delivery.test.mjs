@@ -10,10 +10,11 @@ import {
 } from "../../src/server/delivery/prepare.js";
 import { importedContent } from "../../src/features/personalization/imported-template.js";
 
-import { product } from "../fixtures/imported-product.mjs";
+import { product as fixture } from "../fixtures/imported-product.mjs";
 import { randomBytes, createHash } from "node:crypto";
 import { publishDeliveryDownload } from "../../scripts/lib/publish-delivery.mjs";
 import { spawnSync } from "node:child_process";
+const product = { ...fixture, format: "digital-e-invitation" };
 const item = () => ({
   id: "cart-one",
   design: 1,
@@ -28,29 +29,42 @@ const order = () => ({
   items: [item()],
 });
 const siteURL = "https://vizhainvites.com/";
-const png = await sharp({
+const jpeg = await sharp({
   create: { width: 1440, height: 1920, channels: 3, background: "white" },
 })
-  .png()
+  .jpeg({ quality: 95, chromaSubsampling: "4:4:4" })
   .toBuffer();
 const render = async (doc) =>
   orderedPages(doc).map((p) => ({
     pageId: p.pageId,
     width: 1440,
     height: 1920,
-    png,
+    jpeg,
   }));
 const prepare = (o, i) =>
   prepareInvitationDelivery({ order: o, item: i, product, render, siteURL });
 
-test("one invitation email includes every page as an ordered PNG attachment", async () => {
+test("one e-invitation delivers ordered JPEGs and a combined PDF only", async () => {
   const delivery = await prepare(order(), item());
-  assert.equal(delivery.message.attachments.length, 2);
+  assert.equal(delivery.message.attachments.length, 3);
   assert.deepEqual(
     delivery.pages.map((p) => p.filename),
-    ["silk-temple-page-01.png", "silk-temple-page-02.png"],
+    ["silk-temple-page-01.jpg", "silk-temple-page-02.jpg"],
   );
-  assert(delivery.message.html.includes("2 pages"));
+  const files = delivery.message.attachments;
+  assert.deepEqual(
+    files.map((file) => file.content_type),
+    ["image/jpeg", "image/jpeg", "application/pdf"],
+  );
+  assert.equal(files[2].filename, "silk-temple.pdf");
+  const pdf = Buffer.from(files[2].content, "base64");
+  assert.ok(pdf.toString("ascii", 0, 5) === "%PDF-");
+  assert.ok(pdf.includes(Buffer.from("/Count 2")));
+  assert.ok(pdf.includes(jpeg));
+  assert.deepEqual((await prepare(order(), item())).message, delivery.message);
+  assert.match(delivery.message.html, /2 pages · JPEG \+ PDF/);
+  assert.doesNotMatch(delivery.message.text, /PNG|MP4/);
+  assert.ok(delivery.message.text.includes(files[2].filename));
   assert(!delivery.message.html.includes("Download your invitation"));
   assert.equal(delivery.message.to, "owner@example.com");
 });
@@ -90,6 +104,13 @@ test("delivery retains personalized text and studio edits, regardless of the sel
   assert.equal(sorted[2].pageId, "third-page");
 });
 
+test("video items cannot enter the e-invitation renderer", async () => {
+  await assert.rejects(
+    prepare(order(), { ...item(), origin: "video" }),
+    /incomplete/,
+  );
+});
+
 test("missing, reordered, invalid, or low-resolution rendered pages stop sending", async () => {
   const options = { order: order(), item: item(), product, siteURL };
   await assert.rejects(
@@ -107,9 +128,9 @@ test("missing, reordered, invalid, or low-resolution rendered pages stop sending
     prepareInvitationDelivery({
       ...options,
       render: async (doc) =>
-        (await render(doc)).map((p) => ({ ...p, png: Buffer.from("broken") })),
+        (await render(doc)).map((p) => ({ ...p, jpeg: Buffer.from("broken") })),
     }),
-    /not a PNG/,
+    /not a JPEG/,
   );
   await assert.rejects(
     prepareInvitationDelivery({
@@ -130,9 +151,14 @@ test("missing, reordered, invalid, or low-resolution rendered pages stop sending
 });
 
 test("large files require download storage instead of dropping pages", async () => {
-  const huge = Buffer.concat([png, Buffer.alloc(8 * 1024 * 1024)]);
+  // The JPEGs fit individually but the combined message with its PDF does not.
+  const huge = await sharp(randomBytes(1440 * 1920 * 3), {
+    raw: { width: 1440, height: 1920, channels: 3 },
+  })
+    .jpeg({ quality: 95, chromaSubsampling: "4:4:4" })
+    .toBuffer();
   const renderLarge = async (doc) =>
-    (await render(doc)).map((p) => ({ ...p, png: huge }));
+    (await render(doc)).map((p) => ({ ...p, jpeg: huge }));
   const options = {
     order: order(),
     item: item(),
@@ -158,7 +184,7 @@ test("email escapes customer content and rejects unsafe download links", () => {
     customerName: '<img src=x onerror="bad">',
     orderNumber: "123",
     invitationName: "<script>bad</script>",
-    pages: [{ filename: "page-01.png", width: 1440, height: 1920 }],
+    pages: [{ filename: "page-01.jpg", width: 1440, height: 1920 }],
     siteURL,
   };
   const email = invitationEmail(options);
@@ -170,11 +196,11 @@ test("email escapes customer content and rejects unsafe download links", () => {
   );
 });
 
-test("an oversized real two-page PNG delivery is published without changing any image byte", async () => {
+test("the oversized ZIP includes every original JPEG and one PDF", async () => {
   const image = await sharp(randomBytes(1440 * 1920 * 3), {
     raw: { width: 1440, height: 1920, channels: 3 },
   })
-    .png()
+    .jpeg({ quality: 95, chromaSubsampling: "4:4:4" })
     .toBuffer();
   const purchased = { ...item(), id: "12345678-1234-1234-1234-123456789012" };
   let published = 0;
@@ -183,6 +209,8 @@ test("an oversized real two-page PNG delivery is published without changing any 
       published++;
       assert.equal(id, purchased.id);
       assert.match(fingerprint, /^[a-f0-9]{64}$/);
+      assert.equal(archive.pages, 2);
+      assert.equal(archive.format, "jpeg-pdf-zip-v2");
       const chunks = [];
       for await (const chunk of archive.open()) chunks.push(chunk);
       const zip = Buffer.concat(chunks);
@@ -195,7 +223,10 @@ test("an oversized real two-page PNG delivery is published without changing any 
             "import sys,io,zipfile,json,hashlib",
             "z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))",
             "assert z.testzip() is None",
-            "print(json.dumps([hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()]))",
+            "assert z.namelist() == ['silk-temple-page-01.jpg','silk-temple-page-02.jpg','silk-temple.pdf']",
+            "pdf=z.read('silk-temple.pdf')",
+            "assert pdf.startswith(b'%PDF-') and z.read('silk-temple-page-01.jpg') in pdf",
+            "print(json.dumps([hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()[:2]]))",
           ].join("\n"),
         ],
         { input: zip, encoding: "utf8" },
@@ -212,7 +243,7 @@ test("an oversized real two-page PNG delivery is published without changing any 
     product,
     siteURL,
     render: async (doc) =>
-      (await render(doc)).map((p) => ({ ...p, png: image })),
+      (await render(doc)).map((p) => ({ ...p, jpeg: image })),
     publishDownload: (pages) =>
       publishDeliveryDownload({
         itemId: purchased.id,
@@ -242,7 +273,7 @@ test("an oversized real two-page PNG delivery is published without changing any 
       product,
       siteURL,
       render: async (doc) =>
-        (await render(doc)).map((p) => ({ ...p, png: image })),
+        (await render(doc)).map((p) => ({ ...p, jpeg: image })),
       publishDownload: (pages) =>
         publishDeliveryDownload({
           itemId: purchased.id,

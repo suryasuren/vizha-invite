@@ -72,7 +72,7 @@ export function privateDeliveryStore(
       !object ||
       !m ||
       m["item-id"] !== id ||
-      m.format !== "png-zip-v1" ||
+      !["png-zip-v1", "jpeg-pdf-zip-v2"].includes(m.format) ||
       !digest.test(m.sha256 || "") ||
       !digest.test(m["source-sha256"] || "") ||
       !Number.isSafeInteger(object.ContentLength) ||
@@ -92,6 +92,9 @@ export function privateDeliveryStore(
     async publish(id, archive, sourceSHA256, signal) {
       const key = keyFor(id);
       if (
+        !["png-zip-v1", "jpeg-pdf-zip-v2"].includes(
+          archive.format ?? "png-zip-v1",
+        ) ||
         !digest.test(sourceSHA256) ||
         !digest.test(archive.sha256) ||
         !/^[A-Za-z0-9+/]{22}==$/.test(archive.contentMD5 || "") ||
@@ -122,7 +125,7 @@ export function privateDeliveryStore(
               ContentDisposition: `attachment; filename="invitation-${id}.zip"`,
               IfNoneMatch: "*",
               Metadata: {
-                format: "png-zip-v1",
+                format: archive.format ?? "png-zip-v1",
                 "item-id": id,
                 sha256: archive.sha256,
                 "source-sha256": sourceSHA256,
@@ -150,6 +153,7 @@ export function privateDeliveryStore(
       )
         throw Error("The uploaded invitation archive could not be verified.");
       if (
+        object.Metadata.format !== (archive.format ?? "png-zip-v1") ||
         object.Metadata["source-sha256"] !== sourceSHA256 ||
         Number(object.Metadata.pages) !== archive.pages
       )

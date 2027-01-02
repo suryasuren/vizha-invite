@@ -262,3 +262,15 @@ test("download-key monitoring warns before expiry without retaining credentials"
     false,
   );
 });
+
+test("JPEG and PDF archives preserve their format and page count on retry", async () => {
+  const f = fixture();
+  const files = { ...archive, format: "jpeg-pdf-zip-v2" };
+  await f.store.publish(id, files, source);
+  await f.store.publish(id, files, source);
+  assert.equal(f.writes.length, 1);
+  assert.equal(f.object.Metadata.format, files.format);
+  assert.equal(f.object.Metadata.pages, "2");
+  assert.ok(await f.store.download(id));
+  await assert.rejects(f.store.publish(id, archive, source), /different pages/);
+});

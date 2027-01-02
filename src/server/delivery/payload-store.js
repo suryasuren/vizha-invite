@@ -4,6 +4,13 @@ import { join } from "node:path";
 import { postgresStore } from "../storage/blobs.js";
 import { attachmentBudget, mailbox } from "./config.js";
 
+// Existing encrypted jobs may still contain PNGs. Preserve their retry bytes.
+const attachmentTypes = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  pdf: "application/pdf",
+  mp4: "video/mp4",
+};
 const payloadLimit = attachmentBudget + 2 * 1024 * 1024;
 const identifier =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,17 +36,13 @@ export function validateDeliveryPayload(value) {
   let attachmentBytes = 0;
   const names = new Set();
   for (const file of message.attachments) {
-    const image =
-      typeof file?.filename === "string" && file.filename.endsWith(".png");
-    const video =
-      typeof file?.filename === "string" && file.filename.endsWith(".mp4");
+    const ext =
+      typeof file?.filename === "string" &&
+      /^[a-zA-Z0-9_-]{1,160}\.(png|jpg|pdf|mp4)$/.exec(file.filename)?.[1];
     if (
-      !file ||
-      typeof file.filename !== "string" ||
-      !/^[a-zA-Z0-9_-]{1,160}\.(?:png|mp4)$/.test(file.filename) ||
+      !ext ||
       names.has(file.filename) ||
-      (image && file.content_type !== "image/png") ||
-      (video && file.content_type !== "video/mp4") ||
+      file.content_type !== attachmentTypes[ext] ||
       typeof file.content !== "string" ||
       !file.content ||
       file.content.length % 4 !== 0 ||
@@ -51,6 +54,27 @@ export function validateDeliveryPayload(value) {
     if (attachmentBytes > attachmentBudget)
       throw Error("Prepared delivery exceeds attachment budget.");
   }
+  const files = message.attachments;
+  if (
+    files.some(
+      (file) =>
+        file.content_type === "image/jpeg" ||
+        file.content_type === "application/pdf",
+    )
+  ) {
+    if (
+      files.length < 2 ||
+      files.length > 13 ||
+      files.at(-1).content_type !== "application/pdf" ||
+      files.slice(0, -1).some((file) => file.content_type !== "image/jpeg")
+    )
+      throw Error("Incomplete e-invitation attachment set.");
+  }
+  if (
+    files.length > 1 &&
+    files.some((file) => file.content_type === "video/mp4")
+  )
+    throw Error("A video delivery requires a single MP4.");
   const bytes = Buffer.from(JSON.stringify(value));
   if (bytes.length > payloadLimit)
     throw Error("Prepared delivery exceeds storage budget.");
