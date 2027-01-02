@@ -17,6 +17,8 @@ Workspace owners can open **Orders** at `/admin/orders/`. The list shows ten ord
 
 The read-only `POST /api/admin/orders/` endpoint keeps customer searches out of URLs. It validates the owner session and origin for every request. It returns counts and up to ten orders from the same database snapshot, without invitation wording or artwork. No changes to orders, payments or delivery jobs are available here.
 
+Archived orders are excluded from both Admin Orders and customer history, including searches, totals and recent orders. The private `order-history-archive` store maps internal order IDs to a batch ID. To restore a batch, remove only its archive markers in the same environment. Payments, invoices, refunds and delivery jobs remain intact.
+
 ### Email delivery confirmation
 
 1. Deploy the web app with the delivery endpoint. In [Resend Webhooks](https://resend.com/webhooks), add the public HTTPS endpoint for the matching sending environment. For staging use `https://staging.vizhainvites.com/api/delivery/webhook/` including the trailing slash.

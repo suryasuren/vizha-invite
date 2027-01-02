@@ -5,6 +5,7 @@ import { requireAdmin } from "./authorization";
 import { BackendError } from "../environment";
 import { apiError, readJSON, requireOrigin } from "../http";
 import { limitOperation } from "../request-limits";
+import { visibleInOrderHistory } from "../commerce/order-history";
 import { deliveryOutcomeJoin } from "../delivery/outcomes";
 import { contractJSON } from "../api/contracts.js";
 
@@ -44,7 +45,7 @@ export async function listOrders(
         bit_or(${itemKind}) AS kinds
       FROM orders o LEFT JOIN order_items i ON i.order_id=o.id
       WHERE ($1='all' OR o.status=$1) AND ($2='all' OR o.mode=$2)
-        AND o.created_at<=now()
+        AND o.created_at<=now() AND ${visibleInOrderHistory}
         AND ($3='' OR strpos(lower(concat_ws(' ',o.provider_order_id,o.receipt,
           o.billing_snapshot->>'name',o.billing_snapshot->>'email',o.billing_snapshot->>'phone')),lower($3))>0
           OR o.id IN (SELECT order_id FROM payments WHERE strpos(lower(provider_payment_id),lower($3))>0)

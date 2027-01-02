@@ -7,6 +7,7 @@ import type { Pool } from "pg";
 import { transaction } from "../database/pool";
 import { stagingDeliveryRecipient } from "../delivery/staging";
 import { BackendError, type BackendConfig } from "../environment";
+import { visibleInOrderHistory } from "./order-history";
 import { recordFinancials } from "./financials";
 import { deliveryOutcomeJoin } from "../delivery/outcomes";
 import { syncDeliveryJobs } from "../delivery/jobs";
@@ -312,7 +313,8 @@ export async function purchaseHistory(
   const { rows } = await pool.query(
     `WITH matches AS (
       SELECT o.id, o.created_at, o.status FROM orders o
-      WHERE o.user_id=$1 AND ($3='' OR strpos(lower(o.provider_order_id),lower($3))>0
+      WHERE o.user_id=$1 AND ${visibleInOrderHistory}
+        AND ($3='' OR strpos(lower(o.provider_order_id),lower($3))>0
         OR EXISTS (SELECT 1 FROM order_items i WHERE i.order_id=o.id
           AND strpos(lower(i.product_name),lower($3))>0))
     ), totals AS (

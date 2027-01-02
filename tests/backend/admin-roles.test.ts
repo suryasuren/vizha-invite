@@ -13,6 +13,7 @@ import {
   sendAdminInvitation,
 } from "../../src/server/admin/roles";
 import { requireAdmin } from "../../src/server/admin/authorization";
+import { purchaseHistory } from "../../src/server/commerce/orders";
 import { searchOrders } from "../../src/server/admin/orders";
 import { handleDeliveryWebhook } from "../../src/server/delivery/webhook";
 import {
@@ -506,4 +507,29 @@ async function checkOrders(boss: string, member: string) {
     assert.equal((await get({ q })).counts.all, 1);
   assert.equal((await get({ q: "silk & gold" })).counts.video, 1);
   assert.equal((await get({ q: "%_" })).counts.all, 0);
+
+  // Archive the mixed order. Every filter and page must use the same visibility.
+  const q = first.orders[0].orderId;
+  const batch = randomUUID();
+  await pool.query(
+    `INSERT INTO object_store(store,key,value)
+     SELECT 'order-history-archive',id::text,$2 FROM orders WHERE provider_order_id=$1`,
+    [q, batch],
+  );
+  const archived = await get();
+  assert.deepEqual(archived.counts, { all: 12, card: 6, video: 6 });
+  assert.equal(archived.periods[7], 3);
+  assert.equal(archived.orders.length, 10);
+  assert.equal((await get({ page: 2 })).orders.length, 2);
+  assert.equal((await get({ q })).orders.length, 0);
+  const history = await purchaseHistory(pool, user.id);
+  assert.equal(history.counts.all, 12);
+  assert.equal((await purchaseHistory(pool, user.id, 1, { q })).counts.all, 0);
+
+  await pool.query(
+    "DELETE FROM object_store WHERE store='order-history-archive' AND value=$1",
+    [batch],
+  );
+  assert.equal((await get({ q })).orders[0].captured, 94164);
+  assert.equal((await purchaseHistory(pool, user.id, 1, { q })).counts.all, 1);
 }
