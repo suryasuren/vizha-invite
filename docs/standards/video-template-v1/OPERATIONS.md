@@ -23,7 +23,7 @@ The worker creates a separate 720 × 1280 MP4 with the chosen frames and audio. 
 
 ## Publish a video sample
 
-Apply migration 023 with the normal migration runner before deploying the matching backend. It grants the application role permission to execute `public.sync_video_product(uuid)`. Keep direct catalogue writes and video ID allocation restricted. Publication and withdrawal update the video, its product and its default variant in one transaction. A failed transaction leaves the last committed state intact. Check the draft status before retrying a failed request.
+Apply migrations through 024 with the normal migration runner before deploying the matching backend. New video products use `VI-03-NNNN` and their default SKU adds `-MP4`. Migration 023 grants the application role permission to execute `public.sync_video_product(uuid)`. Keep direct catalogue writes and video ID allocation restricted. Publication and withdrawal update the video, its product and its default variant in one transaction. A failed transaction leaves the last committed state intact. Check the draft status before retrying a failed request.
 
 Run `npm run test:admin` against the disposable local database to check role boundaries, publishing, withdrawal and republication. For a full video test, set `VIDEO_TEST_ZIP` to an absolute path to a private test ZIP with at least ten seconds of footage and set `VIZHA_REAL_CLAMAV=true` with current scanner definitions. The default test scanner accepts PSD fixtures only.
 

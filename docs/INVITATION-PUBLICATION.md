@@ -10,17 +10,29 @@ come from PostgreSQL. There is no bundled template fallback in application code.
 
 ## Product code meaning
 
-The permanent naming format is `VI-TT-NNNN`:
+The permanent format is `VI-TT-NNNN`. `VI` stands for Vizha Invites, `TT` selects
+the product type and `NNNN` is a four-digit number within that type.
 
-| Segment | Meaning                           |
-| ------- | --------------------------------- |
-| `VI`    | Vizha Invite                      |
-| `01`    | Digital E Invitation product type |
-| `0001`  | Four-digit invitation code        |
+| Type | Product          | First code   |
+| ---- | ---------------- | ------------ |
+| 01   | E-invitation     | `VI-01-0001` |
+| 02   | Printed card     | `VI-02-0001` |
+| 03   | Video invitation | `VI-03-0001` |
+| 04   | Web invitation   | `VI-04-0001` |
 
-The next digital invitations are `VI-01-0002`, `VI-01-0003`, and so on.
-Wedding, engagement and other categories do not change the `01` product-type
-segment. Other product-type numbers are not yet assigned.
+Omit the code when inserting a new catalogue design and read it with
+`RETURNING code`. Migration 024 assigns the next number for that product type
+under a transaction lock. Wedding and birthday designs share the same sequence
+within their type. Each saved e-invitation draft and each new video publication
+reserves a number. Editing a design or buying it again leaves the number unchanged.
+Retired numbers remain reserved. At `9999`, creation stops for that type until
+the format is extended. Printed cards and web invitations remain coming soon.
+
+The migration converts legacy video products in creation order and updates their
+MP4 SKUs. It preserves publication URLs, cart IDs, order snapshots and invoices.
+Earlier purchases still show the code used at checkout. To roll back the app,
+leave the migration and ledger in place. Correct any catalogue issue through a
+forward migration without reissuing numbers.
 
 Use the same product code for its catalogue identity, PSD filename and storage
 organization. Preserve it when revising artwork or changing categories; immutable

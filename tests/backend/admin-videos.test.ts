@@ -506,7 +506,7 @@ test("Video review, publication, limited public access and permanent URL withdra
   const listing = async () =>
     (
       await pool.query(
-        `SELECT p.legacy_design_id AS design, p.status AS product, v.status AS variant, v.unit_amount AS price
+        `SELECT p.legacy_design_id AS design, p.code, v.sku, p.status AS product, v.status AS variant, v.unit_amount AS price
        FROM products p JOIN product_variants v ON v.product_id=p.id AND v.is_default
       WHERE p.video_publication_id=$1`,
         [publication],
@@ -536,6 +536,8 @@ test("Video review, publication, limited public access and permanent URL withdra
   assert.deepEqual(await listing(), [
     {
       design: items[0].cartDesign,
+      code: "VI-03-0001",
+      sku: "VI-03-0001-MP4",
       product: "active",
       variant: "active",
       price: 15000,
@@ -716,6 +718,8 @@ test("Video review, publication, limited public access and permanent URL withdra
   assert.deepEqual(await listing(), [
     {
       design: items[0].cartDesign,
+      code: "VI-03-0001",
+      sku: "VI-03-0001-MP4",
       product: "archived",
       variant: "archived",
       price: 15000,
@@ -737,6 +741,11 @@ test("Video review, publication, limited public access and permanent URL withdra
   const republished = (await publicVideos(pool, scope, 1)).items[0];
   const next = republished.id;
   assert.notEqual(republished.cartDesign, items[0].cartDesign);
+  const replacement = await pool.query(
+    "SELECT code FROM products WHERE video_publication_id=$1",
+    [next],
+  );
+  assert.equal(replacement.rows[0].code, "VI-03-0002");
   assert.equal(republished.price, 15000);
   assert.notEqual(
     await (await sample(next, "?cover=1")).text(),

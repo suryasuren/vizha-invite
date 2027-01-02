@@ -623,3 +623,69 @@ test("catalogue, authoritative pricing and product reporting", async (t) => {
     await editor.end();
   }
 });
+
+test("product type numbers are independent, permanent and safe under concurrent creation", async () => {
+  const editor = createPool(backendConfig(), true);
+  const sql = `INSERT INTO products(type_id,name)
+    SELECT id,'Numbering fixture' FROM product_types WHERE code=$1
+    RETURNING code`;
+  const issue = async (type: string) =>
+    (await editor.query(sql, [type])).rows[0].code;
+  try {
+    // Other suites also publish designs in this disposable database.
+    const prior = await editor.query(
+      "SELECT left(code,6) AS prefix, max(right(code,4)::int) AS last FROM admin_template_codes GROUP BY 1",
+    );
+    const next = (prefix: string) => {
+      const last = prior.rows.find((row) => row.prefix === prefix)?.last ?? 0;
+      return prefix + String(last + 1).padStart(4, "0");
+    };
+    const printed = await Promise.all(
+      Array.from({ length: 4 }, () => issue("printed-card")),
+    );
+    assert.deepEqual(printed.sort(), [
+      "VI-02-0001",
+      "VI-02-0002",
+      "VI-02-0003",
+      "VI-02-0004",
+    ]);
+    assert.equal(await issue("web-invitation"), "VI-04-0001");
+    await editor.query("DELETE FROM products WHERE code='VI-02-0004'");
+    assert.equal(await issue("printed-card"), "VI-02-0005");
+    const imported = `INSERT INTO products(type_id,name,code,slug)
+      SELECT id,'Imported',$1,lower($1) FROM product_types WHERE code='printed-card'
+      ON CONFLICT(code) DO UPDATE SET name=excluded.name`;
+    await editor.query(imported, ["VI-02-0005"]);
+    await assert.rejects(editor.query(imported, ["VI-02-0004"]), {
+      code: "23505",
+    });
+    await assert.rejects(
+      editor.query(imported, ["VI-03-0001"]),
+      /does not match/,
+    );
+    await assert.rejects(
+      editor.query(
+        "UPDATE products SET code='VI-02-0006' WHERE code='VI-02-0005'",
+      ),
+      /permanent/,
+    );
+    await editor.query(imported, ["VI-02-9999"]);
+    await assert.rejects(issue("printed-card"), /range exhausted/);
+    assert.equal(await issue("web-invitation"), "VI-04-0002");
+    const client = await editor.connect();
+    try {
+      await client.query("BEGIN");
+      for (const [type, code] of [
+        ["digital-e-invitation", next("VI-01-")],
+        ["video-invitation", next("VI-03-")],
+      ]) {
+        assert.equal((await client.query(sql, [type])).rows[0].code, code);
+      }
+    } finally {
+      await client.query("ROLLBACK");
+      client.release();
+    }
+  } finally {
+    await editor.end();
+  }
+});

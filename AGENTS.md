@@ -29,10 +29,9 @@ Before implementation, read `docs/standards/MASTER_ENGINEERING_STANDARDS.md` and
 
 User-defined format: `VI-TT-NNNN`, for example `VI-01-0001`.
 
-- `VI` means **Vizha Invite**.
-- `01` is the product-type code for **Digital E Invitation**. It is not a category code; wedding, birthday and other digital invitation categories share `01`.
-- `0001` is the four-digit invitation code. Subsequent digital invitations use `VI-01-0002`, `VI-01-0003`, and so on.
+- `VI` means **Vizha Invites**.
+- `TT` identifies the product type. Use `01` for e-invitations, `02` for printed cards, `03` for video invitations and `04` for web invitations.
+- `NNNN` starts at `0001` independently for each product type. Advance from its highest issued number, including drafts and retired codes. Wedding, birthday and other occasions share the sequence within a type.
 - Use the product code consistently in catalogue records, PSD filenames and asset organization. Variant SKUs may append a variant suffix; internal database UUIDs remain separate.
 - Preserve assigned codes across design revisions, category changes and renames. Never recycle a retired code or allocate numbers from a browser-side count.
-- Other product-type numbers have not been assigned by the user. Do not invent their mapping.
 - Do not rewrite previously applied migrations or historical order snapshots to change naming. Use forward migrations for any necessary data corrections.
